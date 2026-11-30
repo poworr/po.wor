@@ -841,6 +841,11 @@ footer > span {
   line-height: 1.8;
   resize: none;
 }
+@media (hover: none) {
+  .write-list li {
+    padding: 12px 0;   /* easier to tap */
+  }
+}
 .write-count {
   margin: 8px 0 0;
   font-size: 12px;

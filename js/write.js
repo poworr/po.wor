@@ -9,6 +9,7 @@ const page = $('page');
 let writings = load();
 let open = null;   // the writing on the page, or null on the list
 let picked = 0;    // the row j / k is on in the list
+const phone = matchMedia('(hover: none)').matches;   // a touch screen, no mouse
 
 function load() {
   try { return JSON.parse(localStorage.getItem('write')) || []; }
@@ -37,8 +38,10 @@ function render() {
     $('title').value = open.title;
     page.value = open.text;
     count();
-    if (open.title || open.text) page.focus();
-    else $('title').focus();   // a new one: start on the topic (enter skips it)
+    grow();
+    window.scrollTo(0, 0);   // start at the top
+    if (!open.title && !open.text) $('title').focus();   // a new one: start on the topic (enter skips it)
+    else if (!phone) page.focus();                       // phones: no keyboard until you tap the text
   } else {
     drawList();
   }
@@ -80,7 +83,14 @@ function count() {
 }
 
 $('title').addEventListener('input', () => { open.title = $('title').value; save(); });
-page.addEventListener('input', () => { open.text = page.value; save(); count(); });
+page.addEventListener('input', () => { open.text = page.value; save(); count(); grow(); });
+
+// The text box grows with the text, so the whole page scrolls
+// (instead of a small box scrolling inside the page)
+function grow() {
+  page.style.height = 'auto';
+  page.style.height = page.scrollHeight + 'px';
+}
 
 // enter on the topic goes down to the page
 $('title').addEventListener('keydown', (event) => {
