@@ -1172,7 +1172,7 @@
     "category": "Files",
     "syntax": "const blob = new Blob([text], { type: 'application/json' });\nconst link = document.createElement('a');\nlink.href = URL.createObjectURL(blob);\nlink.download = 'backup.json';\nlink.click();\nsetTimeout(() => URL.revokeObjectURL(link.href), 0);",
     "explain": "Makes a file in the browser and downloads it. A Blob is a file-like chunk of data. createObjectURL gives it a temporary address, an <a> with download saves that address as a file, and click() starts it. revokeObjectURL frees the memory afterwards; the setTimeout lets the download start first.",
-    "example": "po.wor export: saves the planner and writings as a .json file.",
+    "example": "po.wor exportAll(): saves every planner page and every writing in one .json file.",
     "builtFrom": "new with an array and an object, a made element with two properties, a method call, and a timer",
     "remember": "Blob = the file, object URL = its address, <a download> = the save button, click() = press it, revoke = clean up.",
     "mastered": false
@@ -1182,7 +1182,7 @@
     "category": "Files",
     "syntax": "const input = document.createElement('input');\ninput.type = 'file';\ninput.accept = '.json';\ninput.addEventListener('change', async () => {\n  const text = await input.files[0].text();\n});\ninput.click();",
     "explain": "Lets someone pick a file and reads it as text. accept limits the picker to .json files. click() opens the picker; when a file is chosen, 'change' fires. input.files is the list of chosen files, and .text() reads one. It takes time, so it returns a promise: await needs an async function.",
-    "example": "po.wor import: loads a backup .json file back in.",
+    "example": "po.wor importAll(): reads a backup .json file back in.",
     "builtFrom": "a made element with properties, an async arrow function as the listener, await on a method call",
     "remember": "files[0] = the first chosen file. .text() is slow, so await it.",
     "mastered": false
@@ -1225,6 +1225,16 @@
     "example": "po.wor export: finds every planner page to put in the backup.",
     "builtFrom": "a function call on an object, then filter with an arrow function that calls a string method",
     "remember": "A shared prefix in the names (planner:) turns storage into folders you can list.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-118",
+    "category": "Loops",
+    "syntax": "for (const w of data.writings || []) { … }\nfor (const [name, text] of Object.entries(data.planner || {})) { … }",
+    "explain": "|| [] and || {} give the loop something empty to go through when that part is missing. If an old file has no writings, data.writings is undefined, and for…of undefined crashes. undefined || [] is [], so the loop just runs zero times.",
+    "example": "po.wor importAll(): a backup file may have only the planner or only the writings.",
+    "builtFrom": "a for…of loop over (value || empty), and Object.entries for an object",
+    "remember": "Missing? Loop over nothing: || [] for lists, || {} for objects.",
     "mastered": false
   }
 ]

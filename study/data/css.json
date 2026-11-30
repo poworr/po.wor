@@ -794,5 +794,15 @@
     "builtFrom": "a selector, then one declaration: property: value;",
     "remember": "\"contents\" = keep the contents, lose the box.",
     "mastered": false
+  },
+  {
+    "id": "css-75",
+    "category": "Selectors",
+    "syntax": ".planner:has(#page:focus) :is(#read, #export, #import) {\n  display: none;\n}",
+    "explain": ":has( ) picks an element by what is inside it: .planner:has(#page:focus) means \"a .planner that has a focused #page inside\". Read the whole rule as: inside a .planner whose #page is focused, hide #read, #export and #import. So those buttons hide while you type and come back when you leave the box (esc). Before :has, CSS could only look down from parent to child, never choose the parent by its children, so this took JavaScript.",
+    "example": "po.wor planner: view/export/import hide while you are typing on the page.",
+    "builtFrom": "selector:has( selector inside it ), a space, then :is( list ) { property: value }",
+    "remember": ":has() looks down into the box to decide about the box itself.",
+    "mastered": false
   }
 ]
