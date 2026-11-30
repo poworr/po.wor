@@ -806,7 +806,7 @@
     "category": "Text boxes",
     "syntax": "document.body.innerHTML = '<textarea id=\"box\" rows=\"1\">a\\nb\\nc</textarea>';\nconst box = document.getElementById(\"box\");\nbox.style.height = \"auto\";\nbox.style.height = box.scrollHeight + \"px\";\nconsole.log(box.style.height);",
     "explain": "A box that grows as you type. scrollHeight is the height of everything inside it. Set height to auto first so it can shrink too.",
-    "example": "po.wor planner: the typing line grows instead of scrolling.",
+    "example": "po.wor planner: the typing line grows instead of scrolling. po.wor write page: grow() does the same for the writing, so the page itself scrolls instead of the box.",
     "remember": "auto first (shrink), then scrollHeight (grow to fit).",
     "mastered": false
   },
@@ -1235,6 +1235,16 @@
     "example": "po.wor importAll(): a backup file may have only the planner or only the writings.",
     "builtFrom": "a for…of loop over (value || empty), and Object.entries for an object",
     "remember": "Missing? Loop over nothing: || [] for lists, || {} for objects.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-119",
+    "category": "DOM",
+    "syntax": "window.scrollTo(0, 0);",
+    "explain": "Jumps the page to a spot: the first number is x (across), the second is y (down), counted in pixels from the top-left corner. 0, 0 is the very top.",
+    "example": "po.wor write page: opening a writing starts you at the top, not where the list was scrolled.",
+    "builtFrom": "a method call on window with two numbers",
+    "remember": "scrollTo(x, y) like a map: across, then down. 0, 0 = top-left.",
     "mastered": false
   }
 ]
