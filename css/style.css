@@ -747,9 +747,13 @@ footer > span {
 }
 
 /* ===== Write page: a list of writings, and an empty page to write on ===== */
-#new,
+.write-bar,
 #back {
   margin: 0 0 16px -6px;   /* line the text up with the edge, like the planner bar */
+}
+.write-note {
+  padding: 2px 6px;
+  color: var(--muted);
 }
 .write-list {
   margin: 0;
