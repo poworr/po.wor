@@ -506,6 +506,10 @@ footer > span {
   justify-content: space-between;
   margin: 0 0 24px -6px;
 }
+/* While you're writing, view / export / import hide. Esc (stop writing) brings them back. */
+.planner:has(#page:focus) :is(#read, #export, #import) {
+  display: none;
+}
 .planner-title {
   margin: 0 0 16px;
   font-size: 16px;

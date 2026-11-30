@@ -678,37 +678,10 @@ $('move').addEventListener('keydown', (event) => {
 });
 $('move').addEventListener('blur', () => { $('move').hidden = true; });
 
-// ===== Export and import (js/backup.js): a backup file to move to another computer =====
+// ===== Export and import (js/backup.js): one file with every planner page and every writing =====
 
-// Every saved page: { "planner:2026-11-27": "• call mum", "planner:todo": "..." }
-$('export').addEventListener('click', () => {
-  const pages = {};
-  for (const name of Object.keys(localStorage)) {
-    if (name.startsWith('planner:')) pages[name] = localStorage.getItem(name);
-  }
-  exportFile('planner', { kind: 'planner', pages });
-});
-
-// Nothing is lost: a day you don't have comes in as it is,
-// and a day you already have gets the lines it's missing added at the end.
-$('import').addEventListener('click', () => importFile((data) => {
-  if (!data || data.kind !== 'planner') return showNote('that is not a planner backup file');
-  let changed = 0;
-  try {
-    for (const [name, text] of Object.entries(data.pages)) {
-      const mine = localStorage.getItem(name) || '';
-      const lines = mine.split('\n');
-      const missing = text.split('\n').filter((line) => line.trim() && !lines.includes(line));
-      if (!missing.length) continue;
-      localStorage.setItem(name, mine ? mine + '\n' + missing.join('\n') : text);
-      changed++;
-    }
-  } catch (e) {
-    return showNote('not saved: this browser blocked saving');
-  }
-  render();
-  showNote('imported: ' + changed + (changed === 1 ? ' page' : ' pages') + ' changed');
-}));
+$('export').addEventListener('click', exportAll);
+$('import').addEventListener('click', () => importAll((message) => { render(); showNote(message); }));
 
 // ===== Hold control to see the bullets and keys =====
 

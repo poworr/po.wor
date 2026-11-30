@@ -94,29 +94,13 @@ page.addEventListener('keydown', (event) => {
   }
 });
 
-// ===== Export and import (js/backup.js): a backup file to move to another computer =====
+// ===== Export and import (js/backup.js): one file with every writing and every planner page =====
 
-$('export').addEventListener('click', () => {
-  exportFile('write', { kind: 'write', writings });
-});
-
-// Nothing is lost: writings you don't have are added at the end.
-// If one was changed on both computers, you keep both.
-$('import').addEventListener('click', () => importFile((data) => {
-  if (!data || data.kind !== 'write') {
-    $('list-note').textContent = 'that is not a write backup file';
-    return;
-  }
-  let added = 0;
-  for (const w of data.writings) {
-    if (writings.some((m) => m.title === w.title && m.text === w.text)) continue;   // already have it
-    const taken = writings.some((m) => m.id === w.id);
-    writings.push(taken ? { ...w, id: w.id + '-copy' } : w);
-    added++;
-  }
-  save();
+$('export').addEventListener('click', exportAll);
+$('import').addEventListener('click', () => importAll((message) => {
+  writings = load();
   drawList();
-  $('list-note').textContent = 'imported: ' + added + (added === 1 ? ' writing' : ' writings') + ' added';
+  $('list-note').textContent = message;
 }));
 
 // ===== Keys =====
