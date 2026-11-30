@@ -689,7 +689,7 @@
     "category": "DOM",
     "syntax": "document.body.innerHTML = '<p class=\"week-date\">Fri 27</p>';\nconst isToday = true;\ndocument.querySelector(\"p\").classList.toggle(\"today\", isToday);\nconsole.log(document.querySelector(\"p\").className);",
     "explain": "toggle with a second value: true adds the class, false removes it. No if needed.",
-    "example": "po.wor planner: today's date is bold; view mode adds \"reading\".",
+    "example": "po.wor planner: today's date is bold; view mode adds \"reading\"; showTools(on) adds \"tools\" to show view/export/import.",
     "remember": "toggle(name, yes/no) = \"have it only if yes\".",
     "mastered": false
   },

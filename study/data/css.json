@@ -577,8 +577,8 @@
     "id": "css-52",
     "category": "Layout",
     "syntax": "#week {\n  display: grid;\n  grid-template-columns: repeat(7, minmax(0, 1fr));\n}",
-    "explain": "7 equal columns. minmax(0, 1fr) lets them get narrow even when a word is long.",
-    "example": "po.wor planner: the week view, Monday to Sunday.",
+    "explain": "7 equal columns. minmax(0, 1fr) lets them get narrow even when a word is long. Plain 1fr means \"at least as wide as the longest text\", so a long line pushes the column past the screen. With 0 as the minimum the column stays put, and text-overflow: ellipsis can cut the text with … instead.",
+    "example": "po.wor planner: the week view, Monday to Sunday; on phones, one column: grid-template-columns: minmax(0, 1fr).",
     "remember": "7 days = repeat(7, …). minmax(0, …) = \"you may get tiny\".",
     "mastered": false
   },
@@ -790,7 +790,7 @@
     "category": "Layout",
     "syntax": ".write-list span {\n  display: contents;\n}",
     "explain": "The element's own box disappears, and its children act like children of its parent. Its children stay; only the wrapper stops taking part in the layout.",
-    "example": "A <span> wrapped around some buttons: with display: contents on the span, the buttons line up in the parent's flex column as if the span weren't there.",
+    "example": "A <span> wrapped around some buttons: with display: contents on the span, the buttons line up in the parent's flex column as if the span weren't there. po.wor planner on phones: .planner-bar > span:first-child { display: contents; } lets the span's buttons sit on either row of the bar.",
     "builtFrom": "a selector, then one declaration: property: value;",
     "remember": "\"contents\" = keep the contents, lose the box.",
     "mastered": false
@@ -798,11 +798,51 @@
   {
     "id": "css-75",
     "category": "Selectors",
-    "syntax": ".planner:has(#page:focus) :is(#read, #export, #import) {\n  display: none;\n}",
-    "explain": ":has( ) picks an element by what is inside it: .planner:has(#page:focus) means \"a .planner that has a focused #page inside\". Read the whole rule as: inside a .planner whose #page is focused, hide #read, #export and #import. So those buttons hide while you type and come back when you leave the box (esc). Before :has, CSS could only look down from parent to child, never choose the parent by its children, so this took JavaScript.",
-    "example": "po.wor planner: view/export/import hide while you are typing on the page.",
-    "builtFrom": "selector:has( selector inside it ), a space, then :is( list ) { property: value }",
+    "syntax": ".card:has(textarea:focus) .toolbar {\n  display: none;\n}",
+    "explain": ":has( ) picks an element by what is inside it: .card:has(textarea:focus) means \"a .card that has a focused textarea inside\". So the toolbar in that card hides while you type and comes back when you leave the box. Before :has, CSS could only look down from parent to child, never choose the parent by its children, so this took JavaScript.",
+    "example": "po.wor planner on phones (no esc key there): view/export/import hide only while you type on the page. On computers they wait for esc instead.",
+    "builtFrom": "selector:has( selector inside it ), a space, then the element to style { property: value }",
     "remember": ":has() looks down into the box to decide about the box itself.",
+    "mastered": false
+  },
+  {
+    "id": "css-76",
+    "category": "Responsive",
+    "syntax": "@media (hover: hover) {\n  /* computer with a mouse or trackpad */\n}\n@media (hover: none) {\n  /* phone or tablet: a finger can't hover */\n}",
+    "explain": "Two sides of one question: can this device point at things without tapping? hover: hover is a computer, hover: none is a touch screen. Better than guessing by screen width, because a big iPad is still a finger.",
+    "example": "po.wor planner: on a computer the extra buttons wait for esc; on a phone (no esc key) they show unless you are typing.",
+    "builtFrom": "two at-rules with opposite values, each wrapping rules",
+    "remember": "hover: hover = mouse, hover: none = finger.",
+    "mastered": false
+  },
+  {
+    "id": "css-77",
+    "category": "Layout",
+    "syntax": ".bar { display: flex; flex-wrap: wrap; }\n.bar::after {\n  content: \"\";\n  flex-basis: 100%;\n  order: 1;\n}\n.second-row { order: 2; }",
+    "explain": "A line break for a flex row. ::after adds an empty piece (content: \"\" makes it exist). flex-basis: 100% makes it as wide as the whole row, so with flex-wrap nothing fits beside it and the items after it go to a new row. order: 1 puts the break after the normal items (order 0), and order: 2 puts the chosen items after the break.",
+    "example": "po.wor planner on phones: day / week / todo and the dates on row 1, view / export / import on row 2.",
+    "builtFrom": "a flex container, a ::after pseudo-element with three declarations, and order on some items",
+    "remember": "An invisible 100%-wide brick: nothing fits next to it, so the rest starts a new row.",
+    "mastered": false
+  },
+  {
+    "id": "css-78",
+    "category": "Layout",
+    "syntax": ".later { order: 2; }",
+    "explain": "order changes where a flex (or grid) item is drawn, without moving it in the HTML. Every item starts at 0; higher numbers go later, lower go earlier. Screen readers and Tab still follow the HTML order, so use it for small layout moves only.",
+    "example": "po.wor planner on phones: view / export / import move to the second row.",
+    "builtFrom": "a selector, then one declaration: property: number;",
+    "remember": "Everyone starts at 0; bigger number = further back in the line.",
+    "mastered": false
+  },
+  {
+    "id": "css-79",
+    "category": "Forms",
+    "syntax": "textarea, input {\n  font-size: 16px;\n}",
+    "explain": "On an iPhone, Safari zooms the page in when you tap a text box whose text is smaller than 16px, and it stays zoomed. 16px or more and it doesn't.",
+    "example": "po.wor planner on phones: the page and the move box are 16px so tapping them doesn't zoom.",
+    "builtFrom": "a selector list, then one declaration",
+    "remember": "Under 16 and the iPhone zooms in.",
     "mastered": false
   }
 ]

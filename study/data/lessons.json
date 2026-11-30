@@ -465,6 +465,25 @@
     "walkthrough": ".plan { margin-left: auto; } sets the left margin to auto. In a flex row, an auto margin takes up the spare space, which pushes the plan to the right.\n.footer-nav .plan has two class selectors with a space between: a .plan that is inside a .footer-nav.\nBoth rules set margin-left on the same element. The cascade picks the more specific selector, and two classes beat one.\nSo in the footer, margin-left: 0 wins and the plan sits on the left. Everywhere else the first rule still applies.\nSpecificity counts before order: even if you swapped the two rules, the footer one would still win.\nCommon mistake: writing .footer-nav.plan with no space. That means one element with both classes, not a .plan inside a .footer-nav."
   },
   {
+    "id": "css-14",
+    "lang": "css",
+    "level": "Advanced",
+    "title": "Two-row toolbar on phones",
+    "task": "The preview has a .row with the boxes 1, 2 and 3. Put 1 and 2 on the first row and 3 on its own second row, without changing the HTML: make .row a wrapping flex row, add an empty full-width .row::after with order: 1, and give .row div:last-child order: 2.",
+    "solution": ".row {\n  display: flex;\n  flex-wrap: wrap;\n}\n.row::after {\n  content: \"\";\n  flex-basis: 100%;\n  order: 1;\n}\n.row div:last-child {\n  order: 2;\n}",
+    "mustInclude": [
+      "display: flex",
+      "flex-wrap: wrap",
+      ".row::after",
+      "content:",
+      "flex-basis: 100%",
+      "order: 1",
+      "order: 2"
+    ],
+    "remember": "An invisible 100%-wide brick: nothing fits next to it, so the rest starts a new row.",
+    "walkthrough": "display: flex puts 1, 2 and 3 in a row. flex-wrap: wrap lets items go to a new row when they don't fit.\n.row::after adds one more, invisible item at the end. content: \"\" is what makes it exist at all.\nflex-basis: 100% makes it as wide as the row, so nothing can sit beside it: it takes a row of its own, and it has no height, so you don't see it.\nEvery item has order 0 unless you say otherwise. order: 1 puts the break after 1 and 2; order: 2 on the last box puts 3 after the break, on the second row.\nIn po.wor this is inside @media (max-width: 700px), so it only happens on phones; on a computer the bar stays one row.\nCommon mistake: leaving out content: \"\". Without it ::after isn't drawn at all, so there is no break."
+  },
+  {
     "id": "javascript-core-1",
     "lang": "javascript",
     "level": "Core",
