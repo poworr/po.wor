@@ -3,7 +3,8 @@
 //
 // The pages come from data/learn.json. One page looks like this:
 //   { "id": "python", "group": "Languages", "title": "Python: readable and everywhere",
-//     "sections": [ { "h": "Its job", "p": ["..."], "code": "...", "bad": "...", "good": "...", "why": "..." } ],
+//     "sections": [ { "h": "Its job", "p": ["..."], "img": "images/x.png", "alt": "what it shows",
+//                     "code": "...", "bad": "...", "good": "...", "why": "..." } ],
 //     "check": [ { "q": "a question", "a": "its answer" } ],
 //     "sources": [ { "title": "PEP 8", "url": "https://..." } ],
 //     "practise": "hardware" }   // optional: which lessons the Practise button opens (else the page id)
@@ -60,6 +61,12 @@ function renderPage(page) {
   for (const section of page.sections) {
     learn.appendChild(el('h2', section.h, 'section-title'));
     for (const text of section.p) learn.appendChild(el('p', text));
+    if (section.img) {                          // a picture, from public/images
+      const img = el('img', '', 'learn-img');
+      img.src = section.img;
+      img.alt = section.alt || '';
+      learn.appendChild(img);
+    }
     if (section.code) learn.appendChild(el('pre', section.code, 'code-block'));
     if (section.bad) {
       learn.appendChild(el('p', '✗ messy', 'label bad'));

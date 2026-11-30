@@ -942,6 +942,107 @@
     ]
   },
   {
+    "id": "swift",
+    "group": "Languages",
+    "title": "Swift: the language of do.wor",
+    "sections": [
+      {
+        "h": "In one sentence",
+        "p": [
+          "Swift is Apple's language for apps on the iPhone, iPad, Mac and Watch. do.wor is written in it."
+        ]
+      },
+      {
+        "h": "Its job",
+        "p": [
+          "Apps for Apple devices. With SwiftUI you describe a screen in Swift and it draws it, on the phone and the Mac from the same code."
+        ]
+      },
+      {
+        "h": "What the code makes",
+        "p": [
+          "This is do.wor's Home screen. HomeView.swift describes it: a ForEach makes one row per habit, and an HStack lines the days up side by side."
+        ],
+        "img": "images/swift-do-wor-home.png",
+        "alt": "do.wor's Home screen: habits down the left, the last five days across the top"
+      },
+      {
+        "h": "How it runs",
+        "p": [
+          "Swift is compiled, like C. swiftc (or Xcode) turns your text into a program before it runs, and checks the types on the way. Many mistakes are caught there, before the app ever opens."
+        ]
+      },
+      {
+        "h": "How it connects",
+        "p": [
+          "You write it in Xcode, which builds the app and puts it on your iPhone or Mac. It can call Apple's frameworks (SwiftUI for screens, Foundation for dates and files) and old C code. The study app here runs your Swift with swiftc on this Mac."
+        ]
+      },
+      {
+        "h": "Read do.wor in order",
+        "p": [
+          "Open app/DoWor.xcodeproj, press ⇧⌘F and search for LEARN:. Every comment that starts with it explains a piece of Swift the first time it shows up.",
+          "Read them in this order: DoWorApp.swift, Brain.swift, DateKey+Habit.swift, AppStore.swift, RootView.swift, HomeView.swift. The Swift cards here use the same lines."
+        ]
+      },
+      {
+        "h": "Clean vs messy: let unless it changes",
+        "p": [],
+        "bad": "var name = \"do.wor\"\nprint(name)",
+        "good": "let name = \"do.wor\"\nprint(name)",
+        "why": "let says \"this never changes\", so readers (and Swift) can rely on it. Xcode warns you when a var is never changed."
+      },
+      {
+        "h": "Clean vs messy: unwrap, don't force",
+        "p": [],
+        "bad": "let a = date(from: start)!",
+        "good": "guard let a = date(from: start) else { return nil }",
+        "why": "! crashes the app when the value is nil. guard let handles the missing case and keeps going."
+      },
+      {
+        "h": "Clean vs messy: names that read like English",
+        "p": [],
+        "bad": "func d(_ s: String, _ e: String) -> Int?",
+        "good": "func days(from start: String, to end: String) -> Int?",
+        "why": "Swift's API Design Guidelines: a call should read like a sentence, days(from: a, to: b). Clarity at the place it's used matters most."
+      },
+      {
+        "h": "Where it leads",
+        "p": [
+          "SwiftUI layouts and animation, async/await, SwiftData for saving, widgets and Shortcuts (do.wor has both), and testing with XCTest."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "q": "What's the difference between let and var?",
+        "a": "let can't change after it's set; var can. Use let unless you need to change it."
+      },
+      {
+        "q": "What does Int? mean, and how do you use it safely?",
+        "a": "An Int or nil. Unwrap it with if let, guard let or ??, never with ! unless you're certain."
+      },
+      {
+        "q": "Why is do.wor's AppStore a class and not a struct?",
+        "a": "A struct is copied, a class is shared. Every screen must see the same data, so the store is one shared object."
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Swift Programming Language",
+        "url": "https://docs.swift.org/swift-book/"
+      },
+      {
+        "title": "Swift API Design Guidelines",
+        "url": "https://www.swift.org/documentation/api-design-guidelines/"
+      },
+      {
+        "title": "SwiftUI documentation",
+        "url": "https://developer.apple.com/documentation/swiftui"
+      }
+    ]
+  },
+  {
     "id": "terminal",
     "group": "Tools",
     "title": "Terminal: talking to your Mac in text",
