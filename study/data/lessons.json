@@ -1794,5 +1794,115 @@
     "remember": "Big work to the fast cores, small work to the frugal ones.",
     "expected": "export video → performance\ncheck mail → efficiency\ngame → performance\nmusic → efficiency",
     "walkthrough": "jobs is a list of objects; each has a name and a size.\nThe loop takes them one by one.\njob.size >= 50 ? \"performance\" : \"efficiency\" picks the core: a short if/else that gives back a value.\nReal chips decide this all the time, many times a second, so hard work is quick and small work saves battery.\nCommon mistake: > instead of >=. Then a job of exactly 50 would go to the slow cores."
+  },
+  {
+    "id": "swift-1",
+    "lang": "swift",
+    "level": "Core",
+    "title": "Core: let and print",
+    "task": "Make a constant called app with the value \"do.wor\" and print it.",
+    "solution": "let app = \"do.wor\"\nprint(app)",
+    "expected": "do.wor",
+    "remember": "let for things that never change.",
+    "walkthrough": "let app makes a constant named app.\n= \"do.wor\" stores the text; Swift works out that it's a String.\nprint(app) writes it out with a new line after it.\nCommon mistake: using var when the value never changes. Swift warns you to use let."
+  },
+  {
+    "id": "swift-2",
+    "lang": "swift",
+    "level": "Beginner",
+    "title": "String interpolation",
+    "task": "var notes = 3. Add 1 to notes, then print \"4 notes\" using \\( ).",
+    "solution": "var notes = 3\nnotes += 1\nprint(\"\\(notes) notes\")",
+    "expected": "4 notes",
+    "remember": "\\( ) drops a value into text.",
+    "walkthrough": "var notes = 3 can change, so it's a var.\nnotes += 1 adds one.\n\"\\(notes) notes\" puts the number inside the text.\nCommon mistake: \"notes\" + 4, which doesn't compile: Swift won't add a number to a String. Use \\( )."
+  },
+  {
+    "id": "swift-3",
+    "lang": "swift",
+    "level": "Beginner",
+    "title": "Optionals with ??",
+    "task": "let goal: Double? = nil. Print the goal, or 30 if there isn't one.",
+    "solution": "let goal: Double? = nil\nprint(goal ?? 30)",
+    "expected": "30.0",
+    "remember": "?? = or else.",
+    "walkthrough": "Double? means a Double or nil.\ngoal ?? 30 gives goal if it has a value, otherwise 30.\nIt prints 30.0 because the result is a Double.\nCommon mistake: print(goal), which prints nil (and a warning), not a number."
+  },
+  {
+    "id": "swift-4",
+    "lang": "swift",
+    "level": "Beginner",
+    "title": "if let",
+    "task": "let hint: String? = \"Saved\". If there is a hint, print it. Otherwise print \"No hint\".",
+    "solution": "let hint: String? = \"Saved\"\nif let hint {\n    print(hint)\n} else {\n    print(\"No hint\")\n}",
+    "expected": "Saved",
+    "remember": "if let = if there's something, use it.",
+    "walkthrough": "if let hint unwraps the optional. Inside the braces hint is a plain String.\nelse runs when hint is nil.\nCommon mistake: print(hint) without unwrapping, which prints Optional(\"Saved\")."
+  },
+  {
+    "id": "swift-5",
+    "lang": "swift",
+    "level": "Intermediate",
+    "title": "An enum with a switch",
+    "task": "Make enum BrainSection with cases inbox, projects and archives. Give it a computed property reviewDays: Int? that is 3 for inbox, nil for archives and 14 otherwise. Print reviewDays for .inbox and .projects, each with ?? 0.",
+    "solution": "enum BrainSection {\n    case inbox, projects, archives\n\n    var reviewDays: Int? {\n        switch self {\n        case .inbox: return 3\n        case .archives: return nil\n        default: return 14\n        }\n    }\n}\n\nprint(BrainSection.inbox.reviewDays ?? 0)\nprint(BrainSection.projects.reviewDays ?? 0)",
+    "expected": "3\n14",
+    "remember": "switch must cover every case.",
+    "walkthrough": "enum lists the only choices a BrainSection can be.\nvar reviewDays: Int? { } is computed each time it's read.\nswitch self checks which case this one is; default covers the rest.\n?? 0 turns the optional into a plain number to print.\nCommon mistake: leaving out default. Swift then says the switch isn't exhaustive."
+  },
+  {
+    "id": "swift-6",
+    "lang": "swift",
+    "level": "Intermediate",
+    "title": "A struct with a Set",
+    "task": "Make struct Habit with name: String and completedDates: Set<String>. Make one called \"Read\" with no dates, insert \"2026-11-30\", then print whether it contains \"2026-11-30\".",
+    "solution": "struct Habit {\n    var name: String\n    var completedDates: Set<String>\n}\n\nvar habit = Habit(name: \"Read\", completedDates: [])\nhabit.completedDates.insert(\"2026-11-30\")\nprint(habit.completedDates.contains(\"2026-11-30\"))",
+    "expected": "true",
+    "remember": "struct copies, so use var to change it.",
+    "walkthrough": "struct Habit defines the fields.\nSwift writes Habit(name:completedDates:) for you (the memberwise init).\nvar habit, because we change it. With let, insert won't compile.\ncontains asks the Set if the day is there.\nCommon mistake: let habit, then trying to insert."
+  },
+  {
+    "id": "swift-7",
+    "lang": "swift",
+    "level": "Intermediate",
+    "title": "filter and map",
+    "task": "let notes = [(\"Swift\", true), (\"Milk\", false), (\"Guitar\", true)] (title, favourite). Print the favourite titles joined with \", \".",
+    "solution": "let notes = [(\"Swift\", true), (\"Milk\", false), (\"Guitar\", true)]\nlet favourites = notes.filter { $0.1 }.map { $0.0 }\nprint(favourites.joined(separator: \", \"))",
+    "expected": "Swift, Guitar",
+    "remember": "filter keeps, map changes.",
+    "walkthrough": "Each note is a tuple: $0.0 is the title, $0.1 is favourite.\nfilter { $0.1 } keeps the ones where favourite is true.\nmap { $0.0 } turns each into just its title.\njoined(separator:) glues the list into one String.\nCommon mistake: map first, then filter. After map only the titles are left."
+  },
+  {
+    "id": "swift-8",
+    "lang": "swift",
+    "level": "Advanced",
+    "title": "A function with labels and guard",
+    "task": "Write func days(from start: Int, to end: Int?) -> Int? that returns nil when end is nil, otherwise end - start. Print days(from: 1, to: 30) ?? -1 and days(from: 1, to: nil) ?? -1.",
+    "solution": "func days(from start: Int, to end: Int?) -> Int? {\n    guard let end else { return nil }\n    return end - start\n}\n\nprint(days(from: 1, to: 30) ?? -1)\nprint(days(from: 1, to: nil) ?? -1)",
+    "expected": "29\n-1",
+    "remember": "guard = leave early when something's missing.",
+    "walkthrough": "from and to are the labels callers write; start and end are the names inside.\nguard let end unwraps end, or returns nil straight away.\nAfter the guard, end is a plain Int.\nCommon mistake: putting the main work inside the guard's else. else is only for leaving."
+  },
+  {
+    "id": "swift-9",
+    "lang": "swift",
+    "level": "Advanced",
+    "title": "An extension",
+    "task": "Add a computed property dayKey to Int with extension: it gives \"Day \" followed by the number. Print 7.dayKey.",
+    "solution": "extension Int {\n    var dayKey: String { \"Day \\(self)\" }\n}\n\nprint(7.dayKey)",
+    "expected": "Day 7",
+    "remember": "extension = add to a type you didn't write.",
+    "walkthrough": "extension Int adds to Swift's own Int type.\nInside, self is the number the property is read on.\nOne expression, so no return is needed.\nCommon mistake: writing a stored property (var dayKey = \"\") in an extension. Extensions can only add computed ones."
+  },
+  {
+    "id": "swift-10",
+    "lang": "swift",
+    "level": "Master",
+    "title": "class vs struct",
+    "task": "Make struct Box { var n = 0 } and class Store { var n = 0 }. Copy each into a second variable, set the copy's n to 5, and print the original's n for both (box first).",
+    "solution": "struct Box { var n = 0 }\nclass Store { var n = 0 }\n\nlet box = Box()\nvar boxCopy = box\nboxCopy.n = 5\n\nlet store = Store()\nlet storeCopy = store\nstoreCopy.n = 5\n\nprint(box.n)\nprint(store.n)",
+    "expected": "0\n5",
+    "remember": "struct copies, class shares.",
+    "walkthrough": "boxCopy is a separate copy, so changing it leaves box at 0.\nstoreCopy points at the same object as store, so store.n is 5 too.\nThat's why do.wor's AppStore is a class: every screen must see the same data.\nCommon mistake: expecting a struct to change everywhere, like a class."
   }
 ]

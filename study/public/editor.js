@@ -9,7 +9,7 @@
 const MONACO_LANGS = {
   html: 'html', css: 'css', javascript: 'javascript', node: 'javascript',
   python: 'python', c: 'c', cpp: 'cpp', terminal: 'shell', homebrew: 'shell', git: 'shell',
-  hardware: 'javascript'
+  hardware: 'javascript', swift: 'swift'
 };
 
 // app.js and practice.js call this when the language changes

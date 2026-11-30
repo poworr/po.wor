@@ -36,6 +36,7 @@ const LANGS = [
   { id: 'homebrew',   name: 'Homebrew',     runs: 'terminal' },
   { id: 'git',        name: 'Git',          runs: 'terminal' },
   { id: 'hardware',   name: 'Hardware',     runs: 'server' },     // written in JavaScript, run by Node
+  { id: 'swift',      name: 'Swift',        runs: 'server' },     // the language do.wor is written in
   { id: 'shortcuts',  name: 'Shortcuts',    runs: 'none' }
 ];
 
@@ -140,6 +141,13 @@ async function runCode(lang, code, dir) {
     const flags = lang === 'cpp' ? ['-std=c++17'] : [];
     fs.writeFileSync(path.join(dir, file), code);
     const build = await run(compiler, flags.concat([file, '-o', 'main']), dir, 20);
+    if (!build.ok) return build.text;
+    return (await run(path.join(dir, 'main'), [], dir, 10)).text;
+  }
+  if (lang === 'swift') {
+    // Like C: compile with swiftc, then run what it made (the first build is slow)
+    fs.writeFileSync(path.join(dir, 'main.swift'), code);
+    const build = await run('swiftc', ['main.swift', '-o', 'main'], dir, 60);
     if (!build.ok) return build.text;
     return (await run(path.join(dir, 'main'), [], dir, 10)).text;
   }
