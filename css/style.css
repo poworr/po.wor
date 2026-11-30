@@ -506,9 +506,18 @@ footer > span {
   justify-content: space-between;
   margin: 0 0 24px -6px;
 }
-/* While you're writing, view / export / import hide. Esc (stop writing) brings them back. */
-.planner:has(#page:focus) :is(#read, #export, #import) {
-  display: none;
+/* view / export / import stay hidden until you press esc (js/planner.js adds .tools),
+   and hide again when you start writing.
+   Phones have no esc key, so there they show whenever you're not writing. */
+@media (hover: hover) {
+  .planner:not(.tools) :is(#read, #export, #import) {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .planner:has(#page:focus) :is(#read, #export, #import) {
+    display: none;
+  }
 }
 .planner-title {
   margin: 0 0 16px;
@@ -669,7 +678,7 @@ footer > span {
 /* phones: 7 columns are too narrow, so the days go in a list */
 @media (max-width: 700px) {
   #week {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);   /* minmax(0, ...): long lines get … instead of widening the page */
     border-left: 0;
   }
   .week-day {
@@ -677,7 +686,43 @@ footer > span {
     border-right: 0;
   }
   .week-list {
-    min-height: 3.6em;
+    min-height: 1.8em;   /* an empty day takes one line */
+  }
+}
+
+/* Phones: the planner bar in two rows, with buttons big enough to tap
+     day week todo           < today >
+     view export import                 */
+@media (max-width: 700px) {
+  .planner-bar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 4px;
+  }
+  .planner-bar > span:first-child {
+    display: contents;   /* its buttons join the bar, so they can sit on either row */
+  }
+  #days {
+    margin-left: auto;
+  }
+  .planner-bar::after {   /* an empty full-width piece that pushes what comes after onto row 2 */
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  #read,
+  #export,
+  #import,
+  .planner-note {
+    order: 2;
+  }
+  .planner button {
+    padding: 6px 8px;
+  }
+  /* 16px: iPhones zoom in when you tap a text box with smaller text */
+  .planner,
+  .move {
+    font-size: 16px;
   }
 }
 

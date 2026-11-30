@@ -163,7 +163,7 @@ function setReading(on) {
 
 // ===== Keys (when you're not typing) =====
 //   v  view mode    d  day    w  week    l  todo list    t  today    ← →  back / forward
-//   enter  start writing (today's page)    esc  stop writing
+//   enter  start writing (today's page)    esc  stop writing, and show view / export / import
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
@@ -176,7 +176,8 @@ document.addEventListener('keydown', (event) => {
     t: () => $('today').click(),
     ArrowLeft: () => $('prev').click(),
     ArrowRight: () => $('next').click(),
-    Enter: () => startWriting()
+    Enter: () => startWriting(),
+    Escape: () => showTools(true)
   };
   if (!keys[event.key]) return;
   event.preventDefault();
@@ -449,6 +450,7 @@ page.addEventListener('keydown', (event) => {
     go = [at + 1, Math.min(caret, lines[at + 1].length)];
   } else if (event.key === 'Escape') {
     page.blur();
+    showTools(true);
   } else if (event.key === 'Tab') {
     // Tab: a sub-task (2 spaces in). Shift+Tab: back out.
     const indent = page.value.match(/^ */)[0].length;
@@ -678,6 +680,13 @@ $('move').addEventListener('keydown', (event) => {
 });
 $('move').addEventListener('blur', () => { $('move').hidden = true; });
 
+// ===== view / export / import: hidden until esc, hidden again when you start writing =====
+
+function showTools(on) {
+  document.querySelector('.planner').classList.toggle('tools', on);
+}
+page.addEventListener('focus', () => showTools(false));
+
 // ===== Export and import (js/backup.js): one file with every planner page and every writing =====
 
 $('export').addEventListener('click', exportAll);
@@ -693,7 +702,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
-  '\n\nkeys when you are not typing\nv  view mode   d  day   w  week   l  todo   t  today   ← →  back / forward\nenter  start writing   esc  stop writing';
+  '\n\nkeys when you are not typing\nv  view mode   d  day   w  week   l  todo   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
 document.addEventListener('keydown', (event) => { if (event.key === 'Control') $('legend').hidden = false; });
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });
