@@ -447,8 +447,9 @@
     "category": "Modules",
     "syntax": "from math import sqrt, pi\nimport datetime\nprint(sqrt(16), round(pi, 2), datetime.date.today())",
     "explain": "from x import y takes just what you need from a module.",
-    "example": "Math and dates.",
-    "mastered": false
+    "example": "po.wor Mac app (app/powor.py): import threading, then from pathlib import Path (so you can write Path, not pathlib.Path).",
+    "mastered": false,
+    "remember": "import = bring the whole box. from box import thing = take one thing out."
   },
   {
     "id": "python-39",
@@ -480,6 +481,136 @@
     "syntax": "python3 -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt",
     "explain": "A venv keeps each project's packages separate. pip installs packages.",
     "example": "Starting a new Python project.",
+    "mastered": false
+  },
+  {
+    "id": "python-43",
+    "category": "Files",
+    "syntax": "from pathlib import Path\nICLOUD = Path.home() / \"Library\" / \"Mobile Documents\"\nprint(ICLOUD / \"po.wor\" / \"notes.json\")\nprint(str(ICLOUD))",
+    "explain": "Path.home() is your home folder (/Users/you). With Path, / joins folder names, like the slashes in a real path, and it puts the right separator in for you. A Path is not text: str(path) turns it into text when something needs a plain string.",
+    "example": "po.wor Mac app (app/powor.py): ICLOUD = Path.home() / \"Library\" / \"Mobile Documents\" / \"com~apple~CloudDocs\" is your iCloud Drive.",
+    "builtFrom": "a Path, then / and a string, again and again; str( ) around it",
+    "remember": "Path / \"folder\" / \"file\": the slash joins, like in Finder. str() when you need text.",
+    "mastered": false
+  },
+  {
+    "id": "python-44",
+    "category": "Files",
+    "syntax": "from pathlib import Path\nHERE = Path(__file__).resolve().parent\nprint(HERE)          # the folder this .py file is in\nprint(HERE.parent)   # one folder up",
+    "explain": "__file__ is the path of the Python file that is running. resolve() makes it a full path from the top of the disk. .parent is the folder it is in, and .parent again goes one more folder up. That way the code finds its files wherever you run it from.",
+    "example": "po.wor Mac app (app/powor.py): SITE = Path(__file__).resolve().parent.parent: powor.py is in app/, and one up is the po.wor folder with planner.html.",
+    "builtFrom": "Path( __file__ ), then .resolve(), then .parent as many times as you go up",
+    "remember": "__file__ = me. .parent = my folder. .parent.parent = the folder around it.",
+    "mastered": false
+  },
+  {
+    "id": "python-45",
+    "category": "Basics",
+    "syntax": "MAX_TRIES = 3\nSAVE_FILE = \"notes.json\"\nfor n in range(MAX_TRIES):\n    print(\"try\", n + 1, \"saving\", SAVE_FILE)",
+    "explain": "A name in CAPITALS is a constant: a value set once at the top that the code never changes. Python doesn't stop you changing it; the capitals are a promise to the reader. Putting them at the top means one place to edit.",
+    "example": "po.wor Mac app (app/powor.py): ICLOUD, SAVE_FILE, SITE and STORAGE are set at the top, under \"Where things are\".",
+    "builtFrom": "a normal name = value, written in CAPITALS",
+    "remember": "CAPITALS = set once, never change. Like a label on a box.",
+    "mastered": false
+  },
+  {
+    "id": "python-46",
+    "category": "Classes",
+    "syntax": "class Notebook:\n    \"\"\"Keeps the notes for the page.\"\"\"\n\n    def __init__(self):\n        self.notes = []\n\n    def add(self, text):\n        \"\"\"Add one note.\"\"\"\n        self.notes.append(text)\n\nbook = Notebook()\nbook.add(\"call mum\")\nprint(book.notes, Notebook.__doc__)",
+    "explain": "A string in \"\"\"triple quotes\"\"\" right under a class or def is a docstring: it says what it does, and editors show it when you point at the name. __init__ runs when you make the object, so it sets up what the object keeps (self.notes). Every method gets self first: the object it is working on.",
+    "example": "po.wor Mac app (app/powor.py): class Notebook: \"\"\"Reads and writes the notebook file for the page.\"\"\" with __init__ (makes self.lock), load(self) and save(self, text).",
+    "builtFrom": "class Name: , a \"\"\"docstring\"\"\", then indented defs that start with self",
+    "remember": "\"\"\" under the name = what it does. __init__ = set up. self = this one.",
+    "mastered": false
+  },
+  {
+    "id": "python-47",
+    "category": "Functions",
+    "syntax": "def load(name):\n    if name == \"notes\":\n        return \"call mum\"\n    return \"\"\n\nprint(repr(load(\"notes\")), repr(load(\"other\")))",
+    "explain": "return leaves the function right away with that value. So when the if is true the function is done, and the last return \"\" only runs when it wasn't. No else is needed. This is called an early return.",
+    "example": "po.wor Mac app (app/powor.py): load(): if SAVE_FILE.exists(): return SAVE_FILE.read_text(encoding=\"utf-8\"), then return \"\" when there is no file yet.",
+    "builtFrom": "an if with a return inside, then a return after it",
+    "remember": "return = leave now. The line after the if is the \"otherwise\".",
+    "mastered": false
+  },
+  {
+    "id": "python-48",
+    "category": "Threads",
+    "syntax": "import threading\nlock = threading.Lock()\n\nwith lock:\n    print(\"only one at a time in here\")\nprint(\"the lock is free again\")",
+    "explain": "A Lock lets only one part of the program in at a time; the others wait at the door. with lock: takes the lock at the start of the block and gives it back at the end, even if there is an error. It is the same with as with open: open, use, close for you.",
+    "example": "po.wor Mac app (app/powor.py): save() starts with with self.lock:, so two saves at once never write the notebook file at the same time.",
+    "builtFrom": "with something: then an indented block",
+    "remember": "with = borrow it, give it back. A lock = one at a time, like a bathroom key.",
+    "mastered": false
+  },
+  {
+    "id": "python-49",
+    "category": "Functions",
+    "syntax": "from pathlib import Path\nfolder = Path(\"demo\") / \"notes\"\nfolder.mkdir(parents=True, exist_ok=True)\nfolder.mkdir(parents=True, exist_ok=True)   # again: no error\nprint(folder.exists())",
+    "explain": "name=value inside the brackets of a call is a keyword argument: you say which setting you mean, so the order doesn't matter and the code reads like a sentence. parents=True makes any missing folders above it too, exist_ok=True means \"no error if it is already there\".",
+    "example": "po.wor Mac app (app/powor.py): SAVE_FILE.parent.mkdir(parents=True, exist_ok=True) makes iCloud Drive/po.wor if it is missing.",
+    "builtFrom": "a method call with name=value inside the brackets",
+    "remember": "name=value in a call = say which setting. Like mkdir -p in the terminal.",
+    "mastered": false
+  },
+  {
+    "id": "python-50",
+    "category": "Files",
+    "syntax": "from pathlib import Path\nfile = Path(\"notes.json\")\ntemp = file.with_name(\".notes.tmp\")\ntemp.write_text(\"{}\", encoding=\"utf-8\")\ntemp.replace(file)\nprint(file.read_text(encoding=\"utf-8\"))",
+    "explain": "with_name gives a path in the same folder with a different file name. Writing into that temp file first and then replace() moves it onto the real one in a single step, so the real file is never half written, even if the app quits mid-save. encoding=\"utf-8\" makes accents, emoji and Thai/Japanese text safe.",
+    "example": "po.wor Mac app (app/powor.py): save() writes .po.wor-autosave.tmp next to the notebook, then temp.replace(SAVE_FILE).",
+    "builtFrom": "with_name, write_text, then replace, one after the other",
+    "remember": "Write to a copy, then swap: never half a file.",
+    "mastered": false
+  },
+  {
+    "id": "python-51",
+    "category": "Functions",
+    "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"planner.html\",\n    width=1100,\n    height=800,\n)",
+    "explain": "A long call can be split over several lines while the brackets are open; Python reads it as one line. Put plain values first, then the name=value ones, one per line with a comment if it helps. The comma after the last one is allowed, and makes adding a line later easier.",
+    "example": "po.wor Mac app (app/powor.py): webview.create_window(\"po.wor\", str(SITE / \"planner.html\"), js_api=Notebook(), width=1100, height=800, text_select=True), one argument per line.",
+    "builtFrom": "a call, with one argument per line inside ( )",
+    "remember": "Open bracket = keep going on the next line. Plain ones first, name= ones after.",
+    "mastered": false
+  },
+  {
+    "id": "python-52",
+    "category": "Basics",
+    "syntax": "# a comment: Python skips everything after #\nname = \"po.wor\"   # a comment can go at the end of a line too\nprint(name)",
+    "explain": "# starts a comment: a note for people that Python ignores until the end of the line. Text values go in quotes; \"double\" and 'single' both work, and po.wor uses double. Explain why in comments, not what: the code already says what.",
+    "example": "po.wor Mac app (app/powor.py): import threading   # a lock, so two saves never write the file at the same time.",
+    "builtFrom": "# then any words",
+    "remember": "# = a note for people. Python skips it.",
+    "mastered": false
+  },
+  {
+    "id": "python-53",
+    "category": "Apps",
+    "syntax": "# Python\nclass Api:\n    def save(self, text):\n        print(\"saving\", text)\n\nwebview.create_window(\"app\", \"page.html\", js_api=Api())\n\n// JavaScript in page.html\nwindow.addEventListener(\"pywebviewready\", () => {\n  window.pywebview.api.save(\"hi\");   // runs Api.save in Python\n});",
+    "explain": "pywebview opens a Mac window that shows a web page. js_api= hands it a Python object, and every method on it shows up in the page as window.pywebview.api.<name>. A call from JavaScript runs the Python method and gives back a Promise with what it returns. The page waits for the \"pywebviewready\" event before calling, because the bridge takes a moment to start.",
+    "example": "po.wor Mac app (app/powor.py): js_api=Notebook(); js/backup.js calls await window.pywebview.api.save(backupData()) and .load().",
+    "builtFrom": "a Python object passed as js_api=, called from JS through window.pywebview.api",
+    "remember": "js_api = what the page can ask Python. In JS: pywebview.api.method(). Wait for pywebviewready.",
+    "mastered": false
+  },
+  {
+    "id": "python-54",
+    "category": "Apps",
+    "syntax": "from setuptools import setup\n\nsetup(\n    name=\"po.wor\",\n    app=[\"powor.py\"],\n    options={\n        \"py2app\": {\n            \"alias\": True,\n            \"plist\": {\"CFBundleDisplayName\": \"po.wor\"},\n        }\n    },\n)",
+    "explain": "setup.py describes how to build your program. setup() takes keyword arguments; app= is a list (square brackets) of the files to run, and options= is a dict inside a dict inside a dict: py2app's settings, then the app's Info.plist settings. Read it from the outside in.",
+    "example": "po.wor Mac app (app/setup.py): \"alias\": True makes the app run powor.py from the folder, so edits need no rebuild.",
+    "builtFrom": "a call with keyword arguments; the values are a list [ ] and nested dicts { }",
+    "remember": "{ } inside { } = settings inside settings. Read from the outside in.",
+    "mastered": false
+  },
+  {
+    "id": "python-55",
+    "category": "Setup",
+    "syntax": "python3 -m pip install pywebview\npython3 -m pip list",
+    "explain": "pip installs packages other people wrote. python3 -m pip means \"the pip that belongs to this python3\", so the package lands where the Python you run will find it. A plain pip can belong to a different Python on your Mac, and then import says No module named ...",
+    "example": "po.wor Mac app: python3 -m pip install pywebview, then import webview works in app/powor.py.",
+    "builtFrom": "python3, the flag -m (run a module), the module pip, then its command",
+    "remember": "-m = \"use this Python's own\". Same Python for install and run.",
     "mastered": false
   }
 ]

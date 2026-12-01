@@ -821,6 +821,30 @@
     "expected": "(|)\n(x|)\n(x)|"
   },
   {
+    "id": "javascript-29",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Newest wins",
+    "task": "Write newest(mine, theirs). Each is { text, time } or undefined. Give back the one with the bigger time; if one is missing, give back the other. Then print: newest(mine, theirs).text, newest(theirs, mine).text, newest(mine, undefined).text, and JSON.stringify(newest(theirs, deleted).text), where mine = { text: \"call mum\", time: 1000 }, theirs = { text: \"call mum at 5\", time: 2000 }, deleted = { text: \"\", time: 3000 }.",
+    "solution": "function newest(mine, theirs) {\n  if (!theirs) return mine;\n  if (!mine) return theirs;\n  return (theirs.time || 0) > (mine.time || 0) ? theirs : mine;\n}\n\nconst mine = { text: \"call mum\", time: 1000 };\nconst theirs = { text: \"call mum at 5\", time: 2000 };\nconst deleted = { text: \"\", time: 3000 };   // a tombstone\n\nconsole.log(newest(mine, theirs).text);\nconsole.log(newest(theirs, mine).text);\nconsole.log(newest(mine, undefined).text);\nconsole.log(JSON.stringify(newest(theirs, deleted).text));",
+    "expected": "call mum at 5\ncall mum at 5\ncall mum\n\"\"",
+    "remember": "Bigger time wins. Missing time = 0. A deleted page keeps its time so it can win too.",
+    "walkthrough": "If theirs is missing, there is nothing to compare: keep mine (and the other way round).\n(theirs.time || 0) > (mine.time || 0) : 2000 > 1000, so theirs wins, whichever order you pass them in. That is why the first two lines both print \"call mum at 5\".\ndeleted has empty text but the newest time (3000), so it wins: the page is deleted on this side too. That is a tombstone; JSON.stringify shows the empty text as \"\".\npo.wor backup.js does the same for each planner day and writing when two computers share one file.\nCommon mistake: comparing the text instead of the time, or dropping the deleted page; then the old version comes back.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
+  },
+  {
+    "id": "javascript-30",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Did anything change?",
+    "task": "Write addTask(day, task) that adds task to day.tasks only if it isn't there yet, and gives back true if day changed, false if not. Use JSON.stringify before and after. With day = { date: \"2026-12-01\", tasks: [\"call mum\"] }, print addTask(day, \"buy milk\"), then addTask(day, \"buy milk\") again, then day.tasks.length.",
+    "solution": "function addTask(day, task) {\n  const before = JSON.stringify(day);\n  if (!day.tasks.includes(task)) day.tasks.push(task);\n  return JSON.stringify(day) !== before;\n}\n\nconst day = { date: \"2026-12-01\", tasks: [\"call mum\"] };\nconsole.log(addTask(day, \"buy milk\"));\nconsole.log(addTask(day, \"buy milk\"));\nconsole.log(day.tasks.length);",
+    "expected": "true\nfalse\n2",
+    "remember": "Stringify before, do the work, stringify after: different = changed.",
+    "walkthrough": "before is day as text: {\"date\":\"2026-12-01\",\"tasks\":[\"call mum\"]}.\nThe first \"buy milk\" is new, so it is pushed, the text after is longer, and !== gives true.\nThe second time includes finds it, nothing is pushed, both strings match, so false.\nday.tasks.length is 2: call mum and buy milk.\npo.wor backup.js does the same around merge(), so the page only redraws when the file brought something new.\nCommon mistake: comparing the objects (day !== before) or saving before = day. That is the same object, so it never looks changed.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
+  },
+  {
     "id": "node-core-1",
     "lang": "node",
     "level": "Core",
@@ -1023,6 +1047,39 @@
     "solution": "class BankAccount:\n    def __init__(self):\n        self.balance = 0\n    def deposit(self, amount):\n        self.balance += amount\naccount = BankAccount()\naccount.deposit(50)\naccount.deposit(25)\nprint(account.balance)",
     "expected": "75",
     "walkthrough": "class BankAccount: makes a new type of object. The indented defs inside are its methods.\n__init__ runs automatically when you write BankAccount(). self is the new object, and self.balance = 0 gives it a balance of 0.\ndeposit(self, amount) adds amount to that object's balance with +=.\naccount.deposit(50) is the same as calling deposit with self set to account, so balance goes 0, 50, then 75 after the second call.\nprint(account.balance) reads the value and prints 75.\nCommon mistake: writing def deposit(amount): without self. Python still passes the object in first, so you get a TypeError about too many arguments."
+  },
+  {
+    "id": "python-9",
+    "lang": "python",
+    "level": "Intermediate",
+    "title": "Build a path with /",
+    "task": "Make HOME = Path(\"/Users/po\"). Join it with / into SAVE_FILE = HOME / \"iCloud\" / \"po.wor\" / \"notes.json\". Print SAVE_FILE, then its .name, its .parent, and its .suffix.",
+    "solution": "from pathlib import Path\n\nHOME = Path(\"/Users/po\")\nSAVE_FILE = HOME / \"iCloud\" / \"po.wor\" / \"notes.json\"\n\nprint(SAVE_FILE)\nprint(SAVE_FILE.name)\nprint(SAVE_FILE.parent)\nprint(SAVE_FILE.suffix)",
+    "expected": "/Users/po/iCloud/po.wor/notes.json\nnotes.json\n/Users/po/iCloud/po.wor\n.json",
+    "remember": "Path / \"folder\" / \"file\". name = the end, parent = the folder, suffix = the .ending.",
+    "walkthrough": "from pathlib import Path takes just Path out of the pathlib module.\nHOME and SAVE_FILE are in capitals because they are set once and never change.\nEach / adds one more piece, with the slash put in for you: /Users/po/iCloud/po.wor/notes.json.\n.name is the last piece (notes.json), .parent is everything before it, .suffix is the ending with its dot (.json).\npo.wor's Mac app builds its notebook path the same way: ICLOUD / \"po.wor\" / \"po.wor-autosave.json\".\nCommon mistake: joining with + and text, like HOME + \"/iCloud\". A Path and a string can't be added; use /."
+  },
+  {
+    "id": "python-10",
+    "lang": "python",
+    "level": "Intermediate",
+    "title": "Read and write a file with pathlib",
+    "task": "Make file = Path(\"notes.txt\"). Print file.exists(). Write \"call mum\" into it safely: write a temp file made with file.with_name(\".notes.tmp\") (use encoding=\"utf-8\"), then temp.replace(file). Print file.exists(), file.read_text(encoding=\"utf-8\"), and temp.exists().",
+    "solution": "from pathlib import Path\n\nfile = Path(\"notes.txt\")\nprint(file.exists())\n\ntemp = file.with_name(\".notes.tmp\")\ntemp.write_text(\"call mum\", encoding=\"utf-8\")\ntemp.replace(file)\n\nprint(file.exists())\nprint(file.read_text(encoding=\"utf-8\"))\nprint(temp.exists())",
+    "expected": "False\nTrue\ncall mum\nFalse",
+    "remember": "Write to a copy, then swap. read_text / write_text, always with encoding=\"utf-8\".",
+    "walkthrough": "At the start there is no notes.txt, so exists() prints False.\nwith_name gives .notes.tmp in the same folder. write_text makes it and puts the text in.\ntemp.replace(file) moves the temp file onto notes.txt in one step, so notes.txt is never half written.\nNow notes.txt exists and read_text gives back call mum. The temp file was moved, so it no longer exists: False.\nThis is how po.wor's Mac app saves the notebook in Notebook.save().\nCommon mistake: writing straight into the real file. If the app quits halfway, the notebook is left broken."
+  },
+  {
+    "id": "python-11",
+    "lang": "python",
+    "level": "Intermediate",
+    "title": "A class with two methods (Notebook)",
+    "task": "Write class Notebook with a docstring. __init__(self, file) keeps self.file = Path(file). load(self) gives back the file's text, or \"\" if it doesn't exist (an early return). save(self, text) writes text into the file. Then: book = Notebook(\"book.json\"); print(repr(book.load())); book.save(\"hello\"); print(repr(book.load())).",
+    "solution": "from pathlib import Path\n\nclass Notebook:\n    \"\"\"Reads and writes one notes file.\"\"\"\n\n    def __init__(self, file):\n        self.file = Path(file)\n\n    def load(self):\n        if self.file.exists():\n            return self.file.read_text(encoding=\"utf-8\")\n        return \"\"\n\n    def save(self, text):\n        self.file.write_text(text, encoding=\"utf-8\")\n\n\nbook = Notebook(\"book.json\")\nprint(repr(book.load()))\nbook.save(\"hello\")\nprint(repr(book.load()))",
+    "expected": "''\n'hello'",
+    "remember": "__init__ sets up, methods do the work, self is this notebook.",
+    "walkthrough": "Notebook(\"book.json\") runs __init__, which keeps the path in self.file.\nThe first load(): the file isn't there yet, so the if is skipped and return \"\" runs. repr shows the empty text as ''.\nsave(\"hello\") writes the file.\nThe second load(): now it exists, so the early return gives back the text: 'hello'.\nThe \"\"\"docstring\"\"\" under class says what it is for.\npo.wor's Mac app has the same Notebook, with a lock and a safe save, and the page calls it from JavaScript.\nCommon mistake: forgetting self, like def load(): or file instead of self.file. Python then says it takes 0 arguments but 1 was given."
   },
   {
     "id": "c-core-1",

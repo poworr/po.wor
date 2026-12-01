@@ -337,8 +337,9 @@
     "category": "Functions",
     "syntax": "function greet(name = \"friend\") {\n  return \"Hi \" + name;\n}\nconsole.log(greet(), greet(\"Ada\"));",
     "explain": "name = \"friend\" is a default, used when nothing is passed.",
-    "example": "Optional settings.",
-    "mastered": false
+    "example": "po.wor backup.js: function stamp(name, time = Date.now()) — stamp(name) uses now, stamp(name, theirTime) keeps their time.",
+    "mastered": false,
+    "remember": "= in the brackets = \"if you leave it out, use this\"."
   },
   {
     "id": "javascript-21",
@@ -1455,6 +1456,146 @@
     "example": "po.wor planner: looks at the characters around the cursor to decide whether to add the closing bracket.",
     "builtFrom": "several consts on one line, string [index], then || ''",
     "remember": "The cursor is between: before = [s - 1], after = [s].",
+    "mastered": false
+  },
+  {
+    "id": "javascript-141",
+    "category": "Collections",
+    "syntax": "const byId = new Map(writings.map((w) => [w.id, w]));\nif (!byId.has(old.id)) console.log(\"gone\");",
+    "explain": "map turns each item into a [key, value] pair, and new Map(pairs) makes a lookup from them. has(key) says true or false: is that key in it? Faster and shorter than searching the whole array each time.",
+    "example": "po.wor backup.js: const now = new Map(writings.map((w) => [w.id, w])); then if (!now.has(b.id)) a writing was deleted.",
+    "builtFrom": "new Map( array.map( arrow returning [key, value] ) ), then .has(key)",
+    "remember": "[key, value] pairs in → a Map out. has = \"is it in there?\"",
+    "mastered": false
+  },
+  {
+    "id": "javascript-142",
+    "category": "Collections",
+    "syntax": "const all = new Set([...listA, ...listB]);\nfor (const name of all) console.log(name);",
+    "explain": "...listA spreads the items of a list into a new array, so [...listA, ...listB] is both lists joined. new Set of that drops the repeats, so each name comes once. A for...of loop goes through a Set like an array.",
+    "example": "po.wor backup.js: new Set([...Object.keys(data.planner || {}), ...Object.keys(theirTimes)]) is every planner day named in either place, once each.",
+    "builtFrom": "[ ...a, ...b ] (spread two arrays into one), wrapped in new Set( )",
+    "remember": "Spread to join, Set to de-dupe.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-143",
+    "category": "Arrays",
+    "syntax": "const at = items.findIndex((w) => w.id === id);\nif (at >= 0) items[at] = newer;      // replace it\nif (at >= 0) items.splice(at, 1);    // or remove it",
+    "explain": "findIndex finds where the item is, or -1 if it isn't there, so always check at >= 0 first. items[at] = x swaps that one item; splice(at, 1) cuts out 1 item at that place. Both change the array itself.",
+    "example": "po.wor backup.js: a writing changed on the other computer replaces yours (writings[at] = theirs); one deleted there is cut out (writings.splice(at, 1)).",
+    "builtFrom": "findIndex, an if on >= 0, then [index] = or splice(index, 1)",
+    "remember": "Find where, check ≥ 0, then swap [at] or splice(at, 1).",
+    "mastered": false
+  },
+  {
+    "id": "javascript-144",
+    "category": "Numbers",
+    "syntax": "const mine = 1764225900000, theirs = undefined;\nconst theirsIsNewer = (theirs || 0) > (mine || 0);\nconsole.log(theirsIsNewer);   // false",
+    "explain": "Date.now() is a time stamp: milliseconds since 1970, so a bigger number means later. Comparing two stamps with > says which is newer. A missing stamp is undefined, and || 0 turns it into 0, \"the oldest possible\", so it always loses.",
+    "example": "po.wor backup.js: const newer = (name) => (theirTimes[name] || 0) > (myTimes[name] || 0); the newest page wins.",
+    "builtFrom": "( value || 0 ) on each side of >",
+    "remember": "Bigger stamp = later. No stamp = 0 = oldest.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-145",
+    "category": "Data",
+    "syntax": "// deleting a page: remove the text, but keep its time\nlocalStorage.removeItem(name);\nstamp(name);   // { \"planner:2026-11-27\": 1764225960000 }",
+    "explain": "A \"tombstone\" is a mark that says \"this was deleted, at this time\". If you only removed the page, the other computer would still have it and sync would bring it back. Keeping the time stamp lets the deletion win like any other newer change.",
+    "example": "po.wor backup.js: a planner day that was emptied keeps its time, so merge() sees it is newer and removes the day on the other side too.",
+    "builtFrom": "not new syntax: an idea, built from removeItem and a time stamp",
+    "remember": "A tombstone = \"deleted at this time\". No tombstone, and the deleted page comes back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-146",
+    "category": "Events",
+    "syntax": "window.addEventListener('focus', () => console.log('welcome back'));",
+    "explain": "The window gets 'focus' when you come back to this tab or window (from another tab, another app, or the Dock). It's a good moment to check for news, like a file another computer changed while you were away.",
+    "example": "po.wor planner and write page: window.addEventListener('focus', syncFromFile); reads the autosave file again when you come back.",
+    "builtFrom": "addEventListener on window, with the event name and a function",
+    "remember": "An input's focus = you clicked into the box. window focus = you came back to the page.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-147",
+    "category": "Events",
+    "syntax": "document.addEventListener('visibilitychange', () => {\n  if (!document.hidden) console.log('the tab is showing again');\n});",
+    "explain": "visibilitychange fires when the tab is hidden (you switch tab, lock the phone, minimise) and when it shows again. document.hidden is true while it's hidden, so !document.hidden means \"it's back\". On phones this fires more reliably than window focus.",
+    "example": "po.wor: if (!document.hidden) syncFromFile(); picks up changes when you return to the tab on a phone.",
+    "builtFrom": "addEventListener on document, then an if on !document.hidden",
+    "remember": "hidden = you can't see the page. !hidden = it's back on screen.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-148",
+    "category": "DOM",
+    "syntax": "if (document.activeElement === page) return;   // you're typing in it: leave it alone",
+    "explain": "document.activeElement is the element that has focus right now: the box the cursor is in, or the page body if nothing does. Comparing it with === tells you whether the person is typing in that box, so code can wait instead of changing the text under their fingers.",
+    "example": "po.wor planner: the file sync doesn't redraw the page while you're typing in it.",
+    "builtFrom": "a property of document, compared with ===",
+    "remember": "activeElement = where the cursor is right now.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-149",
+    "category": "Async",
+    "syntax": "async function changed() {\n  const text = await readFile();\n  return text !== old;   // true or false\n}\nif (await changed() && !busy) render();",
+    "explain": "An async function always gives back a Promise, even when it returns true or false. await waits for it and hands you the real true/false, so it can go straight into an if and be joined with && like any other check. Without await, the if sees a Promise, which counts as true every time.",
+    "example": "po.wor: if (await readAutosave() && document.activeElement !== page) render(); redraws only when the file brought something new and you're not typing.",
+    "builtFrom": "an async function that returns a boolean, then await inside an if, joined with &&",
+    "remember": "async = a promise of an answer. await = open it. No await, and the if is always true.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-150",
+    "category": "DOM",
+    "syntax": "const y = window.scrollY;   // how far down you are, in pixels\nrender();                   // redraw the page\nwindow.scrollTo(0, y);      // back to the same spot",
+    "explain": "window.scrollY is how many pixels the page is scrolled down. Redrawing a page can jump you back to the top, so save scrollY first and scrollTo(0, y) after, and the reader stays where they were.",
+    "example": "po.wor planner: after the autosave file brings changes, the planner redraws without losing your place.",
+    "builtFrom": "save a number, do the work, then scrollTo with it",
+    "remember": "scrollY = how far down. Save it, redraw, scroll back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-151",
+    "category": "Data",
+    "syntax": "const before = JSON.stringify(data);\nmerge(data, other);\nconst changed = JSON.stringify(data) !== before;",
+    "explain": "Two objects are never === even with the same contents, but two strings are equal when every character matches. So turn the data into a JSON string before and after the work and compare the strings: if they're different, something changed.",
+    "example": "po.wor backup.js: const before = backupData(); merge(data); return backupData() !== before; says whether the file brought anything new.",
+    "builtFrom": "JSON.stringify before and after, compared with !==",
+    "remember": "Objects can't be compared, strings can: stringify, then compare.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-152",
+    "category": "Browser",
+    "syntax": "const inApp = navigator.userAgent.includes('po.wor-app');\nconsole.log(inApp ? 'in the Mac app' : 'in a browser');",
+    "explain": "navigator.userAgent is the text a browser uses to say what it is, like \"Mozilla/5.0 (Macintosh ...) Chrome/...\". An app can set its own, so checking it with includes tells the page where it is running.",
+    "example": "po.wor js/backup.js: const inApp = navigator.userAgent.includes('po.wor-app'); app/powor.py sets user_agent=\"po.wor-app\".",
+    "builtFrom": "a text property of navigator, then .includes( )",
+    "remember": "userAgent = the browser's name tag. includes = does it say ...?",
+    "mastered": false
+  },
+  {
+    "id": "javascript-153",
+    "category": "Events",
+    "syntax": "button.addEventListener('click', () => console.log('only the first click'), { once: true });",
+    "explain": "The third thing you can give addEventListener is options. { once: true } removes the listener after it has run one time, so you don't need removeEventListener.",
+    "example": "po.wor js/backup.js: window.addEventListener('pywebviewready', ok, { once: true }); waits for the app's Python once.",
+    "builtFrom": "addEventListener( name, function, { once: true } )",
+    "remember": "once: true = listen one time, then stop.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-154",
+    "category": "Conditions",
+    "syntax": "const on = 'app';\nconst label = on === 'app' ? 'on (app)' : on ? 'on' : 'click to turn on';\nconsole.log(label);",
+    "explain": "A ternary can hold another one: a ? x : b ? y : z reads \"if a, x; otherwise if b, y; otherwise z\", like if / else if / else. Read it left to right and stop at the first ? that is true. More than two levels gets hard to read; use if then.",
+    "example": "po.wor planner.js and write.js: $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';",
+    "builtFrom": "condition ? value : (condition ? value : value)",
+    "remember": "? : ? : reads like if / else if / else. Stop at the first true.",
     "mastered": false
   }
 ]
