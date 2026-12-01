@@ -551,12 +551,12 @@ footer > span {
    and hide again when you start writing.
    Phones have no esc key, so there they show whenever you're not writing. */
 @media (hover: hover) {
-  .planner:not(.tools) :is(#read, #export, #import) {
+  .planner:not(.tools) .planner-bar :is(#read, #export, #import, #autosave) {
     display: none;
   }
 }
 @media (hover: none) {
-  .planner:has(#page:focus) :is(#read, #export, #import) {
+  .planner:has(#page:focus) .planner-bar :is(#read, #export, #import, #autosave) {
     display: none;
   }
 }
@@ -620,12 +620,14 @@ footer > span {
   color: var(--muted);
   border-left: 2px solid var(--line-strong);
 }
-.row code {
+.row code,
+.format-menu code {
   padding: 0 3px;
   background: var(--hover);
   border-radius: 3px;
 }
-.row mark {
+.row mark,
+.format-menu mark {
   color: var(--bg);
   background: var(--text);
 }
@@ -667,6 +669,27 @@ footer > span {
 .suggest li[aria-selected="true"] {
   color: var(--bg);
   background: var(--text);
+}
+
+/* Right-click on selected text: the menu (it looks like the list above) */
+.format-menu {
+  position: fixed;
+  min-width: 18ch;
+  white-space: normal;
+}
+.format-menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+}
+.format-menu .hint {
+  opacity: 0.5;
+}
+.format-menu li.sep {
+  margin: 4px 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
 }
 
 /* Week: 7 columns side by side, like a paper weekly planner */
@@ -781,6 +804,7 @@ footer > span {
   #read,
   #export,
   #import,
+  #autosave,
   .planner-note {
     order: 2;
   }

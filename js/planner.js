@@ -49,6 +49,7 @@ function save(date, text) {
   try {
     if (text.trim()) localStorage.setItem(nameOf(date), text);
     else localStorage.removeItem(nameOf(date));
+    autosave();   // and into the autosave file, if you picked one (js/backup.js)
   } catch (e) {
     showNote('not saved: this browser blocked saving');   // like a private window
   }
@@ -369,7 +370,7 @@ function markLine(line) {
 //   ---           or  <hr>           divider
 //   > quote       or  <blockquote>   quote
 //   <p> <div>                         plain line
-//   **bold**  *italic*  ~~crossed~~  ==highlight==  `code`
+//   **bold**  *italic*  ***both***  ~~crossed~~  ==highlight==  `code`
 //   * ** or *** at the end of a line   priority (highlighted, *** is the most)
 
 // A page is { el, date, lines, placeholder }: lines is its text, one line each.
@@ -468,16 +469,17 @@ function show(line) {
   return p;
 }
 
-// An element with **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside
-const INLINE = { '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
+// An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside
+const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
-  for (const part of text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`)/)) {
+  for (const part of text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`)/)) {
     if (!part) continue;
     const mark = Object.keys(INLINE).find((k) => part.length > 2 * k.length && part.startsWith(k) && part.endsWith(k));
     if (mark) {
       const inner = document.createElement(INLINE[mark]);
       inner.textContent = part.slice(mark.length, -mark.length);
+      if (mark === '***') inner.replaceChildren(Object.assign(document.createElement('em'), { textContent: inner.textContent }));
       el.appendChild(inner);
     } else {
       el.append(part);
@@ -768,6 +770,192 @@ $('move').addEventListener('keydown', (event) => {
 });
 $('move').addEventListener('blur', () => { $('move').hidden = true; });
 
+// ===== Right-click on selected text: a menu to change it =====
+// Select some text on a line (on the day or the todo list) and right-click it.
+// shift + right-click, or right-click with nothing selected: the browser's own menu.
+// ↑ ↓ and enter pick from the menu, esc closes it.
+
+// A line is: spaces, # heading or > quote, a bullet, the text, * ** *** priority
+function parts(line) {
+  const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=] )?(.*?)(\s\*{1,3})?$/);
+  return { indent: m[1], block: m[2] || '', bullet: m[3] || '', text: m[4], stars: m[5] || '' };
+}
+
+// Swap page[start..end] for text, then select selStart..selEnd.
+// execCommand keeps cmd+z working; it also fires 'input', which saves.
+function replace(start, end, text, selStart, selEnd) {
+  page.focus();
+  page.setSelectionRange(start, end);
+  if (!document.execCommand('insertText', false, text)) {
+    page.setRangeText(text);
+    page.dispatchEvent(new Event('input'));
+  }
+  page.setSelectionRange(selStart, selEnd);
+  $('suggest').hidden = true;
+}
+
+// The selection without spaces at its ends (double-click can take the space after a word)
+function selection() {
+  let s = page.selectionStart, e = page.selectionEnd;
+  while (s < e && page.value[s] === ' ') s++;
+  while (e > s && page.value[e - 1] === ' ') e--;
+  return [s, e];
+}
+
+// **bold** *italic* ~~crossed~~ ==highlight== `code`: on, or off if it's already on
+function toggleMark(mark) {
+  const [s, e] = selection();
+  const v = page.value, n = mark.length, picked = v.slice(s, e);
+  let around = v.slice(s - n, s) === mark && v.slice(e, e + n) === mark;
+  if (mark[0] === '*') {   // stars: * italic, ** bold, *** both
+    const stars = Math.min(v.slice(0, s).match(/\**$/)[0].length, v.slice(e).match(/^\**/)[0].length);
+    around = n === 1 ? stars % 2 === 1 : stars >= 2;
+  }
+  if (around) replace(s - n, e + n, picked, s - n, e - n);
+  else if (picked.length > 2 * n && picked.startsWith(mark) && picked.endsWith(mark)) replace(s, e, picked.slice(n, -n), s, e - 2 * n);
+  else replace(s, e, mark + picked + mark, s + n, e + n);
+}
+
+// Take every mark off the selection (and the marks just around it)
+function clearMarks() {
+  let [s, e] = selection();
+  const v = page.value;
+  let found = true;
+  while (found) {   // marks can sit inside marks, like ==**this**==
+    found = false;
+    for (const mark of ['**', '~~', '==', '`', '*']) {
+      if (v.slice(s - mark.length, s) === mark && v.slice(e, e + mark.length) === mark) { s -= mark.length; e += mark.length; found = true; }
+    }
+  }
+  const text = v.slice(s, e).replace(/\*\*|~~|==|`|\*/g, '');
+  replace(s, e, text, s, s + text.length);
+}
+
+// Change the start or the end of the line, and keep the same text selected
+function changeLine(change) {
+  const v = page.value, before = parts(v), after = { ...before };
+  change(after);
+  const out = after.indent + after.block + after.bullet + after.text + after.stars;
+  const shift = (after.block + after.bullet).length - (before.block + before.bullet).length;
+  replace(0, v.length, out, page.selectionStart + shift, page.selectionEnd + shift);
+}
+const toggle = (now, want) => (now === want ? '' : want);
+
+function changeCase(upper) {
+  const s = page.selectionStart, e = page.selectionEnd, text = page.value.slice(s, e);
+  replace(s, e, upper ? text.toUpperCase() : text.toLowerCase(), s, e);
+}
+
+// The menu. null is a line between groups. The tag shows what it looks like.
+const FORMATS = [
+  { name: 'bold',      hint: '**', tag: 'strong', run: () => toggleMark('**') },
+  { name: 'italic',    hint: '*',  tag: 'em',     run: () => toggleMark('*') },
+  { name: 'crossed',   hint: '~~', tag: 's',      run: () => toggleMark('~~') },
+  { name: 'highlight', hint: '==', tag: 'mark',   run: () => toggleMark('==') },
+  { name: 'code',      hint: '`',  tag: 'code',   run: () => toggleMark('`') },
+  { name: 'no marks',  hint: '',   run: clearMarks },
+  null,
+  { name: 'heading 1', hint: '#',   run: () => changeLine((p) => { p.block = toggle(p.block, '# '); }) },
+  { name: 'heading 2', hint: '##',  run: () => changeLine((p) => { p.block = toggle(p.block, '## '); }) },
+  { name: 'heading 3', hint: '###', run: () => changeLine((p) => { p.block = toggle(p.block, '### '); }) },
+  { name: 'quote',     hint: '>',   run: () => changeLine((p) => { p.block = toggle(p.block, '> '); }) },
+  { name: 'plain',     hint: '',    run: () => changeLine((p) => { p.block = ''; }) },
+  null,
+  ...BULLETS.map((b) => ({ name: b.name, hint: b.symbol, run: () => changeLine((p) => { p.bullet = toggle(p.bullet, b.symbol + ' '); }) })),
+  null,
+  { name: 'priority',     hint: '*',   run: () => changeLine((p) => { p.stars = toggle(p.stars, ' *'); }) },
+  { name: 'priority 2',   hint: '**',  run: () => changeLine((p) => { p.stars = toggle(p.stars, ' **'); }) },
+  { name: 'priority 3',   hint: '***', run: () => changeLine((p) => { p.stars = toggle(p.stars, ' ***'); }) },
+  null,
+  { name: 'UPPERCASE', hint: '', run: () => changeCase(true) },
+  { name: 'lowercase', hint: '', run: () => changeCase(false) }
+];
+
+const menu = $('format-menu');
+let menuItems = [];   // the rows you can pick, in order
+let menuPicked = 0;
+
+function openMenu(x, y) {
+  menu.innerHTML = '';
+  menuItems = [];
+  for (const f of FORMATS) {
+    const li = document.createElement('li');
+    if (!f) { li.className = 'sep'; menu.appendChild(li); continue; }
+    const name = document.createElement(f.tag || 'span');
+    name.textContent = f.name;
+    const hint = Object.assign(document.createElement('span'), { className: 'hint', textContent: f.hint });
+    li.append(name, hint);
+    li.addEventListener('mousedown', (event) => { event.preventDefault(); useFormat(f); });   // keep the text selected
+    li.addEventListener('mousemove', () => { menuPicked = menuItems.indexOf(f); showMenuPicked(); });
+    menu.appendChild(li);
+    menuItems.push(f);
+  }
+  menuPicked = 0;
+  showMenuPicked();
+  menu.hidden = false;
+  // keep it on the screen
+  menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
+}
+function showMenuPicked() {
+  [...menu.querySelectorAll('li:not(.sep)')].forEach((li, i) => li.setAttribute('aria-selected', i === menuPicked));
+}
+function useFormat(f) {
+  menu.hidden = true;
+  f.run();
+}
+
+// Selected text on a line you're not typing on: start typing on that line with the same text selected
+function selectOnRow() {
+  const sel = getSelection();
+  if (sel.isCollapsed || !sel.rangeCount) return false;
+  const row = sel.anchorNode.parentElement?.closest('.row');
+  if (!row || row !== sel.focusNode.parentElement?.closest('.row') || row.contains(page)) return false;   // one line only
+  const doc = shown.find((d) => d.el.contains(row));
+  if (!doc) return false;   // the week and month only show lines
+  const i = [...doc.el.children].indexOf(row);
+  const line = doc.lines[i];
+  const text = sel.toString();
+  let s = line.indexOf(text), e = s + text.length;
+  if (s < 0) {   // the marks are hidden on the line (like **bold**), so the text isn't found: take the whole text
+    const p = parts(line);
+    s = (p.indent + p.block + p.bullet).length;
+    e = s + p.text.length;
+  }
+  edit(doc, i, 0);
+  page.setSelectionRange(s, e);
+  return true;
+}
+
+document.addEventListener('contextmenu', (event) => {
+  if (event.shiftKey || reading) return;
+  const inPage = event.target === page && page.selectionStart !== page.selectionEnd;
+  if (!inPage && !selectOnRow()) return;
+  event.preventDefault();
+  openMenu(event.clientX, event.clientY);
+});
+
+// The keys go to the menu while it's open (capture: before the line's own ↑ ↓ enter)
+document.addEventListener('keydown', (event) => {
+  if (menu.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    menuPicked = (menuPicked + (event.key === 'ArrowDown' ? 1 : -1) + menuItems.length) % menuItems.length;
+    showMenuPicked();
+  } else if (event.key === 'Enter') {
+    useFormat(menuItems[menuPicked]);
+  } else if (event.key === 'Escape') {
+    menu.hidden = true;
+  } else {
+    menu.hidden = true;   // any other key: close it and let the key do its thing
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+document.addEventListener('mousedown', (event) => { if (!menu.contains(event.target)) menu.hidden = true; });
+window.addEventListener('scroll', () => { menu.hidden = true; });
+window.addEventListener('blur', () => { menu.hidden = true; });
+
 // ===== view / export / import: hidden until esc, hidden again when you start writing =====
 
 function showTools(on) {
@@ -780,6 +968,12 @@ page.addEventListener('focus', () => showTools(false));
 $('export').addEventListener('click', exportAll);
 $('import').addEventListener('click', () => importAll((message) => { render(); showNote(message); }));
 
+// Autosave: every change also goes into a file on your computer (Chrome and Edge)
+function autosaveLabel(on) { $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on'; }
+$('autosave').hidden = !canAutosave;
+$('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(true); }));
+loadAutosave(autosaveLabel);
+
 // ===== Hold control to see the bullets and keys =====
 
 $('legend').textContent = BULLETS.map((b) =>
@@ -790,6 +984,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
+  '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
   '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 

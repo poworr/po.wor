@@ -17,7 +17,7 @@ function load() {
 }
 
 function save() {
-  try { localStorage.setItem('write', JSON.stringify(writings)); }
+  try { localStorage.setItem('write', JSON.stringify(writings)); autosave(); }   // autosave: js/backup.js
   catch (e) { $('note').textContent = 'not saved: this browser blocked saving'; }   // like a private window
 }
 
@@ -112,6 +112,17 @@ $('import').addEventListener('click', () => importAll((message) => {
   drawList();
   $('list-note').textContent = message;
 }));
+
+// Autosave: every change also goes into a file on your computer (Chrome and Edge)
+function autosaveLabel(on) { $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on'; }
+$('autosave').hidden = !canAutosave;
+$('autosave').addEventListener('click', () => setUpAutosave((message) => {
+  writings = load();
+  drawList();
+  $('list-note').textContent = message;
+  autosaveLabel(true);
+}));
+loadAutosave(autosaveLabel);
 
 // ===== Keys =====
 
