@@ -7,12 +7,13 @@
 set -e                       # stop at the first error
 cd "$(dirname "$0")"         # work inside app/, wherever you run this from
 
-# 1. The icon: the po.wor logo in the sizes macOS wants, packed into one .icns file
+# 1. The icon: the P on a white tile (icon.py draws it), in the sizes macOS wants, packed into one .icns file
 mkdir -p build/po.wor.iconset
-for size in 16 32 128 256; do
-  sips -z $size $size ../images/logo.png --out build/po.wor.iconset/icon_${size}x${size}.png > /dev/null
+python3 icon.py > /dev/null
+for size in 16 32 128 256 512; do
+  sips -z $size $size build/icon-1024.png --out build/po.wor.iconset/icon_${size}x${size}.png > /dev/null
   double=$((size * 2))
-  sips -z $double $double ../images/logo.png --out build/po.wor.iconset/icon_${size}x${size}@2x.png > /dev/null
+  sips -z $double $double build/icon-1024.png --out build/po.wor.iconset/icon_${size}x${size}@2x.png > /dev/null
 done
 iconutil -c icns build/po.wor.iconset -o build/po.wor.icns
 
@@ -23,4 +24,4 @@ python3 setup.py py2app > build/py2app.log 2>&1 || { echo "py2app failed, see ap
 # 3. Into Applications (replacing an older one)
 rm -rf "/Applications/po.wor.app"
 cp -R "dist/po.wor.app" /Applications/
-echo "done: /Applications/po.wor.app (drag it to the Dock)"
+echo "done: /Applications/po.wor.app"

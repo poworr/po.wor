@@ -671,8 +671,8 @@
     "id": "javascript-59",
     "category": "DOM",
     "syntax": "document.body.innerHTML = '<button data-view=\"week\">week</button>';\nconst button = document.querySelector(\"[data-view]\");\nconsole.log(button.dataset.view);   // week\nbutton.dataset.view = \"day\";",
-    "explain": "data-view=\"week\" in HTML is button.dataset.view in JavaScript. data-some-name becomes dataset.someName.",
-    "example": "po.wor planner: the day and week buttons; the 100, 200 numbers on the Japanese paper.",
+    "explain": "data-view=\"week\" in HTML is button.dataset.view in JavaScript. data-some-name becomes dataset.someName. A data- value is always text, even if you put a number in: Number(row.dataset.i) turns it back into a number.",
+    "example": "po.wor planner: the day and week buttons; the 100, 200 numbers on the Japanese paper. Each drawn line keeps its number in row.dataset.i = i, read back with Number(row.dataset.i).",
     "remember": "data- disappears and the rest becomes the key. Dashes turn into camelCase.",
     "mastered": false
   },
@@ -1596,6 +1596,86 @@
     "example": "po.wor planner.js and write.js: $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';",
     "builtFrom": "condition ? value : (condition ? value : value)",
     "remember": "? : ? : reads like if / else if / else. Stop at the first true.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-155",
+    "category": "Text boxes",
+    "syntax": "box.value = 'one';\nbox.setSelectionRange(0, 3);   // 'one' is selected\nbox.setRangeText('\\ntwo', 3, 3, 'preserve');\nconsole.log(box.value, box.selectionStart, box.selectionEnd);   // one⏎two 0 3",
+    "explain": "setRangeText(text, start, end, how) swaps the characters from start to end for text (start = end just inserts). The last word says where the selection goes after: 'preserve' keeps it where it was, 'select' selects the new text, 'start' / 'end' put the cursor before / after it.",
+    "example": "po.wor planner (js/planner.js): page.setRangeText('\\n' + lines[at + span], v.length, v.length, 'preserve') adds the next line to the box without moving your selection.",
+    "builtFrom": "a method on the textarea with text, two positions and a word",
+    "remember": "setRangeText(what, from, to, 'preserve') = add text, don't touch my selection.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-156",
+    "category": "Text boxes",
+    "syntax": "const s = box.selectionStart, e = box.selectionEnd, dir = box.selectionDirection;\n// ... redraw ...\nbox.setSelectionRange(s, e, dir);",
+    "explain": "When you select with shift + arrows, one end stays put and the other moves. selectionDirection says which: 'forward' (you went right / down, the moving end is selectionEnd) or 'backward' (you went left / up, it is selectionStart). Giving it back to setSelectionRange as the third value keeps shift + arrows growing the right way.",
+    "example": "po.wor planner (js/planner.js): redrawKeep() saves s, e and selectionDirection, redraws, then page.setSelectionRange(s, e, back).",
+    "builtFrom": "three properties of the textarea, then setSelectionRange with three values",
+    "remember": "forward = the end moves, backward = the start moves. Save all three, give all three back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-157",
+    "category": "DOM",
+    "syntax": "document.addEventListener('mousemove', (event) => {\n  const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.row');\n  if (row) console.log('over line', row.dataset.i);\n});",
+    "explain": "elementFromPoint(x, y) gives the element on top at that spot on the screen (x, y in pixels from the top-left of the window), or null outside the window. closest('.row') then walks up to the row it is inside. ?. stops it crashing when there is nothing there.",
+    "example": "po.wor planner (js/planner.js): while you drag a selection, document.elementFromPoint(x, y)?.closest('.row') finds the line under the mouse.",
+    "builtFrom": "a document method with two numbers, then ?. and closest( )",
+    "remember": "elementFromPoint = what's under my finger here? closest = and which row is it in?",
+    "mastered": false
+  },
+  {
+    "id": "javascript-158",
+    "category": "Selection",
+    "syntax": "const head = document.createRange();\nhead.selectNodeContents(row);                     // the whole row\nhead.setEnd(range.startContainer, range.startOffset);   // ...up to where the selection starts\nconsole.log(head.toString().length);              // how many characters come before it",
+    "explain": "A Range is a stretch of the page between two points, like a selection you don't see. createRange makes an empty one, selectNodeContents(el) stretches it over everything in el, and setEnd / setStart move one end to a node and a position in it. toString() is its text.",
+    "example": "po.wor planner (js/planner.js): blockFromSelection() measures how much of row A comes before your selection, to find the same spot in the line's text.",
+    "builtFrom": "createRange, then methods on the range, then toString()",
+    "remember": "A Range = an invisible selection. select the whole thing, then move one end.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-159",
+    "category": "Selection",
+    "syntax": "const sel = getSelection();\nif (!sel.isCollapsed && sel.rangeCount) {\n  const range = sel.getRangeAt(0);\n  console.log(range.startContainer, range.startOffset);\n  sel.removeAllRanges();   // unselect\n}",
+    "explain": "getSelection() is what you have highlighted on the page. getRangeAt(0) gives it as a Range, with startContainer / startOffset and endContainer / endOffset saying exactly where it starts and ends. removeAllRanges() clears the highlight.",
+    "example": "po.wor planner (js/planner.js): a selection dragged across shown lines becomes a range, then sel.removeAllRanges() and the lines open in the text box, still selected.",
+    "builtFrom": "getSelection(), then getRangeAt(0) and removeAllRanges()",
+    "remember": "getRangeAt(0) = where is the highlight exactly? removeAllRanges = unhighlight.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-160",
+    "category": "Arrays",
+    "syntax": "const lines = ['a', 'b', 'c', 'd'];\nconst fresh = ['B1', 'B2', 'B3'];\nlines.splice(1, 2, ...fresh);   // at 1: take out 2, put 3 in\nconsole.log(lines);   // a B1 B2 B3 d",
+    "explain": "splice(at, howMany, ...items) takes out howMany items at position at and puts the new ones there. ...fresh spreads an array into separate values, so a whole list goes in, even when it is longer or shorter than what came out.",
+    "example": "po.wor planner (js/planner.js): lines.splice(at, span, ...page.value.split('\\n')) puts the edited lines back where the old ones were.",
+    "builtFrom": "splice with a position, a count, then ...array",
+    "remember": "splice(where, how many out, ...what in). The ... unpacks the list.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-161",
+    "category": "Text boxes",
+    "syntax": "const v = 'one\\ntwo\\nthree', s = 6;   // the cursor is in 'two'\nconst from = v.lastIndexOf('\\n', s - 1) + 1;\nconsole.log(from, v.slice(from, s));   // 4 'tw'",
+    "explain": "lastIndexOf('\\n', s - 1) searches backwards from just before the cursor for the last line break. The line starts one character after it, hence + 1. On the first line there is none: -1 + 1 is 0, the very start. Just right.",
+    "example": "po.wor planner (js/planner.js): changeLine() finds where the cursor's line starts with v.lastIndexOf('\\n', s - 1) + 1, to put a bullet or heading there.",
+    "builtFrom": "lastIndexOf with a second value (where to search back from), then + 1",
+    "remember": "Back to the last ⏎, then one step on = the start of my line. None found: -1 + 1 = 0.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-162",
+    "category": "Loops",
+    "syntax": "const line = 'buy **milk**', piece = 'milk and eggs';\nlet found = '';\nfor (let n = piece.length; n > 0; n--) {\n  if (line.includes(piece.slice(0, n))) { found = piece.slice(0, n); break; }\n}\nconsole.log(found);   // milk",
+    "explain": "A loop can count down: start big, n-- each round, stop at 0. Trying the longest piece first and stopping with break at the first one that fits gives the longest match, without checking the rest.",
+    "example": "po.wor planner (js/planner.js): for (let n = restA.length; n > 0; n--) if (lineA.includes(restA.slice(0, n))) { ...; break; } finds where the selection starts when ** marks cut the text short.",
+    "builtFrom": "for with n-- , an if, then break",
+    "remember": "Longest first, count down, break at the first fit.",
     "mastered": false
   }
 ]

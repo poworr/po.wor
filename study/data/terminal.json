@@ -474,5 +474,15 @@
     "builtFrom": "a command with flags and numbers, an input file, --out / -o and the output file",
     "remember": "sips = resize (-z height width). iconutil -c icns = a folder of sizes → one icon.",
     "mastered": false
+  },
+  {
+    "id": "terminal-43",
+    "category": "macOS",
+    "syntax": "defaults write com.apple.dock persistent-apps -array-add '<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>/Applications/po.wor.app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>'\nkillall Dock",
+    "explain": "defaults write changes an app's settings from the terminal: com.apple.dock is the Dock, persistent-apps is its list of kept apps, and -array-add adds one item to that list, written in the plist <dict> format. The Dock only reads its settings when it starts, so killall Dock quits it and macOS opens it again with the new app in place.",
+    "example": "po.wor Mac app: the Dock step adds /Applications/po.wor.app to the Dock for good.",
+    "builtFrom": "defaults write, the app's id, the setting, -array-add and the value in quotes; then killall and a name",
+    "remember": "defaults write = change a setting. killall Dock = restart it so it sees the change.",
+    "mastered": false
   }
 ]

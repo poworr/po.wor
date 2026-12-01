@@ -845,6 +845,30 @@
     "shortcut": "function,  if,  log  (pick it from the list)"
   },
   {
+    "lang": "javascript",
+    "level": "Intermediate",
+    "id": "javascript-31",
+    "title": "Toggle on all lines",
+    "task": "Write toggle(lines, mark): if every line already starts with mark, take it off all of them; otherwise put it on the lines that don't have it. Print toggle([\"• a\", \"b\"], \"• \"), then toggle([\"• a\", \"• b\"], \"• \"), each with join(\" | \").",
+    "solution": "function toggle(lines, mark) {\n  const off = lines.every((line) => line.startsWith(mark));\n  return lines.map((line) => {\n    if (off) return line.slice(mark.length);\n    return line.startsWith(mark) ? line : mark + line;\n  });\n}\n\nconsole.log(toggle([\"• a\", \"b\"], \"• \").join(\" | \"));\nconsole.log(toggle([\"• a\", \"• b\"], \"• \").join(\" | \"));",
+    "remember": "Off only if every line has it. Otherwise on for all.",
+    "walkthrough": "every asks: do all the lines start with the mark? For [\"• a\", \"b\"] the answer is no, because \"b\" doesn't.\nSo off is false and each line gets the mark, except one that has it already: • a | • b.\nFor [\"• a\", \"• b\"] every line has it, so off is true and slice(mark.length) cuts it off: a | b.\nThis is how the po.wor planner's bullet, heading and ** buttons work on several selected lines.\nCommon mistake: deciding per line (flip each one). Then a mixed selection ends up still mixed: b | a.",
+    "shortcut": "function,  if,  log  (pick it from the list)",
+    "expected": "• a | • b\na | b"
+  },
+  {
+    "lang": "javascript",
+    "level": "Intermediate",
+    "id": "javascript-32",
+    "title": "The start of my line",
+    "task": "Write lineStart(text, cursor) that gives back the position where the cursor's line starts, using lastIndexOf(\"\\n\", cursor - 1) + 1. With text = \"one\\ntwo\\nthree\", print lineStart for the cursors 2, 6 and 8, then the line's text up to the cursor for 6.",
+    "solution": "function lineStart(text, cursor) {\n  return text.lastIndexOf(\"\\n\", cursor - 1) + 1;\n}\n\nconst text = \"one\\ntwo\\nthree\";\nconsole.log(lineStart(text, 2), lineStart(text, 6), lineStart(text, 8));\nconsole.log(text.slice(lineStart(text, 6), 6));",
+    "remember": "Back to the last ⏎, then one step on. None found: -1 + 1 = 0.",
+    "walkthrough": "The text is o n e ⏎ t w o ⏎ t h r e e, with the line breaks at positions 3 and 7.\nCursor 2 is on the first line: there is no ⏎ before it, lastIndexOf gives -1, and -1 + 1 = 0.\nCursor 6 is in \"two\": the last ⏎ before it is at 3, so the line starts at 4.\nCursor 8 is right after the second ⏎ (at 7), so its line starts at 8.\ntext.slice(4, 6) is \"tw\", what you typed on that line so far.\nWhy cursor - 1? With the cursor at the end of a line, right before its ⏎ (cursor 3), searching from the cursor would find that ⏎ and say the line starts at 4, the next line. Starting one back skips it, so you get 0.\nCommon mistake: forgetting the + 1, so the line seems to start at the ⏎ itself.",
+    "shortcut": "function,  log  (pick it from the list)",
+    "expected": "0 4 8\ntw"
+  },
+  {
     "id": "node-core-1",
     "lang": "node",
     "level": "Core",

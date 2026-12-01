@@ -612,5 +612,35 @@
     "builtFrom": "python3, the flag -m (run a module), the module pip, then its command",
     "remember": "-m = \"use this Python's own\". Same Python for install and run.",
     "mastered": false
+  },
+  {
+    "id": "python-56",
+    "category": "Apps",
+    "syntax": "# python3 -m pip install pyobjc   (once)\nfrom AppKit import NSColor, NSMakeRect\n\nprint(NSColor.whiteColor())\nprint(NSMakeRect(0, 0, 100, 50))",
+    "explain": "AppKit is the Mac's own toolkit for windows and drawing, written for Objective-C and Swift. The pyobjc package lets Python import it like any module, so Python can use the same drawing as real Mac apps. It only works on a Mac.",
+    "example": "po.wor Mac app (app/icon.py): from AppKit import (NSImage, NSBitmapImageRep, NSGraphicsContext, NSColor, NSBezierPath, NSMakeRect, ...) to draw the app icon.",
+    "builtFrom": "from a module import several names, in brackets so it can go over two lines",
+    "remember": "NS... = the Mac's own parts. pyobjc = the bridge to Python.",
+    "mastered": false
+  },
+  {
+    "id": "python-57",
+    "category": "Apps",
+    "syntax": "NSColor.whiteColor().setFill()\nNSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(\n    NSMakeRect(100, 100, 824, 824), 185, 185).fill()",
+    "explain": "Objective-C names a method in pieces, one per value: bezierPathWithRoundedRect: xRadius: yRadius:. pyobjc glues the pieces together with _ in place of each :, then the values go in order. So three underscores = three values.",
+    "example": "po.wor Mac app (app/icon.py): the white rounded square behind the P is NSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(NSMakeRect(edge, edge, TILE, TILE), ROUND, ROUND).fill().",
+    "builtFrom": "Class.name_part_part_(value, value, value), then .fill() on the result",
+    "remember": "Each _ was a : in Objective-C. Count the _ = count the values.",
+    "mastered": false
+  },
+  {
+    "id": "python-58",
+    "category": "Apps",
+    "syntax": "png = canvas.representationUsingType_properties_(NSPNGFileType, {})\npng.writeToFile_atomically_(str(OUT), True)",
+    "explain": "representationUsingType_properties_ turns the picture you drew into PNG data ({} = no extra settings). writeToFile_atomically_ saves it; atomically=True writes a temp file first and swaps it in, like temp.replace() in pathlib, so you never get half a picture. It wants text, hence str(OUT).",
+    "example": "po.wor Mac app (app/icon.py): canvas.representationUsingType_properties_(NSPNGFileType, {}).writeToFile_atomically_(str(OUT), True) saves build/icon-1024.png.",
+    "builtFrom": "two pyobjc method calls chained with .",
+    "remember": "representation = turn it into PNG. atomically = all or nothing.",
+    "mastered": false
   }
 ]

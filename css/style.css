@@ -506,6 +506,9 @@ footer > span {
   justify-content: space-between;
   margin: 0 0 24px -6px;
 }
+#days {
+  white-space: nowrap;   /* < today > always on one line (the Mac app could break it) */
+}
 /* The dot: point at it (or click it) and day / week / month / todo drop down under it */
 .views {
   position: relative;

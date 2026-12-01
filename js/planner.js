@@ -313,7 +313,9 @@ function setUpTyping() {
       box.value = box.value.slice(0, start) + bullet.symbol + box.value.slice(start + 1);
       box.selectionStart = box.selectionEnd = caret;   // the bullet is one character, like the letter it replaced
     }
-    current.lines[at] = box.value;   // save it
+    const lines = box.value.split('\n');   // save it (one line, or every line in the box)
+    current.lines.splice(at, span, ...lines);
+    span = lines.length;
     saveDoc(current);
     grow(box);
   });
@@ -379,6 +381,8 @@ function markLine(line) {
 // A page is { el, date, lines, placeholder }: lines is its text, one line each.
 let current = null;   // the page you're typing on
 let at = -1;          // the line you're typing on (-1: none)
+let span = 1;         // how many lines are in the text box: more than 1 when you select across lines
+let keepBlock = false;   // true while the menu or tab changes the selected lines (they stay selected)
 
 const page = document.createElement('textarea');
 page.id = 'page';
@@ -398,8 +402,10 @@ function draw(doc) {
   doc.el.innerHTML = '';
   doc.lines.forEach((line, i) => {
     const typing = () => doc === current && i === at;
+    if (doc === current && i > at && i < at + span) return;   // already in the text box
     const row = document.createElement('div');
     row.className = 'row';
+    row.dataset.i = i;   // which line it is
     row.append(typing() ? page : show(line));
     row.addEventListener('click', (event) => {
       if (typing() || reading) return;
@@ -431,6 +437,7 @@ function edit(doc, i, caret) {
   const before = current;
   current = doc;
   at = i;
+  span = 1;
   page.value = doc.lines[i];
   page.setAttribute('aria-label', doc.date === TODO ? 'todo' : format(doc.date, { weekday: 'long', day: 'numeric', month: 'long' }));
   draw(doc);
@@ -492,8 +499,18 @@ function element(tag, text) {
 }
 
 page.addEventListener('input', () => {
+  // Typed over (or deleted) selected lines: back to one line, the one the cursor is on
+  if (span > 1 && !keepBlock) {
+    const parts = page.value.split('\n');
+    const before = page.value.slice(0, page.selectionStart);
+    current.lines.splice(at, span, ...parts);
+    saveDoc(current);
+    edit(current, at + before.split('\n').length - 1, before.length - before.lastIndexOf('\n') - 1);
+    suggest();
+    return;
+  }
   // Enter (or pasting several lines) splits the line into new rows
-  if (page.value.includes('\n')) {
+  if (page.value.includes('\n') && !keepBlock) {
     const parts = page.value.split('\n');
     let caret = page.selectionStart - page.value.lastIndexOf('\n') - 1;
     const indent = parts[0].match(/^ */)[0];
@@ -518,6 +535,7 @@ page.addEventListener('input', () => {
 // Moving between lines with the keyboard
 page.addEventListener('keydown', (event) => {
   if (!$('suggest').hidden) return;   // the < list is using the keys
+  if (blockKeys(event)) return;       // selecting across lines, moving lines (below)
   const caret = page.selectionStart;
   const nothingSelected = caret === page.selectionEnd;
   const oneRow = page.scrollHeight < parseFloat(getComputedStyle(page).lineHeight) * 1.5;
@@ -569,10 +587,12 @@ page.addEventListener('blur', () => {
       const doc = current;
       const line = doc.lines[at];
       const row = page.parentElement;
+      const several = span > 1;
       current = null;
       at = -1;
+      span = 1;
       // Only the line you left changes, so a click or a text selection on another line still works
-      if (doc.lines.join('') === '') draw(doc);   // empty page: show the placeholder
+      if (doc.lines.join('') === '' || several) draw(doc);   // empty page: show the placeholder
       else if (row) row.replaceChildren(show(line));
     }
   });
@@ -812,6 +832,141 @@ $('move').addEventListener('keydown', (event) => {
 });
 $('move').addEventListener('blur', () => { $('move').hidden = true; });
 
+// ===== Selecting across lines, like VS Code =====
+// The text box usually holds the one line you're on. To select across lines, the lines
+// around it join the box (span counts them):
+//   shift + ↑ ↓     select up or down, line by line
+//   cmd + a         select the whole page
+//   drag            from the line you're on, or over lines you're not typing on
+// Then backspace / typing replaces them, cmd+c x v copy, cut and paste,
+// tab / shift+tab indent them, and right-click changes them all.
+//   option + ↑ ↓    move the line (or the selected lines) up or down
+
+// Put lines a to b of a page in the text box, and select from column s of line a to column e of line b
+function selectLines(doc, a, b, s, e) {
+  edit(doc, a, 0);
+  span = b - a + 1;
+  page.value = doc.lines.slice(a, b + 1).join('\n');
+  draw(doc);
+  grow(page);
+  page.focus();
+  const end = doc.lines.slice(a, b).reduce((sum, line) => sum + line.length + 1, 0) + e;
+  page.setSelectionRange(s, end);
+}
+
+// Back to one line: the one the cursor is on
+function oneLine() {
+  const before = page.value.slice(0, page.selectionStart);
+  edit(current, at + before.split('\n').length - 1, before.length - before.lastIndexOf('\n') - 1);
+}
+
+// Redraw the page and keep the text box as it is
+function redrawKeep() {
+  const s = page.selectionStart, e = page.selectionEnd, back = page.selectionDirection;
+  draw(current);
+  grow(page);
+  page.focus();
+  page.setSelectionRange(s, e, back);
+}
+
+// The keys for all this. true: the key was used here.
+function blockKeys(event) {
+  const lines = current.lines;
+  const v = page.value;
+  const arrow = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+
+  // shift + ↑ ↓ at the top or bottom of the box: the next line joins it, then the browser selects into it
+  if (event.shiftKey && arrow && !event.altKey && !event.metaKey && !event.ctrlKey) {
+    const focus = page.selectionDirection === 'backward' ? page.selectionStart : page.selectionEnd;
+    if (event.key === 'ArrowDown' && v.indexOf('\n', focus) === -1 && at + span < lines.length) {
+      page.setRangeText('\n' + lines[at + span], v.length, v.length, 'preserve');
+      span++;
+      redrawKeep();
+    } else if (event.key === 'ArrowUp' && v.lastIndexOf('\n', focus - 1) === -1 && at > 0) {
+      page.setRangeText(lines[at - 1] + '\n', 0, 0, 'preserve');
+      at--;
+      span++;
+      redrawKeep();
+    }
+    return true;   // the browser moves the selection
+  }
+
+  // cmd + a: the whole page
+  if (event.metaKey && event.key === 'a' && !event.shiftKey) {
+    event.preventDefault();
+    const last = lines.length - 1;
+    selectLines(current, 0, last, 0, lines[last].length);
+    return true;
+  }
+
+  // option + ↑ ↓: move the line(s) up or down
+  if (event.altKey && arrow && !event.shiftKey && !event.metaKey) {
+    event.preventDefault();
+    const up = event.key === 'ArrowUp';
+    if (up ? at === 0 : at + span >= lines.length) return true;
+    const moving = lines.splice(at, span);
+    at += up ? -1 : 1;
+    lines.splice(at, 0, ...moving);
+    saveDoc(current);
+    redrawKeep();
+    return true;
+  }
+
+  if (span === 1) return false;
+
+  // tab / shift + tab with several lines: every line in or out by 2 spaces
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    const s = page.selectionStart, e = page.selectionEnd;
+    const from = v.lastIndexOf('\n', s - 1) + 1;
+    let to = v.indexOf('\n', e);
+    if (to === -1) to = v.length;
+    const out = v.slice(from, to).split('\n')
+      .map((line) => (event.shiftKey ? line.replace(/^ {1,2}/, '') : '  ' + line)).join('\n');
+    replace(from, to, out, from, from + out.length);
+    return true;
+  }
+
+  // an arrow without shift: back to one line (← goes to the start of the selection, → to its end)
+  if (/^Arrow/.test(event.key) && !event.shiftKey && !event.altKey && !event.metaKey) {
+    const left = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+    const hadSelection = page.selectionStart !== page.selectionEnd;
+    const keep = left ? page.selectionStart : page.selectionEnd;
+    page.setSelectionRange(keep, keep);
+    oneLine();
+    if (hadSelection) { event.preventDefault(); return true; }
+    return false;   // the normal ↑ ↓ (next line) goes on from here
+  }
+  return false;
+}
+
+// The mouse: drag from the line you're on past its top or bottom, or over lines you're not on
+let dragFromBox = false;
+document.addEventListener('mousedown', (event) => { dragFromBox = event.target === page; });
+document.addEventListener('mouseup', (event) => {
+  if (reading || event.button !== 0) return;
+  const x = event.clientX, y = event.clientY;
+  setTimeout(() => {   // after the browser has finished its own click and selection
+    if (!dragFromBox) { blockFromSelection(); return; }
+    if (!current) return;
+    const row = document.elementFromPoint(x, y)?.closest('.row');
+    if (row && current.el.contains(row) && !row.contains(page)) {
+      const j = Number(row.dataset.i);
+      const s = page.selectionStart, e = page.selectionEnd;
+      if (j > at) {   // dragged down: from where it started to the end of that line
+        selectLines(current, at, j, 0, current.lines[j].length);
+        page.setSelectionRange(s, page.value.length);
+      } else {        // dragged up: from the start of that line to where it started
+        const added = current.lines.slice(j, at).reduce((sum, line) => sum + line.length + 1, 0);
+        selectLines(current, j, at + span - 1, 0, 0);
+        page.setSelectionRange(0, e + added);
+      }
+    } else if (span > 1 && page.selectionStart === page.selectionEnd) {
+      oneLine();   // a click inside the selected lines: back to one line there
+    }
+  });
+});
+
 // ===== Right-click on selected text: a menu to change it =====
 // Select some text on a line (on the day or the todo list) and right-click it.
 // shift + right-click, or right-click with nothing selected: the browser's own menu.
@@ -828,10 +983,12 @@ function parts(line) {
 function replace(start, end, text, selStart, selEnd) {
   page.focus();
   page.setSelectionRange(start, end);
+  keepBlock = true;   // selected lines stay selected
   if (!document.execCommand('insertText', false, text)) {
     page.setRangeText(text);
     page.dispatchEvent(new Event('input'));
   }
+  keepBlock = false;
   page.setSelectionRange(selStart, selEnd);
   $('suggest').hidden = true;
 }
@@ -848,6 +1005,7 @@ function selection() {
 function toggleMark(mark) {
   const [s, e] = selection();
   const v = page.value, n = mark.length, picked = v.slice(s, e);
+  if (picked.includes('\n')) return markLines(mark, s, e);
   let around = v.slice(s - n, s) === mark && v.slice(e, e + n) === mark;
   if (mark[0] === '*') {   // stars: * italic, ** bold, *** both
     const stars = Math.min(v.slice(0, s).match(/\**$/)[0].length, v.slice(e).match(/^\**/)[0].length);
@@ -856,6 +1014,20 @@ function toggleMark(mark) {
   if (around) replace(s - n, e + n, picked, s - n, e - n);
   else if (picked.length > 2 * n && picked.startsWith(mark) && picked.endsWith(mark)) replace(s, e, picked.slice(n, -n), s, e - 2 * n);
   else replace(s, e, mark + picked + mark, s + n, e + n);
+}
+
+// Several lines selected: the mark goes on each line's text (not on its bullet, heading or priority).
+// Off if every line has it already.
+function markLines(mark, s, e) {
+  const n = mark.length;
+  const pieces = page.value.slice(s, e).split('\n').map((piece) => {
+    const m = piece.match(/^( *(?:(?:#{1,6}|>) )?(?:[•×○⊗–=] )?)(.*?)(\s\*{1,3})?$/);
+    return { lead: m[1], text: m[2], end: m[3] || '' };
+  });
+  const has = (t) => t.length > 2 * n && t.startsWith(mark) && t.endsWith(mark);
+  const off = pieces.every((p) => !p.text.trim() || has(p.text));
+  const out = pieces.map((p) => p.lead + (!p.text.trim() ? p.text : off ? p.text.slice(n, -n) : mark + p.text + mark) + p.end).join('\n');
+  replace(s, e, out, s, s + out.length);
 }
 
 // Take every mark off the selection (and the marks just around it)
@@ -873,15 +1045,22 @@ function clearMarks() {
   replace(s, e, text, s, s + text.length);
 }
 
-// Change the start or the end of the line, and keep the same text selected
-function changeLine(change) {
-  const v = page.value, before = parts(v), after = { ...before };
-  change(after);
-  const out = after.indent + after.block + after.bullet + after.text + after.stars;
-  const shift = (after.block + after.bullet).length - (before.block + before.bullet).length;
-  replace(0, v.length, out, page.selectionStart + shift, page.selectionEnd + shift);
+// Change the start or the end of every selected line: key is 'block', 'bullet' or 'stars'.
+// It goes on, or off if every line already has it ('' takes it off: plain).
+// One line: the same text stays selected. Several lines: they all stay selected.
+function changeLine(key, want) {
+  const v = page.value, s = page.selectionStart, e = page.selectionEnd;
+  const from = v.lastIndexOf('\n', s - 1) + 1;
+  let to = v.indexOf('\n', e);
+  if (to === -1) to = v.length;
+  const lines = v.slice(from, to).split('\n').map(parts);
+  const value = lines.every((p) => p[key] === want) ? '' : want;
+  const out = lines.map((p) => p.indent + (key === 'block' ? value : p.block) + (key === 'bullet' ? value : p.bullet) +
+    p.text + (key === 'stars' ? value : p.stars)).join('\n');
+  if (lines.length > 1) return replace(from, to, out, from, from + out.length);
+  const shift = key === 'stars' ? 0 : value.length - lines[0][key].length;
+  replace(from, to, out, s + shift, e + shift);
 }
-const toggle = (now, want) => (now === want ? '' : want);
 
 function changeCase(upper) {
   const s = page.selectionStart, e = page.selectionEnd, text = page.value.slice(s, e);
@@ -897,17 +1076,17 @@ const FORMATS = [
   { name: 'code',      hint: '`',  tag: 'code',   run: () => toggleMark('`') },
   { name: 'no marks',  hint: '',   run: clearMarks },
   null,
-  { name: 'heading 1', hint: '#',   run: () => changeLine((p) => { p.block = toggle(p.block, '# '); }) },
-  { name: 'heading 2', hint: '##',  run: () => changeLine((p) => { p.block = toggle(p.block, '## '); }) },
-  { name: 'heading 3', hint: '###', run: () => changeLine((p) => { p.block = toggle(p.block, '### '); }) },
-  { name: 'quote',     hint: '>',   run: () => changeLine((p) => { p.block = toggle(p.block, '> '); }) },
-  { name: 'plain',     hint: '',    run: () => changeLine((p) => { p.block = ''; }) },
+  { name: 'heading 1', hint: '#',   run: () => changeLine('block', '# ') },
+  { name: 'heading 2', hint: '##',  run: () => changeLine('block', '## ') },
+  { name: 'heading 3', hint: '###', run: () => changeLine('block', '### ') },
+  { name: 'quote',     hint: '>',   run: () => changeLine('block', '> ') },
+  { name: 'plain',     hint: '',    run: () => changeLine('block', '') },
   null,
-  ...BULLETS.map((b) => ({ name: b.name, hint: b.symbol, run: () => changeLine((p) => { p.bullet = toggle(p.bullet, b.symbol + ' '); }) })),
+  ...BULLETS.map((b) => ({ name: b.name, hint: b.symbol, run: () => changeLine('bullet', b.symbol + ' ') })),
   null,
-  { name: 'priority',     hint: '*',   run: () => changeLine((p) => { p.stars = toggle(p.stars, ' *'); }) },
-  { name: 'priority 2',   hint: '**',  run: () => changeLine((p) => { p.stars = toggle(p.stars, ' **'); }) },
-  { name: 'priority 3',   hint: '***', run: () => changeLine((p) => { p.stars = toggle(p.stars, ' ***'); }) },
+  { name: 'priority',     hint: '*',   run: () => changeLine('stars', ' *') },
+  { name: 'priority 2',   hint: '**',  run: () => changeLine('stars', ' **') },
+  { name: 'priority 3',   hint: '***', run: () => changeLine('stars', ' ***') },
   null,
   { name: 'UPPERCASE', hint: '', run: () => changeCase(true) },
   { name: 'lowercase', hint: '', run: () => changeCase(false) }
@@ -947,32 +1126,53 @@ function useFormat(f) {
   f.run();
 }
 
-// Selected text on a line you're not typing on: start typing on that line with the same text selected
-function selectOnRow() {
+// Text selected on lines you're not typing on (by dragging over them):
+// those lines go into the text box with the same text selected.
+// The marks like ** are hidden on screen, so the start and end are found by searching the line;
+// when that fails, it takes the line from its start (or to its end).
+function blockFromSelection() {
   const sel = getSelection();
   if (sel.isCollapsed || !sel.rangeCount) return false;
-  const row = sel.anchorNode.parentElement?.closest('.row');
-  if (!row || row !== sel.focusNode.parentElement?.closest('.row') || row.contains(page)) return false;   // one line only
-  const doc = shown.find((d) => d.el.contains(row));
+  const range = sel.getRangeAt(0);
+  const rowOf = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('.row');
+  const rowA = rowOf(range.startContainer), rowB = rowOf(range.endContainer);
+  if (!rowA || !rowB || rowA.contains(page) || rowB.contains(page)) return false;
+  const doc = shown.find((d) => d.el.contains(rowA) && d.el.contains(rowB));
   if (!doc) return false;   // the week and month only show lines
-  const i = [...doc.el.children].indexOf(row);
-  const line = doc.lines[i];
-  const text = sel.toString();
-  let s = line.indexOf(text), e = s + text.length;
-  if (s < 0) {   // the marks are hidden on the line (like **bold**), so the text isn't found: take the whole text
-    const p = parts(line);
-    s = (p.indent + p.block + p.bullet).length;
-    e = s + p.text.length;
+  const a = Number(rowA.dataset.i), b = Number(rowB.dataset.i);
+
+  const head = document.createRange();   // row A, up to where the selection starts
+  head.selectNodeContents(rowA);
+  head.setEnd(range.startContainer, range.startOffset);
+  const restA = rowA.textContent.slice(head.toString().length);
+  const tail = document.createRange();   // row B, from where the selection ends
+  tail.selectNodeContents(rowB);
+  tail.setStart(range.endContainer, range.endOffset);
+  const startB = rowB.textContent.slice(0, rowB.textContent.length - tail.toString().length);
+
+  const lineA = doc.lines[a], lineB = doc.lines[b];
+  let s, e;
+  if (a === b) {
+    s = lineA.indexOf(sel.toString());
+    e = s + sel.toString().length;
+    if (s < 0) { const p = parts(lineA); s = (p.indent + p.block + p.bullet).length; e = s + p.text.length; }
+  } else {
+    // the longest start of what's selected on line A that's in the line (the marks may cut it short)
+    s = 0;
+    for (let n = restA.length; n > 0; n--) if (lineA.includes(restA.slice(0, n))) { s = lineA.indexOf(restA.slice(0, n)); break; }
+    // the same for the end on line B
+    e = lineB.length;
+    for (let n = startB.length; n > 0; n--) if (lineB.includes(startB.slice(-n))) { e = lineB.indexOf(startB.slice(-n)) + n; break; }
   }
-  edit(doc, i, 0);
-  page.setSelectionRange(s, e);
+  sel.removeAllRanges();
+  selectLines(doc, a, b, s, e);
   return true;
 }
 
 document.addEventListener('contextmenu', (event) => {
   if (event.shiftKey || reading) return;
   const inPage = event.target === page && page.selectionStart !== page.selectionEnd;
-  if (!inPage && !selectOnRow()) return;
+  if (!inPage && !blockFromSelection()) return;
   event.preventDefault();
   openMenu(event.clientX, event.clientY);
 });
@@ -1040,6 +1240,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\n( [ { " \' `  close themselves, like in VS Code' +
   '\n\n/t and space  the time right now' +
   '\n\ntab  sub-task   shift+tab  back out' +
+  '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
