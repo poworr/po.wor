@@ -785,6 +785,30 @@
     "expected": "Jan 2027\nNov 2026\nFeb 2027"
   },
   {
+    "id": "javascript-26",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Wrap the selection in **",
+    "task": "A text box holds \"buy milk today\" and \"milk\" is selected (selectionStart 4, selectionEnd 8). Write wrap(value, start, end, mark) that puts mark on both sides of the selected text and gives back the new value and the new selection, so the same word stays selected. Print the new value, then the new start and end: \"buy **milk** today\" and \"6 10\".",
+    "solution": "function wrap(value, start, end, mark) {\n  const picked = value.slice(start, end);\n  const text = value.slice(0, start) + mark + picked + mark + value.slice(end);\n  return { value: text, start: start + mark.length, end: end + mark.length };\n}\n\nconst result = wrap(\"buy milk today\", 4, 8, \"**\");\nconsole.log(result.value);\nconsole.log(result.start + \" \" + result.end);",
+    "remember": "Before + mark + picked + mark + after. The selection moves right by the mark.",
+    "walkthrough": "selectionStart and selectionEnd count characters from the start: \"buy \" is 4, so milk is 4 to 8.\nvalue.slice(start, end) is the selected text, \"milk\".\nThe new text is everything before, the mark, the word, the mark again, and everything after.\nThe word moved right by the length of the mark (2), so the new selection is 6 to 10. In the browser you then call box.setSelectionRange(6, 10), and to keep ⌘Z working you would put the new text in with execCommand('insertText').\nCommon mistake: keeping the old start and end. Then the selection covers \"**mi\" instead of the word.",
+    "shortcut": "function,  log  (pick it from the list)",
+    "expected": "buy **milk** today\n6 10"
+  },
+  {
+    "id": "javascript-27",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Debounce: save after the last key",
+    "task": "Write typed(letter): add the letter to text, cancel the waiting save with clearTimeout, and start a new one with setTimeout that prints \"saved: \" + text after 500 ms. Then type \"h\" now, \"i\" after 100 ms, \"!\" after 200 ms, and \" x\" after 1000 ms (setTimeout(() => typed(\"i\"), 100) and so on). It should save only twice: \"saved: hi!\" and \"saved: hi! x\".",
+    "solution": "let text = \"\";\nlet timer;\n\nfunction typed(letter) {\n  text += letter;\n  clearTimeout(timer);\n  timer = setTimeout(() => console.log(\"saved: \" + text), 500);\n}\n\ntyped(\"h\");\nsetTimeout(() => typed(\"i\"), 100);\nsetTimeout(() => typed(\"!\"), 200);\nsetTimeout(() => typed(\" x\"), 1000);",
+    "remember": "Every key tears up the old timer and starts a new one: only the last one rings.",
+    "walkthrough": "timer holds the waiting save. setTimeout gives back a number for it.\nEach typed() first cancels the waiting save with clearTimeout(timer), then starts a fresh 500 ms one.\nh at 0, i at 100 and ! at 200 are less than 500 ms apart, so each cancels the one before. Only the save started at 200 runs, at 700 ms: \"saved: hi!\".\n\" x\" comes at 1000 ms, long after, so it gets its own save at 1500 ms.\nThis is a debounce: wait for a pause, then do the slow thing once. po.wor autosave writes the file this way, instead of on every key.\nCommon mistake: leaving out clearTimeout. Then every key saves: three saves for \"hi!\" instead of one.",
+    "shortcut": "function,  settimeout,  log  (pick it from the list)",
+    "expected": "saved: hi!\nsaved: hi! x"
+  },
+  {
     "id": "node-core-1",
     "lang": "node",
     "level": "Core",

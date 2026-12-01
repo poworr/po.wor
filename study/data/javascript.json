@@ -952,7 +952,7 @@
     "category": "Timers",
     "syntax": "let timer;\nfunction showNote(text) {\n  clearTimeout(timer);\n  timer = setTimeout(() => console.log(\"hide \" + text), 100);\n}\nshowNote(\"a\");\nshowNote(\"b\");",
     "explain": "setTimeout returns a number; clearTimeout(that number) cancels it. Clear the old timer before starting a new one, so only the last one runs.",
-    "example": "po.wor: the \"moved to Fri\" note in the planner.",
+    "example": "po.wor: the \"moved to Fri\" note in the planner. Autosave: clearTimeout, then setTimeout(writeAutosave, 500), so it saves half a second after the last key (a \"debounce\").",
     "remember": "Keep the ticket (timer), tear it up (clearTimeout).",
     "builtFrom": "variable + function call + arrow function",
     "mastered": false
@@ -1285,6 +1285,126 @@
     "example": "po.wor planner: clicking away closes the day / week / month / todo menu.",
     "builtFrom": "a listener on document, then if with ! and a method call",
     "remember": "contains = \"is it inside me?\" Not inside → close.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-124",
+    "category": "Events",
+    "syntax": "document.addEventListener('contextmenu', (event) => {\n  if (event.shiftKey) return;   // shift + right-click: the normal menu\n  event.preventDefault();\n  openMenu(event.clientX, event.clientY);\n});",
+    "explain": "'contextmenu' fires on a right-click (or a two-finger click). preventDefault stops the browser's own menu, so you can show yours at clientX / clientY, where the pointer is. Returning early when shift is held keeps the normal menu one key away.",
+    "example": "po.wor planner: right-click selected text for the format menu (bold, heading, bullet …).",
+    "builtFrom": "a listener, a guard if, preventDefault, then a call with the pointer position",
+    "remember": "contextmenu = right-click. preventDefault hides the browser's menu so yours can show.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-125",
+    "category": "Text boxes",
+    "syntax": "if (!document.execCommand('insertText', false, text)) {\n  page.setRangeText(text);\n  page.dispatchEvent(new Event('input'));\n}",
+    "explain": "execCommand('insertText') types into the box so ⌘Z still undoes it, and returns false where it isn't supported. Then setRangeText swaps the selected text for the new text instead (no undo), and dispatchEvent(new Event('input')) fires the 'input' listeners by hand, because changing text from code doesn't fire them.",
+    "example": "po.wor planner: the format menu changes your line and ⌘Z undoes it.",
+    "builtFrom": "if with ! around a call that returns true/false, then two method calls as the fallback",
+    "remember": "Try the undo-friendly way; if it says no, setRangeText and fire input yourself.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-126",
+    "category": "Text boxes",
+    "syntax": "const sel = getSelection();\nif (sel.isCollapsed || !sel.rangeCount) return;\nconst row = sel.anchorNode.parentElement?.closest('.row');\nconst text = sel.toString();",
+    "explain": "isCollapsed is true when nothing is selected (just a blinking cursor), and rangeCount is 0 when there is no selection at all. anchorNode is where you started dragging, focusNode where you stopped; both are usually text, so parentElement gets the element around it. toString() is the selected text.",
+    "example": "po.wor planner: select words on a line you are not typing on, then right-click to format them.",
+    "builtFrom": "a call, a guard if, property chains with ?. and closest, then toString()",
+    "remember": "anchor = where the drag started, focus = where it ended. Collapsed = nothing selected.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-127",
+    "category": "Events",
+    "syntax": "document.addEventListener('keydown', (event) => {\n  if (menu.hidden) return;\n  // handle ↑ ↓ enter for the menu …\n  event.preventDefault();\n  event.stopPropagation();\n}, true);",
+    "explain": "The true at the end is capture: this listener runs on the way down to the element, before the listeners on the element itself and before bubbling. Together with stopPropagation, the open menu gets ↑ ↓ and enter first and the text box never sees them.",
+    "example": "po.wor planner: while the format menu is open, ↑ ↓ move in the menu instead of between lines.",
+    "builtFrom": "addEventListener with a third value: true",
+    "remember": "true = capture: catch it on the way down, before anyone else.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-128",
+    "category": "Regex",
+    "syntax": "const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=] )?(.*?)(\\s\\*{1,3})?$/);\nconst block = m[2] || '';",
+    "explain": "Splits a line into parts. Each ( ) captures one part and ? after it makes the whole part optional: the heading mark, the bullet, the stars at the end. A missing part is undefined, so || '' turns it into empty text. (.*?) is lazy: it takes as little as it can, leaving the stars for the last group.",
+    "example": "po.wor planner: a line is spaces, # or >, a bullet, the text and * ** ***; the menu changes one part and keeps the rest.",
+    "builtFrom": "match with a regex of five groups, then [index] || ''",
+    "remember": "( )? = a part that may be missing. Missing → undefined → || ''.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-129",
+    "category": "DOM",
+    "syntax": "menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + 'px';\nmenu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';",
+    "explain": "Keeps a pop-up inside the window. innerWidth / innerHeight are the window's size, offsetWidth / offsetHeight the menu's own size. Math.min moves it left (or up) when it would stick out past the edge, Math.max keeps it off the top; 8 leaves a small gap.",
+    "example": "po.wor planner: right-click near the bottom or the right edge and the menu still fits.",
+    "builtFrom": "Math.min / Math.max around a subtraction, then + 'px'",
+    "remember": "min = not past the far edge, max = not past the near edge.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-130",
+    "category": "Files",
+    "syntax": "if ('showSaveFilePicker' in window) {\n  const file = await showSaveFilePicker({\n    suggestedName: 'po.wor-autosave.json',\n    types: [{ description: 'po.wor backup', accept: { 'application/json': ['.json'] } }]\n  });\n  const out = await file.createWritable();\n  await out.write(text);\n  await out.close();\n}",
+    "explain": "The File System Access API lets a page write to a real file you picked, again and again, instead of downloading a new copy each time. showSaveFilePicker asks where to save and gives back a file handle. createWritable opens it, write puts the text in, and close saves it. Only Chrome and Edge have it, so check with 'name' in window first.",
+    "example": "po.wor autosave: pick a file once, and every change is written to it.",
+    "builtFrom": "an in check, then await on a call with an options object, then three awaits on the handle",
+    "remember": "Pick → createWritable → write → close. Check it exists first: Chrome and Edge only.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-131",
+    "category": "Files",
+    "syntax": "if (await file.queryPermission({ mode: 'readwrite' }) !== 'granted') {\n  await file.requestPermission({ mode: 'readwrite' });   // only from a click\n}",
+    "explain": "After the page reloads, the browser asks again before a page can write to your file. queryPermission just checks ('granted', 'prompt' or 'denied'). requestPermission shows the question, and it only works right after a click or key press, so a page can't nag you on its own.",
+    "example": "po.wor autosave: after a restart, one click turns autosave back on.",
+    "builtFrom": "await on a method call with an options object, compared with ===",
+    "remember": "query = just look; request = ask, and only after a click.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-132",
+    "category": "Storage",
+    "syntax": "function fileStore(use) {\n  return new Promise((done) => {\n    const open = indexedDB.open('po.wor', 1);\n    open.onupgradeneeded = () => open.result.createObjectStore('files');\n    open.onsuccess = () => {\n      const ask = use(open.result.transaction('files', 'readwrite').objectStore('files'));\n      ask.onsuccess = () => done(ask.result);\n    };\n  });\n}\nawait fileStore((store) => store.put(file, 'autosave'));",
+    "explain": "localStorage only keeps text, but IndexedDB, the browser's bigger database, can keep objects like a file handle. It answers with onsuccess callbacks instead of promises, so new Promise wraps it: done(...) is called inside the callback, and then you can await the whole thing. onupgradeneeded runs the first time, to make the store.",
+    "example": "po.wor autosave: the picked file is remembered between visits.",
+    "builtFrom": "a function returning new Promise, callbacks set as properties, done called inside them",
+    "remember": "Callbacks → new Promise((done) => … done(result)) → now you can await it.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-133",
+    "category": "Objects",
+    "syntax": "navigator.storage?.persist?.();",
+    "explain": "?. before a call only calls it if it exists. navigator.storage?.persist?.() asks the browser not to clear this site's saved data when space runs low, and does nothing (no crash) in a browser that doesn't have it.",
+    "example": "po.wor backup.js: asks once, so the planner and writings are kept.",
+    "builtFrom": "property access with ?., then a call with ?.()",
+    "remember": "?.() = \"call it, if it's there\".",
+    "mastered": false
+  },
+  {
+    "id": "javascript-134",
+    "category": "Errors",
+    "syntax": "try {\n  const file = await showSaveFilePicker();\n} catch (e) {\n  if (e.name !== 'AbortError') done('could not use that file');\n}",
+    "explain": "Every error has a name. Closing the file picker throws an AbortError: that is you saying no, not a real problem, so it is skipped quietly; any other error gets a message.",
+    "example": "po.wor autosave: cancel the picker and nothing complains.",
+    "builtFrom": "try / catch, then if on e.name",
+    "remember": "AbortError = \"you cancelled\". Check e.name before you complain.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-135",
+    "category": "Files",
+    "syntax": "const text = await (await file.getFile()).text();",
+    "explain": "A file handle is not the file itself. getFile() gives the File (a promise), and .text() reads it (another promise). The inner await gets the File, the outer one its text.",
+    "example": "po.wor autosave: an old autosave file is read and merged in before it is written over.",
+    "builtFrom": "two awaits: one inside ( ), then a method on its result",
+    "remember": "Handle → getFile() → text(): two awaits, inside first.",
     "mastered": false
   }
 ]

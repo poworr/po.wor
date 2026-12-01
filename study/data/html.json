@@ -615,5 +615,15 @@
     "builtFrom": "an element inside the text of another element",
     "remember": "kbd = keyboard: for keys to press.",
     "mastered": false
+  },
+  {
+    "id": "html-57",
+    "category": "Text",
+    "syntax": "<strong><em>bold and italic</em></strong>",
+    "explain": "Tags can nest: em inside strong makes text both bold and italic. Close them in the opposite order you opened them.",
+    "example": "po.wor planner: ***text*** (three stars, as in Markdown) shows as <strong><em>text</em></strong>.",
+    "builtFrom": "one element inside another",
+    "remember": "Last opened, first closed: <strong><em> … </em></strong>.",
+    "mastered": false
   }
 ]
