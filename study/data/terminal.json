@@ -484,5 +484,25 @@
     "builtFrom": "defaults write, the app's id, the setting, -array-add and the value in quotes; then killall and a name",
     "remember": "defaults write = change a setting. killall Dock = restart it so it sees the change.",
     "mastered": false
+  },
+  {
+    "id": "terminal-44",
+    "category": "macOS",
+    "syntax": "xcrun actool po.wor.icon --compile build/icon --app-icon po.wor --platform macosx \\\n  --minimum-deployment-target 11.0 --target-device mac \\\n  --output-partial-info-plist build/icon/partial.plist",
+    "explain": "xcrun runs a tool that comes with Xcode. actool is the asset compiler: it turns an Icon Composer .icon into Assets.car (the Liquid Glass icon) and a .icns (a flat picture of it). --app-icon is the icon's name, --platform and --target-device say it's for the Mac, and --output-partial-info-plist writes the plist keys the app needs.",
+    "example": "po.wor Mac app (app/build.sh): compiles po.wor.icon into build/icon/Assets.car and po.wor.icns.",
+    "builtFrom": "xcrun, the tool, the input, then --name value pairs",
+    "remember": "xcrun = run an Xcode tool. actool = .icon in, Assets.car out.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-45",
+    "category": "Scripts",
+    "syntax": "echo one two \\\n  three four",
+    "explain": "A \\ at the very end of a line means \"the command goes on, on the next line\". The shell joins them into one line before running it. Nothing may come after the \\, not even a space, or it stops working.",
+    "example": "po.wor Mac app (app/build.sh): the long xcrun actool command is split over three lines with \\ at the end of each.",
+    "builtFrom": "a \\ as the last character of the line",
+    "remember": "\\ at the end = to be continued. No space after it.",
+    "mastered": false
   }
 ]

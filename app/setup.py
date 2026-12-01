@@ -7,10 +7,12 @@ setup(
     options={
         "py2app": {
             "alias": True,             # the app runs powor.py from this folder: edit it, reopen the app
-            "iconfile": "build/po.wor.icns",
+            "iconfile": "build/icon/po.wor.icns",    # the plain picture (build.sh makes it)
+            "resources": ["build/icon/Assets.car"],  # the glass icon
             "plist": {
                 "CFBundleIdentifier": "io.github.poworr.powor",
                 "CFBundleDisplayName": "po.wor",
+                "CFBundleIconName": "po.wor",          # use the glass icon in Assets.car
                 "NSHumanReadableCopyright": "© 2026 po.wor",
             },
         }

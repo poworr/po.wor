@@ -7,15 +7,14 @@
 set -e                       # stop at the first error
 cd "$(dirname "$0")"         # work inside app/, wherever you run this from
 
-# 1. The icon: the P on a white tile (icon.py draws it), in the sizes macOS wants, packed into one .icns file
-mkdir -p build/po.wor.iconset
+# 1. The icon: po.wor.icon (a Liquid Glass icon, like Icon Composer makes) with the white P
+#    from icon.py. Xcode's actool turns it into Assets.car (the glass icon) and po.wor.icns
+#    (a plain picture of it, for older places that can't draw glass).
 python3 icon.py > /dev/null
-for size in 16 32 128 256 512; do
-  sips -z $size $size build/icon-1024.png --out build/po.wor.iconset/icon_${size}x${size}.png > /dev/null
-  double=$((size * 2))
-  sips -z $double $double build/icon-1024.png --out build/po.wor.iconset/icon_${size}x${size}@2x.png > /dev/null
-done
-iconutil -c icns build/po.wor.iconset -o build/po.wor.icns
+rm -rf build/icon && mkdir -p build/icon
+xcrun actool po.wor.icon --compile build/icon --app-icon po.wor --platform macosx \
+  --minimum-deployment-target 11.0 --target-device mac \
+  --output-partial-info-plist build/icon/partial.plist > /dev/null
 
 # 2. The app (py2app makes dist/po.wor.app)
 rm -rf dist

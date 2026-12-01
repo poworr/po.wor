@@ -1106,6 +1106,17 @@
     "walkthrough": "Notebook(\"book.json\") runs __init__, which keeps the path in self.file.\nThe first load(): the file isn't there yet, so the if is skipped and return \"\" runs. repr shows the empty text as ''.\nsave(\"hello\") writes the file.\nThe second load(): now it exists, so the early return gives back the text: 'hello'.\nThe \"\"\"docstring\"\"\" under class says what it is for.\npo.wor's Mac app has the same Notebook, with a lock and a safe save, and the page calls it from JavaScript.\nCommon mistake: forgetting self, like def load(): or file instead of self.file. Python then says it takes 0 arguments but 1 was given."
   },
   {
+    "id": "python-12",
+    "lang": "python",
+    "level": "Intermediate",
+    "title": "Sharpen the edge (clamp)",
+    "task": "Write clamp(n) that keeps n between 0 and 255 with max and min. Then sharpen(a) = clamp((a - 128) * 2 + 128). Print a, \"->\", sharpen(a) for a in [0, 40, 128, 200, 255].",
+    "solution": "def clamp(n):\n    return max(0, min(255, n))\n\ndef sharpen(a):\n    return clamp((a - 128) * 2 + 128)\n\nfor a in [0, 40, 128, 200, 255]:\n    print(a, \"->\", sharpen(a))",
+    "expected": "0 -> 0\n40 -> 0\n128 -> 128\n200 -> 255\n255 -> 255",
+    "remember": "max(0, min(255, n)): min is the ceiling, max is the floor.",
+    "walkthrough": "(a - 128) * 2 + 128 pushes a number away from the middle (128): 40 becomes -48, 200 becomes 272.\nThose are outside 0 to 255, so clamp pulls them back: min(255, 272) is 255, max(0, -48) is 0.\n128 stays 128, the middle. 0 and 255 go past the edge and come back to 0 and 255.\nSo a soft, half see-through edge turns into a hard one: this is how po.wor's app/icon.py makes the P sharp.\nCommon mistake: max and min swapped, max(255, min(0, n)), which always gives 255."
+  },
+  {
     "id": "c-core-1",
     "lang": "c",
     "level": "Core",

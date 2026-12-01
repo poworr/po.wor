@@ -642,5 +642,45 @@
     "builtFrom": "two pyobjc method calls chained with .",
     "remember": "representation = turn it into PNG. atomically = all or nothing.",
     "mastered": false
+  },
+  {
+    "id": "python-59",
+    "category": "Pictures",
+    "syntax": "pixels = bytearray([0, 0, 0, 40,   0, 0, 0, 200])   # 2 pixels\nfor i in range(0, len(pixels), 4):\n    a = pixels[i + 3]\n    pixels[i:i + 4] = bytes((a, a, a, a))\nprint(list(pixels))",
+    "explain": "A picture in memory is one long row of numbers: 4 per pixel (red, green, blue, see-through), each 0 to 255. range(0, n, 4) jumps to the start of each pixel, pixels[i + 3] is its see-through number, and pixels[i:i + 4] = bytes(...) swaps all 4 at once. Assigning to a slice replaces that part of the row.",
+    "example": "po.wor Mac app (app/icon.py): pixels = canvas.bitmapData(), then every pixel becomes white with pixels[i:i + 4] = bytes((a, a, a, a)).",
+    "builtFrom": "range with a step of 4, an index [i + 3], then a slice [i:i + 4] = bytes(( ... ))",
+    "remember": "4 numbers a pixel: R G B A, 0–255. Step by 4, A is at + 3.",
+    "mastered": false
+  },
+  {
+    "id": "python-60",
+    "category": "Numbers",
+    "syntax": "def clamp(n):\n    return max(0, min(255, n))\n\nprint(clamp(-40), clamp(100), clamp(300))   # 0 100 255",
+    "explain": "min(255, n) never lets n go above 255, and max(0, ...) never lets it go below 0. Together they \"clamp\" the number into the range. Read it from the inside out: first the ceiling, then the floor.",
+    "example": "po.wor Mac app (app/icon.py): a = max(0, min(255, (a - 128) * 2 + 128)) makes a soft edge sharp: the maths can go past 0 or 255, the clamp pulls it back.",
+    "builtFrom": "max( floor, min( ceiling, value ) )",
+    "remember": "min = the ceiling, max = the floor. max(0, min(255, n)) = stay in the box.",
+    "mastered": false
+  },
+  {
+    "id": "python-61",
+    "category": "Pictures",
+    "syntax": "context = NSGraphicsContext.graphicsContextWithBitmapImageRep_(canvas)\ncontext.setImageInterpolation_(NSImageInterpolationHigh)",
+    "explain": "When a small picture is drawn bigger, the Mac has to invent the pixels in between: that is interpolation. High makes it smooth instead of blocky. Set it on the drawing context before you draw.",
+    "example": "po.wor Mac app (app/icon.py): context.setImageInterpolation_(NSImageInterpolationHigh) so the small logo blows up to 1024 × 1024 smoothly.",
+    "builtFrom": "a pyobjc setter (set..._) with one constant",
+    "remember": "Interpolation = guessing the pixels in between. High = smooth, not blocky.",
+    "mastered": false
+  },
+  {
+    "id": "python-62",
+    "category": "Apps",
+    "syntax": "options={\n    \"py2app\": {\n        \"resources\": [\"build/icon/Assets.car\"],\n        \"plist\": {\"CFBundleIconName\": \"po.wor\"},\n    }\n}",
+    "explain": "resources is a list of files py2app copies into the app (into po.wor.app/Contents/Resources). The plist key CFBundleIconName tells macOS which icon inside Assets.car to use: the new Liquid Glass one. The older iconfile (.icns) stays for places that can't draw glass.",
+    "example": "po.wor Mac app (app/setup.py): \"resources\": [\"build/icon/Assets.car\"] and \"CFBundleIconName\": \"po.wor\".",
+    "builtFrom": "a list and a dict inside the py2app options dict",
+    "remember": "resources = files to pack in. CFBundleIconName = which icon to use from Assets.car.",
+    "mastered": false
   }
 ]
