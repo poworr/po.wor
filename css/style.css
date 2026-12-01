@@ -9,7 +9,7 @@
   --line-strong: #C8C8C8;
   --line-hover: #A0A0A0;
   --muted: #6E6E73;        /* dates, small grey text */
-  --faint: #A8A8A8;        /* line numbers */
+  --faint: #A8A8A8;        /* placeholder text */
   --hover: #E6E6E6;
   --tag: #4B5560;
 }
@@ -525,28 +525,18 @@ footer > span {
   font-weight: normal;
 }
 
-/* Day and week: one row per line, with its number on the left like a code editor.
+/* Day and week: one row per line.
    The line you're on shows what you typed; the others show the result. */
 .doc {
   min-height: 55vh;
   line-height: 1.8;
   cursor: text;
-  counter-reset: line;
 }
 .row {
   display: flex;
   align-items: baseline;
   gap: 1ch;
   min-height: 1.8em;
-  counter-increment: line;
-}
-.row::before {
-  content: counter(line);
-  flex: none;
-  width: 3ch;
-  font-size: 14px;
-  text-align: right;
-  color: var(--faint);
 }
 .row > * {
   flex: 1;
@@ -671,9 +661,6 @@ footer > span {
 }
 .week-list .row > :is(h1, h2, h3, h4, h5, h6) {
   font-size: inherit;   /* headings stay small in the narrow columns */
-}
-.week-day .row::before {
-  display: none;   /* the columns are narrow, so no line numbers */
 }
 /* phones: 7 columns are too narrow, so the days go in a list */
 @media (max-width: 700px) {
