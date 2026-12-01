@@ -1,4 +1,4 @@
-// planner.js: a plain-text planner with a day view, a week view and a todo list.
+// planner.js: a plain-text planner with a day view, a week view, a month view and a todo list.
 //
 // Each day is one page of text, saved in this browser (localStorage) as
 // "planner:2026-11-27". Nothing is sent anywhere. The week view shows the
@@ -17,7 +17,7 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-let view = 'day';                  // day, week or todo
+let view = 'day';                  // day, week, month or todo
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -63,10 +63,12 @@ function render() {
   }
   $('day-view').hidden = view !== 'day';
   $('week-view').hidden = view !== 'week';
+  $('month-view').hidden = view !== 'month';
   $('todo-view').hidden = view !== 'todo';
   $('days').hidden = view === 'todo';   // the todo list has no dates, so no < today >
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
+  if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
 }
 
@@ -127,6 +129,52 @@ function renderWeek() {
   }
 }
 
+// Month: one box per day, Monday first, with the first lines of each day (tasks and events on top).
+// Click a day to open it.
+function renderMonth() {
+  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  $('title').textContent = format(first, { month: 'long', year: 'numeric' });
+
+  current = null;
+  at = -1;
+  $('month').innerHTML = '';
+  for (const name of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+    const top = document.createElement('p');
+    top.className = 'month-name';
+    top.textContent = name;
+    $('month').appendChild(top);
+  }
+  const start = addDays(first, -((first.getDay() + 6) % 7));   // the monday on or before the 1st
+  for (let n = 0; n < 42; n++) {                                // 6 weeks always fit a month
+    const date = addDays(start, n);
+    if (n % 7 === 0 && n > 0 && date.getMonth() !== first.getMonth()) break;   // no week that's all next month
+
+    const box = document.createElement('div');
+    box.className = 'month-day';
+    box.classList.toggle('other', date.getMonth() !== first.getMonth());   // days of the month before or after
+    const number = document.createElement('p');
+    number.className = 'week-date';
+    number.textContent = date.getDate();
+    number.classList.toggle('today', keyOf(date) === keyOf(new Date()));
+
+    const list = document.createElement('div');
+    list.className = 'week-list';
+    const lines = load(date).split('\n')
+      .filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line))
+      .sort((a, b) => /^[•×○⊗] /.test(b.trim()) - /^[•×○⊗] /.test(a.trim()));
+    lines.forEach((line) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.append(show(line));
+      list.appendChild(row);
+    });
+
+    box.append(number, list);
+    box.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
+    $('month').appendChild(box);
+  }
+}
+
 // Todo: one list of everything you want to do
 function renderTodo() {
   $('title').textContent = 'todo';
@@ -144,11 +192,54 @@ function grow(box) {
 // ===== Buttons =====
 
 for (const button of document.querySelectorAll('[data-view]')) {
-  button.addEventListener('click', () => { view = button.dataset.view; render(); });
+  button.addEventListener('click', () => { goTo(button.dataset.view); });
 }
 $('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); render(); });
-$('prev').addEventListener('click', () => { day = addDays(day, view === 'week' ? -7 : -1); render(); });
-$('next').addEventListener('click', () => { day = addDays(day, view === 'week' ? 7 : 1); render(); });
+$('prev').addEventListener('click', () => { step(-1); });
+$('next').addEventListener('click', () => { step(1); });
+
+// < and >: a day, a week or a month back or forward
+function step(n) {
+  if (view === 'month') day = new Date(day.getFullYear(), day.getMonth() + n, 1);
+  else day = addDays(day, view === 'week' ? 7 * n : n);
+  render();
+}
+
+// ===== The dot: day, week, month, todo =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m /,
+// and option + ← → to go through them in order.
+
+const VIEWS = ['day', 'week', 'month', 'todo'];
+function goTo(name) {
+  page.blur();   // stop writing first
+  view = name;
+  openViews(false);
+  render();
+}
+function openViews(on) {
+  $('views').classList.toggle('open', on);
+  $('views-dot').setAttribute('aria-expanded', on);
+}
+$('views-dot').addEventListener('click', (event) => {
+  event.stopPropagation();
+  openViews(!$('views').classList.contains('open'));
+});
+document.addEventListener('click', (event) => { if (!$('views').contains(event.target)) openViews(false); });
+
+// event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
+document.addEventListener('keydown', (event) => {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo' };
+  let name = keys[event.code];
+  // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
+  if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
+    const n = event.code === 'ArrowLeft' ? -1 : 1;
+    name = VIEWS[(VIEWS.indexOf(view) + n + VIEWS.length) % VIEWS.length];
+  }
+  if (!name) return;
+  event.preventDefault();
+  goTo(name);
+});
 $('read').addEventListener('click', () => setReading(!reading));
 
 // ===== View mode: read your notes without starting to type =====
@@ -162,7 +253,7 @@ function setReading(on) {
 }
 
 // ===== Keys (when you're not typing) =====
-//   v  view mode    d  day    w  week    l  todo list    t  today    ← →  back / forward
+//   v  view mode    t  today    ← →  back / forward   (day, week, month, todo: option keys, above)
 //   enter  start writing (today's page)    esc  stop writing, and show view / export / import
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -170,9 +261,6 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     v: () => setReading(!reading),
-    d: () => document.querySelector('[data-view="day"]').click(),
-    w: () => document.querySelector('[data-view="week"]').click(),
-    l: () => document.querySelector('[data-view="todo"]').click(),
     t: () => $('today').click(),
     ArrowLeft: () => $('prev').click(),
     ArrowRight: () => $('next').click(),
@@ -187,7 +275,7 @@ document.addEventListener('keydown', (event) => {
 // Enter: write at the end of today's page (or the first page on screen)
 function startWriting() {
   if (reading) return;
-  if (!shown.length) { view = 'day'; render(); }   // the week has nothing to type on: go to the day
+  if (!shown.length) { view = 'day'; render(); }   // the week and month have nothing to type on: go to the day
   const doc = shown.find((d) => d.date !== TODO && keyOf(d.date) === keyOf(new Date())) || shown[0];
   edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
@@ -702,7 +790,8 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
-  '\n\nkeys when you are not typing\nv  view mode   d  day   w  week   l  todo   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
 document.addEventListener('keydown', (event) => { if (event.key === 'Control') $('legend').hidden = false; });
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });

@@ -506,6 +506,47 @@ footer > span {
   justify-content: space-between;
   margin: 0 0 24px -6px;
 }
+/* The dot: point at it (or click it) and day / week / month / todo drop down under it */
+.views {
+  position: relative;
+}
+.view-list {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  padding: 4px 0;
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+.views.open .view-list {
+  display: block;
+}
+@media (hover: hover) {
+  .views:hover .view-list {
+    display: block;
+  }
+}
+.view-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+  width: 100%;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.view-list kbd {
+  font: inherit;
+  opacity: 0.5;
+}
+@media (hover: none) {
+  .view-list kbd {
+    display: none;   /* phones have no option key */
+  }
+}
 /* view / export / import stay hidden until you press esc (js/planner.js adds .tools),
    and hide again when you start writing.
    Phones have no esc key, so there they show whenever you're not writing. */
@@ -677,8 +718,48 @@ footer > span {
   }
 }
 
+/* Month: 7 boxes a row, Monday first. It uses the week's date and line styles. */
+#month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-left: 1px solid var(--line);
+}
+.month-name {
+  margin: 0;
+  padding: 0 8px 8px;
+  color: var(--faint);
+  border-right: 1px solid var(--line);
+}
+.month-day {
+  padding: 0 8px 8px;
+  cursor: pointer;   /* click a day to open it */
+  border-right: 1px solid var(--line);
+}
+.month-day .week-list {
+  min-height: 5.4em;   /* 3 lines */
+  max-height: 5.4em;
+  overflow: hidden;
+}
+.month-day.other {
+  opacity: 0.4;   /* days of the month before or after */
+}
+/* phones: the boxes are too narrow for text, so a day with something in it gets a dot */
+@media (max-width: 700px) {
+  .month-name,
+  .month-day {
+    padding: 0 2px 4px;
+    text-align: center;
+  }
+  .month-day .week-list {
+    display: none;
+  }
+  .month-day:has(.week-list .row) .week-date::after {
+    content: " •";
+  }
+}
+
 /* Phones: the planner bar in two rows, with buttons big enough to tap
-     day week todo           < today >
+     •                       < today >
      view export import                 */
 @media (max-width: 700px) {
   .planner-bar {

@@ -27,9 +27,16 @@
 
     <div class="planner-bar">
       <span>
-        <button data-view="day">day</button>
-        <button data-view="week">week</button>
-        <button data-view="todo" title="todo list (l)">todo</button>
+        <!-- One dot: point at it or click it to pick day, week, month or todo -->
+        <span class="views" id="views">
+          <button id="views-dot" aria-label="day, week, month or todo" aria-expanded="false">•</button>
+          <span class="view-list">
+            <button data-view="day">day <kbd>⌥d</kbd></button>
+            <button data-view="week">week <kbd>⌥w</kbd></button>
+            <button data-view="month">month <kbd>⌥m</kbd></button>
+            <button data-view="todo">todo <kbd>⌥/</kbd></button>
+          </span>
+        </span>
         <button id="read" aria-pressed="false" title="view mode (v)">view</button>
         <button id="export" title="save one backup file with everything: planner and writings">export</button>
         <button id="import" title="load a backup file">import</button>
@@ -53,6 +60,11 @@
     <!-- Week: Monday to Sunday, one line per note (tasks and events on top). Click a day to open it. -->
     <section id="week-view" hidden>
       <div id="week"></div>
+    </section>
+
+    <!-- Month: the whole month in a grid, Monday first. Click a day to open it. -->
+    <section id="month-view" hidden>
+      <div id="month"></div>
     </section>
 
     <!-- Todo: one list of everything you want to do. Tab makes a sub-task.
