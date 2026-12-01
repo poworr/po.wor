@@ -12,7 +12,8 @@
       "</p>"
     ],
     "remember": "Open, fill, close.",
-    "walkthrough": "<p opens a paragraph element; p is the tag name.\nclass=\"note\" is an attribute: a name, an equals sign, and a value in quotes. CSS and JavaScript can find the element by this class.\nHello is the content, the text people see.\n</p> closes the element. The / means \"end of p\".\nCommon mistake: putting the attribute in the closing tag (</p class=\"note\">). Attributes only go in the opening tag."
+    "walkthrough": "<p opens a paragraph element; p is the tag name.\nclass=\"note\" is an attribute: a name, an equals sign, and a value in quotes. CSS and JavaScript can find the element by this class.\nHello is the content, the text people see.\n</p> closes the element. The / means \"end of p\".\nCommon mistake: putting the attribute in the closing tag (</p class=\"note\">). Attributes only go in the opening tag.",
+    "shortcut": "p.note{Hello} + Tab"
   },
   {
     "id": "html-core-2",
@@ -29,7 +30,8 @@
       "<img src=\"logo.svg\" alt=\"logo\">"
     ],
     "remember": "Close inner before outer. img is void.",
-    "walkthrough": "<ul> opens an unordered list, a list with bullets.\n<li>One</li> is a list item. It sits inside the ul, so it is nested: each li opens and closes before the ul closes.\nThe indent is only for people reading the code. The browser ignores it.\n<img src=\"logo.svg\" alt=\"logo\"> is a void element. It has no content, so it has no closing tag. src is the file to show, alt is the text used when the image cannot be seen.\nCommon mistake: writing </img>. There is no such closing tag; the browser treats it as an error and ignores it."
+    "walkthrough": "<ul> opens an unordered list, a list with bullets.\n<li>One</li> is a list item. It sits inside the ul, so it is nested: each li opens and closes before the ul closes.\nThe indent is only for people reading the code. The browser ignores it.\n<img src=\"logo.svg\" alt=\"logo\"> is a void element. It has no content, so it has no closing tag. src is the file to show, alt is the text used when the image cannot be seen.\nCommon mistake: writing </img>. There is no such closing tag; the browser treats it as an error and ignores it.",
+    "shortcut": "ul>li*2 + Tab,  img + Tab"
   },
   {
     "id": "html-1",
@@ -42,7 +44,8 @@
       "<h1>Hello</h1>",
       "<p>"
     ],
-    "walkthrough": "<h1>Hello</h1> is a level 1 heading, the top level. Headings go from h1 (most important) to h6 (least).\nIt shows big and bold because of the browser's default styles. You can change the look with CSS.\n<p>I am learning HTML.</p> is a paragraph. It starts on its own line because p is a block element.\nThe two elements sit next to each other, not inside each other. They are siblings.\nCommon mistake: picking h1, h2 or h3 for their size. Pick the level by meaning, and set the size with CSS."
+    "walkthrough": "<h1>Hello</h1> is a level 1 heading, the top level. Headings go from h1 (most important) to h6 (least).\nIt shows big and bold because of the browser's default styles. You can change the look with CSS.\n<p>I am learning HTML.</p> is a paragraph. It starts on its own line because p is a block element.\nThe two elements sit next to each other, not inside each other. They are siblings.\nCommon mistake: picking h1, h2 or h3 for their size. Pick the level by meaning, and set the size with CSS.",
+    "shortcut": "h1{Hello}+p{I am learning HTML.} + Tab"
   },
   {
     "id": "html-2",
@@ -57,7 +60,8 @@
       "target=\"_blank\"",
       ">Google</a>"
     ],
-    "walkthrough": "<a starts an anchor element, which is a link.\nhref=\"https://google.com\" is the address the link goes to. Without href, an a is not a real link and Tab does not stop on it.\ntarget=\"_blank\" tells the browser to open the address in a new tab or window.\nGoogle is the content, the text people click. </a> closes the link.\nCommon mistake: writing href=\"google.com\" without https://. The browser reads it as a file next to the current page, not as the Google site."
+    "walkthrough": "<a starts an anchor element, which is a link.\nhref=\"https://google.com\" is the address the link goes to. Without href, an a is not a real link and Tab does not stop on it.\ntarget=\"_blank\" tells the browser to open the address in a new tab or window.\nGoogle is the content, the text people click. </a> closes the link.\nCommon mistake: writing href=\"google.com\" without https://. The browser reads it as a file next to the current page, not as the Google site.",
+    "shortcut": "a:blank + Tab  (also adds rel=\"noopener noreferrer\")"
   },
   {
     "id": "html-3",
@@ -73,7 +77,8 @@
       "<li>Bread</li>",
       "</ul>"
     ],
-    "walkthrough": "<ul> opens an unordered list. Each item gets a bullet.\n<li>Milk</li> is one list item. All three li elements are children of the ul.\nEach li closes before the next one opens, and the ul closes after the last li.\nThe order in the code is the order on the page.\nCommon mistake: putting text or a p straight inside the ul. Only li elements belong directly inside a ul; put everything else inside an li."
+    "walkthrough": "<ul> opens an unordered list. Each item gets a bullet.\n<li>Milk</li> is one list item. All three li elements are children of the ul.\nEach li closes before the next one opens, and the ul closes after the last li.\nThe order in the code is the order on the page.\nCommon mistake: putting text or a p straight inside the ul. Only li elements belong directly inside a ul; put everything else inside an li.",
+    "shortcut": "ul>li*3 + Tab"
   },
   {
     "id": "html-4",
@@ -88,7 +93,8 @@
       "alt=\"A random photo\"",
       "<figcaption>Random</figcaption>"
     ],
-    "walkthrough": "<figure> groups a self-contained piece, like an image, with its caption.\n<img src=\"https://picsum.photos/200\" ...> is a void element: no content, no closing tag. src is where the image comes from.\nalt=\"A random photo\" describes the image. Screen readers read it, and the browser shows it if the image fails to load.\n<figcaption>Random</figcaption> is the caption. It goes inside the figure, as its first or last child.\nCommon mistake: leaving out alt. A screen reader may then read the file name instead. For a purely decorative image, write alt=\"\"."
+    "walkthrough": "<figure> groups a self-contained piece, like an image, with its caption.\n<img src=\"https://picsum.photos/200\" ...> is a void element: no content, no closing tag. src is where the image comes from.\nalt=\"A random photo\" describes the image. Screen readers read it, and the browser shows it if the image fails to load.\n<figcaption>Random</figcaption> is the caption. It goes inside the figure, as its first or last child.\nCommon mistake: leaving out alt. A screen reader may then read the file name instead. For a purely decorative image, write alt=\"\".",
+    "shortcut": "figure>img+figcaption + Tab"
   },
   {
     "id": "html-5",
@@ -106,7 +112,8 @@
       "type=\"submit\"",
       "Sign up"
     ],
-    "walkthrough": "<form> wraps the fields that are sent together.\n<label for=\"email\">Email</label> names the field. for matches the input's id, so clicking the label focuses the input and screen readers read the label with it.\n<input id=\"email\" type=\"email\" required> is a void element. type=\"email\" makes the browser check the text looks like an email address.\nrequired is a boolean attribute: just being there means true, no value needed. The form will not send while the field is empty.\n<button type=\"submit\">Sign up</button> sends the form when clicked.\nCommon mistake: making for match the input's name or class instead of its id. Then the label is not linked to the field."
+    "walkthrough": "<form> wraps the fields that are sent together.\n<label for=\"email\">Email</label> names the field. for matches the input's id, so clicking the label focuses the input and screen readers read the label with it.\n<input id=\"email\" type=\"email\" required> is a void element. type=\"email\" makes the browser check the text looks like an email address.\nrequired is a boolean attribute: just being there means true, no value needed. The form will not send while the field is empty.\n<button type=\"submit\">Sign up</button> sends the form when clicked.\nCommon mistake: making for match the input's name or class instead of its id. Then the label is not linked to the field.",
+    "shortcut": "form>label+input:email+button:submit + Tab"
   },
   {
     "id": "html-6",
@@ -122,7 +129,8 @@
       "<td>Ada</td>",
       "<td>36</td>"
     ],
-    "walkthrough": "<table> opens the table.\n<tr> is a table row. Each row holds cells.\n<th>Name</th> is a header cell. It labels its column, and browsers show it bold and centered by default.\n<td>Ada</td> is a data cell, a normal value. The second row has two td, so they line up under the two th.\nThe browser adds a tbody around the rows for you, even though it is not written.\nCommon mistake: giving rows different numbers of cells. The table gets a ragged edge, with a gap where a cell is missing."
+    "walkthrough": "<table> opens the table.\n<tr> is a table row. Each row holds cells.\n<th>Name</th> is a header cell. It labels its column, and browsers show it bold and centered by default.\n<td>Ada</td> is a data cell, a normal value. The second row has two td, so they line up under the two th.\nThe browser adds a tbody around the rows for you, even though it is not written.\nCommon mistake: giving rows different numbers of cells. The table gets a ragged edge, with a gap where a cell is missing.",
+    "shortcut": "table>(tr>th*2)+(tr>td*2) + Tab"
   },
   {
     "id": "html-7",
@@ -138,7 +146,8 @@
       "<article>",
       "<footer>"
     ],
-    "walkthrough": "<header>My site</header> holds the intro of the page, like the site name.\n<nav> holds the main navigation links. href=\"/\" is the root of the site; href=\"/about\" is the about page on the same site.\n<main> holds the main content of the page. A page should have only one visible main.\n<article> is a piece that stands on its own, like a blog post. Here it nests an h2 and a p.\n<footer> holds closing info, like the copyright line.\nCommon mistake: using div for all of these. It looks the same, but screen readers lose the meaning, so users cannot jump straight to the nav or the main content."
+    "walkthrough": "<header>My site</header> holds the intro of the page, like the site name.\n<nav> holds the main navigation links. href=\"/\" is the root of the site; href=\"/about\" is the about page on the same site.\n<main> holds the main content of the page. A page should have only one visible main.\n<article> is a piece that stands on its own, like a blog post. Here it nests an h2 and a p.\n<footer> holds closing info, like the copyright line.\nCommon mistake: using div for all of these. It looks the same, but screen readers lose the meaning, so users cannot jump straight to the nav or the main content.",
+    "shortcut": "header+nav+main>article>h2+p^^footer + Tab"
   },
   {
     "id": "html-8",
@@ -152,7 +161,8 @@
       "<summary>What is HTML?</summary>",
       "The structure of a web page."
     ],
-    "walkthrough": "<details> makes a box that opens and closes. It starts closed.\n<summary>What is HTML?</summary> is the part that is always shown. Clicking it opens or closes the box.\nThe text after the summary is the answer. It shows only while the box is open.\nThe browser does the toggling, so no JavaScript is needed. Add the open attribute to start it open.\nCommon mistake: leaving out summary. The browser then shows its own label, usually \"Details\", which tells the reader nothing."
+    "walkthrough": "<details> makes a box that opens and closes. It starts closed.\n<summary>What is HTML?</summary> is the part that is always shown. Clicking it opens or closes the box.\nThe text after the summary is the answer. It shows only while the box is open.\nThe browser does the toggling, so no JavaScript is needed. Add the open attribute to start it open.\nCommon mistake: leaving out summary. The browser then shows its own label, usually \"Details\", which tells the reader nothing.",
+    "shortcut": "details>summary + Tab"
   },
   {
     "id": "html-9",
@@ -167,7 +177,8 @@
       "tabindex=\"-1\"",
       ">Planner</a>"
     ],
-    "walkthrough": "<a href=\"planner.html\" ...>•</a> is a link to a file in the same folder as the current page.\naria-hidden=\"true\" hides the element from screen readers. A dot means nothing when read aloud.\ntabindex=\"-1\" takes it out of the Tab order. A mouse can still click it.\nThe second link, with the text Planner, is the one screen readers and keyboard users get. Nobody hears or tabs through the same link twice.\nCommon mistake: using aria-hidden=\"true\" without tabindex=\"-1\". Keyboard users can still Tab onto the link, and a screen reader lands on something it was told to hide."
+    "walkthrough": "<a href=\"planner.html\" ...>•</a> is a link to a file in the same folder as the current page.\naria-hidden=\"true\" hides the element from screen readers. A dot means nothing when read aloud.\ntabindex=\"-1\" takes it out of the Tab order. A mouse can still click it.\nThe second link, with the text Planner, is the one screen readers and keyboard users get. Nobody hears or tabs through the same link twice.\nCommon mistake: using aria-hidden=\"true\" without tabindex=\"-1\". Keyboard users can still Tab onto the link, and a screen reader lands on something it was told to hide.",
+    "shortcut": "a*2 + Tab"
   },
   {
     "id": "html-10",
@@ -185,7 +196,8 @@
       "Z\"",
       "fill=\"none\""
     ],
-    "walkthrough": "<svg opens a drawing. viewBox=\"0 0 24 24\" sets its own grid: start at 0 0, 24 units wide, 24 tall. width and height set the size on the page.\nfill=\"none\" means no fill inside shapes. stroke=\"currentColor\" draws the outline in the current text color. The path inside inherits both.\n<path d=\"...\"/> is the shape. d is a list of drawing commands. M4 7.5 moves the pen to x 4, y 7.5 without drawing.\nL12 3 draws a straight line to 12 3, and so on. Z closes the shape with a line back to the start.\nThe /> closes the path in the same tag, which is allowed inside SVG.\nCommon mistake: forgetting that y grows downward in SVG. 12 3 is near the top; 12 12 is lower down."
+    "walkthrough": "<svg opens a drawing. viewBox=\"0 0 24 24\" sets its own grid: start at 0 0, 24 units wide, 24 tall. width and height set the size on the page.\nfill=\"none\" means no fill inside shapes. stroke=\"currentColor\" draws the outline in the current text color. The path inside inherits both.\n<path d=\"...\"/> is the shape. d is a list of drawing commands. M4 7.5 moves the pen to x 4, y 7.5 without drawing.\nL12 3 draws a straight line to 12 3, and so on. Z closes the shape with a line back to the start.\nThe /> closes the path in the same tag, which is allowed inside SVG.\nCommon mistake: forgetting that y grows downward in SVG. 12 3 is near the top; 12 12 is lower down.",
+    "shortcut": "svg>path + Tab"
   },
   {
     "id": "html-11",
@@ -203,7 +215,8 @@
       "role=\"tabpanel\"",
       "hidden"
     ],
-    "walkthrough": "<div role=\"tablist\"> tells screen readers this div is a row of tabs. role changes what assistive tech says the element is, not how it looks or works.\n<button role=\"tab\"> is one tab. aria-controls=\"practice\" points at the id of the panel this tab controls.\naria-selected=\"true\" marks the current tab; the other has \"false\". You must change these yourself with JavaScript when the user switches tabs.\n<section id=\"practice\" role=\"tabpanel\"> is the content for one tab. Its id is what aria-controls points at.\nhidden is a boolean attribute. The browser does not show the element.\nCommon mistake: thinking the roles make the tabs work. They only describe. Clicking does nothing until a script swaps aria-selected and hidden."
+    "walkthrough": "<div role=\"tablist\"> tells screen readers this div is a row of tabs. role changes what assistive tech says the element is, not how it looks or works.\n<button role=\"tab\"> is one tab. aria-controls=\"practice\" points at the id of the panel this tab controls.\naria-selected=\"true\" marks the current tab; the other has \"false\". You must change these yourself with JavaScript when the user switches tabs.\n<section id=\"practice\" role=\"tabpanel\"> is the content for one tab. Its id is what aria-controls points at.\nhidden is a boolean attribute. The browser does not show the element.\nCommon mistake: thinking the roles make the tabs work. They only describe. Clicking does nothing until a script swaps aria-selected and hidden.",
+    "shortcut": "div[role=tablist]>button[role=tab]*2 + Tab,  section[role=tabpanel]*2 + Tab"
   },
   {
     "id": "html-12",
@@ -219,7 +232,8 @@
       "event.stopPropagation()"
     ],
     "remember": "Events bubble up; stopPropagation pops the bubble.",
-    "walkthrough": "<div id=\"day\"> holds a button with id=\"dot\". The button is nested inside the div.\naddEventListener(\"click\", ...) runs a function each time the element is clicked. The day's function adds the text \" open\".\nA click on the dot bubbles: the dot's listener runs, then the click travels up to the day and its listener runs too.\nevent.stopPropagation() stops that trip up, so the day's listener never runs. event.target is the element clicked, the button, and its text becomes \"tick\".\nThe script comes after the HTML, so the elements already exist when getElementById looks for them.\nCommon mistake: writing event.stopPropagation without (). That only names the method and does not call it, so the click still bubbles."
+    "walkthrough": "<div id=\"day\"> holds a button with id=\"dot\". The button is nested inside the div.\naddEventListener(\"click\", ...) runs a function each time the element is clicked. The day's function adds the text \" open\".\nA click on the dot bubbles: the dot's listener runs, then the click travels up to the day and its listener runs too.\nevent.stopPropagation() stops that trip up, so the day's listener never runs. event.target is the element clicked, the button, and its text becomes \"tick\".\nThe script comes after the HTML, so the elements already exist when getElementById looks for them.\nCommon mistake: writing event.stopPropagation without (). That only names the method and does not call it, so the click still bubbles.",
+    "shortcut": "div#day>button#dot + Tab,  script + Tab"
   },
   {
     "id": "html-13",
@@ -237,7 +251,8 @@
       "render();"
     ],
     "remember": "Buttons change the hash; hashchange calls render; render shows the page for that hash.",
-    "walkthrough": "The two divs are the two \"pages\". The note starts hidden, so the list shows first.\nrender() reads location.hash. When it is \"#note\", open is true: the list is hidden and the note is shown. Otherwise it is the other way round.\nThe buttons don't show or hide anything themselves. They only change location.hash, and the browser fires hashchange, which calls render.\nrender() is also called once at the start, so a page opened with #note already in the address shows the note.\nOn a real website, each hash change is a step in the history, so the browser's back button returns to the list, like on the po.wor write page.\nCommon mistake: forgetting the # in the comparison. location.hash gives \"#note\", so location.hash === \"note\" is never true."
+    "walkthrough": "The two divs are the two \"pages\". The note starts hidden, so the list shows first.\nrender() reads location.hash. When it is \"#note\", open is true: the list is hidden and the note is shown. Otherwise it is the other way round.\nThe buttons don't show or hide anything themselves. They only change location.hash, and the browser fires hashchange, which calls render.\nrender() is also called once at the start, so a page opened with #note already in the address shows the note.\nOn a real website, each hash change is a step in the history, so the browser's back button returns to the list, like on the po.wor write page.\nCommon mistake: forgetting the # in the comparison. location.hash gives \"#note\", so location.hash === \"note\" is never true.",
+    "shortcut": "div#list>button#open + Tab,  div#note>p+button#back + Tab,  script + Tab"
   },
   {
     "id": "css-core-1",
@@ -253,7 +268,8 @@
       "}"
     ],
     "remember": "WHO { WHAT: HOW; }",
-    "walkthrough": ".note is the selector. The dot means \"class\", so it picks every element with class=\"note\".\nThe curly braces hold the declarations for that selector.\ncolor: red; is one declaration: a property, a colon, a value, a semicolon. color sets the text color.\npadding: 10px; adds 10px of space inside the element, between its content and its border. That is the padding layer of the box model.\nCommon mistake: forgetting the dot and writing note { ... }. That looks for a tag called note, so nothing matches."
+    "walkthrough": ".note is the selector. The dot means \"class\", so it picks every element with class=\"note\".\nThe curly braces hold the declarations for that selector.\ncolor: red; is one declaration: a property, a colon, a value, a semicolon. color sets the text color.\npadding: 10px; adds 10px of space inside the element, between its content and its border. That is the padding layer of the box model.\nCommon mistake: forgetting the dot and writing note { ... }. That looks for a tag called note, so nothing matches.",
+    "shortcut": "c + Tab,  p10 + Tab"
   },
   {
     "id": "css-core-2",
@@ -269,7 +285,8 @@
       "font-size:14px"
     ],
     "remember": "-- makes it, var() uses it, @media wraps rules.",
-    "walkthrough": ":root picks the top element of the page, the html element. --ink: blue; makes a custom property. Its name must start with two dashes.\nCustom properties inherit, so every element on the page can read --ink.\np { color: var(--ink); } reads it back. var() puts the value in its place, so the text is blue.\n@media (max-width: 600px) is an at-rule. It wraps normal rules and applies them only while the viewport is 600px wide or less.\nInside it, p { font-size: 14px; } is an ordinary rule.\nCommon mistake: writing var(ink) or var(-ink). The name in var() must match exactly, both dashes included, or the declaration does not work."
+    "walkthrough": ":root picks the top element of the page, the html element. --ink: blue; makes a custom property. Its name must start with two dashes.\nCustom properties inherit, so every element on the page can read --ink.\np { color: var(--ink); } reads it back. var() puts the value in its place, so the text is blue.\n@media (max-width: 600px) is an at-rule. It wraps normal rules and applies them only while the viewport is 600px wide or less.\nInside it, p { font-size: 14px; } is an ordinary rule.\nCommon mistake: writing var(ink) or var(-ink). The name in var() must match exactly, both dashes included, or the declaration does not work.",
+    "shortcut": "c + Tab,  @m + Tab,  fz14 + Tab"
   },
   {
     "id": "css-1",
@@ -282,7 +299,8 @@
       "h1",
       "color:red"
     ],
-    "walkthrough": "h1 is a type selector. With no dot or hash, it matches a tag name, so it picks every h1 on the page.\n{ opens the declaration block and } closes it.\ncolor: red; sets the text color. color is the property, red is a named color value.\nThe last semicolon in a block is optional, but writing it keeps you safe when you add another line.\nCommon mistake: writing colour: red. CSS uses American spelling. The browser drops a property it does not know, and the text keeps its default color."
+    "walkthrough": "h1 is a type selector. With no dot or hash, it matches a tag name, so it picks every h1 on the page.\n{ opens the declaration block and } closes it.\ncolor: red; sets the text color. color is the property, red is a named color value.\nThe last semicolon in a block is optional, but writing it keeps you safe when you add another line.\nCommon mistake: writing colour: red. CSS uses American spelling. The browser drops a property it does not know, and the text keeps its default color.",
+    "shortcut": "c + Tab  (then type red)"
   },
   {
     "id": "css-2",
@@ -297,7 +315,8 @@
       "padding:10px",
       "border-radius:8px"
     ],
-    "walkthrough": ".box picks every element with class=\"box\".\nborder: 1px solid black; is a shorthand. It sets the width, the style and the color of all four borders in one line.\npadding: 10px; puts 10px of space inside the border, around the content. In the box model, padding sits between content and border.\nborder-radius: 8px; rounds each corner with an 8px radius. The background and the border follow the curve.\nCommon mistake: leaving out the style, as in border: 1px black. The style then defaults to none, so no border shows."
+    "walkthrough": ".box picks every element with class=\"box\".\nborder: 1px solid black; is a shorthand. It sets the width, the style and the color of all four borders in one line.\npadding: 10px; puts 10px of space inside the border, around the content. In the box model, padding sits between content and border.\nborder-radius: 8px; rounds each corner with an 8px radius. The background and the border follow the curve.\nCommon mistake: leaving out the style, as in border: 1px black. The style then defaults to none, so no border shows.",
+    "shortcut": "bd + Tab,  p10 + Tab,  bdrs8 + Tab"
   },
   {
     "id": "css-3",
@@ -311,7 +330,8 @@
       "display:flex",
       "gap:12px"
     ],
-    "walkthrough": ".row { display: flex; } makes .row a flex container. Its direct children become flex items and line up in a row by default.\nOnly direct children are affected. Elements nested deeper keep their normal layout.\ngap: 12px; puts 12px of space between items, but not before the first or after the last.\nCommon mistake: putting display: flex on the children instead of the parent. Flex is set on the container; the items line up because their parent is flex."
+    "walkthrough": ".row { display: flex; } makes .row a flex container. Its direct children become flex items and line up in a row by default.\nOnly direct children are affected. Elements nested deeper keep their normal layout.\ngap: 12px; puts 12px of space between items, but not before the first or after the last.\nCommon mistake: putting display: flex on the children instead of the parent. Flex is set on the container; the items line up because their parent is flex.",
+    "shortcut": "df + Tab,  g12 + Tab"
   },
   {
     "id": "css-4",
@@ -326,7 +346,8 @@
       "black",
       "color:white"
     ],
-    "walkthrough": ".button:hover is a selector with a pseudo-class. :hover matches while the mouse pointer is over the element.\nThe rule applies only during hover. When the pointer leaves, the button goes back to its normal styles.\nbackground: black; is a shorthand; here it sets the background color.\ncolor: white; sets the text color, so the text stays readable on black.\nCommon mistake: adding a space, as in .button :hover. That means \"any hovered element inside .button\", not the button itself."
+    "walkthrough": ".button:hover is a selector with a pseudo-class. :hover matches while the mouse pointer is over the element.\nThe rule applies only during hover. When the pointer leaves, the button goes back to its normal styles.\nbackground: black; is a shorthand; here it sets the background color.\ncolor: white; sets the text color, so the text stays readable on black.\nCommon mistake: adding a space, as in .button :hover. That means \"any hovered element inside .button\", not the button itself.",
+    "shortcut": "bg#000 + Tab,  c#fff + Tab"
   },
   {
     "id": "css-5",
@@ -340,7 +361,8 @@
       "display:grid",
       "grid-template-columns"
     ],
-    "walkthrough": "display: grid; makes .grid a grid container. Its direct children become grid items.\ngrid-template-columns sets the columns. Each value in the list is one column.\n1fr means one fraction of the free space. Three 1fr values split the width into three equal columns.\nItems fill the cells left to right, then start a new row by themselves.\nCommon mistake: writing grid-template-columns: 3; to mean three columns. That value is invalid, so the browser ignores it. Use 1fr 1fr 1fr or repeat(3, 1fr)."
+    "walkthrough": "display: grid; makes .grid a grid container. Its direct children become grid items.\ngrid-template-columns sets the columns. Each value in the list is one column.\n1fr means one fraction of the free space. Three 1fr values split the width into three equal columns.\nItems fill the cells left to right, then start a new row by themselves.\nCommon mistake: writing grid-template-columns: 3; to mean three columns. That value is invalid, so the browser ignores it. Use 1fr 1fr 1fr or repeat(3, 1fr).",
+    "shortcut": "dg + Tab,  gtc + Tab"
   },
   {
     "id": "css-6",
@@ -354,7 +376,8 @@
       "display:grid",
       "place-items:center"
     ],
-    "walkthrough": "display: grid; makes .parent a grid container. With no columns set, there is one column, and each child gets its own row.\nplace-items: center; is a shorthand for align-items and justify-items. It centers each item in its grid area, both up and down and side to side.\nTo see the up-and-down centering, the parent must be taller than its content, for example by giving it a height.\nCommon mistake: putting place-items: center on the child. It belongs on the grid container; the child moves because its parent says so."
+    "walkthrough": "display: grid; makes .parent a grid container. With no columns set, there is one column, and each child gets its own row.\nplace-items: center; is a shorthand for align-items and justify-items. It centers each item in its grid area, both up and down and side to side.\nTo see the up-and-down centering, the parent must be taller than its content, for example by giving it a height.\nCommon mistake: putting place-items: center on the child. It belongs on the grid container; the child moves because its parent says so.",
+    "shortcut": "dg + Tab"
   },
   {
     "id": "css-7",
@@ -382,7 +405,8 @@
       "min-width:900px",
       "grid-template-columns:1fr"
     ],
-    "walkthrough": "The first rule is the default for every screen: .grid is a grid with one column, and 1fr takes all the width.\n@media (min-width: 900px) is an at-rule. The rules inside apply only when the viewport is 900px wide or more.\nInside it, the .grid rule changes only grid-template-columns. display: grid still comes from the first rule.\nrepeat(3, 1fr) is short for 1fr 1fr 1fr: three equal columns.\nBoth rules use the same selector, so when the media query matches, the later one in the file wins. That is the cascade.\nCommon mistake: putting the @media block before the default rule. With equal specificity the default then comes later and wins, so the 3 columns never show."
+    "walkthrough": "The first rule is the default for every screen: .grid is a grid with one column, and 1fr takes all the width.\n@media (min-width: 900px) is an at-rule. The rules inside apply only when the viewport is 900px wide or more.\nInside it, the .grid rule changes only grid-template-columns. display: grid still comes from the first rule.\nrepeat(3, 1fr) is short for 1fr 1fr 1fr: three equal columns.\nBoth rules use the same selector, so when the media query matches, the later one in the file wins. That is the cascade.\nCommon mistake: putting the @media block before the default rule. With equal specificity the default then comes later and wins, so the 3 columns never show.",
+    "shortcut": "dg + Tab,  gtc + Tab,  @m + Tab"
   },
   {
     "id": "css-9",
@@ -397,7 +421,8 @@
       "max-width: 520px",
       "grid-template-columns: 1fr"
     ],
-    "walkthrough": "@media (max-width: 520px) wraps rules that apply only when the viewport is 520px wide or less.\nInside it, .row { ... } is an ordinary rule nested in the at-rule.\ndisplay: grid; switches .row to a grid. It beats the earlier display value because it comes later in the file with the same selector.\ngrid-template-columns: 1fr; makes one column that takes the full width, so the boxes stack.\nAbove 520px the query does not match, and the side-by-side layout stays.\nCommon mistake: leaving out the parentheses, as in @media max-width: 520px. The query is invalid, so the rules inside never apply."
+    "walkthrough": "@media (max-width: 520px) wraps rules that apply only when the viewport is 520px wide or less.\nInside it, .row { ... } is an ordinary rule nested in the at-rule.\ndisplay: grid; switches .row to a grid. It beats the earlier display value because it comes later in the file with the same selector.\ngrid-template-columns: 1fr; makes one column that takes the full width, so the boxes stack.\nAbove 520px the query does not match, and the side-by-side layout stays.\nCommon mistake: leaving out the parentheses, as in @media max-width: 520px. The query is invalid, so the rules inside never apply.",
+    "shortcut": "@m + Tab,  dg + Tab,  gtc + Tab"
   },
   {
     "id": "css-10",
@@ -413,7 +438,8 @@
       "::before",
       "content: counter("
     ],
-    "walkthrough": ".row { counter-reset: n; } creates a counter named n on .row and sets it to 0.\n.row div { counter-increment: n; } adds 1 to n for each div inside .row. The space in the selector means \"inside\".\n.row div::before makes a pseudo-element: an extra box placed as the first child of each div.\ncontent: counter(n) \". \"; fills that box with the counter's current value, then the text \". \". You see 1. 2. 3.\nWithout content, ::before is not drawn at all.\nCommon mistake: putting counter-reset on each div. Every div then starts again at 0 and adds 1, so every box shows 1."
+    "walkthrough": ".row { counter-reset: n; } creates a counter named n on .row and sets it to 0.\n.row div { counter-increment: n; } adds 1 to n for each div inside .row. The space in the selector means \"inside\".\n.row div::before makes a pseudo-element: an extra box placed as the first child of each div.\ncontent: counter(n) \". \"; fills that box with the counter's current value, then the text \". \". You see 1. 2. 3.\nWithout content, ::before is not drawn at all.\nCommon mistake: putting counter-reset on each div. Every div then starts again at 0 and adds 1, so every box shows 1.",
+    "shortcut": "cor + Tab,  coi + Tab,  cnt + Tab"
   },
   {
     "id": "css-11",
@@ -430,7 +456,8 @@
       ":hover",
       "animation: bounce 0.6s"
     ],
-    "walkthrough": "@keyframes bounce is an at-rule that names an animation. Inside it are steps, not selectors.\n0%, 30% and 100% are keyframes: points in time along the animation. Each one says what transform is at that moment.\ntranslateY(-5px) moves up 5px, because negative y is up. scale(1.12) makes it 12% bigger. Both go in one transform, separated by a space.\nThe browser fills in the frames between the steps.\nh1:hover { animation: bounce 0.6s ease; } plays it while the pointer is over the h1. animation is a shorthand: name, duration, timing function.\nCommon mistake: leaving out the duration. It defaults to 0s, so the animation finishes instantly and you see nothing."
+    "walkthrough": "@keyframes bounce is an at-rule that names an animation. Inside it are steps, not selectors.\n0%, 30% and 100% are keyframes: points in time along the animation. Each one says what transform is at that moment.\ntranslateY(-5px) moves up 5px, because negative y is up. scale(1.12) makes it 12% bigger. Both go in one transform, separated by a space.\nThe browser fills in the frames between the steps.\nh1:hover { animation: bounce 0.6s ease; } plays it while the pointer is over the h1. animation is a shorthand: name, duration, timing function.\nCommon mistake: leaving out the duration. It defaults to 0s, so the animation finishes instantly and you see nothing.",
+    "shortcut": "@kf + Tab,  trf + Tab"
   },
   {
     "id": "css-12",
@@ -448,7 +475,8 @@
       "top: calc(100% + 10px)",
       "pointer-events: none"
     ],
-    "walkthrough": ".button { position: relative; } makes the button the reference box for absolutely positioned things inside it. On its own it does not move the button.\n.button::after adds a pseudo-element as the last child of the button. content: attr(class); fills it with the text of the button's class attribute.\nposition: absolute; takes the bubble out of normal flow and places it against the nearest positioned ancestor, here the button.\ntop: calc(100% + 10px); puts the bubble's top edge 10px below the bottom of the button. left: 0; lines it up with the button's left edge.\npointer-events: none; lets clicks pass through the bubble to whatever is under it.\nCommon mistake: forgetting position: relative on the button. The bubble then positions itself against an outer element, often the whole page, and lands far away."
+    "walkthrough": ".button { position: relative; } makes the button the reference box for absolutely positioned things inside it. On its own it does not move the button.\n.button::after adds a pseudo-element as the last child of the button. content: attr(class); fills it with the text of the button's class attribute.\nposition: absolute; takes the bubble out of normal flow and places it against the nearest positioned ancestor, here the button.\ntop: calc(100% + 10px); puts the bubble's top edge 10px below the bottom of the button. left: 0; lines it up with the button's left edge.\npointer-events: none; lets clicks pass through the bubble to whatever is under it.\nCommon mistake: forgetting position: relative on the button. The bubble then positions itself against an outer element, often the whole page, and lands far away.",
+    "shortcut": "posr + Tab,  cnt + Tab,  posa + Tab,  t + Tab,  l0 + Tab"
   },
   {
     "id": "css-13",
@@ -462,7 +490,8 @@
       ".footer-nav .plan{margin-left:0"
     ],
     "remember": "Count the classes: more wins.",
-    "walkthrough": ".plan { margin-left: auto; } sets the left margin to auto. In a flex row, an auto margin takes up the spare space, which pushes the plan to the right.\n.footer-nav .plan has two class selectors with a space between: a .plan that is inside a .footer-nav.\nBoth rules set margin-left on the same element. The cascade picks the more specific selector, and two classes beat one.\nSo in the footer, margin-left: 0 wins and the plan sits on the left. Everywhere else the first rule still applies.\nSpecificity counts before order: even if you swapped the two rules, the footer one would still win.\nCommon mistake: writing .footer-nav.plan with no space. That means one element with both classes, not a .plan inside a .footer-nav."
+    "walkthrough": ".plan { margin-left: auto; } sets the left margin to auto. In a flex row, an auto margin takes up the spare space, which pushes the plan to the right.\n.footer-nav .plan has two class selectors with a space between: a .plan that is inside a .footer-nav.\nBoth rules set margin-left on the same element. The cascade picks the more specific selector, and two classes beat one.\nSo in the footer, margin-left: 0 wins and the plan sits on the left. Everywhere else the first rule still applies.\nSpecificity counts before order: even if you swapped the two rules, the footer one would still win.\nCommon mistake: writing .footer-nav.plan with no space. That means one element with both classes, not a .plan inside a .footer-nav.",
+    "shortcut": "mla + Tab,  ml0 + Tab"
   },
   {
     "id": "css-14",
@@ -481,7 +510,8 @@
       "order: 2"
     ],
     "remember": "An invisible 100%-wide brick: nothing fits next to it, so the rest starts a new row.",
-    "walkthrough": "display: flex puts 1, 2 and 3 in a row. flex-wrap: wrap lets items go to a new row when they don't fit.\n.row::after adds one more, invisible item at the end. content: \"\" is what makes it exist at all.\nflex-basis: 100% makes it as wide as the row, so nothing can sit beside it: it takes a row of its own, and it has no height, so you don't see it.\nEvery item has order 0 unless you say otherwise. order: 1 puts the break after 1 and 2; order: 2 on the last box puts 3 after the break, on the second row.\nIn po.wor this is inside @media (max-width: 700px), so it only happens on phones; on a computer the bar stays one row.\nCommon mistake: leaving out content: \"\". Without it ::after isn't drawn at all, so there is no break."
+    "walkthrough": "display: flex puts 1, 2 and 3 in a row. flex-wrap: wrap lets items go to a new row when they don't fit.\n.row::after adds one more, invisible item at the end. content: \"\" is what makes it exist at all.\nflex-basis: 100% makes it as wide as the row, so nothing can sit beside it: it takes a row of its own, and it has no height, so you don't see it.\nEvery item has order 0 unless you say otherwise. order: 1 puts the break after 1 and 2; order: 2 on the last box puts 3 after the break, on the second row.\nIn po.wor this is inside @media (max-width: 700px), so it only happens on phones; on a computer the bar stays one row.\nCommon mistake: leaving out content: \"\". Without it ::after isn't drawn at all, so there is no break.",
+    "shortcut": "df + Tab,  fxww + Tab,  cnt + Tab,  fxb100p + Tab,  ord + Tab"
   },
   {
     "id": "javascript-core-1",
@@ -492,7 +522,8 @@
     "solution": "function add(a, b) {\n  return a + b;\n}\nconst total = add(2, 3);\nconsole.log(total);",
     "remember": "Name it, ( ) to call it, return to answer.",
     "expected": "5",
-    "walkthrough": "function add(a, b) makes a function named add with two inputs, a and b.\nreturn a + b sends the sum back to whoever called it.\nadd(2, 3) calls it: a is 2, b is 3, so it returns 5.\nconst total keeps that 5 under a name, and console.log(total) prints 5.\nCommon mistake: forgetting return. The function then gives back undefined, and undefined is printed."
+    "walkthrough": "function add(a, b) makes a function named add with two inputs, a and b.\nreturn a + b sends the sum back to whoever called it.\nadd(2, 3) calls it: a is 2, b is 3, so it returns 5.\nconst total keeps that 5 under a name, and console.log(total) prints 5.\nCommon mistake: forgetting return. The function then gives back undefined, and undefined is printed.",
+    "shortcut": "function,  log  (pick it from the list)"
   },
   {
     "id": "javascript-core-2",
@@ -503,7 +534,8 @@
     "solution": "const pet = {\n  name: \"Mo\",\n  speak() { return this.name + \" says hi\"; }\n};\nconsole.log(pet.speak());",
     "remember": "A method is a function inside an object.",
     "expected": "Mo says hi",
-    "walkthrough": "const pet = { ... } makes an object: a bundle of named values.\nname: \"Mo\" is a plain value. speak() { ... } is a function stored inside the object, which is called a method.\npet.speak() uses the dot to reach the method, and the ( ) call it.\nInside the method, this is the object before the dot, so this.name is \"Mo\" and it returns \"Mo says hi\".\nconsole.log prints that string: Mo says hi.\nCommon mistake: writing speak as an arrow function, speak: () => this.name + \" says hi\". Arrow functions do not get their own this, so this.name is undefined and it prints \"undefined says hi\"."
+    "walkthrough": "const pet = { ... } makes an object: a bundle of named values.\nname: \"Mo\" is a plain value. speak() { ... } is a function stored inside the object, which is called a method.\npet.speak() uses the dot to reach the method, and the ( ) call it.\nInside the method, this is the object before the dot, so this.name is \"Mo\" and it returns \"Mo says hi\".\nconsole.log prints that string: Mo says hi.\nCommon mistake: writing speak as an arrow function, speak: () => this.name + \" says hi\". Arrow functions do not get their own this, so this.name is undefined and it prints \"undefined says hi\".",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-core-3",
@@ -514,7 +546,8 @@
     "solution": "function run(fn) {\n  fn();\n  fn();\n}\nrun(() => console.log(\"tick\"));",
     "remember": "Pass the function, don't call it: fn, not fn().",
     "expected": "tick\ntick",
-    "walkthrough": "function run(fn) takes one input, fn, and expects it to be a function.\nInside, fn(); fn(); calls that function twice.\nrun(() => console.log(\"tick\")) passes an arrow function as the argument. It is not called yet, just handed over.\nrun calls it two times, so tick is printed on two lines.\nCommon mistake: writing run(console.log(\"tick\")). That calls console.log right away, prints tick once, and passes its result, undefined, to run. Then fn() fails with TypeError: fn is not a function."
+    "walkthrough": "function run(fn) takes one input, fn, and expects it to be a function.\nInside, fn(); fn(); calls that function twice.\nrun(() => console.log(\"tick\")) passes an arrow function as the argument. It is not called yet, just handed over.\nrun calls it two times, so tick is printed on two lines.\nCommon mistake: writing run(console.log(\"tick\")). That calls console.log right away, prints tick once, and passes its result, undefined, to run. Then fn() fails with TypeError: fn is not a function.",
+    "shortcut": "function,  log  (pick it from the list)"
   },
   {
     "id": "javascript-1",
@@ -524,7 +557,8 @@
     "task": "Print Hello, world! with console.log.",
     "solution": "console.log(\"Hello, world!\");",
     "expected": "Hello, world!",
-    "walkthrough": "console is an object Node gives you, and log is a method on it. The dot reaches the method.\nThe ( ) call it, and what goes inside is the value to print.\n\"Hello, world!\" is a string value. The quotes mark where the text starts and ends; they are not printed.\nSo the line prints Hello, world!\nCommon mistake: leaving out the quotes. JavaScript then tries to read Hello as code, not text, and the line fails with an error."
+    "walkthrough": "console is an object Node gives you, and log is a method on it. The dot reaches the method.\nThe ( ) call it, and what goes inside is the value to print.\n\"Hello, world!\" is a string value. The quotes mark where the text starts and ends; they are not printed.\nSo the line prints Hello, world!\nCommon mistake: leaving out the quotes. JavaScript then tries to read Hello as code, not text, and the line fails with an error.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-2",
@@ -534,7 +568,8 @@
     "task": "Make a const name set to \"Ada\" and print Hi Ada using a template string.",
     "solution": "const name = \"Ada\";\nconsole.log(`Hi ${name}`);",
     "expected": "Hi Ada",
-    "walkthrough": "const name = \"Ada\" stores the string \"Ada\" under the name name. const means it cannot be reassigned later.\n`Hi ${name}` is a template literal: a string written with backticks.\n${name} inside it is replaced by the value of name, so the string becomes \"Hi Ada\".\nconsole.log prints Hi Ada.\nCommon mistake: using normal quotes, \"Hi ${name}\". Only backticks fill in ${ }, so it prints Hi ${name} as plain text."
+    "walkthrough": "const name = \"Ada\" stores the string \"Ada\" under the name name. const means it cannot be reassigned later.\n`Hi ${name}` is a template literal: a string written with backticks.\n${name} inside it is replaced by the value of name, so the string becomes \"Hi Ada\".\nconsole.log prints Hi Ada.\nCommon mistake: using normal quotes, \"Hi ${name}\". Only backticks fill in ${ }, so it prints Hi ${name} as plain text.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-3",
@@ -544,7 +579,8 @@
     "task": "Use a for loop to print the numbers 1 to 5, one per line.",
     "solution": "for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}",
     "expected": "1\n2\n3\n4\n5",
-    "walkthrough": "for (let i = 1; i <= 5; i++) has three parts: start, condition, step.\nlet i = 1 makes a counter that starts at 1. let is used because the value changes.\nBefore each round, i <= 5 is checked. If it is true, the body runs; if false, the loop stops.\nThe body console.log(i) prints the current number, then i++ adds 1.\nSo it prints 1, 2, 3, 4, 5, each on its own line.\nCommon mistake: writing i < 5. The loop stops before 5, so only 1 to 4 are printed."
+    "walkthrough": "for (let i = 1; i <= 5; i++) has three parts: start, condition, step.\nlet i = 1 makes a counter that starts at 1. let is used because the value changes.\nBefore each round, i <= 5 is checked. If it is true, the body runs; if false, the loop stops.\nThe body console.log(i) prints the current number, then i++ adds 1.\nSo it prints 1, 2, 3, 4, 5, each on its own line.\nCommon mistake: writing i < 5. The loop stops before 5, so only 1 to 4 are printed.",
+    "shortcut": "for,  log  (pick it from the list); for counts over an array, so change the start and the end"
   },
   {
     "id": "javascript-4",
@@ -554,7 +590,8 @@
     "task": "From [1, 2, 3, 4, 5, 6] print only the even numbers as an array, using filter.",
     "solution": "const nums = [1, 2, 3, 4, 5, 6];\nconsole.log(nums.filter((n) => n % 2 === 0));",
     "expected": "[ 2, 4, 6 ]",
-    "walkthrough": "const nums = [1, 2, 3, 4, 5, 6] makes an array, an ordered list of values.\nnums.filter(...) is a method call that takes a function and keeps only the items where that function returns true.\n(n) => n % 2 === 0 gets each number as n. % gives the remainder after dividing by 2, and === 0 checks it is zero, so it is true for even numbers.\nfilter returns a new array [2, 4, 6] and leaves nums unchanged. console.log prints it as [ 2, 4, 6 ].\nCommon mistake: adding braces, (n) => { n % 2 === 0 }. With braces the arrow needs return, so every call gives undefined and the result is []."
+    "walkthrough": "const nums = [1, 2, 3, 4, 5, 6] makes an array, an ordered list of values.\nnums.filter(...) is a method call that takes a function and keeps only the items where that function returns true.\n(n) => n % 2 === 0 gets each number as n. % gives the remainder after dividing by 2, and === 0 checks it is zero, so it is true for even numbers.\nfilter returns a new array [2, 4, 6] and leaves nums unchanged. console.log prints it as [ 2, 4, 6 ].\nCommon mistake: adding braces, (n) => { n % 2 === 0 }. With braces the arrow needs return, so every call gives undefined and the result is [].",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-5",
@@ -564,7 +601,8 @@
     "task": "The cart is [{ price: 3 }, { price: 7 }, { price: 10 }]. Print the total using reduce.",
     "solution": "const cart = [{ price: 3 }, { price: 7 }, { price: 10 }];\nconsole.log(cart.reduce((sum, item) => sum + item.price, 0));",
     "expected": "20",
-    "walkthrough": "cart is an array of objects, each with a price.\ncart.reduce(fn, 0) walks the array and carries one running value. The 0 is where that value starts.\nFor each item, (sum, item) => sum + item.price returns the new running total: 0 + 3 = 3, 3 + 7 = 10, 10 + 10 = 20.\nreduce returns the last total, 20, and console.log prints 20.\nCommon mistake: leaving out the 0. Then the first object itself becomes sum, and adding a number to an object makes a string, so it prints [object Object]710."
+    "walkthrough": "cart is an array of objects, each with a price.\ncart.reduce(fn, 0) walks the array and carries one running value. The 0 is where that value starts.\nFor each item, (sum, item) => sum + item.price returns the new running total: 0 + 3 = 3, 3 + 7 = 10, 10 + 10 = 20.\nreduce returns the last total, 20, and console.log prints 20.\nCommon mistake: leaving out the 0. Then the first object itself becomes sum, and adding a number to an object makes a string, so it prints [object Object]710.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-6",
@@ -574,7 +612,8 @@
     "task": "Print 1 to 15. For multiples of 3 print Fizz, of 5 print Buzz, of both print FizzBuzz.",
     "solution": "for (let i = 1; i <= 15; i++) {\n  if (i % 15 === 0) console.log(\"FizzBuzz\");\n  else if (i % 3 === 0) console.log(\"Fizz\");\n  else if (i % 5 === 0) console.log(\"Buzz\");\n  else console.log(i);\n}",
     "expected": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
-    "walkthrough": "The for loop runs i from 1 to 15.\ni % 15 === 0 checks if i divides evenly by 15. If so it prints FizzBuzz and skips the other branches.\nelse if checks the next condition only when the one before was false: divisible by 3 prints Fizz, by 5 prints Buzz.\nThe final else prints the number itself when none matched.\nSo 3 prints Fizz, 5 prints Buzz, 15 prints FizzBuzz, and the rest print as numbers.\nCommon mistake: checking % 3 first. Then 15 matches that branch, prints Fizz, and FizzBuzz never shows."
+    "walkthrough": "The for loop runs i from 1 to 15.\ni % 15 === 0 checks if i divides evenly by 15. If so it prints FizzBuzz and skips the other branches.\nelse if checks the next condition only when the one before was false: divisible by 3 prints Fizz, by 5 prints Buzz.\nThe final else prints the number itself when none matched.\nSo 3 prints Fizz, 5 prints Buzz, 15 prints FizzBuzz, and the rest print as numbers.\nCommon mistake: checking % 3 first. Then 15 matches that branch, prints Fizz, and FizzBuzz never shows.",
+    "shortcut": "for,  ifelse,  log  (pick it from the list)"
   },
   {
     "id": "javascript-7",
@@ -584,7 +623,8 @@
     "task": "Count each word in \"the cat and the hat\" and print the object, like { the: 2, cat: 1, ... }.",
     "solution": "const counts = {};\nfor (const word of \"the cat and the hat\".split(\" \")) {\n  counts[word] = (counts[word] || 0) + 1;\n}\nconsole.log(counts);",
     "expected": "{ the: 2, cat: 1, and: 1, hat: 1 }",
-    "walkthrough": "const counts = {} makes an empty object. It will map each word to how many times it appears.\n\"the cat and the hat\".split(\" \") cuts the string at each space and returns an array of 5 words.\nfor (const word of ...) gives you one word at a time.\ncounts[word] uses square brackets because the key is in a variable. (counts[word] || 0) is 0 the first time, since a missing key is undefined; then 1 is added and stored back.\nAfter the loop, console.log(counts) prints { the: 2, cat: 1, and: 1, hat: 1 }.\nCommon mistake: writing counts.word. The dot uses the literal key \"word\", so everything is counted under one key named word."
+    "walkthrough": "const counts = {} makes an empty object. It will map each word to how many times it appears.\n\"the cat and the hat\".split(\" \") cuts the string at each space and returns an array of 5 words.\nfor (const word of ...) gives you one word at a time.\ncounts[word] uses square brackets because the key is in a variable. (counts[word] || 0) is 0 the first time, since a missing key is undefined; then 1 is added and stored back.\nAfter the loop, console.log(counts) prints { the: 2, cat: 1, and: 1, hat: 1 }.\nCommon mistake: writing counts.word. The dot uses the literal key \"word\", so everything is counted under one key named word.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "javascript-8",
@@ -594,7 +634,8 @@
     "task": "Make a class BankAccount with deposit(amount) and a balance. Deposit 50 then 25, then print the balance.",
     "solution": "class BankAccount {\n  constructor() { this.balance = 0; }\n  deposit(amount) { this.balance += amount; }\n}\nconst account = new BankAccount();\naccount.deposit(50);\naccount.deposit(25);\nconsole.log(account.balance);",
     "expected": "75",
-    "walkthrough": "class BankAccount { ... } is a blueprint for making objects.\nconstructor() runs once when an object is made. this.balance = 0 gives the new object a balance of 0.\ndeposit(amount) is a method. this.balance += amount adds the amount to that object's balance.\nnew BankAccount() makes the object. account.deposit(50) then account.deposit(25) bring balance to 75.\nconsole.log(account.balance) reads the property with the dot and prints 75.\nCommon mistake: forgetting new, BankAccount(). Classes cannot be called that way, and you get TypeError: Class constructor BankAccount cannot be invoked without 'new'."
+    "walkthrough": "class BankAccount { ... } is a blueprint for making objects.\nconstructor() runs once when an object is made. this.balance = 0 gives the new object a balance of 0.\ndeposit(amount) is a method. this.balance += amount adds the amount to that object's balance.\nnew BankAccount() makes the object. account.deposit(50) then account.deposit(25) bring balance to 75.\nconsole.log(account.balance) reads the property with the dot and prints 75.\nCommon mistake: forgetting new, BankAccount(). Classes cannot be called that way, and you get TypeError: Class constructor BankAccount cannot be invoked without 'new'.",
+    "shortcut": "class,  new,  log  (pick it from the list)"
   },
   {
     "id": "javascript-9",
@@ -605,7 +646,8 @@
     "remember": "Spread it out, then count: [...text].length.",
     "solution": "const text = \"日本語😀\";\nconsole.log([...text].length);",
     "expected": "4",
-    "walkthrough": "const text = \"日本語😀\" is a string of four characters as you see them.\nJavaScript stores strings as UTF-16 code units. The emoji needs two of them, so text.length is 5.\n[...text] spreads the string into an array. Spreading goes by code point, so the emoji stays as one item.\nThe array has 4 items, so [...text].length is 4 and that is printed.\nCommon mistake: using text.length to count characters. It prints 5 here, because it counts code units, not characters."
+    "walkthrough": "const text = \"日本語😀\" is a string of four characters as you see them.\nJavaScript stores strings as UTF-16 code units. The emoji needs two of them, so text.length is 5.\n[...text] spreads the string into an array. Spreading goes by code point, so the emoji stays as one item.\nThe array has 4 items, so [...text].length is 4 and that is printed.\nCommon mistake: using text.length to count characters. It prints 5 here, because it counts code units, not characters.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-10",
@@ -616,7 +658,8 @@
     "remember": "Look it up, then call it: KEYS[key]().",
     "solution": "const KEYS = {\n  d: () => \"day\",\n  w: () => \"week\"\n};\nconsole.log(KEYS[\"w\"]());",
     "expected": "week",
-    "walkthrough": "const KEYS = { ... } is an object where each value is a function.\nd: () => \"day\" is an arrow function that returns \"day\". w returns \"week\".\nKEYS[\"w\"] looks up the key \"w\" with square brackets and gets the function, not its result.\nThe () after it calls that function, which returns \"week\". console.log prints week.\nCommon mistake: leaving off the (). KEYS[\"w\"] alone is the function itself, so Node prints [Function: w] instead of week."
+    "walkthrough": "const KEYS = { ... } is an object where each value is a function.\nd: () => \"day\" is an arrow function that returns \"day\". w returns \"week\".\nKEYS[\"w\"] looks up the key \"w\" with square brackets and gets the function, not its result.\nThe () after it calls that function, which returns \"week\". console.log prints week.\nCommon mistake: leaving off the (). KEYS[\"w\"] alone is the function itself, so Node prints [Function: w] instead of week.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-11",
@@ -627,7 +670,8 @@
     "remember": "getMonth() + 1 because January is 0. padStart(2, \"0\") adds the zero.",
     "solution": "const d = new Date(2026, 0, 5);\nconst key = d.getFullYear() + \"-\" +\n  String(d.getMonth() + 1).padStart(2, \"0\") + \"-\" +\n  String(d.getDate()).padStart(2, \"0\");\nconsole.log(key);",
     "expected": "2026-01-05",
-    "walkthrough": "new Date(2026, 0, 5) makes a date. The month is counted from 0, so 0 means January: this is 5 January 2026.\nd.getFullYear() gives 2026. d.getMonth() gives 0, so + 1 turns it into the real month number, 1.\nString(...) turns the number into text, and .padStart(2, \"0\") adds a 0 in front until it is 2 characters long: \"01\". The day becomes \"05\" the same way.\nThe + signs join the pieces into one string, and console.log(key) prints 2026-01-05.\nCommon mistake: forgetting the + 1 on getMonth(). January comes out as 00, so it prints 2026-00-05."
+    "walkthrough": "new Date(2026, 0, 5) makes a date. The month is counted from 0, so 0 means January: this is 5 January 2026.\nd.getFullYear() gives 2026. d.getMonth() gives 0, so + 1 turns it into the real month number, 1.\nString(...) turns the number into text, and .padStart(2, \"0\") adds a 0 in front until it is 2 characters long: \"01\". The day becomes \"05\" the same way.\nThe + signs join the pieces into one string, and console.log(key) prints 2026-01-05.\nCommon mistake: forgetting the + 1 on getMonth(). January comes out as 00, so it prints 2026-00-05.",
+    "shortcut": "new,  log  (pick it from the list)"
   },
   {
     "id": "javascript-12",
@@ -638,7 +682,8 @@
     "remember": "match gives null or [whole, group 1, group 2]. ( ) = capture.",
     "solution": "function kind(line) {\n  const m = line.match(/^(#{1,6}) (.*)/);\n  if (m) return \"h\" + m[1].length + \": \" + m[2];\n  return \"text: \" + line;\n}\nconsole.log(kind(\"## Shopping\"));\nconsole.log(kind(\"hello\"));",
     "expected": "h2: Shopping\ntext: hello",
-    "walkthrough": "function kind(line) takes one line of text and returns a label for it.\nline.match(/^(#{1,6}) (.*)/) tests a regular expression: ^ is the start, #{1,6} is 1 to 6 # signs, then a space, then (.*) is the rest. The ( ) parts are captured.\nIf it matches, m is an array: m[1] is the # signs and m[2] is the rest. If not, m is null.\nFor \"## Shopping\", m[1] is \"##\" with length 2, so it returns \"h2: Shopping\".\nFor \"hello\", m is null, the if is skipped, and it returns \"text: hello\". The two console.log lines print those two results.\nCommon mistake: using m[0] for the text. m[0] is the whole match, \"## Shopping\", not just the part after the space."
+    "walkthrough": "function kind(line) takes one line of text and returns a label for it.\nline.match(/^(#{1,6}) (.*)/) tests a regular expression: ^ is the start, #{1,6} is 1 to 6 # signs, then a space, then (.*) is the rest. The ( ) parts are captured.\nIf it matches, m is an array: m[1] is the # signs and m[2] is the rest. If not, m is null.\nFor \"## Shopping\", m[1] is \"##\" with length 2, so it returns \"h2: Shopping\".\nFor \"hello\", m is null, the if is skipped, and it returns \"text: hello\". The two console.log lines print those two results.\nCommon mistake: using m[0] for the text. m[0] is the whole match, \"## Shopping\", not just the part after the space.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
   },
   {
     "id": "javascript-13",
@@ -649,7 +694,8 @@
     "remember": "line[0] is the bullet, line.slice(2) is the text after \"• \".",
     "solution": "function markDone(line) {\n  const text = line.slice(2);\n  if (line[0] === \"•\") return \"× \" + text;\n  if (line[0] === \"×\") return \"• \" + text;\n  return line;\n}\nconsole.log(markDone(\"• buy milk\"));\nconsole.log(markDone(\"× buy milk\"));\nconsole.log(markDone(\"– a note\"));",
     "expected": "× buy milk\n• buy milk\n– a note",
-    "walkthrough": "function markDone(line) takes a line and returns it with its mark flipped.\nline.slice(2) drops the first 2 characters, the mark and the space, so text is \"buy milk\".\nline[0] reads the first character. If it is •, it returns \"× \" + text. If it is ×, it returns \"• \" + text.\nreturn ends the function right there, so only one branch ever runs. Any other line, like the – note, falls through to return line unchanged.\nThe three calls print × buy milk, • buy milk, and – a note.\nCommon mistake: using line.slice(1). That keeps the space after the mark, so the result has two spaces, like ×  buy milk."
+    "walkthrough": "function markDone(line) takes a line and returns it with its mark flipped.\nline.slice(2) drops the first 2 characters, the mark and the space, so text is \"buy milk\".\nline[0] reads the first character. If it is •, it returns \"× \" + text. If it is ×, it returns \"• \" + text.\nreturn ends the function right there, so only one branch ever runs. Any other line, like the – note, falls through to return line unchanged.\nThe three calls print × buy milk, • buy milk, and – a note.\nCommon mistake: using line.slice(1). That keeps the space after the mark, so the result has two spaces, like ×  buy milk.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
   },
   {
     "id": "javascript-14",
@@ -660,7 +706,8 @@
     "remember": "toTimeString().slice(0, 5) = HH:MM. An object of functions: SLASH[word](date).",
     "solution": "const SLASH = {\n  t: (date) => date.toTimeString().slice(0, 5)\n};\n\nfunction timeStamp(text, date) {\n  const word = text.match(/(?:^|\\s)\\/(\\w+) $/);\n  if (!word || !SLASH[word[1]]) return text;\n  const start = text.length - word[1].length - 2;   // where the / is\n  return text.slice(0, start) + SLASH[word[1]](date) + \" \";\n}\n\nconsole.log(timeStamp(\"meeting /t \", new Date(2026, 10, 27, 14, 5)));\nconsole.log(timeStamp(\"/t \", new Date(2026, 10, 27, 9, 30)));\nconsole.log(timeStamp(\"a/t \", new Date()));",
     "expected": "meeting 14:05 \n09:30 \na/t ",
-    "walkthrough": "SLASH is an object whose t key holds a function. date.toTimeString() gives text like \"14:05:00 GMT...\", and .slice(0, 5) keeps \"14:05\".\nIn timeStamp, text.match(...) looks for a / at the start or after a space, then a word, then one space at the very end. (\\w+) captures the word, so word[1] is \"t\".\nIf there is no match, or SLASH has no function for that word, it returns the text unchanged. The ! means \"not\".\nstart = text.length - word[1].length - 2 finds where the / is: the 2 counts the / and the final space.\nIt keeps the text before the /, adds SLASH[\"t\"](date), which calls the function, and adds a space back. So it prints \"meeting 14:05 \" and \"09:30 \".\nCommon mistake: expecting \"a/t \" to change. The / must be at the start or after a space, so the match fails and it prints a/t unchanged, which is on purpose here."
+    "walkthrough": "SLASH is an object whose t key holds a function. date.toTimeString() gives text like \"14:05:00 GMT...\", and .slice(0, 5) keeps \"14:05\".\nIn timeStamp, text.match(...) looks for a / at the start or after a space, then a word, then one space at the very end. (\\w+) captures the word, so word[1] is \"t\".\nIf there is no match, or SLASH has no function for that word, it returns the text unchanged. The ! means \"not\".\nstart = text.length - word[1].length - 2 finds where the / is: the 2 counts the / and the final space.\nIt keeps the text before the /, adds SLASH[\"t\"](date), which calls the function, and adds a space back. So it prints \"meeting 14:05 \" and \"09:30 \".\nCommon mistake: expecting \"a/t \" to change. The / must be at the start or after a space, so the match fails and it prints a/t unchanged, which is on purpose here.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
   },
   {
     "id": "javascript-15",
@@ -671,7 +718,8 @@
     "remember": "splice(where, how many to remove, …what to add).",
     "solution": "const lines = [\"a\", \"bc\", \"d\"];\nlines.splice(1, 1, \"b\", \"c\");\nconsole.log(lines.join(\",\"));",
     "expected": "a,b,c,d",
-    "walkthrough": "const lines = [\"a\", \"bc\", \"d\"] makes an array. const stops you reassigning lines, but the array itself can still change.\nlines.splice(1, 1, \"b\", \"c\") goes to index 1, removes 1 item (\"bc\"), and puts \"b\" and \"c\" in its place.\nsplice changes the array itself, so lines is now [\"a\", \"b\", \"c\", \"d\"].\nlines.join(\",\") glues the items into one string with commas between them, and console.log prints a,b,c,d.\nCommon mistake: doing const result = lines.splice(...) and printing result. splice returns the removed items, so you get [ 'bc' ], not the new array."
+    "walkthrough": "const lines = [\"a\", \"bc\", \"d\"] makes an array. const stops you reassigning lines, but the array itself can still change.\nlines.splice(1, 1, \"b\", \"c\") goes to index 1, removes 1 item (\"bc\"), and puts \"b\" and \"c\" in its place.\nsplice changes the array itself, so lines is now [\"a\", \"b\", \"c\", \"d\"].\nlines.join(\",\") glues the items into one string with commas between them, and console.log prints a,b,c,d.\nCommon mistake: doing const result = lines.splice(...) and printing result. splice returns the removed items, so you get [ 'bc' ], not the new array.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-16",
@@ -682,7 +730,8 @@
     "remember": "getDay: Sunday is 0. (getDay() + 6) % 7 = days since Monday.",
     "solution": "function monday(date) {\n  const copy = new Date(date);\n  copy.setDate(copy.getDate() - (copy.getDay() + 6) % 7);\n  return copy;\n}\nconsole.log(monday(new Date(2026, 10, 27)).getDate());\nconsole.log(monday(new Date(2026, 10, 29)).getDate());",
     "expected": "23\n23",
-    "walkthrough": "function monday(date) returns the Monday of the same week.\nnew Date(date) makes a copy, so the date passed in is not changed.\ncopy.getDay() gives 0 for Sunday up to 6 for Saturday. (getDay() + 6) % 7 turns that into days since Monday: Monday 0, Sunday 6.\ncopy.setDate(copy.getDate() - that) moves the copy back that many days.\n27 November 2026 is a Friday, 4 days after Monday, so 27 - 4 = 23. The 29th is a Sunday, 6 days after Monday, so 29 - 6 = 23. Both lines print 23.\nCommon mistake: using copy.getDay() - 1. For a Sunday that is -1, so it moves forward one day to the next Monday instead of back."
+    "walkthrough": "function monday(date) returns the Monday of the same week.\nnew Date(date) makes a copy, so the date passed in is not changed.\ncopy.getDay() gives 0 for Sunday up to 6 for Saturday. (getDay() + 6) % 7 turns that into days since Monday: Monday 0, Sunday 6.\ncopy.setDate(copy.getDate() - that) moves the copy back that many days.\n27 November 2026 is a Friday, 4 days after Monday, so 27 - 4 = 23. The 29th is a Sunday, 6 days after Monday, so 29 - 6 = 23. Both lines print 23.\nCommon mistake: using copy.getDay() - 1. For a Sunday that is -1, so it moves forward one day to the next Monday instead of back.",
+    "shortcut": "function,  new,  log  (pick it from the list)"
   },
   {
     "id": "javascript-17",
@@ -693,7 +742,8 @@
     "solution": "const DAYS = [\"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\"];\n\nfunction nextDay(today, word) {\n  const n = DAYS.findIndex((name) => name.startsWith(word));\n  return (n - today + 7) % 7 || 7;\n}\n\nconsole.log(nextDay(5, \"fri\"));\nconsole.log(nextDay(5, \"mon\"));\nconsole.log(nextDay(5, \"sat\"));",
     "expected": "7\n3\n1",
     "remember": "% 7 wraps the week around; || 7 turns \"0 days\" into \"next week\".",
-    "walkthrough": "DAYS is an array of day names; each index is the day number, with sunday at 0.\nDAYS.findIndex(...) returns the index of the first name where the function is true. name.startsWith(word) lets \"fri\" match \"friday\", giving 5.\n(n - today + 7) % 7 counts days forward. The + 7 keeps it from going negative before the %.\n|| 7 replaces a 0 with 7, because 0 is falsy. So the same day means next week, not today.\nWith today = 5 (Friday): fri gives 0 then 7, mon gives 3, sat gives 1. It prints 7, 3, 1.\nCommon mistake: leaving out || 7. Then asking for Friday on a Friday returns 0, meaning today."
+    "walkthrough": "DAYS is an array of day names; each index is the day number, with sunday at 0.\nDAYS.findIndex(...) returns the index of the first name where the function is true. name.startsWith(word) lets \"fri\" match \"friday\", giving 5.\n(n - today + 7) % 7 counts days forward. The + 7 keeps it from going negative before the %.\n|| 7 replaces a 0 with 7, because 0 is falsy. So the same day means next week, not today.\nWith today = 5 (Friday): fri gives 0 then 7, mon gives 3, sat gives 1. It prints 7, 3, 1.\nCommon mistake: leaving out || 7. Then asking for Friday on a Friday returns 0, meaning today.",
+    "shortcut": "function,  log  (pick it from the list)"
   },
   {
     "id": "javascript-18",
@@ -704,7 +754,8 @@
     "solution": "const DAYS = [\"sun\", \"mon\", \"tue\", \"wed\", \"thu\", \"fri\", \"sat\"];\nconst MONTHS = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];\nconst today = new Date(2026, 10, 27);\n\nfunction moveTo(line) {\n  const m = line.match(/(?:^|\\s)@(\\w+)\\s*$/);\n  const n = DAYS.findIndex((name) => m[1].startsWith(name));\n  const date = new Date(today);\n  date.setDate(today.getDate() + ((n - today.getDay() + 7) % 7 || 7));\n  console.log(line.replace(/\\s*@\\w+\\s*$/, \"\"));\n  console.log(DAYS[date.getDay()][0].toUpperCase() + DAYS[date.getDay()].slice(1) + \" \" + date.getDate() + \" \" + MONTHS[date.getMonth()]);\n}\n\nmoveTo(\"• call mum @fri\");\nmoveTo(\"• pay rent @mon\");",
     "remember": "Find the @word with a regex, the day with findIndex, the gap with % 7 || 7.",
     "expected": "• call mum\nFri 4 Dec\n• pay rent\nMon 30 Nov",
-    "walkthrough": "today is a fixed date, 27 November 2026, a Friday. DAYS and MONTHS are arrays used to turn numbers into names.\nline.match(...) finds @word at the end of the line, so m[1] is \"fri\". findIndex gives its day number n, here 5.\nnew Date(today) copies today. setDate(today.getDate() + ...) moves the copy forward by the days until that weekday, using 7 if it is the same day. setDate handles rolling into December.\nline.replace(/\\s*@\\w+\\s*$/, \"\") removes the @word and the spaces around it, so it prints • call mum.\nThe next line builds a name: DAYS[...][0].toUpperCase() makes the first letter capital, .slice(1) adds the rest, then the day number and month name. It prints Fri 4 Dec, then • pay rent and Mon 30 Nov.\nCommon mistake: forgetting the copy and calling setDate on today itself. today then changes, and the second call counts from the wrong day."
+    "walkthrough": "today is a fixed date, 27 November 2026, a Friday. DAYS and MONTHS are arrays used to turn numbers into names.\nline.match(...) finds @word at the end of the line, so m[1] is \"fri\". findIndex gives its day number n, here 5.\nnew Date(today) copies today. setDate(today.getDate() + ...) moves the copy forward by the days until that weekday, using 7 if it is the same day. setDate handles rolling into December.\nline.replace(/\\s*@\\w+\\s*$/, \"\") removes the @word and the spaces around it, so it prints • call mum.\nThe next line builds a name: DAYS[...][0].toUpperCase() makes the first letter capital, .slice(1) adds the rest, then the day number and month name. It prints Fri 4 Dec, then • pay rent and Mon 30 Nov.\nCommon mistake: forgetting the copy and calling setDate on today itself. today then changes, and the second call counts from the wrong day.",
+    "shortcut": "function,  new,  log  (pick it from the list)"
   },
   {
     "id": "javascript-19",
@@ -715,7 +766,8 @@
     "solution": "function countDown(n) {\n  if (n === 0) {\n    console.log(\"go\");\n    return;\n  }\n  console.log(n);\n  countDown(n - 1);\n}\n\ncountDown(3);",
     "remember": "A stop case first, then a smaller step.",
     "expected": "3\n2\n1\ngo",
-    "walkthrough": "function countDown(n) is recursive: it calls itself.\nif (n === 0) is the base case. It prints go, and return stops this call.\nOtherwise it prints n, then calls countDown(n - 1) with a smaller number.\ncountDown(3) prints 3, then countDown(2) prints 2, then 1, then countDown(0) prints go.\nCommon mistake: forgetting the return in the base case. After go it keeps going, prints 0, calls countDown(-1), never reaches 0 again, and crashes with RangeError: Maximum call stack size exceeded."
+    "walkthrough": "function countDown(n) is recursive: it calls itself.\nif (n === 0) is the base case. It prints go, and return stops this call.\nOtherwise it prints n, then calls countDown(n - 1) with a smaller number.\ncountDown(3) prints 3, then countDown(2) prints 2, then 1, then countDown(0) prints go.\nCommon mistake: forgetting the return in the base case. After go it keeps going, prints 0, calls countDown(-1), never reaches 0 again, and crashes with RangeError: Maximum call stack size exceeded.",
+    "shortcut": "function,  if,  log  (pick it from the list)"
   },
   {
     "id": "javascript-20",
@@ -726,7 +778,8 @@
     "solution": "const PROJECTS = [\n  { name: \"home\", href: \"index.html\" },\n  { name: \"planner\", href: \"planner.html\" },\n  { name: \"japanese\", href: \"japanese.html\" }\n];\n\nfor (const project of PROJECTS) {\n  console.log(project.name + \": \" + project.href);\n}",
     "remember": "Data in a list, code in a loop. Add a line, not code.",
     "expected": "home: index.html\nplanner: planner.html\njapanese: japanese.html",
-    "walkthrough": "PROJECTS is an array of objects. Each object has two properties, name and href.\nfor (const project of PROJECTS) gives you each object in order, one per round.\nproject.name and project.href read the properties with the dot.\nThe + signs join them with \": \" in between, so it prints home: index.html, then the planner and japanese lines.\nCommon mistake: using for...in instead of for...of. for...in gives the indexes \"0\", \"1\", \"2\", which have no name, so it prints undefined: undefined."
+    "walkthrough": "PROJECTS is an array of objects. Each object has two properties, name and href.\nfor (const project of PROJECTS) gives you each object in order, one per round.\nproject.name and project.href read the properties with the dot.\nThe + signs join them with \": \" in between, so it prints home: index.html, then the planner and japanese lines.\nCommon mistake: using for...in instead of for...of. for...in gives the indexes \"0\", \"1\", \"2\", which have no name, so it prints undefined: undefined.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "javascript-21",
@@ -737,7 +790,8 @@
     "solution": "const lines = [\"notes\", \"• call mum\", \"idea\", \"• buy milk\", \"end\"];\nconst isTask = (line) => line.startsWith(\"• \");\n\nconst sorted = [...lines].sort((a, b) => isTask(b) - isTask(a));\nfor (const line of sorted) console.log(line);",
     "remember": "true - false = 1, so b - a puts the trues first. Sort keeps ties in order.",
     "expected": "• call mum\n• buy milk\nnotes\nidea\nend",
-    "walkthrough": "lines is an array of strings. isTask is an arrow function that returns true when a line starts with \"• \".\n[...lines] copies the array first, because sort changes the array it is called on.\n.sort((a, b) => isTask(b) - isTask(a)) compares two lines at a time. Subtracting booleans turns them into numbers, 1 for true and 0 for false.\nIf b is a task and a is not, the result is 1, which puts b first. When both are the same, it is 0, and sort keeps their original order.\nSo the two tasks come first, then notes, idea, end, and the for...of loop prints each line.\nCommon mistake: sorting lines directly without the copy. It works, but the original lines array is changed too, which surprises any code that still uses it."
+    "walkthrough": "lines is an array of strings. isTask is an arrow function that returns true when a line starts with \"• \".\n[...lines] copies the array first, because sort changes the array it is called on.\n.sort((a, b) => isTask(b) - isTask(a)) compares two lines at a time. Subtracting booleans turns them into numbers, 1 for true and 0 for false.\nIf b is a task and a is not, the result is 1, which puts b first. When both are the same, it is 0, and sort keeps their original order.\nSo the two tasks come first, then notes, idea, end, and the for...of loop prints each line.\nCommon mistake: sorting lines directly without the copy. It works, but the original lines array is changed too, which surprises any code that still uses it.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "javascript-22",
@@ -748,7 +802,8 @@
     "solution": "const notes = [\"old note\"];\nnotes.unshift(\"new note\");\nnotes.unshift(\"newest\");\nfor (const note of notes) console.log(note);",
     "expected": "newest\nnew note\nold note",
     "remember": "unshift = front, push = back.",
-    "walkthrough": "notes starts as an array with one string, \"old note\".\nnotes.unshift(\"new note\") puts \"new note\" in front of it, so the array is [\"new note\", \"old note\"].\nnotes.unshift(\"newest\") puts \"newest\" in front again, so the last one added is first.\nThe for...of loop prints each note from the front, so newest comes out first.\nCommon mistake: using push. Push adds to the end, so the order comes out oldest first."
+    "walkthrough": "notes starts as an array with one string, \"old note\".\nnotes.unshift(\"new note\") puts \"new note\" in front of it, so the array is [\"new note\", \"old note\"].\nnotes.unshift(\"newest\") puts \"newest\" in front again, so the last one added is first.\nThe for...of loop prints each note from the front, so newest comes out first.\nCommon mistake: using push. Push adds to the end, so the order comes out oldest first.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "javascript-23",
@@ -759,7 +814,8 @@
     "solution": "const text = \"  The quick  brown\\nfox  \";\nconst count = text.split(/\\s+/).filter(Boolean).length;\nconsole.log(count + \" words\");",
     "expected": "4 words",
     "remember": "Split on spaces, drop the empties, count.",
-    "walkthrough": "text has spaces at both ends, two spaces in the middle and a new line (\\n).\nsplit(/\\s+/) cuts at every run of whitespace. Because the text starts and ends with spaces, you get [\"\", \"The\", \"quick\", \"brown\", \"fox\", \"\"].\nfilter(Boolean) calls Boolean on each piece. The empty string \"\" is false, so it is dropped, and the four words stay.\n.length is 4, and console.log prints \"4 words\".\nCommon mistake: split(\" \") with one space. Then every extra space makes another empty piece, and the new line is not a split at all, so you get the wrong count."
+    "walkthrough": "text has spaces at both ends, two spaces in the middle and a new line (\\n).\nsplit(/\\s+/) cuts at every run of whitespace. Because the text starts and ends with spaces, you get [\"\", \"The\", \"quick\", \"brown\", \"fox\", \"\"].\nfilter(Boolean) calls Boolean on each piece. The empty string \"\" is false, so it is dropped, and the four words stay.\n.length is 4, and console.log prints \"4 words\".\nCommon mistake: split(\" \") with one space. Then every extra space makes another empty piece, and the new line is not a split at all, so you get the wrong count.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "javascript-24",
@@ -770,7 +826,8 @@
     "solution": "const storage = { \"planner:2026-11-27\": \"• call mum\", \"theme\": \"dark\", \"write\": '[{\"id\":\"a1\",\"title\":\"Rain\"}]' };\n\n// Save: everything in one object\nconst planner = {};\nfor (const name of Object.keys(storage)) {\n  if (name.startsWith(\"planner:\")) planner[name] = storage[name];\n}\nconst writings = JSON.parse(storage.write) || [];\nconst text = JSON.stringify({ kind: \"po.wor\", planner, writings }, null, 2);\nconsole.log(text);\n\n// Load: each part may be missing, so loop over an empty one instead\nconst data = JSON.parse(text);\nfor (const [name, page] of Object.entries(data.planner || {})) console.log(\"planner: \" + name);\nfor (const w of data.writings || []) console.log(\"writing: \" + w.title);",
     "expected": "{\n  \"kind\": \"po.wor\",\n  \"planner\": {\n    \"planner:2026-11-27\": \"• call mum\"\n  },\n  \"writings\": [\n    {\n      \"id\": \"a1\",\n      \"title\": \"Rain\"\n    }\n  ]\n}\nplanner: planner:2026-11-27\nwriting: Rain",
     "remember": "Save: object → stringify → text. Load: text → parse → loop over (part || empty).",
-    "walkthrough": "storage stands in for localStorage: names on the left, saved text on the right. The writings are saved as one JSON text under \"write\".\nObject.keys(storage) gives every name; startsWith(\"planner:\") keeps the planner page and skips theme and write.\nJSON.parse(storage.write) turns the writings text back into a list.\n{ kind: \"po.wor\", planner, writings } is the whole backup. planner, writings is short for planner: planner, writings: writings. kind lets an import check it is the right file.\nJSON.stringify(…, null, 2) makes readable text. In the browser, this text goes into the Blob and the downloaded file.\nJSON.parse(text) reads it back. Object.entries gives [name, page] pairs; for…of goes through the writings.\n|| {} and || [] matter for older files that have only one part: the loop then runs zero times instead of crashing.\nCommon mistake: for (const w of data.writings) with no || []. It works on this file, but crashes on a file without writings."
+    "walkthrough": "storage stands in for localStorage: names on the left, saved text on the right. The writings are saved as one JSON text under \"write\".\nObject.keys(storage) gives every name; startsWith(\"planner:\") keeps the planner page and skips theme and write.\nJSON.parse(storage.write) turns the writings text back into a list.\n{ kind: \"po.wor\", planner, writings } is the whole backup. planner, writings is short for planner: planner, writings: writings. kind lets an import check it is the right file.\nJSON.stringify(…, null, 2) makes readable text. In the browser, this text goes into the Blob and the downloaded file.\nJSON.parse(text) reads it back. Object.entries gives [name, page] pairs; for…of goes through the writings.\n|| {} and || [] matter for older files that have only one part: the loop then runs zero times instead of crashing.\nCommon mistake: for (const w of data.writings) with no || []. It works on this file, but crashes on a file without writings.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "node-core-1",
@@ -781,7 +838,8 @@
     "solution": "const path = require(\"path\");\nconsole.log(path.join(\"data\", \"css.json\"));",
     "remember": "require = give me that toolbox.",
     "expected": "data/css.json",
-    "walkthrough": "require(\"path\") loads Node's built-in path module and returns an object full of functions.\nconst path keeps that object under a name.\npath.join is a method on that object. It joins its string arguments with the right separator for the system.\nOn macOS or Linux the separator is /, so it prints data/css.json. On Windows it would use a backslash.\nCommon mistake: using path without the require line. In a script file it is not defined, so you get ReferenceError: path is not defined."
+    "walkthrough": "require(\"path\") loads Node's built-in path module and returns an object full of functions.\nconst path keeps that object under a name.\npath.join is a method on that object. It joins its string arguments with the right separator for the system.\nOn macOS or Linux the separator is /, so it prints data/css.json. On Windows it would use a backslash.\nCommon mistake: using path without the require line. In a script file it is not defined, so you get ReferenceError: path is not defined.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "node-core-2",
@@ -792,7 +850,8 @@
     "solution": "console.log(\"first\");\nsetTimeout(() => console.log(\"second\"), 0);\nconsole.log(\"third\");",
     "remember": "Callbacks run after the rest of your code.",
     "expected": "first\nthird\nsecond",
-    "walkthrough": "console.log(\"first\") runs right away and prints first.\nsetTimeout(fn, 0) does not run fn now. It schedules it to run later, after at least 0 ms.\nNode keeps going, and console.log(\"third\") prints third.\nOnly after the rest of the code has finished does Node run the timer callback, which prints second.\nCommon mistake: thinking a 0 delay means \"right now\". The callback still waits until the current code is done, so second comes last."
+    "walkthrough": "console.log(\"first\") runs right away and prints first.\nsetTimeout(fn, 0) does not run fn now. It schedules it to run later, after at least 0 ms.\nNode keeps going, and console.log(\"third\") prints third.\nOnly after the rest of the code has finished does Node run the timer callback, which prints second.\nCommon mistake: thinking a 0 delay means \"right now\". The callback still waits until the current code is done, so second comes last.",
+    "shortcut": "settimeout,  log  (pick it from the list)"
   },
   {
     "id": "node-1",
@@ -802,7 +861,8 @@
     "task": "Load the built-in os module with require, and print what type os.homedir() gives back (use typeof).",
     "solution": "const os = require(\"os\");\nconsole.log(typeof os.homedir());",
     "expected": "string",
-    "walkthrough": "require(\"os\") loads the built-in os module, an object with information about the computer.\nos.homedir() calls a method that returns the path of your home folder as a string.\ntypeof is an operator that gives the type of a value as text.\nSo typeof os.homedir() is \"string\" and console.log prints string.\nCommon mistake: leaving off the (), typeof os.homedir. That asks about the method itself, not its result, so it prints function."
+    "walkthrough": "require(\"os\") loads the built-in os module, an object with information about the computer.\nos.homedir() calls a method that returns the path of your home folder as a string.\ntypeof is an operator that gives the type of a value as text.\nSo typeof os.homedir() is \"string\" and console.log prints string.\nCommon mistake: leaving off the (), typeof os.homedir. That asks about the method itself, not its result, so it prints function.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "node-2",
@@ -812,7 +872,8 @@
     "task": "Use path.join to join \"users\", \"ada\" and \"notes.txt\" and print it.",
     "solution": "const path = require(\"path\");\nconsole.log(path.join(\"users\", \"ada\", \"notes.txt\"));",
     "expected": "users/ada/notes.txt",
-    "walkthrough": "require(\"path\") loads the built-in path module, and const path stores it.\npath.join(\"users\", \"ada\", \"notes.txt\") takes three strings and joins them into one path.\nIt puts the system's separator between them, / on macOS and Linux, and cleans up doubled slashes.\nconsole.log prints users/ada/notes.txt.\nCommon mistake: writing require(\"Path\") with a capital P. Module names must match exactly, so Node throws Cannot find module 'Path'."
+    "walkthrough": "require(\"path\") loads the built-in path module, and const path stores it.\npath.join(\"users\", \"ada\", \"notes.txt\") takes three strings and joins them into one path.\nIt puts the system's separator between them, / on macOS and Linux, and cleans up doubled slashes.\nconsole.log prints users/ada/notes.txt.\nCommon mistake: writing require(\"Path\") with a capital P. Module names must match exactly, so Node throws Cannot find module 'Path'.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "node-3",
@@ -822,7 +883,8 @@
     "task": "Write Hello file into hello.txt, then read it back and print it.",
     "solution": "const fs = require(\"fs\");\nfs.writeFileSync(\"hello.txt\", \"Hello file\");\nconsole.log(fs.readFileSync(\"hello.txt\", \"utf8\"));",
     "expected": "Hello file",
-    "walkthrough": "require(\"fs\") loads the built-in file system module.\nfs.writeFileSync(\"hello.txt\", \"Hello file\") creates the file, or replaces it, with that text. Sync means Node waits until it is done before the next line.\nfs.readFileSync(\"hello.txt\", \"utf8\") reads the file back. The \"utf8\" tells it to return a string.\nconsole.log prints that string: Hello file.\nCommon mistake: leaving out \"utf8\". readFileSync then returns a Buffer, raw bytes, and it prints something like <Buffer 48 65 6c 6c 6f ...>."
+    "walkthrough": "require(\"fs\") loads the built-in file system module.\nfs.writeFileSync(\"hello.txt\", \"Hello file\") creates the file, or replaces it, with that text. Sync means Node waits until it is done before the next line.\nfs.readFileSync(\"hello.txt\", \"utf8\") reads the file back. The \"utf8\" tells it to return a string.\nconsole.log prints that string: Hello file.\nCommon mistake: leaving out \"utf8\". readFileSync then returns a Buffer, raw bytes, and it prints something like <Buffer 48 65 6c 6c 6f ...>.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "node-4",
@@ -832,7 +894,8 @@
     "task": "Save { \"score\": 10 } to score.json, read it back, add 5 and print the new score.",
     "solution": "const fs = require(\"fs\");\nfs.writeFileSync(\"score.json\", JSON.stringify({ score: 10 }));\nconst data = JSON.parse(fs.readFileSync(\"score.json\", \"utf8\"));\nconsole.log(data.score + 5);",
     "expected": "15",
-    "walkthrough": "JSON.stringify({ score: 10 }) turns the object into the text {\"score\":10}, because files can only hold text or bytes.\nfs.writeFileSync saves that text to score.json.\nfs.readFileSync(\"score.json\", \"utf8\") reads it back as a string, and JSON.parse turns the string back into an object.\ndata.score is the number 10, so data.score + 5 is 15, and 15 is printed.\nCommon mistake: skipping JSON.parse. data is then a string, data.score is undefined, and undefined + 5 prints NaN."
+    "walkthrough": "JSON.stringify({ score: 10 }) turns the object into the text {\"score\":10}, because files can only hold text or bytes.\nfs.writeFileSync saves that text to score.json.\nfs.readFileSync(\"score.json\", \"utf8\") reads it back as a string, and JSON.parse turns the string back into an object.\ndata.score is the number 10, so data.score + 5 is 15, and 15 is printed.\nCommon mistake: skipping JSON.parse. data is then a string, data.score is undefined, and undefined + 5 prints NaN.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "node-5",
@@ -842,7 +905,8 @@
     "task": "Write an async function that waits 200 ms with timers/promises, then prints done.",
     "solution": "const { setTimeout: wait } = require(\"timers/promises\");\nasync function main() {\n  await wait(200);\n  console.log(\"done\");\n}\nmain();",
     "expected": "done",
-    "walkthrough": "require(\"timers/promises\") returns an object. { setTimeout: wait } takes its setTimeout property and names it wait.\nThis setTimeout returns a promise that settles after the given milliseconds.\nasync function main() is a function that may use await inside it.\nawait wait(200) pauses main for 200 ms without blocking Node, then console.log prints done.\nmain() starts it.\nCommon mistake: leaving out await. Then main does not pause, and done is printed right away instead of after 200 ms."
+    "walkthrough": "require(\"timers/promises\") returns an object. { setTimeout: wait } takes its setTimeout property and names it wait.\nThis setTimeout returns a promise that settles after the given milliseconds.\nasync function main() is a function that may use await inside it.\nawait wait(200) pauses main for 200 ms without blocking Node, then console.log prints done.\nmain() starts it.\nCommon mistake: leaving out await. Then main does not pause, and done is printed right away instead of after 200 ms.",
+    "shortcut": "async function,  log  (pick it from the list)"
   },
   {
     "id": "node-6",
@@ -852,7 +916,8 @@
     "task": "Make an EventEmitter. Listen for \"order\" and print Order for <item>. Emit it with \"coffee\".",
     "solution": "const EventEmitter = require(\"events\");\nconst shop = new EventEmitter();\nshop.on(\"order\", (item) => console.log(\"Order for \" + item));\nshop.emit(\"order\", \"coffee\");",
     "expected": "Order for coffee",
-    "walkthrough": "require(\"events\") returns the EventEmitter class, and new EventEmitter() makes an object that can send and receive named events.\nshop.on(\"order\", fn) is a method call with a function as an argument. It registers fn to run whenever \"order\" happens.\nshop.emit(\"order\", \"coffee\") fires the event. Every listener for \"order\" is called right then, with \"coffee\" as its argument.\nSo item is \"coffee\" and it prints Order for coffee.\nCommon mistake: calling emit before on. No listener exists yet, so nothing is printed."
+    "walkthrough": "require(\"events\") returns the EventEmitter class, and new EventEmitter() makes an object that can send and receive named events.\nshop.on(\"order\", fn) is a method call with a function as an argument. It registers fn to run whenever \"order\" happens.\nshop.emit(\"order\", \"coffee\") fires the event. Every listener for \"order\" is called right then, with \"coffee\" as its argument.\nSo item is \"coffee\" and it prints Order for coffee.\nCommon mistake: calling emit before on. No listener exists yet, so nothing is printed.",
+    "shortcut": "new,  log  (pick it from the list)"
   },
   {
     "id": "node-7",
@@ -862,7 +927,8 @@
     "task": "Create a.txt, b.txt and c.js, then print only the .txt file names, sorted, one per line.",
     "solution": "const fs = require(\"fs\");\nconst path = require(\"path\");\nfor (const f of [\"a.txt\", \"b.txt\", \"c.js\"]) fs.writeFileSync(f, \"\");\nfs.readdirSync(\".\").filter((f) => path.extname(f) === \".txt\").sort().forEach((f) => console.log(f));",
     "expected": "a.txt\nb.txt",
-    "walkthrough": "The for...of loop calls fs.writeFileSync for each name, making three empty files: a.txt, b.txt, c.js.\nfs.readdirSync(\".\") returns an array of file names in the current folder.\n.filter(...) keeps names where path.extname(f) is \".txt\". extname returns the ending from the last dot, including the dot.\n.sort() puts them in order, and .forEach calls console.log for each one. The methods chain, each working on the array the last one returned.\nIt prints a.txt and b.txt.\nCommon mistake: comparing to \"txt\" without the dot. extname returns \".txt\", so nothing matches and nothing is printed."
+    "walkthrough": "The for...of loop calls fs.writeFileSync for each name, making three empty files: a.txt, b.txt, c.js.\nfs.readdirSync(\".\") returns an array of file names in the current folder.\n.filter(...) keeps names where path.extname(f) is \".txt\". extname returns the ending from the last dot, including the dot.\n.sort() puts them in order, and .forEach calls console.log for each one. The methods chain, each working on the array the last one returned.\nIt prints a.txt and b.txt.\nCommon mistake: comparing to \"txt\" without the dot. extname returns \".txt\", so nothing matches and nothing is printed.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "node-8",
@@ -872,7 +938,8 @@
     "task": "Try to read missing.txt with fs/promises. Catch the error and print its code.",
     "solution": "const fs = require(\"fs/promises\");\nasync function main() {\n  try {\n    await fs.readFile(\"missing.txt\", \"utf8\");\n  } catch (err) {\n    console.log(err.code);\n  }\n}\nmain();",
     "expected": "ENOENT",
-    "walkthrough": "require(\"fs/promises\") loads the promise version of fs. Its readFile returns a promise instead of the data directly.\nasync function main() lets you use await, which waits for the promise.\nThe file does not exist, so the promise is rejected. Because of await, that rejection is thrown inside try.\ncatch (err) catches it. err.code is a short error name, and ENOENT means no such file or directory. That is what is printed.\nCommon mistake: leaving out await. try then finishes before the read fails, catch never runs, and Node crashes with an unhandled rejection error."
+    "walkthrough": "require(\"fs/promises\") loads the promise version of fs. Its readFile returns a promise instead of the data directly.\nasync function main() lets you use await, which waits for the promise.\nThe file does not exist, so the promise is rejected. Because of await, that rejection is thrown inside try.\ncatch (err) catches it. err.code is a short error name, and ENOENT means no such file or directory. That is what is printed.\nCommon mistake: leaving out await. try then finishes before the read fails, catch never runs, and Node crashes with an unhandled rejection error.",
+    "shortcut": "async function,  trycatch,  log  (pick it from the list)"
   },
   {
     "id": "python-core-1",
@@ -1576,7 +1643,8 @@
     "solution": "for (let n = 0; n <= 7; n++) {\n  const bits = n.toString(2).padStart(3, \"0\");\n  console.log(n + \" = \" + bits);\n}",
     "remember": "toString(2) turns a number into bits; padStart lines them up.",
     "expected": "0 = 000\n1 = 001\n2 = 010\n3 = 011\n4 = 100\n5 = 101\n6 = 110\n7 = 111",
-    "walkthrough": "The loop goes n = 0, 1, 2 … 7.\nn.toString(2) writes n in base 2: 5 becomes \"101\", 2 becomes \"10\".\npadStart(3, \"0\") adds 0s in front until there are 3 digits, so 2 shows as \"010\".\nconsole.log prints \"number = bits\" on its own line.\nWhy it matters: 3 bits (3 switches) can hold 8 different numbers, 0 to 7. Every extra bit doubles it.\nCommon mistake: n <= 7 vs n < 7. With < you stop at 6 and miss 111."
+    "walkthrough": "The loop goes n = 0, 1, 2 … 7.\nn.toString(2) writes n in base 2: 5 becomes \"101\", 2 becomes \"10\".\npadStart(3, \"0\") adds 0s in front until there are 3 digits, so 2 shows as \"010\".\nconsole.log prints \"number = bits\" on its own line.\nWhy it matters: 3 bits (3 switches) can hold 8 different numbers, 0 to 7. Every extra bit doubles it.\nCommon mistake: n <= 7 vs n < 7. With < you stop at 6 and miss 111.",
+    "shortcut": "for,  log  (pick it from the list)"
   },
   {
     "id": "hardware-2",
@@ -1587,7 +1655,8 @@
     "solution": "const and = (a, b) => a & b;\nconst or = (a, b) => a | b;\nconst not = (a) => 1 - a;\n\nfor (const a of [0, 1]) {\n  for (const b of [0, 1]) {\n    console.log(a + \" \" + b + \" | \" + and(a, b) + \" \" + or(a, b));\n  }\n}\nconsole.log(\"NOT 1 = \" + not(1));",
     "remember": "AND needs both, OR needs one, NOT flips.",
     "expected": "0 0 | 0 0\n0 1 | 0 1\n1 0 | 0 1\n1 1 | 1 1\nNOT 1 = 0",
-    "walkthrough": "and uses one & : on bits it gives 1 only when both are 1. That is two switches in a row.\nor uses one | : 1 if either is 1. That is two switches side by side.\nnot is 1 - a: it flips 0 and 1.\nThe two loops try every pair: 0 0, 0 1, 1 0, 1 1. That is the whole truth table.\nThe last line checks not: NOT 1 = 0.\nCommon mistake: writing && instead of &. With 0 and 1 it happens to give the same answers, but && is for true/false. With bigger numbers it goes wrong: 2 && 1 is 1, while 2 & 1 is 0 (no bits in common). Use & for bits."
+    "walkthrough": "and uses one & : on bits it gives 1 only when both are 1. That is two switches in a row.\nor uses one | : 1 if either is 1. That is two switches side by side.\nnot is 1 - a: it flips 0 and 1.\nThe two loops try every pair: 0 0, 0 1, 1 0, 1 1. That is the whole truth table.\nThe last line checks not: NOT 1 = 0.\nCommon mistake: writing && instead of &. With 0 and 1 it happens to give the same answers, but && is for true/false. With bigger numbers it goes wrong: 2 && 1 is 1, while 2 & 1 is 0 (no bits in common). Use & for bits.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "hardware-3",
@@ -1598,7 +1667,8 @@
     "solution": "for (const a of [0, 1]) {\n  for (const b of [0, 1]) {\n    const sum = a ^ b;\n    const carry = a & b;\n    console.log(a + \" + \" + b + \" = \" + carry + sum);\n  }\n}",
     "remember": "Sum = XOR, carry = AND.",
     "expected": "0 + 0 = 00\n0 + 1 = 01\n1 + 0 = 01\n1 + 1 = 10",
-    "walkthrough": "In binary, 1 + 1 = 10: write 0, carry 1. That is just like 5 + 5 = 10 in normal numbers.\nsum = a ^ b is 1 only when the bits are different (0+1 or 1+0).\ncarry = a & b is 1 only when both are 1 (1+1).\ncarry + sum here joins two numbers as text, because the string before it (\"… = \") turns + into joining. So 1 and 0 print as \"10\".\nThis is the start of every adder in a real CPU: two gates, two bits in, two bits out.\nCommon mistake: printing sum then carry. The carry is the bigger place, so it goes first, on the left."
+    "walkthrough": "In binary, 1 + 1 = 10: write 0, carry 1. That is just like 5 + 5 = 10 in normal numbers.\nsum = a ^ b is 1 only when the bits are different (0+1 or 1+0).\ncarry = a & b is 1 only when both are 1 (1+1).\ncarry + sum here joins two numbers as text, because the string before it (\"… = \") turns + into joining. So 1 and 0 print as \"10\".\nThis is the start of every adder in a real CPU: two gates, two bits in, two bits out.\nCommon mistake: printing sum then carry. The carry is the bigger place, so it goes first, on the left.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "hardware-4",
@@ -1609,7 +1679,8 @@
     "solution": "const a = 5;\nconst b = 6;\nlet carry = 0;\nlet result = 0;\n\nfor (let i = 0; i < 4; i++) {\n  const x = (a >> i) & 1;\n  const y = (b >> i) & 1;\n  const sum = x ^ y ^ carry;\n  carry = (x & y) | (carry & (x ^ y));\n  result = result | (sum << i);\n}\n\nconst show = (n) => n.toString(2).padStart(4, \"0\");\nconsole.log(show(a) + \" + \" + show(b) + \" = \" + show(result));\nconsole.log(result);",
     "remember": "One full adder per bit; the carry walks to the left.",
     "expected": "0101 + 0110 = 1011\n11",
-    "walkthrough": "The loop goes through bit 0 (the right end) to bit 3, the way you add on paper from right to left.\n(a >> i) & 1 reads bit i: shift it to the end, keep only the end.\nsum = x ^ y ^ carry: the bit for this place, counting the carry from the place before.\ncarry = (x & y) | (carry & (x ^ y)): carry on if both bits are 1, or if one is 1 and a carry came in.\nresult | (sum << i) puts the sum bit back into place i.\nThat is a full adder, four times in a row. A real 64-bit CPU has the same thing, 64 wide, built from transistors.\nCommon mistake: forgetting to add the carry into sum. Then 0101 + 0110 gives 0011 instead of 1011."
+    "walkthrough": "The loop goes through bit 0 (the right end) to bit 3, the way you add on paper from right to left.\n(a >> i) & 1 reads bit i: shift it to the end, keep only the end.\nsum = x ^ y ^ carry: the bit for this place, counting the carry from the place before.\ncarry = (x & y) | (carry & (x ^ y)): carry on if both bits are 1, or if one is 1 and a carry came in.\nresult | (sum << i) puts the sum bit back into place i.\nThat is a full adder, four times in a row. A real 64-bit CPU has the same thing, 64 wide, built from transistors.\nCommon mistake: forgetting to add the carry into sum. Then 0101 + 0110 gives 0011 instead of 1011.",
+    "shortcut": "for,  log  (pick it from the list)"
   },
   {
     "id": "hardware-5",
@@ -1620,7 +1691,8 @@
     "solution": "const ticks = 1000000000;\n\nfor (const mhz of [412, 620]) {\n  const perSecond = mhz * 1000000;\n  const seconds = ticks / perSecond;\n  console.log(mhz + \" MHz: \" + seconds.toFixed(2) + \" s\");\n}",
     "remember": "MHz = millions of ticks per second. Time = work ÷ speed.",
     "expected": "412 MHz: 2.43 s\n620 MHz: 1.61 s",
-    "walkthrough": "ticks is the work: a billion steps.\nmhz * 1000000 turns MHz into ticks per second: 412 MHz is 412,000,000.\nticks / perSecond is how long the work takes, like distance ÷ speed.\ntoFixed(2) rounds to 2 decimals: 2.43 and 1.61.\nSo the slower chip takes about 50% longer, but uses less power and makes less heat. That is the trade-off.\nCommon mistake: dividing the other way (perSecond / ticks), which gives ticks per second ÷ work: a number that means nothing here."
+    "walkthrough": "ticks is the work: a billion steps.\nmhz * 1000000 turns MHz into ticks per second: 412 MHz is 412,000,000.\nticks / perSecond is how long the work takes, like distance ÷ speed.\ntoFixed(2) rounds to 2 decimals: 2.43 and 1.61.\nSo the slower chip takes about 50% longer, but uses less power and makes less heat. That is the trade-off.\nCommon mistake: dividing the other way (perSecond / ticks), which gives ticks per second ÷ work: a number that means nothing here.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "hardware-6",
@@ -1631,7 +1703,8 @@
     "solution": "const battery = 24.8;   // watt-hours\n\nfor (const watts of [2.5, 4]) {\n  const hours = battery / watts;\n  console.log(\"About \" + Math.round(hours) + \" hours\");\n}",
     "remember": "Hours = watt-hours ÷ watts.",
     "expected": "About 10 hours\nAbout 6 hours",
-    "walkthrough": "Watt-hours is how much energy the battery holds. Watts is how fast the iPad uses it.\nbattery / watts is how long it lasts: 24.8 / 2.5 = 9.92 hours.\nMath.round rounds to the nearest whole number: 10. With 4 watts, 6.2 becomes 6.\nThis is why a tablet is mostly battery: the big screen is the part that uses the watts.\nCommon mistake: Math.floor instead of Math.round. Floor always rounds down, so 9.92 would print 9."
+    "walkthrough": "Watt-hours is how much energy the battery holds. Watts is how fast the iPad uses it.\nbattery / watts is how long it lasts: 24.8 / 2.5 = 9.92 hours.\nMath.round rounds to the nearest whole number: 10. With 4 watts, 6.2 becomes 6.\nThis is why a tablet is mostly battery: the big screen is the part that uses the watts.\nCommon mistake: Math.floor instead of Math.round. Floor always rounds down, so 9.92 would print 9.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "hardware-7",
@@ -1642,7 +1715,8 @@
     "solution": "const dies = [\"ok\", \"ok\", \"bad\", \"ok\", \"bad\", \"ok\", \"ok\", \"ok\", \"ok\", \"bad\"];\n\nconst good = dies.filter((die) => die === \"ok\").length;\nconst percent = Math.round((good / dies.length) * 100);\nconsole.log(good + \" of \" + dies.length + \" good (\" + percent + \"%)\");",
     "remember": "filter keeps the matches, .length counts them.",
     "expected": "7 of 10 good (70%)",
-    "walkthrough": "Each item in dies is one tested chip.\nfilter((die) => die === \"ok\") keeps only the good ones, and .length counts them: 7.\ngood / dies.length is the share that works: 0.7. Times 100 gives 70.\nFactories call this the yield. A speck of dust or a tiny flaw makes a bad die, which is why fabs are so clean, and why big chips (more room for a flaw) cost more.\nCommon mistake: = instead of === inside filter. = sets a value; === compares."
+    "walkthrough": "Each item in dies is one tested chip.\nfilter((die) => die === \"ok\") keeps only the good ones, and .length counts them: 7.\ngood / dies.length is the share that works: 0.7. Times 100 gives 70.\nFactories call this the yield. A speck of dust or a tiny flaw makes a bad die, which is why fabs are so clean, and why big chips (more room for a flaw) cost more.\nCommon mistake: = instead of === inside filter. = sets a value; === compares.",
+    "shortcut": "log  (pick it from the list)"
   },
   {
     "id": "hardware-8",
@@ -1653,7 +1727,8 @@
     "solution": "const jobs = [\n  { name: \"export video\", size: 90 },\n  { name: \"check mail\", size: 5 },\n  { name: \"game\", size: 70 },\n  { name: \"music\", size: 10 }\n];\n\nfor (const job of jobs) {\n  const core = job.size >= 50 ? \"performance\" : \"efficiency\";\n  console.log(job.name + \" → \" + core);\n}",
     "remember": "Big work to the fast cores, small work to the frugal ones.",
     "expected": "export video → performance\ncheck mail → efficiency\ngame → performance\nmusic → efficiency",
-    "walkthrough": "jobs is a list of objects; each has a name and a size.\nThe loop takes them one by one.\njob.size >= 50 ? \"performance\" : \"efficiency\" picks the core: a short if/else that gives back a value.\nReal chips decide this all the time, many times a second, so hard work is quick and small work saves battery.\nCommon mistake: > instead of >=. Then a job of exactly 50 would go to the slow cores."
+    "walkthrough": "jobs is a list of objects; each has a name and a size.\nThe loop takes them one by one.\njob.size >= 50 ? \"performance\" : \"efficiency\" picks the core: a short if/else that gives back a value.\nReal chips decide this all the time, many times a second, so hard work is quick and small work saves battery.\nCommon mistake: > instead of >=. Then a job of exactly 50 would go to the slow cores.",
+    "shortcut": "forof,  log  (pick it from the list)"
   },
   {
     "id": "swift-1",
@@ -1764,5 +1839,104 @@
     "expected": "0\n5",
     "remember": "struct copies, class shares.",
     "walkthrough": "boxCopy is a separate copy, so changing it leaves box at 0.\nstoreCopy points at the same object as store, so store.n is 5 too.\nThat's why do.wor's AppStore is a class: every screen must see the same data.\nCommon mistake: expecting a struct to change everywhere, like a class."
+  },
+  {
+    "id": "arduino-1",
+    "lang": "arduino",
+    "level": "Beginner",
+    "title": "Blink",
+    "task": "Write the classic first sketch: make LED_BUILTIN an output in setup(), then in loop() turn it on, wait 1 second, turn it off, wait 1 second.",
+    "solution": "void setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(1000);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(1000);\n}",
+    "mustInclude": [
+      "void setup()",
+      "pinMode(LED_BUILTIN, OUTPUT)",
+      "void loop()",
+      "digitalWrite(LED_BUILTIN, HIGH)",
+      "delay(1000)",
+      "digitalWrite(LED_BUILTIN, LOW)"
+    ],
+    "remember": "setup once, loop forever: on, wait, off, wait.",
+    "walkthrough": "setup() runs once: pinMode makes the board LED's pin an output, so it can send power.\nloop() runs forever. digitalWrite(…, HIGH) turns the LED on.\ndelay(1000) waits 1000 milliseconds, one second.\nLOW turns it off, and the second delay keeps it off for a second. Then loop() starts again.\nCommon mistake: leaving out the second delay. The LED turns off and on again so fast that it looks always on."
+  },
+  {
+    "id": "arduino-2",
+    "lang": "arduino",
+    "level": "Beginner",
+    "title": "Say hello over USB",
+    "task": "In setup(), start Serial at 9600 and print \"Hello, Arduino!\". In loop(), print the seconds since start (millis() / 1000) once a second.",
+    "solution": "void setup() {\n  Serial.begin(9600);\n  Serial.println(\"Hello, Arduino!\");\n}\n\nvoid loop() {\n  Serial.println(millis() / 1000);\n  delay(1000);\n}",
+    "mustInclude": [
+      "Serial.begin(9600)",
+      "Serial.println(\"Hello, Arduino!\")",
+      "millis() / 1000",
+      "delay(1000)"
+    ],
+    "remember": "Serial.begin in setup, same baud in the monitor.",
+    "walkthrough": "Serial.begin(9600) opens the USB line at 9600 baud. The Serial Monitor (the magnifier icon in the Arduino IDE) must be set to 9600 too.\nSerial.println prints a line once, because it is in setup().\nmillis() is milliseconds since the board started; / 1000 makes it seconds. Both are whole numbers, so the result is too.\ndelay(1000) makes it print once a second.\nCommon mistake: a different baud in the Serial Monitor. You then see random symbols instead of text."
+  },
+  {
+    "id": "arduino-3",
+    "lang": "arduino",
+    "level": "Beginner",
+    "title": "A button and an LED",
+    "task": "A button is on pin 2 (to ground) and an LED on pin 13. Use INPUT_PULLUP for the button. Turn the LED on while the button is pressed, off when it is not.",
+    "solution": "const int BUTTON = 2;\nconst int LED = 13;\n\nvoid setup() {\n  pinMode(BUTTON, INPUT_PULLUP);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(BUTTON) == LOW) {\n    digitalWrite(LED, HIGH);\n  } else {\n    digitalWrite(LED, LOW);\n  }\n}",
+    "mustInclude": [
+      "INPUT_PULLUP",
+      "pinMode(LED, OUTPUT)",
+      "digitalRead(BUTTON) == LOW",
+      "digitalWrite(LED, HIGH)",
+      "digitalWrite(LED, LOW)"
+    ],
+    "remember": "Pull-up flips it: pressed = LOW.",
+    "walkthrough": "const int gives the pins names, so the rest reads like words.\nINPUT_PULLUP turns on a resistor inside the board that holds pin 2 HIGH.\nThe button connects pin 2 to ground, so pressing it pulls the pin LOW.\nThat is why the if checks == LOW for \"pressed\".\nCommon mistake: checking == HIGH. With a pull-up, HIGH means not pressed, so the LED works backwards."
+  },
+  {
+    "id": "arduino-4",
+    "lang": "arduino",
+    "level": "Intermediate",
+    "title": "A dimmer knob",
+    "task": "A knob (potentiometer) is on A0 and an LED on pin 9. Read the knob, turn 0–1023 into 0–255 with map(), and set the LED brightness with analogWrite.",
+    "solution": "const int KNOB = A0;\nconst int LED = 9;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  int value = analogRead(KNOB);\n  int bright = map(value, 0, 1023, 0, 255);\n  analogWrite(LED, bright);\n}",
+    "mustInclude": [
+      "analogRead(KNOB)",
+      "map(value, 0, 1023, 0, 255)",
+      "analogWrite(LED, bright)"
+    ],
+    "remember": "Read 0–1023, write 0–255: map between them.",
+    "walkthrough": "analogRead gives 0 to 1023, because the Uno measures voltage in 1024 steps (10 bits).\nanalogWrite takes 0 to 255 (8 bits), so the two ranges don't match.\nmap(value, 0, 1023, 0, 255) rescales one into the other: a knob halfway (about 512) becomes about 127.\nanalogWrite then switches pin 9 on and off very fast; on half the time looks half bright.\nCommon mistake: using a pin without ~ next to it, like 8. Those can only be fully on or off."
+  },
+  {
+    "id": "arduino-5",
+    "lang": "arduino",
+    "level": "Intermediate",
+    "title": "Blink without delay",
+    "task": "Blink LED_BUILTIN every 500 ms without delay(), so loop() never stops. Keep the last change time in an unsigned long, and flip the LED when millis() - last >= 500.",
+    "solution": "unsigned long last = 0;\nbool on = false;\n\nvoid setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  if (millis() - last >= 500) {\n    last = millis();\n    on = !on;\n    digitalWrite(LED_BUILTIN, on);\n  }\n}",
+    "mustInclude": [
+      "unsigned long last",
+      "millis() - last >= 500",
+      "last = millis()",
+      "on = !on",
+      "digitalWrite(LED_BUILTIN, on)"
+    ],
+    "remember": "Don't wait: check the clock and move on.",
+    "walkthrough": "last remembers when the LED last changed. unsigned long, because millis() gets too big for an int within seconds.\nEvery time round, loop() asks: has it been 500 ms since then? Most of the time the answer is no, and loop() goes on at once.\nWhen yes, it saves the new time and flips on with ! (true becomes false and back).\ndigitalWrite accepts true/false as HIGH/LOW.\nWhy: with delay(), the board is frozen half the time. This way you could also read a button in the same loop.\nCommon mistake: int last. An int on an Uno stops at 32767, so after about 33 seconds the timing breaks."
+  },
+  {
+    "id": "arduino-6",
+    "lang": "arduino",
+    "level": "Advanced",
+    "title": "Measure distance",
+    "task": "An HC-SR04 ultrasonic sensor has trig on pin 9 and echo on pin 10. Send a 10 µs pulse on trig (LOW 2 µs, HIGH 10 µs, LOW), measure the echo with pulseIn, turn it into cm (× 0.034 / 2) and print it every 200 ms.",
+    "solution": "const int TRIG = 9;\nconst int ECHO = 10;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n}\n\nvoid loop() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n\n  long us = pulseIn(ECHO, HIGH);\n  float cm = us * 0.034 / 2;\n  Serial.println(cm);\n  delay(200);\n}",
+    "mustInclude": [
+      "delayMicroseconds(10)",
+      "pulseIn(ECHO, HIGH)",
+      "* 0.034 / 2",
+      "Serial.println(cm)"
+    ],
+    "remember": "Echo time × speed of sound ÷ 2 (there and back).",
+    "walkthrough": "The short LOW first makes sure the pulse starts clean.\nHIGH for 10 microseconds tells the sensor to send its click (sound too high to hear).\npulseIn(ECHO, HIGH) waits until echo goes HIGH and measures how long it stays HIGH: the time for the sound to go out and come back, in microseconds.\nSound travels about 0.034 cm per microsecond, so us * 0.034 is the whole trip. / 2 because the sound went there and back.\nfloat keeps the decimals.\nCommon mistake: forgetting / 2. Every distance comes out twice as far as it really is."
   }
 ]

@@ -4,7 +4,8 @@
 //   { "id": "python-1", "lang": "python", "level": "Beginner", "title": "Say hello",
 //     "task": "Print Hello, world!", "solution": "print(\"Hello, world!\")",
 //     "expected": "Hello, world!", "remember": "a tip for remembering it (optional)",
-//     "walkthrough": "how the solution works, line by line, then a common mistake" }
+//     "walkthrough": "how the solution works, line by line, then a common mistake",
+//     "shortcut": "what to type in VS Code to get the code fast (optional)" }
 // "expected" is what your code must print. HTML, CSS, Terminal, Homebrew and Git can't be
 // checked by output, so they use "mustInclude": the pieces your code must contain.
 
@@ -59,6 +60,8 @@ function renderLessons() {
   $('lesson-task').textContent = lesson.task;
   $('lesson-remember').textContent = lesson.remember ? 'Remember: ' + lesson.remember : '';
   $('lesson-remember').hidden = !lesson.remember;
+  $('lesson-shortcut').textContent = lesson.shortcut ? 'Shortcut in VS Code: ' + lesson.shortcut : '';
+  $('lesson-shortcut').hidden = !lesson.shortcut;
   setEditorLanguage($('lesson-code'), lesson.lang);   // in editor.js
   $('lesson-code').value = drafts[lesson.id] !== undefined ? drafts[lesson.id] : STARTERS[lesson.lang] || '';
   $('lesson-solution').textContent = lesson.solution;
@@ -91,6 +94,8 @@ async function runLesson() {
       const result = runCommand(line);
       return prompt() + ' ' + line + (result ? '\n' + result : '');
     }).join('\n');
+  } else if (lesson.lang === 'arduino') {
+    output = 'Arduino code runs on the board, not here. Check looks for the pieces.';
   } else {
     $('lesson-output').textContent = 'Running…';
     // JavaScript lessons print with console.log, so Node.js can run them

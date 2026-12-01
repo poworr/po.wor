@@ -37,6 +37,7 @@ const LANGS = [
   { id: 'git',        name: 'Git',          runs: 'terminal' },
   { id: 'hardware',   name: 'Hardware',     runs: 'server' },     // written in JavaScript, run by Node
   { id: 'swift',      name: 'Swift',        runs: 'server' },     // the language do.wor is written in
+  { id: 'arduino',    name: 'Arduino',      runs: 'none' },       // runs on the board, so cards and pieces only
   { id: 'shortcuts',  name: 'Shortcuts',    runs: 'none' }
 ];
 
