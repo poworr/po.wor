@@ -47,8 +47,11 @@ function load(date) {
 }
 function save(date, text) {
   try {
+    const before = localStorage.getItem(nameOf(date)) || '';
     if (text.trim()) localStorage.setItem(nameOf(date), text);
     else localStorage.removeItem(nameOf(date));
+    const after = localStorage.getItem(nameOf(date)) || '';
+    if (after !== before) stamp(nameOf(date));   // when it changed, so the newest wins when syncing (js/backup.js)
     autosave();   // and into the autosave file, if you picked one (js/backup.js)
   } catch (e) {
     showNote('not saved: this browser blocked saving');   // like a private window
@@ -1009,12 +1012,24 @@ $('import').addEventListener('click', () => importAll((message) => { render(); s
 
 // Autosave: every change also goes into a file on your computer (Chrome and Edge)
 function autosaveLabel(on) {
-  $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on';
-  if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
+  if (on === 'app') $('autosave').title = 'the app saves into iCloud Drive/po.wor/po.wor-autosave.json';
+  else if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
 }
 $('autosave').hidden = !canAutosave;
-$('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(true); }));
-loadAutosave(autosaveLabel);
+$('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(inApp ? 'app' : true); }));
+loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
+
+// Read the autosave file when the page opens, when you come back to it, and when you stop
+// typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
+// Never while you're typing a line: that waits until you stop.
+async function syncFromFile() {
+  if (document.activeElement === page) return;
+  if (await readAutosave() && document.activeElement !== page) render();
+}
+window.addEventListener('focus', syncFromFile);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
+page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after the line shows its result
 
 // ===== Hold control to see the bullets and keys =====
 

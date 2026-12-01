@@ -3,19 +3,47 @@
 // Import reads it back in. Nothing goes online. The planner and the write page both use this.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
+// In the Mac app (app/powor.py) it's always on: Python reads and writes the file in iCloud Drive.
 
 // Ask the browser to keep this site's saved text, even when it cleans up space
 navigator.storage?.persist?.();
 
-// Every planner page and every writing:
-// { kind: 'po.wor', planner: { "planner:2026-11-27": "• call mum", ... }, writings: [ { id, title, text }, ... ] }
+// ===== When each page last changed =====
+// So two places (this browser, another computer, the Mac app) can share one file:
+// when they disagree, the newest page wins. A page that was emptied keeps its time too,
+// so deleting it reaches the other side instead of it coming back.
+//   { "planner:2026-11-27": 1764225900000, "write:mx44g8bx": 1764225960000, ... }   (milliseconds)
+function stamps() {
+  try { return JSON.parse(localStorage.getItem('po.wor:changed')) || {}; }
+  catch (e) { return {}; }
+}
+function stamp(name, time = Date.now()) {
+  const all = stamps();
+  all[name] = time;
+  localStorage.setItem('po.wor:changed', JSON.stringify(all));
+}
+
+// The write page saves every writing at once: stamp only the ones that changed or went away
+function stampWritings(writings) {
+  const before = JSON.parse(localStorage.getItem('write') || '[]');
+  const now = new Map(writings.map((w) => [w.id, w]));
+  for (const w of writings) {
+    const old = before.find((b) => b.id === w.id);
+    if (!old || old.title !== w.title || old.text !== w.text) stamp('write:' + w.id);
+  }
+  for (const b of before) if (!now.has(b.id)) stamp('write:' + b.id);
+}
+
+// Every planner page, every writing, and when each changed:
+// { kind: 'po.wor', planner: { "planner:2026-11-27": "• call mum", ... }, writings: [ { id, title, text }, ... ],
+//   changed: { "planner:2026-11-27": 1764225900000, ... } }
 function backupData() {
   const planner = {};
   for (const name of Object.keys(localStorage)) {
     if (name.startsWith('planner:')) planner[name] = localStorage.getItem(name);
   }
   const writings = JSON.parse(localStorage.getItem('write')) || [];
-  return JSON.stringify({ kind: 'po.wor', planner, writings }, null, 2);
+  return JSON.stringify({ kind: 'po.wor', planner, writings, changed: stamps() }, null, 2);
 }
 
 function exportAll() {
@@ -41,8 +69,9 @@ function importAll(done) {
   input.click();
 }
 
-// Add what's in a backup to this browser, and say what came in.
-// Nothing is lost:
+// Bring what's in a backup into this browser, and say what came in.
+// A page with a time on both sides: the newest one wins (and an emptied page goes away).
+// A page without a time (files from before 1 Dec 2026, or pages not changed since): nothing is lost:
 //   - a planner day you don't have comes in as it is; a day you have gets the lines it's missing added at the end
 //   - writings you don't have are added at the end; if one was changed on both computers, you keep both
 function merge(data) {
@@ -52,8 +81,23 @@ function merge(data) {
   if (data.kind !== 'po.wor') return 'that is not a po.wor backup file';
 
   try {
+    const theirTimes = data.changed || {};
+    const myTimes = stamps();
+    const newer = (name) => (theirTimes[name] || 0) > (myTimes[name] || 0);   // is their page newer than mine?
+
     let days = 0;
-    for (const [name, text] of Object.entries(data.planner || {})) {
+    const dayNames = new Set([...Object.keys(data.planner || {}), ...Object.keys(theirTimes).filter((n) => n.startsWith('planner:'))]);
+    for (const name of dayNames) {
+      const text = (data.planner || {})[name];
+      if (theirTimes[name]) {   // their page has a time: take it if it's newer
+        if (!newer(name)) continue;
+        if (text) localStorage.setItem(name, text);
+        else localStorage.removeItem(name);   // emptied there
+        stamp(name, theirTimes[name]);
+        days++;
+        continue;
+      }
+      if (!text) continue;
       const mine = localStorage.getItem(name) || '';
       const lines = mine.split('\n');
       const missing = text.split('\n').filter((line) => line.trim() && !lines.includes(line));
@@ -62,16 +106,30 @@ function merge(data) {
       days++;
     }
 
-    const writings = JSON.parse(localStorage.getItem('write')) || [];
+    let writings = JSON.parse(localStorage.getItem('write')) || [];
     let added = 0;
-    for (const w of data.writings || []) {
+    const theirWritings = data.writings || [];
+    // writings with a time: the newest wins, and one that went away there goes away here
+    for (const name of Object.keys(theirTimes).filter((n) => n.startsWith('write:') && newer(n))) {
+      const id = name.slice('write:'.length);
+      const theirs = theirWritings.find((w) => w.id === id);
+      const at = writings.findIndex((w) => w.id === id);
+      if (theirs && at >= 0) writings[at] = theirs;
+      else if (theirs) writings.push(theirs);
+      else if (at >= 0) writings.splice(at, 1);
+      else continue;
+      stamp(name, theirTimes[name]);
+      added++;
+    }
+    for (const w of theirWritings) {
+      if (theirTimes['write:' + w.id]) continue;   // done above
       if (writings.some((m) => m.title === w.title && m.text === w.text)) continue;   // already have it
       const taken = writings.some((m) => m.id === w.id);
       writings.push(taken ? { ...w, id: w.id + '-copy' } : w);
       added++;
     }
     localStorage.setItem('write', JSON.stringify(writings));
-    autosave();
+    if (days || added) autosave();   // something came in: the file gets it too
 
     return 'imported: ' + days + ' planner ' + (days === 1 ? 'page' : 'pages') + ', ' +
            added + (added === 1 ? ' writing' : ' writings');
@@ -85,9 +143,18 @@ function merge(data) {
 // After the browser restarts it may ask once more: click autosave to say yes.
 // Safari and Firefox can't write to a file you picked, so there the button doesn't show.
 
-const canAutosave = 'showSaveFilePicker' in window;
+const inApp = navigator.userAgent.includes('po.wor-app');   // app/powor.py says so
+const canAutosave = inApp || 'showSaveFilePicker' in window;
 let autosaveFile = null;   // the file, once you've picked it
 let autosaveTimer;
+
+// In the app: wait until Python is ready to answer (window.pywebview.api.load / save)
+function appReady() {
+  return new Promise((ok) => {
+    if (window.pywebview?.api?.save) ok();
+    else window.addEventListener('pywebviewready', ok, { once: true });
+  });
+}
 
 // IndexedDB keeps the file between visits (localStorage can only keep text)
 function fileStore(mode, use) {
@@ -109,6 +176,7 @@ function fileStore(mode, use) {
 // while it's on, a click picks a different file.
 // done(message) says what happened.
 async function setUpAutosave(done) {
+  if (inApp) return done('the app saves everything into iCloud Drive/po.wor/po.wor-autosave.json');
   try {
     if (autosaveFile && await autosaveFile.queryPermission({ mode: 'readwrite' }) !== 'granted' &&
         await autosaveFile.requestPermission({ mode: 'readwrite' }) === 'granted') {
@@ -136,12 +204,16 @@ async function setUpAutosave(done) {
 
 // Every change: wait half a second for more typing, then save the whole file
 function autosave() {
-  if (!autosaveFile) return;
+  if (!autosaveFile && !inApp) return;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(writeAutosave, 500);
 }
+// It reads the file first and brings in what's newer, so it never writes over
+// what the app (or another computer) saved in the meantime.
 async function writeAutosave() {
   try {
+    await readAutosave();
+    if (inApp) return await window.pywebview.api.save(backupData());
     if (await autosaveFile.queryPermission({ mode: 'readwrite' }) !== 'granted') return;
     const out = await autosaveFile.createWritable();
     await out.write(backupData());
@@ -149,9 +221,31 @@ async function writeAutosave() {
   } catch (e) {}
 }
 
+// Bring in what's newer in the autosave file: the Mac app or another computer may have changed it.
+// true if anything here changed (then the page redraws).
+async function readAutosave() {
+  try {
+    let text;
+    if (inApp) {
+      await appReady();
+      text = await window.pywebview.api.load();
+    } else {
+      if (!autosaveFile || await autosaveFile.queryPermission({ mode: 'readwrite' }) !== 'granted') return false;
+      text = await (await autosaveFile.getFile()).text();
+    }
+    if (!text.trim()) return false;
+    const before = backupData();
+    merge(JSON.parse(text));   // the newest of each page wins (see merge)
+    return backupData() !== before;
+  } catch (e) {
+    return false;
+  }
+}
+
 // On opening the page: find the file picked last time.
-// done(on): on is true if it can save right away, false if it needs a click first.
+// done(on): on is true if it can save right away, false if it needs a click first, 'app' in the app.
 async function loadAutosave(done) {
+  if (inApp) { await appReady(); return done('app'); }
   if (!canAutosave) return;
   autosaveFile = await fileStore('readonly', (store) => store.get('autosave'));
   if (!autosaveFile) return;

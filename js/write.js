@@ -17,7 +17,11 @@ function load() {
 }
 
 function save() {
-  try { localStorage.setItem('write', JSON.stringify(writings)); autosave(); }   // autosave: js/backup.js
+  try {
+    stampWritings(writings);   // when each one changed, so the newest wins when syncing (js/backup.js)
+    localStorage.setItem('write', JSON.stringify(writings));
+    autosave();
+  }
   catch (e) { $('note').textContent = 'not saved: this browser blocked saving'; }   // like a private window
 }
 
@@ -115,17 +119,35 @@ $('import').addEventListener('click', () => importAll((message) => {
 
 // Autosave: every change also goes into a file on your computer (Chrome and Edge)
 function autosaveLabel(on) {
-  $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on';
-  if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
+  if (on === 'app') $('autosave').title = 'the app saves into iCloud Drive/po.wor/po.wor-autosave.json';
+  else if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
 }
 $('autosave').hidden = !canAutosave;
 $('autosave').addEventListener('click', () => setUpAutosave((message) => {
   writings = load();
   drawList();
   $('list-note').textContent = message;
-  autosaveLabel(true);
+  autosaveLabel(inApp ? 'app' : true);
 }));
-loadAutosave(autosaveLabel);
+loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
+
+// Read the autosave file when the page opens, when you come back to it, and when you stop
+// typing, so what you wrote in the Mac app (or elsewhere) shows up here.
+// Never while the cursor is in the topic or the text: that waits until you click away.
+async function syncFromFile() {
+  const typing = () => document.activeElement === page || document.activeElement === $('title');
+  if (typing()) return;
+  if (!await readAutosave() || typing()) return;
+  const y = window.scrollY;
+  writings = load();
+  render();
+  window.scrollTo(0, y);   // stay where you were reading
+}
+window.addEventListener('focus', syncFromFile);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
+page.addEventListener('blur', () => setTimeout(syncFromFile, 100));
+$('title').addEventListener('blur', () => setTimeout(syncFromFile, 100));
 
 // ===== Keys =====
 

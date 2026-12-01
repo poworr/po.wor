@@ -1,0 +1,18 @@
+# setup.py: tells py2app how to make po.wor.app (build.sh runs it).
+from setuptools import setup
+
+setup(
+    name="po.wor",                     # the app's name in the Dock and in Applications
+    app=["powor.py"],                  # the Python file the app runs
+    options={
+        "py2app": {
+            "alias": True,             # the app runs powor.py from this folder: edit it, reopen the app
+            "iconfile": "build/po.wor.icns",
+            "plist": {
+                "CFBundleIdentifier": "io.github.poworr.powor",
+                "CFBundleDisplayName": "po.wor",
+                "NSHumanReadableCopyright": "© 2026 po.wor",
+            },
+        }
+    },
+)
