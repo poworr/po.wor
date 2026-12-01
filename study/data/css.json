@@ -470,7 +470,7 @@
     "category": "Counters",
     "syntax": ".doc { counter-reset: line; }\n.row { counter-increment: line; }\n.row::before { content: counter(line); }",
     "explain": "CSS counts for you: counter-reset starts at 0, counter-increment adds 1 on each row, counter() shows the number.",
-    "example": "po.wor planner: the line numbers on the left, like a code editor.",
+    "example": "Numbering rows like a code editor's line numbers.",
     "remember": "Like a tally clicker: reset it, click once per row, read it.",
     "mastered": false
   },
@@ -551,7 +551,7 @@
     "category": "Sizing",
     "syntax": ".row::before { width: 3ch; }\n.icon { width: 1.5em; }",
     "explain": "ch is the width of the \"0\" character, good for numbers and monospace text. em is the element's font size, so it grows with the text.",
-    "example": "po.wor: planner line numbers are 3ch wide; homepage icons are 1.5em.",
+    "example": "Line numbers 3ch wide fit 3 digits; po.wor homepage icons are 1.5em.",
     "remember": "ch = characters wide. em = \"as big as the font\".",
     "mastered": false
   },
