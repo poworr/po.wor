@@ -692,6 +692,45 @@ page.addEventListener('input', () => {
   page.selectionStart = page.selectionEnd = start + text.length;
 });
 
+// ===== Brackets and quotes close themselves, like in VS Code =====
+//   ( [ { " ' `   type one, get both, and the cursor goes in the middle
+//   with text selected: it goes around the text
+//   type the closing one when it's already next: the cursor just steps over it
+//   backspace between an empty pair: both go
+// ' and " after a letter stay single, so don't and it's still work.
+const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+const CLOSERS = Object.values(PAIRS);
+
+page.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  const v = page.value, s = page.selectionStart, e = page.selectionEnd;
+  const before = v[s - 1] || '', after = v[e] || '';
+
+  if (event.key === 'Backspace' && s === e && PAIRS[before] && PAIRS[before] === after) {
+    event.preventDefault();
+    page.setSelectionRange(s - 1, s + 1);
+    document.execCommand('delete');   // like insertText: cmd+z still works
+    return;
+  }
+  if (CLOSERS.includes(event.key) && s === e && after === event.key) {
+    event.preventDefault();
+    page.setSelectionRange(s + 1, s + 1);
+    return;
+  }
+
+  const close = PAIRS[event.key];
+  if (!close) return;
+  if (s !== e) {   // around the selected text
+    event.preventDefault();
+    replace(s, e, event.key + v.slice(s, e) + close, s + 1, e + 1);
+    return;
+  }
+  if (close === event.key && /[\p{L}\p{N}]/u.test(before)) return;   // a quote after a letter: don't, it's
+  if (after && !/[\s)\]}"'`.,;:!?*=~]/.test(after)) return;            // right before a word: just the one
+  event.preventDefault();
+  replace(s, s, event.key + close, s + 1, s + 1);
+});
+
 // ===== Todo: move a task to a day =====
 // End a todo line with @fri, @11-30, @2026-11-30, @today or @tomorrow and press Enter.
 // Or press ctrl+m on the line and type the day. The task and its sub-tasks leave the list
@@ -969,7 +1008,10 @@ $('export').addEventListener('click', exportAll);
 $('import').addEventListener('click', () => importAll((message) => { render(); showNote(message); }));
 
 // Autosave: every change also goes into a file on your computer (Chrome and Edge)
-function autosaveLabel(on) { $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on'; }
+function autosaveLabel(on) {
+  $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on';
+  if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+}
 $('autosave').hidden = !canAutosave;
 $('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(true); }));
 loadAutosave(autosaveLabel);
@@ -980,6 +1022,7 @@ $('legend').textContent = BULLETS.map((b) =>
   b.symbol + '  ' + b.name.padEnd(6) + '  ctrl+' + b.ctrl + '   or type ' + b.type + ' and space').join('\n') +
   '\n\nclick •  done\nclick ○  done, click again  cancelled' +
   '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab uses it     ↑ ↓ + enter picks another     esc closes' +
+  '\n\n( [ { " \' `  close themselves, like in VS Code' +
   '\n\n/t and space  the time right now' +
   '\n\ntab  sub-task   shift+tab  back out' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +

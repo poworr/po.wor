@@ -105,11 +105,13 @@ function fileStore(mode, use) {
   });
 }
 
-// Pick the file (or click again to turn it back on after a restart).
+// Pick the file. After a restart, a click turns it back on;
+// while it's on, a click picks a different file.
 // done(message) says what happened.
 async function setUpAutosave(done) {
   try {
-    if (autosaveFile && await autosaveFile.requestPermission({ mode: 'readwrite' }) === 'granted') {
+    if (autosaveFile && await autosaveFile.queryPermission({ mode: 'readwrite' }) !== 'granted' &&
+        await autosaveFile.requestPermission({ mode: 'readwrite' }) === 'granted') {
       await writeAutosave();
       return done('autosave is on: ' + autosaveFile.name);
     }

@@ -114,7 +114,10 @@ $('import').addEventListener('click', () => importAll((message) => {
 }));
 
 // Autosave: every change also goes into a file on your computer (Chrome and Edge)
-function autosaveLabel(on) { $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on'; }
+function autosaveLabel(on) {
+  $('autosave').textContent = on ? 'autosave: on' : 'autosave: click to turn on';
+  if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+}
 $('autosave').hidden = !canAutosave;
 $('autosave').addEventListener('click', () => setUpAutosave((message) => {
   writings = load();
