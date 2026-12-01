@@ -1406,5 +1406,55 @@
     "builtFrom": "two awaits: one inside ( ), then a method on its result",
     "remember": "Handle → getFile() → text(): two awaits, inside first.",
     "mastered": false
+  },
+  {
+    "id": "javascript-136",
+    "category": "Objects",
+    "syntax": "const PAIRS = { '(': ')', '[': ']', '{': '}', '\"': '\"', \"'\": \"'\", '`': '`' };\nconst CLOSERS = Object.values(PAIRS);   // [')', ']', '}', '\"', \"'\", '`']\nconst close = PAIRS['('];               // ')'",
+    "explain": "An object used as a lookup table: the opening mark is the name, the closing one the value. PAIRS[key] finds the partner in one step, without a chain of ifs. Object.values gives just the values as an array (Object.keys gives the names).",
+    "example": "po.wor planner: type ( and the ) comes too; CLOSERS tells which keys can be stepped over.",
+    "builtFrom": "an object literal with quoted names, then Object.values and [ ] lookup",
+    "remember": "keys = the names on the left, values = what's on the right.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-137",
+    "category": "Regex",
+    "syntax": "/[\\p{L}\\p{N}]/u.test(before)   // a letter or number, in any language",
+    "explain": "\\p{L} is any letter in any script (a, é, あ, 한), \\p{N} any number. They only work with the u (unicode) flag at the end. [a-z] would miss everything that isn't plain English.",
+    "example": "po.wor planner: a quote right after a letter stays single, so don't and it's work, and in Japanese too.",
+    "builtFrom": "a regex character class with \\p{…}, the u flag, then .test()",
+    "remember": "\\p{L} = any Letter, \\p{N} = any Number. Needs u at the end.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-138",
+    "category": "Events",
+    "syntax": "if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;",
+    "explain": "isComposing is true while an input method is still building a character, like typing Japanese with romaji before you pick the kanji. Those keys belong to the input method, so a shortcut handler should leave them alone.",
+    "example": "po.wor planner: auto-closing brackets stay out of the way while you type Japanese.",
+    "builtFrom": "a guard if with || between event properties",
+    "remember": "isComposing = \"still choosing the character\": hands off.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-139",
+    "category": "Text boxes",
+    "syntax": "page.setSelectionRange(s - 1, s + 1);\ndocument.execCommand('delete');",
+    "explain": "Selects the two characters around the cursor and deletes them as if you pressed delete, so ⌘Z can bring them back. Removing them by changing page.value would lose the undo.",
+    "example": "po.wor planner: backspace inside an empty () removes both.",
+    "builtFrom": "setSelectionRange, then execCommand with one name",
+    "remember": "Select it, then execCommand('delete'): a delete that ⌘Z remembers.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-140",
+    "category": "Text boxes",
+    "syntax": "const v = page.value, s = page.selectionStart;\nconst before = v[s - 1] || '';\nconst after = v[s] || '';",
+    "explain": "A string can be read like an array: v[i] is one character. The cursor sits between two characters, so the one before it is v[s - 1] and the one after it v[s]. At the very start or end there is nothing there (undefined), and || '' turns that into empty text so the checks after it don't crash.",
+    "example": "po.wor planner: looks at the characters around the cursor to decide whether to add the closing bracket.",
+    "builtFrom": "several consts on one line, string [index], then || ''",
+    "remember": "The cursor is between: before = [s - 1], after = [s].",
+    "mastered": false
   }
 ]

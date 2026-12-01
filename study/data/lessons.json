@@ -809,6 +809,18 @@
     "expected": "saved: hi!\nsaved: hi! x"
   },
   {
+    "id": "javascript-28",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Auto-close brackets",
+    "task": "Write type(value, cursor, key) that gives back { value, cursor }. If key is in PAIRS = { \"(\": \")\", \"[\": \"]\" }, insert the pair and put the cursor between them. If key is the closing mark and that mark is already right after the cursor, just move past it. Otherwise insert the key. Start with \"\" at 0, type \"(\", \"x\", \")\" and print each step with a | at the cursor: \"(|)\", \"(x|)\", \"(x)|\".",
+    "solution": "const PAIRS = { \"(\": \")\", \"[\": \"]\" };\nconst CLOSERS = Object.values(PAIRS);\n\nfunction type(value, cursor, key) {\n  const before = value.slice(0, cursor);\n  const after = value.slice(cursor);\n  if (CLOSERS.includes(key) && after[0] === key) {\n    return { value, cursor: cursor + 1 };   // step over it\n  }\n  const text = PAIRS[key] ? key + PAIRS[key] : key;\n  return { value: before + text + after, cursor: cursor + 1 };\n}\n\nlet state = { value: \"\", cursor: 0 };\nfor (const key of [\"(\", \"x\", \")\"]) {\n  state = type(state.value, state.cursor, key);\n  console.log(state.value.slice(0, state.cursor) + \"|\" + state.value.slice(state.cursor));\n}",
+    "remember": "Open → add both, cursor in the middle. Close already there → just step over.",
+    "walkthrough": "before and after are the text on each side of the cursor.\nTyping \"(\" : PAIRS[\"(\"] is \")\", so both go in, and the cursor moves only 1, landing between them: (|).\nTyping \"x\" : not in PAIRS, so just x goes in: (x|).\nTyping \")\" : it is a closer and the next character is already \")\", so nothing is added and the cursor steps over it: (x)|.\nCLOSERS = Object.values(PAIRS) is the list of closing marks.\nIn the browser this runs in a keydown listener with event.preventDefault(), and the text goes in with execCommand('insertText') so ⌘Z still works.\nCommon mistake: no step-over check. Then typing ) gives (x)) with two closing brackets.",
+    "shortcut": "function,  if,  forof,  log  (pick it from the list)",
+    "expected": "(|)\n(x|)\n(x)|"
+  },
+  {
     "id": "node-core-1",
     "lang": "node",
     "level": "Core",
