@@ -1246,5 +1246,45 @@
     "builtFrom": "a method call on window with two numbers",
     "remember": "scrollTo(x, y) like a map: across, then down. 0, 0 = top-left.",
     "mastered": false
+  },
+  {
+    "id": "javascript-120",
+    "category": "Events",
+    "syntax": "const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo' };\ndocument.addEventListener('keydown', (event) => {\n  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;\n  const name = keys[event.code];\n});",
+    "explain": "event.key is the character the key types; event.code is which key it is on the keyboard ('KeyD', 'Slash', 'ArrowLeft'). On a Mac, option + d types ∂, so event.key is '∂', but event.code is still 'KeyD'. The first line stops unless option is the only modifier held.",
+    "example": "po.wor planner: option + d / w / m / / switches to day, week, month and todo.",
+    "builtFrom": "an object of names, a guard if with ! and ||, then a lookup with [ ]",
+    "remember": "key = what it types, code = where it sits. Option changes the key, never the code.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-121",
+    "category": "Arrays",
+    "syntax": "const VIEWS = ['day', 'week', 'month', 'todo'];\nconst next = VIEWS[(VIEWS.indexOf(view) + n + VIEWS.length) % VIEWS.length];",
+    "explain": "Steps n places through a list and wraps around at both ends. % gives the remainder, so past the last item you land back on 0. Adding VIEWS.length first keeps it from going negative: in JavaScript -1 % 4 is -1, but (-1 + 4) % 4 is 3.",
+    "example": "po.wor planner: option + ← / → goes day, week, month, todo and round again.",
+    "builtFrom": "indexOf, + and % inside the [ ] of an array",
+    "remember": "Add the length, then % the length: a clock face for lists.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-122",
+    "category": "Dates",
+    "syntax": "const next = new Date(day.getFullYear(), day.getMonth() + 1, 1);",
+    "explain": "The first of the next month. new Date(year, month, day) fixes numbers that are too big: month 12 becomes January of the next year, and -1 becomes December of the year before. Using day 1 avoids a trap: January 31 plus one month would be \"February 31\", which rolls over into March.",
+    "example": "po.wor planner: the month view's < and > buttons.",
+    "builtFrom": "new Date with three numbers, two of them read from another date",
+    "remember": "Jump months on the 1st: Date rolls 12 into next year for you.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-123",
+    "category": "Events",
+    "syntax": "document.addEventListener('click', (event) => {\n  if (!menu.contains(event.target)) menu.classList.remove('open');\n});",
+    "explain": "Closes a menu when you click anywhere else. A click anywhere reaches document; event.target is what was clicked. menu.contains(x) is true if x is the menu itself or anything inside it, so ! means \"the click was outside\".",
+    "example": "po.wor planner: clicking away closes the day / week / month / todo menu.",
+    "builtFrom": "a listener on document, then if with ! and a method call",
+    "remember": "contains = \"is it inside me?\" Not inside → close.",
+    "mastered": false
   }
 ]

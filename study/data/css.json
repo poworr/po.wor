@@ -844,5 +844,15 @@
     "builtFrom": "a selector list, then one declaration",
     "remember": "Under 16 and the iPhone zooms in.",
     "mastered": false
+  },
+  {
+    "id": "css-80",
+    "category": "Positioning",
+    "syntax": ".views { position: relative; }\n.view-list {\n  display: none;\n  position: absolute;\n  top: 100%;\n  left: 0;\n}\n.views:hover .view-list,\n.views.open .view-list {\n  display: block;\n}",
+    "explain": "A dropdown. The list is hidden and pinned just under its parent (top: 100%). Pointing at the parent (:hover) shows it, and so does an open class that a click adds with JavaScript, for phones that can't hover. Because the list is inside .views, moving the mouse down onto it still counts as hovering .views.",
+    "example": "po.wor planner: point at the dot and day / week / month / todo drop down under it.",
+    "builtFrom": "position relative on the parent, absolute on the child, and a selector list with :hover and a class",
+    "remember": "Hidden child, shown when the parent is hovered or open.",
+    "mastered": false
   }
 ]
