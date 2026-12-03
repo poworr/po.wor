@@ -1917,5 +1917,55 @@
     "builtFrom": "an object literal, ... spread",
     "remember": "Later wins: defaults first, ...saved last.",
     "mastered": false
+  },
+  {
+    "id": "javascript-187",
+    "category": "Control flow",
+    "syntax": "function show(name) {\n  switch (name) {\n    case 'term':\n    case 'book':\n      return 'two sides';\n    case 'cornell': {\n      const parts = ['cue', 'notes', 'summary'];\n      return parts.length + ' parts';\n    }\n    default:\n      return null;\n  }\n}\nconsole.log(show('book'), show('cornell'), show('todo'));",
+    "explain": "Stacked case labels share one body: 'term' or 'book'. return (or break) ends a case; without it, the code falls through into the next case. A case that makes a const needs its own { }, because every case shares one block and the names would clash.",
+    "example": ".life note view (js/note.js): one switch draws each note style; 'term', 'details' and 'book' share the same code.",
+    "builtFrom": "switch, case, return, a { } block",
+    "remember": "Stacked cases = \"any of these\". return or break ends a case, or it falls through. A const in a case gets its own { }.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-188",
+    "category": "Arrays",
+    "syntax": "const chunks = [['a', 'b'], ['c'], ['d', 'e']];\nconsole.log(chunks.flat());   // [ 'a', 'b', 'c', 'd', 'e' ]",
+    "explain": "flat() takes an array of arrays and makes one array, in the same order. It only goes one level deep; flat(2) goes two.",
+    "example": ".life note view: lines are grouped into chunks to move them around, then current.lines = chunks.flat() puts them back as one list.",
+    "builtFrom": "an array of arrays",
+    "remember": "flat = take the boxes out of the box.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-189",
+    "category": "Arrays",
+    "syntax": "const line = 'Paris | capital of France | 2.1 million';\nconst [front, ...rest] = line.split(' | ');\nconsole.log(front, rest);   // Paris [ 'capital of France', '2.1 million' ]",
+    "explain": "[front, ...rest] takes the first item into front and puts everything left over into a new array, rest. rest is always an array, empty if there was nothing else.",
+    "example": ".life flashcards: \"front | back | more\" becomes the front of the card and the lines on its back.",
+    "builtFrom": "array destructuring, ... rest, split",
+    "remember": "First one gets a name, ...rest gets the leftovers.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-190",
+    "category": "Functions",
+    "syntax": "const div = (className, ...children) => {\n  const el = document.createElement('div');\n  el.className = className;\n  el.append(...children);\n  return el;\n};\ndocument.body.append(div('card', 'Front: ', div('term', 'Paris')));\nconsole.log(document.body.innerHTML);",
+    "explain": "...children in the parameters gathers every extra argument into an array (rest). ...children in the call spreads that array back out into separate arguments, so append gets each one.",
+    "example": ".life note view: div(className, ...children) builds each box of the note with one short call.",
+    "builtFrom": "rest parameters, spread in a call, append",
+    "remember": "... in the ( ) of a function = gather. ... in a call = spread out.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-191",
+    "category": "DOM",
+    "syntax": "document.body.innerHTML = '<div id=\"row\"></div>';\nconst row = document.querySelector('#row');\nconst n = 3;\nrow.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';\nconsole.log(row.style.gridTemplateColumns);",
+    "explain": "el.style.gridTemplateColumns sets the grid columns from JavaScript, so the number can change with the data. CSS names with a - become camelCase in style.",
+    "example": ".life note view: a table row gets as many equal columns as it has cells.",
+    "builtFrom": "element.style, string +, repeat(), minmax()",
+    "remember": "grid-template-columns in CSS = style.gridTemplateColumns in JS.",
+    "mastered": false
   }
 ]

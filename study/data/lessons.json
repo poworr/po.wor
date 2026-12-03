@@ -3920,5 +3920,57 @@
         "An empty day has no entry in marks, so looking it up gives undefined."
       ]
     }
+  },
+  {
+    "id": "javascript-39",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Spaced repetition",
+    "task": "Each card has a gap in days (0 if new). Use a switch on the answer: again → 0, hard → gap × 1.2, good → gap × 2.5 (1 if the gap was 0), easy → gap × 4 (4 if the gap was 0). Round to whole days and print each card's new gap.",
+    "solution": "function nextGap(gap, answer) {\n  switch (answer) {\n    case 'again':\n      return 0;\n    case 'hard':\n      return Math.round(gap * 1.2);\n    case 'good':\n      return gap ? Math.round(gap * 2.5) : 1;\n    case 'easy':\n      return gap ? Math.round(gap * 4) : 4;\n  }\n}\nconst cards = [\n  { front: 'Paris', gap: 0, answer: 'good' },\n  { front: 'Rome', gap: 4, answer: 'good' },\n  { front: 'Oslo', gap: 10, answer: 'hard' },\n  { front: 'Lima', gap: 6, answer: 'again' },\n  { front: 'Bern', gap: 0, answer: 'easy' },\n];\nfor (const card of cards) {\n  console.log(card.front + ': ' + nextGap(card.gap, card.answer) + ' days');\n}",
+    "expected": "Paris: 1 days\nRome: 10 days\nOslo: 12 days\nLima: 0 days\nBern: 4 days",
+    "remember": "again = 0, hard ×1.2, good ×2.5, easy ×4. A new card starts at 1 (good) or 4 (easy).",
+    "walkthrough": "nextGap has one case for each answer, and each case returns, so nothing falls through.\nParis is new (gap 0), so good gives 1 day. Rome: 4 × 2.5 = 10.\nOslo: 10 × 1.2 = 12. Lima: again always gives 0, so you see it today.\nBern is new, so easy gives 4.\ngap ? a : b reads: if the gap is not 0, use a, else b.\nCommon mistake: no return or break at the end of a case. Then 'again' would carry on into 'hard'.",
+    "learn": [
+      "javascript-187",
+      "javascript-6"
+    ],
+    "useIt": "Your .life note view uses this to decide when each flashcard comes back. Anki and Duolingo work the same way.",
+    "challenge": {
+      "task": "Today is day 20. Each card has last (the day it was last seen) and gap. A card is due when last + gap is today or earlier. Answer each due card with its answer (use the same rules), and count how many were due. Print each due card's next due day, then 'due today: N'.",
+      "setup": "const today = 20;\nconst cards = [\n  { front: 'Paris', last: 19, gap: 1, answer: 'good' },\n  { front: 'Rome', last: 10, gap: 10, answer: 'hard' },\n  { front: 'Oslo', last: 15, gap: 12, answer: 'easy' },\n  { front: 'Lima', last: 20, gap: 0, answer: 'again' },\n  { front: 'Bern', last: 18, gap: 0, answer: 'easy' },\n];\n",
+      "solution": "const today = 20;\nconst cards = [\n  { front: 'Paris', last: 19, gap: 1, answer: 'good' },\n  { front: 'Rome', last: 10, gap: 10, answer: 'hard' },\n  { front: 'Oslo', last: 15, gap: 12, answer: 'easy' },\n  { front: 'Lima', last: 20, gap: 0, answer: 'again' },\n  { front: 'Bern', last: 18, gap: 0, answer: 'easy' },\n];\nfunction nextGap(gap, answer) {\n  switch (answer) {\n    case 'again': return 0;\n    case 'hard': return Math.round(gap * 1.2);\n    case 'good': return gap ? Math.round(gap * 2.5) : 1;\n    case 'easy': return gap ? Math.round(gap * 4) : 4;\n  }\n}\nlet due = 0;\nfor (const card of cards) {\n  if (card.last + card.gap > today) continue;\n  due++;\n  console.log(card.front + ': next on day ' + (today + nextGap(card.gap, card.answer)));\n}\nconsole.log('due today: ' + due);",
+      "expected": "Paris: next on day 23\nRome: next on day 32\nLima: next on day 20\nBern: next on day 24\ndue today: 4",
+      "hints": [
+        "Skip a card while last + gap is still after today; only the others are due.",
+        "The next due day is today plus the new gap, not last plus the new gap."
+      ]
+    }
+  },
+  {
+    "id": "javascript-40",
+    "lang": "javascript",
+    "level": "Advanced",
+    "title": "Draw a tree from indented lines",
+    "task": "Each line is indented 2 spaces per level. Work out each line's depth (spaces / 2). Put ├ before it if another line at the same depth comes later before the list goes back out, else └. Indent it with 3 spaces per level.",
+    "solution": "const lines = ['Fruit', '  Apple', '  Pear', 'Veg', '  Leek', '  Kale', '  Bean'];\nconst depths = lines.map((line) => line.match(/^ */)[0].length / 2);\nfunction hasNext(i) {\n  for (let j = i + 1; j < lines.length; j++) {\n    if (depths[j] < depths[i]) return false;\n    if (depths[j] === depths[i]) return true;\n  }\n  return false;\n}\nlines.forEach((line, i) => {\n  console.log('   '.repeat(depths[i]) + (hasNext(i) ? '├ ' : '└ ') + line.trim());\n});",
+    "expected": "├ Fruit\n   ├ Apple\n   └ Pear\n└ Veg\n   ├ Leek\n   ├ Kale\n   └ Bean",
+    "remember": "Look ahead: same depth first = ├, shallower first (or the end) = └.",
+    "walkthrough": "line.match(/^ */)[0] is the spaces at the start; / 2 makes it the depth.\nhasNext looks at the lines after i. A shallower line means its group ended: return false. A line at the same depth means a sibling is coming: return true.\nApple has Pear after it, so ├. Pear is followed by Veg (shallower), so └.\nFruit has Veg later at depth 0, so ├. Veg is the last at depth 0, so └.\n'   '.repeat(depth) pushes each line right by its level.",
+    "learn": [
+      "javascript-92",
+      "javascript-173"
+    ],
+    "useIt": "Your .life note view draws an outline note this way, like the tree command in the terminal draws folders.",
+    "challenge": {
+      "task": "Now draw the lines between levels too: for each ancestor of a line, put '│  ' if that ancestor still has a sibling to come (hasNext), else '   '. Then ├ or └ as before. The lines go three levels deep.",
+      "setup": "const lines = ['src', '  app', '    main.js', '    util.js', '  css', '    site.css', 'README'];\nconst depths = lines.map((line) => line.match(/^ */)[0].length / 2);\nfunction hasNext(i) {\n  for (let j = i + 1; j < lines.length; j++) {\n    if (depths[j] < depths[i]) return false;\n    if (depths[j] === depths[i]) return true;\n  }\n  return false;\n}\n",
+      "solution": "const lines = ['src', '  app', '    main.js', '    util.js', '  css', '    site.css', 'README'];\nconst depths = lines.map((line) => line.match(/^ */)[0].length / 2);\nfunction hasNext(i) {\n  for (let j = i + 1; j < lines.length; j++) {\n    if (depths[j] < depths[i]) return false;\n    if (depths[j] === depths[i]) return true;\n  }\n  return false;\n}\nconst open = [];   // open[d] = the line at depth d above this one has more to come\nlines.forEach((line, i) => {\n  const d = depths[i];\n  let prefix = '';\n  for (let k = 0; k < d; k++) prefix += open[k] ? '│  ' : '   ';\n  open[d] = hasNext(i);\n  console.log(prefix + (open[d] ? '├ ' : '└ ') + line.trim());\n});",
+      "expected": "├ src\n│  ├ app\n│  │  ├ main.js\n│  │  └ util.js\n│  └ css\n│     └ site.css\n└ README",
+      "hints": [
+        "Keep a list with one true/false per depth: does the last line seen at that depth have a sibling still to come?",
+        "Build the start of the line from that list for depths 0 up to (not including) this line's depth, then update the list for this depth."
+      ]
+    }
   }
 ]
