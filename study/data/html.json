@@ -635,5 +635,15 @@
     "builtFrom": "svg, attributes with numbers",
     "remember": "points = \"x,y x,y\". fill none + stroke = a line.",
     "mastered": false
+  },
+  {
+    "id": "html-59",
+    "category": "Dialogs",
+    "syntax": "<dialog id=\"picker\">\n  <form method=\"dialog\">\n    <input name=\"icon\">\n    <button>OK</button>\n  </form>\n</dialog>\n<script>\n  const picker = document.getElementById(\"picker\");\n  picker.showModal();          // over the page; the rest can't be clicked\n  console.log(picker.open);    // true while it shows\n  picker.addEventListener(\"close\", () => console.log(\"closed\"));\n</script>",
+    "explain": "showModal() opens the dialog over the page and blocks the rest. A form with method=\"dialog\" closes it when sent (Enter or a button). Esc closes it too, without sending. .open is true while it shows, and the close event fires either way.",
+    "example": "Habit page: the box where you pick a habit's icon.",
+    "builtFrom": "a dialog element, a form, a method call",
+    "remember": "showModal() = open on top. Enter = send and close. Esc = just close.",
+    "mastered": false
   }
 ]

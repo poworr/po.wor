@@ -1747,5 +1747,65 @@
     "builtFrom": "comparison operators, &&",
     "remember": "One character: compare as text. More: Number() first.",
     "mastered": false
+  },
+  {
+    "id": "javascript-170",
+    "category": "Objects",
+    "syntax": "const parts = (name) => ({ icon: name.slice(0, 2), rest: name.slice(3) });\nconst { icon: now, rest } = parts('📖 read');\nconsole.log(now, rest);",
+    "explain": "Destructuring takes values out of an object by key. icon: now means \"take icon, but call it now here\". rest has no colon, so it keeps its own name.",
+    "example": "Habit page: const { icon: now, rest } = parts(habit.name); when you change a habit's icon.",
+    "builtFrom": "destructuring { } on the left of =",
+    "remember": "key: newName = take key, call it newName.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-171",
+    "category": "Dates",
+    "syntax": "const first = new Date(2026, 0, 1);\nconst march = new Date(2026, 2, 1);\nconsole.log(Math.round((march - first) / 86400000));   // 59",
+    "explain": "Taking one date from another gives milliseconds. A day is 24 × 60 × 60 × 1000 = 86400000 ms, so divide by that for days. Math.round fixes the hour that summer time adds or takes away.",
+    "example": "Habit page year view: how many days from 1 January to the first of each month, to place the month names.",
+    "builtFrom": "date - date, division, Math.round",
+    "remember": "86400000 ms = 1 day. Subtract, divide, round.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-172",
+    "category": "Dates",
+    "syntax": "const year = 2026;\nlet days = 0;\nfor (let when = new Date(year, 0, 1); when.getFullYear() === year; when.setDate(when.getDate() + 1)) {\n  days++;\n}\nconsole.log(days);   // 365",
+    "explain": "A for loop over dates: start on 1 January, keep going while it is still the same year, and step one day with setDate(getDate() + 1). Date moves into the next month by itself.",
+    "example": "Habit page year view: one square for every day of the year.",
+    "builtFrom": "a for loop with a Date, setDate",
+    "remember": "Start on 1 Jan, +1 day, stop when the year changes.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-173",
+    "category": "Strings",
+    "syntax": "console.log('ab'.repeat(3));       // ababab\nconsole.log('<i></i>'.repeat(2));  // <i></i><i></i>",
+    "explain": "repeat(n) gives the string n times, joined. repeat(0) gives \"\".",
+    "example": "Habit page year view: empty squares before 1 January, so it starts on the right weekday.",
+    "builtFrom": "a string method",
+    "remember": "text.repeat(n) = text, n times.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-174",
+    "category": "Numbers",
+    "syntax": "const nights = [7, 8.5, 6.5, 7.5];\nconst average = nights.reduce((a, b) => a + b, 0) / nights.length;\nconsole.log(average.toFixed(1));   // 7.4",
+    "explain": "reduce adds them all up (start at 0), then divide by how many there are. toFixed(1) gives text with one digit after the point. With an empty list you would divide by 0 and get NaN, so check the length first.",
+    "example": "Habit page: the average hours slept in a month.",
+    "builtFrom": "reduce, .length, toFixed",
+    "remember": "Sum ÷ count. toFixed(1) = one decimal.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-175",
+    "category": "DOM",
+    "syntax": "const ICONS = ['🚶', '📖', '💧'];\nconst html = ICONS.map((one) => '<button>' + one + '</button>').join('');\nconsole.log(html);",
+    "explain": "map turns each item into a piece of HTML, and join('') glues them together with nothing between. Then put it in with innerHTML. Only do this with text you wrote yourself, never with what a user typed.",
+    "example": "Habit page: the icon picker makes one button per emoji.",
+    "builtFrom": "map, string +, join",
+    "remember": "map to HTML, join(''), then innerHTML.",
+    "mastered": false
   }
 ]

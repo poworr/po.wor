@@ -28,9 +28,11 @@
 
     <div class="habit-bar">
       <span>
-        <button id="before" title="month before">&lt;</button>
+        <button id="show-month" title="month view (m)">month</button>
+        <button id="show-year" title="year view (y)">year</button>
+        <button id="before" title="before ([)">&lt;</button>
         <span id="month-name"></span>
-        <button id="after" title="month after">&gt;</button>
+        <button id="after" title="after (])">&gt;</button>
       </span>
       <!-- The same backup file as the planner and write pages (js/backup.js) -->
       <span>
@@ -41,10 +43,23 @@
       </span>
     </div>
 
-    <!-- Days down the side, one column per habit (js/habit.js fills it in) -->
-    <div class="habit-scroll"><table class="habit-grid" id="grid"></table></div>
+    <!-- Month: days down the side, one column per habit (js/habit.js fills it in) -->
+    <div id="month-view">
+      <div class="habit-scroll"><table class="habit-grid" id="grid"></table></div>
+      <p class="habit-help">click a square, or hold ctrl to see the keys</p>
+    </div>
 
-    <p class="habit-help">click a square, or hold ctrl to see the keys</p>
+    <!-- Year: one grid per habit, like GitHub (js/habit.js fills it in) -->
+    <div class="habit-scroll" id="year-view" hidden></div>
+
+    <!-- The box to add or change a habit: pick an icon, type the name, enter -->
+    <dialog class="picker" id="picker">
+      <form method="dialog" id="picker-form">
+        <div class="picker-icons" id="icons"></div>
+        <input class="picker-name" id="habit-text" placeholder="name" autocomplete="off" spellcheck="false">
+        <p class="habit-help">enter save · esc cancel · clear the name to remove the habit</p>
+      </form>
+    </dialog>
 
     <!-- Shows while you hold control -->
     <pre class="legend" id="legend" hidden></pre>
