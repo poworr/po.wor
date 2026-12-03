@@ -103,7 +103,7 @@ function drawHabits() {
   for (const when of days) {
     html += '<th' + (dateOf(when) === today ? ' class="now"' : '') + '>' + when.getDate() + '<br>' + DAYS[when.getDay()] + '</th>';
   }
-  html += '<th class="popup-muted">now</th><th class="popup-muted">best</th><th class="popup-muted">all</th></tr>';
+  html += '<th class="popup-stat">now</th><th class="popup-stat">best</th><th class="popup-stat">all</th></tr>';
   for (const habit of data.habits) {
     const first = habit.name.split(' ')[0];
     const icon = /[\p{L}\p{N}]/u.test(first) ? '' : first;
@@ -111,11 +111,11 @@ function drawHabits() {
     html += '<tr><td class="popup-habit"><span class="popup-icon">' + plain(icon) + '</span> ' + plain(name) + '</td>';
     for (const when of days) {
       const key = dateOf(when) + ' ' + habit.id;
-      html += '<td><button class="popup-square ' + (data.marks[key] || '') + (dateOf(when) === today ? ' now' : '') +
+      html += '<td class="popup-cell"><button class="popup-square ' + (data.marks[key] || '') +
               '" data-key="' + key + '" aria-label="' + plain(name) + ' ' + dateOf(when) + '"></button></td>';
     }
     const { now, best, all } = streaks(data, habit);
-    html += '<td>' + now + '</td><td>' + best + '</td><td>' + all + '</td></tr>';
+    html += '<td class="popup-stat">' + now + '</td><td class="popup-stat">' + best + '</td><td class="popup-stat">' + all + '</td></tr>';
   }
   $('habits').innerHTML = data.habits.length ? html : '<tr><td class="popup-muted">no habits yet: add them in .life</td></tr>';
 
