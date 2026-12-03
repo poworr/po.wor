@@ -1027,6 +1027,24 @@ footer > span {
 .habit-scroll {   /* phones: the table slides sideways when it's wider than the screen */
   overflow-x: auto;
 }
+/* The note next to each date: one line to write about the day */
+.habit-grid .note {
+  width: auto;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: text;
+}
+.habit-grid .note input {
+  width: 26ch;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
 /* The sleep line: graph paper, one line per hour, and the hours on top */
 .habit-grid .gap {   /* the space between the habits and the sleep line (+ sits on top) */
   width: 28px;

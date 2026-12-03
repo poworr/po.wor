@@ -2,78 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Habit — po.wor</title>
-  <link rel="icon" href="images/logo.png">
-  <link rel="stylesheet" href="css/style.css">
+  <title>.life — po.wor</title>
+  <!-- The habits are now a view in .life (life.html). This page sends old links there. -->
+  <script>location.replace('life.html#habit');</script>
+  <meta http-equiv="refresh" content="0; url=life.html#habit">
 </head>
-<!-- planner-page: plain white or black, and the header hides like on the planner -->
-<body class="planner-page">
-
-  <!-- Same header as the homepage -->
-  <header>
-    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
-    <a class="plan" href="planner.html" aria-label="Planner" data-tip="Plan"><span>•</span></a>
-    <a class="box" href="box.html" aria-label="box" data-tip="Inside the box">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
-        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
-        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
-      </svg>
-    </a>
-  </header>
-
-  <!-- A habit tracker: one page per month. Saved in this browser, and in the backup file (export, autosave). -->
-  <main class="planner">
-
-    <div class="habit-bar">
-      <span>
-        <button id="show-month" title="month view (m)">month</button>
-        <button id="show-year" title="year view (y)">year</button>
-        <button id="before" title="before ([)">&lt;</button>
-        <span id="month-name"></span>
-        <button id="after" title="after (])">&gt;</button>
-      </span>
-      <!-- The same backup file as the planner and write pages (js/backup.js) -->
-      <span>
-        <span class="planner-note" id="note"></span>
-        <button id="export" title="save one backup file with everything: habits, planner and writings">export</button>
-        <button id="import" title="load a backup file">import</button>
-        <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
-      </span>
-    </div>
-
-    <!-- Month: days down the side, one column per habit (js/habit.js fills it in) -->
-    <div id="month-view">
-      <div class="habit-scroll"><table class="habit-grid" id="grid"></table></div>
-      <p class="habit-help">click a square, or hold ctrl to see the keys</p>
-    </div>
-
-    <!-- Year: one grid per habit, like GitHub (js/habit.js fills it in) -->
-    <div class="habit-scroll" id="year-view" hidden></div>
-
-    <!-- The box to add or change a habit: pick an icon, type the name, enter -->
-    <dialog class="picker" id="picker">
-      <form method="dialog" id="picker-form">
-        <div class="picker-icons" id="icons"></div>
-        <input class="picker-name" id="habit-text" placeholder="name" autocomplete="off" spellcheck="false">
-        <p class="habit-help">enter save · esc cancel · clear the name to remove the habit</p>
-      </form>
-    </dialog>
-
-    <!-- Shows while you hold control -->
-    <pre class="legend" id="legend" hidden></pre>
-  </main>
-
-  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
-       hidden until you point at the bottom -->
-  <footer>
-    <nav class="footer-nav" id="footer-nav"></nav>
-    <span>&copy; 2026 po.wor</span>
-  </footer>
-  <script src="js/footer.js"></script>
-
-  <script src="js/backup.js"></script>
-  <script src="js/habit.js"></script>
-</body>
 </html>

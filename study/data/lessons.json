@@ -3873,5 +3873,26 @@
       "Divide by the milliseconds in a day: 86400000."
     ],
     "useIt": "Your habit page uses it to place each month in the year view. Also \"3 days left\", streaks, and how long ago something happened."
+  },
+  {
+    "id": "javascript-37",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Two scripts, one page",
+    "task": "Two files each have a function called draw. Wrap each file in an IIFE, (() => { ... })();, so the two draws don't clash. In habit.js, share one function: window.showHabits. In life.js, print its own draw, then call window.showHabits?.() and window.showTodo?.().",
+    "solution": "const window = {};   // a browser already has window; here we make one\n\n// habit.js\n(() => {\n  function draw() { return \"habit grid\"; }\n  window.showHabits = () => console.log(\"showing the \" + draw());\n})();\n\n// life.js\n(() => {\n  function draw() { return \"day page\"; }\n  console.log(\"drawing the \" + draw());\n  window.showHabits?.();\n  window.showTodo?.();   // no file made this one: nothing happens\n})();",
+    "expected": "drawing the day page\nshowing the habit grid",
+    "remember": "(() => { ... })(); = my names stay mine. window.name = the one I share.",
+    "walkthrough": "Each (() => { ... })(); is a function that runs at once. Its draw only exists inside it.\nSo habit.js's draw gives \"habit grid\" and life.js's draw gives \"day page\", and neither replaces the other.\nwindow.showHabits = ... puts one function where every file can reach it. It still uses habit.js's own draw.\nwindow.showHabits?.() calls it. window.showTodo?.() does nothing, because no file made showTodo.\nCommon mistake: leaving out the () at the end. Then the function is made but never runs, and nothing prints.",
+    "learn": [
+      "javascript-180",
+      "javascript-181"
+    ],
+    "starter": "const window = {};   // a browser already has window; here we make one\n\n// habit.js\n(() => {\n  function draw() { return \"habit grid\"; }\n  window.___ = () => console.log(\"showing the \" + draw());\n})___;\n\n// life.js\n(() => {\n  function draw() { return \"day page\"; }\n  console.log(\"drawing the \" + draw());\n  window.showHabits___;\n  window.showTodo?.();   // no file made this one: nothing happens\n})();",
+    "hints": [
+      "An IIFE ends with () to run it: })();",
+      "Share it as window.showHabits, and call it with ?.() in case it isn't there."
+    ],
+    "useIt": "Your life.html loads life.js and habit.js on one page. Both have a draw(), and this is what keeps them apart."
   }
 ]

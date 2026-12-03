@@ -1,18 +1,22 @@
-// habit.js: a habit tracker, with two views.
-//   month: days down the side, one column per habit, the days done at the bottom,
+// habit.js: the habit view of .life (life.html), with two views of its own.
+//   month: days down the side with a line to write about each day, one column per habit, the days done at the bottom,
 //          and on the right a line of how long you slept each night (1 to 24 hours).
 //   year:  like GitHub's contribution graph: one grid per habit, a column per week, a square per day.
 // A square is empty (not yet), filled (done) or half filled (skipped).
 // Click a square to go empty → done → skip → empty. Click the sleep area at the hours you slept.
 // Every key is listed in KEYS below (hold ctrl to see them on the page).
 // A habit's name starts with its icon ('🚶 walk'); the + and the icons on top open a box to pick one.
+// It's all inside (() => { ... })() so its names (draw, picked, load...) stay apart from js/planner.js.
 // Saved in this browser under 'habit', and in the backup file with the planner (js/backup.js):
 //   { habits: [{ id, name }],
 //     marks: { '2026-12-03 17': 'done' or 'skip' },   (the date, then the habit's id)
-//     sleep: { '2026-12-03': 7.5 } }                  (hours)
+//     sleep: { '2026-12-03': 7.5 },                   (hours)
+//     notes: { '2026-12-03': 'first snow' } }         (what you wrote about the day)
+
+(() => {
 
 const $ = (id) => document.getElementById(id);
-const grid = $('grid');
+const grid = $('habit-grid');
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june',
                 'july', 'august', 'september', 'october', 'november', 'december'];
 const LEAST = 1, MOST = 24;   // the sleep line goes from 1 to 24 hours
@@ -25,16 +29,16 @@ const ICONS = ['🚶', '🏃', '🚴', '🏊', '🧘', '🏋️', '⚽', '🛌',
                '📵', '🧹', '🪴', '💰', '🙏', '☀️', '🌙', '❤️'];
 
 let data = load();
-let view = 'month';        // 'month' or 'year'
+let range = 'month';       // the habit view shows a 'month' or a 'year'
 let month = new Date();    // the month on the page (its first day)
 month.setDate(1);
-let picked = { day: new Date().getDate(), col: 0 };   // the square the keys work on (the last col is sleep)
+let picked = { day: new Date().getDate(), col: 0 };   // the square the keys work on (-1 is the note, the last col is sleep)
 
 function load() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem('habit')); }
   catch (e) {}
-  return { habits: [], marks: {}, sleep: {}, ...saved };   // ...saved: what's saved fills in (and replaces) the empty ones
+  return { habits: [], marks: {}, sleep: {}, notes: {}, ...saved };   // ...saved: what's saved fills in (and replaces) the empty ones
 }
 
 function save() {
@@ -85,21 +89,21 @@ function plain(text) {
 // ===== Draw the page =====
 
 function draw() {
-  $('show-month').setAttribute('aria-pressed', view === 'month');
-  $('show-year').setAttribute('aria-pressed', view === 'year');
-  $('month-view').hidden = view !== 'month';
-  $('year-view').hidden = view !== 'year';
-  if (view === 'year') drawYear();
+  $('habit-show-month').setAttribute('aria-pressed', range === 'month');
+  $('habit-show-year').setAttribute('aria-pressed', range === 'year');
+  $('habit-month-view').hidden = range !== 'month';
+  $('habit-year-view').hidden = range !== 'year';
+  if (range === 'year') drawYear();
   else drawMonth();
 }
 
 function drawMonth() {
-  $('month-name').textContent = MONTHS[month.getMonth()] + ' ' + month.getFullYear();
+  $('habit-month').textContent = MONTHS[month.getMonth()] + ' ' + month.getFullYear();
   const now = new Date();
   const thisMonth = now.getFullYear() === month.getFullYear() && now.getMonth() === month.getMonth();
 
   // The top row: the habit icons (point at one for its name), then the hours of the sleep line
-  let html = '<tr><th></th>';
+  let html = '<tr><th></th><th></th>';
   data.habits.forEach((habit, col) => {
     const on = col === picked.col ? ' here' : '';
     html += '<th><button class="habit-name' + on + '" data-col="' + col + '" title="' + plain(habit.name) + '">' +
@@ -116,7 +120,10 @@ function drawMonth() {
   for (let day = 1; day <= daysInMonth(); day++) {
     const today = thisMonth && day === now.getDate();
     const weekday = WEEKDAYS[new Date(month.getFullYear(), month.getMonth(), day).getDay()];
-    html += '<tr' + (today ? ' class="today"' : '') + '><td class="day">' + day + ' <span>' + weekday + '</span></td>';
+    const note = plain(data.notes[date(day)] || '');
+    html += '<tr' + (today ? ' class="today"' : '') + '><td class="day">' + day + ' <span>' + weekday + '</span></td>' +
+            '<td class="note' + (day === picked.day && picked.col === -1 ? ' here' : '') + '">' +
+            '<input data-day="' + day + '" value="' + note + '" spellcheck="false"></td>';
     data.habits.forEach((habit, col) => {
       const mark = data.marks[key(day, habit)] || '';   // 'done', 'skip' or '' (not yet)
       const on = day === picked.day && col === picked.col ? ' here' : '';
@@ -127,7 +134,7 @@ function drawMonth() {
   }
 
   // The bottom row: how many days each habit was done, and the average sleep
-  html += '<tr class="totals"><td></td>';
+  html += '<tr class="totals"><td></td><td></td>';
   for (const habit of data.habits) {
     let done = 0;
     for (let day = 1; day <= daysInMonth(); day++) if (data.marks[key(day, habit)] === 'done') done++;
@@ -158,7 +165,7 @@ function sleepLine(day) {
 // The year, like GitHub: for each habit, a grid with a column per week (Monday on top) and a square per day
 function drawYear() {
   const year = month.getFullYear();
-  $('month-name').textContent = year;
+  $('habit-month').textContent = year;
   const first = new Date(year, 0, 1);
   const blanks = (first.getDay() + 6) % 7;   // empty squares before 1 January, so Monday stays on top
   const today = dateOf(new Date());
@@ -178,8 +185,9 @@ function drawYear() {
       const name = dateOf(when);
       const mark = data.marks[name + ' ' + habit.id] || '';
       if (mark === 'done') done++;
+      const note = data.notes[name] ? ' · ' + plain(data.notes[name]) : '';
       squares += '<b class="' + mark + (name === today ? ' today' : '') + '" data-date="' + name + '" title="' +
-                 name + (mark ? ': ' + mark : '') + '"></b>';
+                 name + (mark ? ': ' + mark : '') + note + '"></b>';
     }
     html += '<section class="year-habit">' +
             '<p><span class="year-icon">' + plain(icon(habit.name)) + '</span> ' + plain(parts(habit.name).rest || habit.name) +
@@ -188,7 +196,7 @@ function drawYear() {
             '<div class="year-body"><div class="year-days"><span>MON</span><span>WED</span><span>FRI</span></div>' +
             '<div class="year-grid">' + squares + '</div></div></section>';
   }
-  $('year-view').innerHTML = html || '<p class="habit-help">no habits yet: press n to add one</p>';
+  $('habit-year-view').innerHTML = html || '<p class="habit-help">no habits yet: press n to add one</p>';
 }
 
 // ===== Change things =====
@@ -212,6 +220,37 @@ function setSleep(hours) {
   draw();
 }
 
+// ===== The note next to each date: saved as you type =====
+
+grid.addEventListener('input', (event) => {
+  const day = Number(event.target.dataset.day);
+  const text = event.target.value;
+  if (text.trim()) data.notes[date(day)] = text;
+  else delete data.notes[date(day)];
+  save();   // no redraw here: it would take the cursor out of the box
+});
+
+// Clicking into a note makes it the picked square
+grid.addEventListener('focusin', (event) => {
+  if (event.target.tagName === 'INPUT') picked = { day: Number(event.target.dataset.day), col: -1 };
+});
+
+// While typing a note: ↑ ↓ go to the day above or below, enter or esc stop typing
+function noteKeys(event) {
+  const box = event.target;
+  if (event.key === 'Enter' || event.key === 'Escape') {
+    box.blur();
+    draw();
+  }
+  else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    event.preventDefault();
+    const next = grid.querySelector('input[data-day="' + (picked.day + (event.key === 'ArrowUp' ? -1 : 1)) + '"]');
+    if (!next) return;
+    picked.day = Number(next.dataset.day);
+    next.focus();
+  }
+}
+
 // Typing hours on the sleep line: 7 is 7 hours, 1 then 2 within a second is 12
 let typed = '';
 let typedAt = 0;
@@ -233,7 +272,7 @@ function removeHabit(col) {
 
 // Go to the month before (-1) or after (+1); in the year view, a year
 function changeMonth(step) {
-  month.setMonth(month.getMonth() + (view === 'year' ? step * 12 : step));
+  month.setMonth(month.getMonth() + (range === 'year' ? step * 12 : step));
   picked.day = Math.min(picked.day, daysInMonth());
   draw();
 }
@@ -310,26 +349,27 @@ grid.addEventListener('click', (event) => {
 });
 
 // In the year view, a click on a day opens its month
-$('year-view').addEventListener('click', (event) => {
+$('habit-year-view').addEventListener('click', (event) => {
   const day = event.target.dataset.date;
   if (!day) return;
   const [y, m, d] = day.split('-').map(Number);
   month = new Date(y, m - 1, 1);
   picked.day = d;
-  view = 'month';
+  range = 'month';
   draw();
 });
 
-$('before').addEventListener('click', () => changeMonth(-1));
-$('after').addEventListener('click', () => changeMonth(1));
-$('show-month').addEventListener('click', () => { view = 'month'; draw(); });
-$('show-year').addEventListener('click', () => { view = 'year'; draw(); });
+$('habit-before').addEventListener('click', () => changeMonth(-1));
+$('habit-after').addEventListener('click', () => changeMonth(1));
+$('habit-show-month').addEventListener('click', () => { range = 'month'; draw(); });
+$('habit-show-year').addEventListener('click', () => { range = 'year'; draw(); });
 
 const MOVES = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 
 // Every key, for the list you see while holding ctrl
 const KEYS =
-  '↑ ↓ ← →   move (right of the habits is sleep)\n' +
+  '↑ ↓ ← →   move (left of the habits is the note, right is sleep)\n' +
+  'enter     on the note: start typing (enter or esc to stop)\n' +
   'x         done\n' +
   '\\         skip\n' +
   'space     clear\n' +
@@ -342,18 +382,20 @@ const KEYS =
   'enter     change the habit you are on';
 
 document.addEventListener('keydown', (event) => {
+  if ($('habit-view').hidden) return;                           // another view of .life is showing
   if (event.metaKey || event.ctrlKey || event.altKey) return;   // leave cmd+r and the like alone
   if ($('picker').open) return;                                 // typing in the box
-  const inSleep = view === 'month' && picked.col === data.habits.length;   // on the sleep line
+  if (event.target.tagName === 'INPUT') return noteKeys(event);  // typing a note
+  const inSleep = range === 'month' && picked.col === data.habits.length;   // on the sleep line
   const slept = data.sleep[date(picked.day)];
-  if (view === 'month' && MOVES[event.key]) {
+  if (range === 'month' && MOVES[event.key]) {
     const [down, across] = MOVES[event.key];
     picked.day = Math.max(1, Math.min(daysInMonth(), picked.day + down));
-    picked.col = Math.max(0, Math.min(data.habits.length, picked.col + across));
+    picked.col = Math.max(-1, Math.min(data.habits.length, picked.col + across));
     event.preventDefault();   // don't scroll the page
     draw();
   }
-  else if (view === 'month' && (event.key === ' ' || event.key === 'Backspace')) {
+  else if (range === 'month' && (event.key === ' ' || event.key === 'Backspace')) {
     event.preventDefault();
     if (inSleep) setSleep(null);
     else mark('');
@@ -361,55 +403,40 @@ document.addEventListener('keydown', (event) => {
   else if (inSleep && event.key === '-') setSleep((slept ?? 7.5) - 0.5);   // ?? : when nothing is set yet
   else if (inSleep && (event.key === '=' || event.key === '+')) setSleep((slept ?? 6.5) + 0.5);
   else if (inSleep && event.key >= '0' && event.key <= '9') typeHours(event.key);
-  else if (view === 'month' && event.key === 'x') mark('done');
-  else if (view === 'month' && event.key === '\\') mark('skip');
+  else if (range === 'month' && event.key === 'x') mark('done');
+  else if (range === 'month' && event.key === '\\') mark('skip');
   else if (event.key === '[') changeMonth(-1);
   else if (event.key === ']') changeMonth(1);
-  else if (event.key === 'm') { view = 'month'; draw(); }
-  else if (event.key === 'y') { view = 'year'; draw(); }
+  else if (event.key === 'm') { range = 'month'; draw(); }
+  else if (event.key === 'y') { range = 'year'; draw(); }
   else if (event.key === 't') goToday();
   else if (event.key === 'n') { event.preventDefault(); openPicker(-1); }   // preventDefault: no n in the box
-  else if (event.key === 'Enter' && !inSleep && view === 'month' && data.habits.length) {
+  else if (event.key === 'Enter' && range === 'month' && picked.col === -1) {
+    event.preventDefault();   // no new line in the box
+    grid.querySelector('input[data-day="' + picked.day + '"]').focus();
+  }
+  else if (event.key === 'Enter' && !inSleep && range === 'month' && data.habits.length) {
     event.preventDefault();
     openPicker(picked.col);
   }
 });
 
 // Hold ctrl: the list of keys shows at the bottom right
-$('legend').textContent = KEYS;
-document.addEventListener('keydown', (event) => { if (event.key === 'Control') $('legend').hidden = false; });
-document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });
-window.addEventListener('blur', () => { $('legend').hidden = true; });
+$('habit-legend').textContent = KEYS;
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Control' && !$('habit-view').hidden) $('habit-legend').hidden = false;
+});
+document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('habit-legend').hidden = true; });
+window.addEventListener('blur', () => { $('habit-legend').hidden = true; });
 
-// ===== Export, import and autosave (js/backup.js): one file with habits, planner and writings =====
-
-$('export').addEventListener('click', exportAll);
-$('import').addEventListener('click', () => importAll((message) => {
+// ===== Showing the habit view =====
+// js/planner.js calls this when you pick habit, and after an import or the autosave file brings in changes.
+// Never while you're typing a note: a redraw would take the cursor out of it.
+window.showHabits = () => {
+  if (grid.contains(document.activeElement)) return;
   data = load();
   draw();
-  $('note').textContent = message;
-}));
+};
+if (!$('habit-view').hidden) showHabits();   // the page opened on the habit view (life.html#habit)
 
-function autosaveLabel(on) {
-  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
-}
-$('autosave').hidden = !canAutosave;
-$('autosave').addEventListener('click', () => setUpAutosave((message) => {
-  data = load();
-  draw();
-  $('note').textContent = message;
-  autosaveLabel(inApp ? 'app' : true);
-}));
-
-// Read the autosave file when the page opens and when you come back to it,
-// so what you ticked in the Mac app (or elsewhere) shows up here
-async function syncFromFile() {
-  if (!await readAutosave()) return;
-  data = load();
-  draw();
-}
-loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
-window.addEventListener('focus', syncFromFile);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
-
-draw();
+})();

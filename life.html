@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>.life — po.wor</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="planner-page">
+
+  <!-- Same header as the homepage -->
+  <header>
+    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
+    <a class="plan" href="life.html" aria-label=".life" data-tip=".life"><span>•</span></a>
+    <a class="box" href="box.html" aria-label="box" data-tip="Inside the box">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
+        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
+        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
+      </svg>
+    </a>
+  </header>
+
+  <!-- A plain-text bullet journal. Everything is saved in this browser only. -->
+  <main class="planner">
+
+    <div class="planner-bar">
+      <span>
+        <!-- One dot: point at it or click it to pick day, week, month or todo -->
+        <span class="views" id="views">
+          <button id="views-dot" aria-label="day, week, month or todo" aria-expanded="false">•</button>
+          <span class="view-list">
+            <button data-view="day">day <kbd>⌥d</kbd></button>
+            <button data-view="week">week <kbd>⌥w</kbd></button>
+            <button data-view="month">month <kbd>⌥m</kbd></button>
+            <button data-view="todo">todo <kbd>⌥/</kbd></button>
+            <button data-view="habit">habit <kbd>⌥h</kbd></button>
+          </span>
+        </span>
+        <button id="read" aria-pressed="false" title="view mode (v)">view</button>
+        <button id="export" title="save one backup file with everything: planner, writings and habits">export</button>
+        <button id="import" title="load a backup file">import</button>
+        <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
+      </span>
+      <span id="days">
+        <button id="prev" aria-label="Back">&lt;</button>
+        <button id="today">today</button>
+        <button id="next" aria-label="Forward">&gt;</button>
+      </span>
+      <!-- Says where a todo task went -->
+      <span class="planner-note" id="note" hidden></span>
+    </div>
+
+    <h1 class="planner-title" id="title"></h1>
+
+    <!-- Day: one row per line (js/planner.js fills it in) -->
+    <section id="day-view">
+      <div class="doc" id="doc"></div>
+    </section>
+
+    <!-- Week: Monday to Sunday, one line per note (tasks and events on top). Click a day to open it. -->
+    <section id="week-view" hidden>
+      <div id="week"></div>
+    </section>
+
+    <!-- Month: the whole month in a grid, Monday first. Click a day to open it. -->
+    <section id="month-view" hidden>
+      <div id="month"></div>
+    </section>
+
+    <!-- Todo: one list of everything you want to do. Tab makes a sub-task.
+         End a line with @fri, @11-30, @today or @tomorrow and press Enter to move it to that day. -->
+    <section id="todo-view" hidden>
+      <div class="doc" id="todo"></div>
+    </section>
+
+    <!-- Habit: the habit tracker (js/habit.js fills it in). Month: days down the side, a note for each day,
+         one column per habit, and the sleep line. Year: one grid per habit, like GitHub. -->
+    <section id="habit-view" hidden>
+      <div class="habit-bar">
+        <span>
+          <button id="habit-show-month" title="month view (m)">month</button>
+          <button id="habit-show-year" title="year view (y)">year</button>
+          <button id="habit-before" title="before ([)">&lt;</button>
+          <span id="habit-month"></span>
+          <button id="habit-after" title="after (])">&gt;</button>
+        </span>
+      </div>
+      <div id="habit-month-view">
+        <div class="habit-scroll"><table class="habit-grid" id="habit-grid"></table></div>
+        <p class="habit-help">click a square, or hold ctrl to see the keys</p>
+      </div>
+      <div class="habit-scroll" id="habit-year-view" hidden></div>
+    </section>
+
+    <!-- The box to add or change a habit: pick an icon, type the name, enter -->
+    <dialog class="picker" id="picker">
+      <form method="dialog" id="picker-form">
+        <div class="picker-icons" id="icons"></div>
+        <input class="picker-name" id="habit-text" placeholder="name" autocomplete="off" spellcheck="false">
+        <p class="habit-help">enter save · esc cancel · clear the name to remove the habit</p>
+      </form>
+    </dialog>
+
+    <!-- ctrl+m on a todo line: type the day to move it to -->
+    <input class="move" id="move" hidden placeholder="move to: fri  11-30  tomorrow">
+
+    <!-- The list that pops up while you type (day and week) -->
+    <ul class="suggest" id="suggest" hidden></ul>
+
+    <!-- Right-click on selected text: what to do with it -->
+    <ul class="suggest format-menu" id="format-menu" hidden></ul>
+
+    <!-- Shows while you hold control -->
+    <pre class="legend" id="legend" hidden></pre>
+    <pre class="legend" id="habit-legend" hidden></pre>
+
+    <!-- Phones: bullets just above the keyboard -->
+    <div class="bullet-bar" id="bullet-bar" hidden></div>
+  </main>
+
+  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
+       hidden until you point at the bottom -->
+  <footer>
+    <nav class="footer-nav" id="footer-nav"></nav>
+    <span>&copy; 2026 po.wor</span>
+  </footer>
+  <script src="js/footer.js"></script>
+
+  <script src="js/backup.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/habit.js"></script>
+</body>
+</html>
