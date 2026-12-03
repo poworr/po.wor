@@ -2,7 +2,7 @@
 // A square is empty (not yet), filled (done) or half filled (skipped).
 // Click a square to go empty → done → skip → empty, or use the keys: arrows move, x done, \ skip, space clear.
 // Click a habit's name to rename it (clear the name to remove it). + adds a habit.
-// Saved in this browser only, under 'habit':
+// Saved in this browser under 'habit', and in the backup file with the planner (js/backup.js):
 //   { habits: [{ id, name }], marks: { '2026-12-03 17': 'done' or 'skip' } }   (the date, then the habit's id)
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +22,8 @@ function load() {
 
 function save() {
   localStorage.setItem('habit', JSON.stringify(data));
+  stamp('habit');   // when the habits changed, so the newest wins when syncing (js/backup.js)
+  autosave();
 }
 
 // How many days the month on the page has (day 0 of the next month is the last day of this one)
@@ -149,5 +151,36 @@ document.addEventListener('keydown', (event) => {
     mark('');
   }
 });
+
+// ===== Export, import and autosave (js/backup.js): one file with habits, planner and writings =====
+
+$('export').addEventListener('click', exportAll);
+$('import').addEventListener('click', () => importAll((message) => {
+  data = load();
+  draw();
+  $('note').textContent = message;
+}));
+
+function autosaveLabel(on) {
+  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
+}
+$('autosave').hidden = !canAutosave;
+$('autosave').addEventListener('click', () => setUpAutosave((message) => {
+  data = load();
+  draw();
+  $('note').textContent = message;
+  autosaveLabel(inApp ? 'app' : true);
+}));
+
+// Read the autosave file when the page opens and when you come back to it,
+// so what you ticked in the Mac app (or elsewhere) shows up here
+async function syncFromFile() {
+  if (!await readAutosave()) return;
+  data = load();
+  draw();
+}
+loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
+window.addEventListener('focus', syncFromFile);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
 
 draw();

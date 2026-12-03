@@ -23,13 +23,22 @@
     </a>
   </header>
 
-  <!-- A habit tracker: one page per month. Saved in this browser only. -->
+  <!-- A habit tracker: one page per month. Saved in this browser, and in the backup file (export, autosave). -->
   <main class="planner">
 
     <div class="habit-bar">
-      <button id="before" title="month before">&lt;</button>
-      <span id="month-name"></span>
-      <button id="after" title="month after">&gt;</button>
+      <span>
+        <button id="before" title="month before">&lt;</button>
+        <span id="month-name"></span>
+        <button id="after" title="month after">&gt;</button>
+      </span>
+      <!-- The same backup file as the planner and write pages (js/backup.js) -->
+      <span>
+        <span class="planner-note" id="note"></span>
+        <button id="export" title="save one backup file with everything: habits, planner and writings">export</button>
+        <button id="import" title="load a backup file">import</button>
+        <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
+      </span>
     </div>
 
     <!-- Days down the side, one column per habit (js/habit.js fills it in) -->
@@ -46,6 +55,7 @@
   </footer>
   <script src="js/footer.js"></script>
 
+  <script src="js/backup.js"></script>
   <script src="js/habit.js"></script>
 </body>
 </html>

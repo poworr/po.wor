@@ -970,7 +970,10 @@ footer > span {
 }
 
 /* ===== Habit page: days down the side, one column per habit ===== */
-.habit-bar {   /* < december 2026 > */
+.habit-bar {   /* < december 2026 >        export import autosave */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   margin: 0 0 16px -6px;
   white-space: nowrap;
 }
