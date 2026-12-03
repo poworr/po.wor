@@ -924,5 +924,35 @@
     "builtFrom": "position, transform",
     "remember": "translateX(-50%) = move back half of me = centred.",
     "mastered": false
+  },
+  {
+    "id": "css-88",
+    "category": "Grid",
+    "syntax": ".year {\n  display: grid;\n  grid-template-rows: repeat(7, 10px);\n  grid-auto-flow: column;\n  grid-auto-columns: 10px;\n  gap: 2px;\n}",
+    "explain": "Seven rows, one per weekday. grid-auto-flow: column fills down a column first, then starts the next one, so each column is a week. grid-auto-columns sizes the columns it makes as it goes.",
+    "example": "Habit page year view: a square per day, like the GitHub contributions grid.",
+    "builtFrom": "display: grid, repeat()",
+    "remember": "7 rows + flow column = a week per column.",
+    "mastered": false
+  },
+  {
+    "id": "css-89",
+    "category": "Sizing",
+    "syntax": ".label { width: max-content; }",
+    "explain": "The box is exactly as wide as its content on one line: it doesn't stretch to fill, and it doesn't wrap. min-content is the opposite: as narrow as it can be.",
+    "example": "Habit page: the year grid is as wide as its weeks, so it can scroll sideways on a phone.",
+    "builtFrom": "the width property",
+    "remember": "max-content = as wide as my text, on one line.",
+    "mastered": false
+  },
+  {
+    "id": "css-90",
+    "category": "Dialogs",
+    "syntax": "dialog::backdrop {\n  background: rgba(0, 0, 0, 0.2);\n}",
+    "explain": "::backdrop is the layer between a modal dialog (opened with showModal) and the page. Colour it to dim the page behind the box.",
+    "example": "Habit page: the page goes a little darker behind the icon picker.",
+    "builtFrom": "a pseudo-element, rgba",
+    "remember": "::backdrop = the shade behind the box.",
+    "mastered": false
   }
 ]
