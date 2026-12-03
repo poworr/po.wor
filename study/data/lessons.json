@@ -3894,5 +3894,31 @@
       "Share it as window.showHabits, and call it with ?.() in case it isn't there."
     ],
     "useIt": "Your life.html loads life.js and habit.js on one page. Both have a draw(), and this is what keeps them apart."
+  },
+  {
+    "id": "javascript-38",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Count a streak, day by day",
+    "task": "Walk from first to today one day at a time. A 'done' day adds 1 to the streak; any other day resets it to 0. Keep the best streak, then print the streak now and the best.",
+    "solution": "const marks = { '2026-11-01': 'done', '2026-11-02': 'done', '2026-11-03': 'done', '2026-11-05': 'done', '2026-11-06': 'done' };\nconst first = '2026-11-01', today = '2026-11-06';\nfunction dateOf(d) {\n  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\n}\n\nlet streak = 0, best = 0;\nfor (let when = new Date(first + 'T00:00'); dateOf(when) <= today; when.setDate(when.getDate() + 1)) {\n  if (marks[dateOf(when)] === 'done') streak++;\n  else streak = 0;\n  best = Math.max(best, streak);\n}\nconsole.log('streak now: ' + streak);\nconsole.log('best: ' + best);",
+    "expected": "streak now: 2\nbest: 3",
+    "remember": "+1 on a done day, back to 0 on any other, best = the biggest you saw.",
+    "walkthrough": "new Date(first + 'T00:00') starts at midnight on the first day, in your own time zone.\ndateOf turns a Date back into '2026-11-01', so it can be compared with today and looked up in marks.\nThe loop steps one day with setDate(getDate() + 1) and stops after today.\nNov 1-3 are done: streak 3. Nov 4 is empty: streak 0. Nov 5-6: streak 2.\nbest keeps the 3 from earlier.\nCommon mistake: new Date('2026-11-01') without 'T00:00' is midnight in London, which can be the day before where you are.",
+    "learn": [
+      "javascript-172",
+      "javascript-166"
+    ],
+    "useIt": "Your .life habit page and popup show a streak for each habit. This loop is how it is counted.",
+    "challenge": {
+      "task": "Same walk, but a 'skip' day is a rest day: it keeps the streak going without adding to it. Only an empty day resets it. Print the streak now and the best.",
+      "setup": "const marks = { '2026-11-01': 'done', '2026-11-02': 'skip', '2026-11-03': 'done', '2026-11-04': 'done', '2026-11-05': 'skip', '2026-11-06': 'done', '2026-11-07': 'skip', '2026-11-08': 'done', '2026-11-10': 'done' };\nconst first = '2026-11-01', today = '2026-11-10';\nfunction dateOf(d) {\n  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\n}\n\nlet streak = 0, best = 0;\n",
+      "solution": "const marks = { '2026-11-01': 'done', '2026-11-02': 'skip', '2026-11-03': 'done', '2026-11-04': 'done', '2026-11-05': 'skip', '2026-11-06': 'done', '2026-11-07': 'skip', '2026-11-08': 'done', '2026-11-10': 'done' };\nconst first = '2026-11-01', today = '2026-11-10';\nfunction dateOf(d) {\n  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\n}\n\nlet streak = 0, best = 0;\nfor (let when = new Date(first + 'T00:00'); dateOf(when) <= today; when.setDate(when.getDate() + 1)) {\n  const mark = marks[dateOf(when)];\n  if (mark === 'done') streak++;\n  else if (!mark) streak = 0;\n  best = Math.max(best, streak);\n}\nconsole.log('streak now: ' + streak);\nconsole.log('best: ' + best);",
+      "expected": "streak now: 1\nbest: 5",
+      "hints": [
+        "There are three kinds of day now: done, skip, and nothing. Only two of them change the streak.",
+        "An empty day has no entry in marks, so looking it up gives undefined."
+      ]
+    }
   }
 ]

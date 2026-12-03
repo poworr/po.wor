@@ -954,5 +954,25 @@
     "builtFrom": "a pseudo-element, rgba",
     "remember": "::backdrop = the shade behind the box.",
     "mastered": false
+  },
+  {
+    "id": "css-91",
+    "category": "Box",
+    "syntax": ".popup-today {\n  max-height: 190px;\n  overflow-y: auto;\n}",
+    "explain": "max-height lets the box grow with its content up to 190px, and no further. overflow-y: auto adds a scroll bar only when the content is taller than that.",
+    "example": ".life popup: a short to-do list fits; a long one scrolls inside its box.",
+    "builtFrom": "max-height, overflow-y",
+    "remember": "max-height = the ceiling. overflow-y: auto = a scroll bar only when needed.",
+    "mastered": false
+  },
+  {
+    "id": "css-92",
+    "category": "Text",
+    "syntax": ".popup-hint {\n  white-space: pre;\n}",
+    "explain": "white-space: pre keeps every space and line break you typed, and never wraps. pre-wrap keeps them too but wraps long lines; normal squashes spaces into one.",
+    "example": ".life popup: the shortcut hint lines up its keys with spaces.",
+    "builtFrom": "the white-space property",
+    "remember": "pre = exactly as typed, like <pre>.",
+    "mastered": false
   }
 ]

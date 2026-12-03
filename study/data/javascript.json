@@ -1887,5 +1887,35 @@
     "builtFrom": "history, ternary ? :, ||, string +",
     "remember": "replaceState = rewrite the address in place. No reload, no Back step, no event.",
     "mastered": false
+  },
+  {
+    "id": "javascript-184",
+    "category": "Chrome extension",
+    "syntax": "{\n  \"manifest_version\": 3,\n  \"name\": \".life\",\n  \"version\": \"1.0\",\n  \"action\": { \"default_popup\": \"popup.html\" },\n  \"host_permissions\": [\"https://poworr.github.io/*\"],\n  \"commands\": {\n    \"_execute_action\": { \"suggested_key\": { \"default\": \"Alt+Shift+L\" } }\n  }\n}",
+    "explain": "manifest.json describes a Chrome extension (Manifest V3). action is its button in the toolbar, and default_popup is the page that opens when you click it. host_permissions lists the sites it may reach. commands._execute_action is a keyboard shortcut that clicks the button for you.",
+    "example": ".life extension (extension/manifest.json): ⌥⇧L opens the .life popup from any tab.",
+    "builtFrom": "a JSON object: keys in \"double quotes\", no trailing commas",
+    "remember": "action = the toolbar button, default_popup = what opens when you click it; commands._execute_action = the shortcut that clicks it for you.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-185",
+    "category": "Storage",
+    "syntax": "window.addEventListener('storage', () => {\n  drawToday();\n  drawHabits();\n});",
+    "explain": "The 'storage' event fires when another tab (or the popup) on the same site changes localStorage. Redraw from localStorage, and every open copy stays the same. It never fires in the tab that made the change.",
+    "example": ".life popup: tick a habit in the popup and the open life.html tab redraws by itself.",
+    "builtFrom": "addEventListener, localStorage",
+    "remember": "storage fires in the OTHER tabs, never in the one that changed it.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-186",
+    "category": "Objects",
+    "syntax": "const saved = { habits: ['Read'] };\nconst data = { habits: [], marks: {}, sleep: {}, notes: {}, ...saved };\nconsole.log(data.habits, data.marks);   // [ 'Read' ] {}",
+    "explain": "...saved pours the saved object into the new one. Keys written first are the defaults; anything saved has the same key later, so it wins. A key that was never saved keeps its default.",
+    "example": ".life popup (js/popup.js): load() returns the defaults with the saved data spread over them, so an old save with no sleep key still works.",
+    "builtFrom": "an object literal, ... spread",
+    "remember": "Later wins: defaults first, ...saved last.",
+    "mastered": false
   }
 ]
