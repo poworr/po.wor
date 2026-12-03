@@ -17,7 +17,9 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-let view = location.hash === '#habit' ? 'habit' : 'day';   // day, week, month, todo or habit (habit.html sends #habit)
+// day, week, month, todo, habit or write. The address says which for habit (#habit) and write (#write, #write/id),
+// so a reload, a bookmark, habit.html and write.html open on them.
+let view = location.hash === '#habit' ? 'habit' : location.hash.startsWith('#write') ? 'write' : 'day';
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -70,13 +72,16 @@ function render() {
   $('month-view').hidden = view !== 'month';
   $('todo-view').hidden = view !== 'todo';
   $('habit-view').hidden = view !== 'habit';
-  $('days').hidden = view === 'todo' || view === 'habit';   // the todo list has no dates, so no < today >; habit has its own
-  $('title').hidden = view === 'habit';
+  $('write-view').hidden = view !== 'write';
+  const own = view === 'habit' || view === 'write';   // views with their own top line and keys (js/habit.js, js/write.js)
+  $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
+  $('title').hidden = own;
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
   if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
   if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
+  if (view === 'write') window.showWriting?.();  // js/write.js
 }
 
 // Day: the date on top, then blank space to write
@@ -212,14 +217,16 @@ function step(n) {
   render();
 }
 
-// ===== The dot: day, week, month, todo, habit =====
-// Point at it (or click it) to see the list. Or use the keys: option + d w m / h,
+// ===== The dot: day, week, month, todo, habit, write =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m / h r,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'todo', 'habit'];
+const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'write'];
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
+  // the address: #habit or #write for those two, nothing for the rest (replaceState: no new back-button step)
+  history.replaceState(null, '', name === 'habit' || name === 'write' ? '#' + name : location.pathname);
   openViews(false);
   render();
 }
@@ -236,7 +243,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyR: 'write' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
@@ -265,7 +272,7 @@ function setReading(on) {
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
-  if (view === 'habit' && event.key !== 'Escape') return;   // the habit view has its own keys (js/habit.js); esc still shows export / import
+  if ((view === 'habit' || view === 'write') && event.key !== 'Escape') return;   // they have their own keys; esc still shows export / import
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     v: () => setReading(!reading),
@@ -1251,7 +1258,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
-document.addEventListener('keydown', (event) => { if (event.key === 'Control' && view !== 'habit') $('legend').hidden = false; });
+document.addEventListener('keydown', (event) => { if (event.key === 'Control' && view !== 'habit' && view !== 'write') $('legend').hidden = false; });
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });
 window.addEventListener('blur', () => { $('legend').hidden = true; });
 

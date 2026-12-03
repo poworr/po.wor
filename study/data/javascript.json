@@ -1877,5 +1877,15 @@
     "builtFrom": "location, string +",
     "remember": "replace = go, and forget this page. href = go, and keep it.",
     "mastered": false
+  },
+  {
+    "id": "javascript-183",
+    "category": "Pages",
+    "syntax": "const name = 'write';\nconst next = name === 'habit' || name === 'write' ? '#' + name : location.pathname;\nconsole.log(next);\n// history.replaceState(null, '', next);   change the address: no reload, no Back step",
+    "explain": "history.replaceState(state, '', url) changes the address bar without reloading and without adding a back-button step. It fires no event. location.hash = '#x' also changes the address, but adds a Back step and fires 'hashchange'. location.pathname is the address without the #part.",
+    "example": "life.html keeps the address in step with the view: history.replaceState(null, '', name === 'habit' || name === 'write' ? '#' + name : location.pathname).",
+    "builtFrom": "history, ternary ? :, ||, string +",
+    "remember": "replaceState = rewrite the address in place. No reload, no Back step, no event.",
+    "mastered": false
   }
 ]

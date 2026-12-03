@@ -1,7 +1,7 @@
 # powor.py: the po.wor planner as a Mac app.
 #
 # The app doesn't redo the planner. It opens a Mac window (pywebview, using Safari's engine)
-# and shows the same pages as the website: life.html and write.html from the po.wor folder.
+# and shows the same page as the website: life.html (planner, habit and write) from the po.wor folder.
 # Python's job is the notebook: it reads and writes one file in iCloud Drive,
 # the same file the website's autosave uses. So you can write in the app or in Chrome.
 #

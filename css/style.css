@@ -892,7 +892,7 @@ footer > span {
 
 /* ===== Write page: a list of writings, and an empty page to write on ===== */
 .write-bar,
-#back {
+#write-back {
   margin: 0 0 16px -6px;   /* line the text up with the edge, like the planner bar */
 }
 .write-note {

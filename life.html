@@ -36,6 +36,7 @@
             <button data-view="month">month <kbd>⌥m</kbd></button>
             <button data-view="todo">todo <kbd>⌥/</kbd></button>
             <button data-view="habit">habit <kbd>⌥h</kbd></button>
+            <button data-view="write">write <kbd>⌥r</kbd></button>
           </span>
         </span>
         <button id="read" aria-pressed="false" title="view mode (v)">view</button>
@@ -94,6 +95,24 @@
       <div class="habit-scroll" id="habit-year-view" hidden></div>
     </section>
 
+    <!-- Write: songs, lyrics and stories (js/write.js fills it in).
+         The list of every writing, or one writing open (the address ends in #write/ and its id). -->
+    <section id="write-view" hidden>
+      <div id="write-list-view">
+        <div class="write-bar">
+          <button id="write-new" title="new writing (n)">+ new</button>
+          <span class="write-note" id="write-list-note"></span>
+        </div>
+        <ul class="write-list" id="write-list"></ul>
+      </div>
+      <div id="write-open-view" hidden>
+        <button id="write-back" title="back to the list (esc)">&lt; all writings</button>
+        <input class="write-title" id="write-title" placeholder="untitled" spellcheck="false">
+        <textarea class="write-text" id="write-text" spellcheck="false" placeholder="start writing…"></textarea>
+        <p class="write-count"><span id="write-count"></span> <span id="write-note"></span></p>
+      </div>
+    </section>
+
     <!-- The box to add or change a habit: pick an icon, type the name, enter -->
     <dialog class="picker" id="picker">
       <form method="dialog" id="picker-form">
@@ -115,6 +134,7 @@
     <!-- Shows while you hold control -->
     <pre class="legend" id="legend" hidden></pre>
     <pre class="legend" id="habit-legend" hidden></pre>
+    <pre class="legend" id="write-legend" hidden></pre>
 
     <!-- Phones: bullets just above the keyboard -->
     <div class="bullet-bar" id="bullet-bar" hidden></div>
@@ -131,5 +151,6 @@
   <script src="js/backup.js"></script>
   <script src="js/planner.js"></script>
   <script src="js/habit.js"></script>
+  <script src="js/write.js"></script>
 </body>
 </html>
