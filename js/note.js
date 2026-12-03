@@ -1,0 +1,456 @@
+// note.js: the note view of .life (life.html#note): notes for studying, reading, code, words, songs ...
+//
+// A note is a page like a day: one line per row, and the line you're on is the text box (js/planner.js does the typing).
+// It's saved like a day, as 'planner:note:mx44g8bx', so export, import and autosave already have it (js/backup.js).
+// The first line is its name in the list.
+//
+// Blocks: a line that is just /cornell (or /cards, /map ...) starts a block, and every line under it,
+// up to the next block, looks like that block. Type / at the start of a line to pick one from a list.
+// option + ↑ ↓ on the /block line moves the whole block.
+//
+// Cards: every line of a cards, term and vocab block is a flash card. "review cards" asks the ones that are due.
+// How well you knew each one is saved under 'cards' (and in the backup file).
+//
+// It's all inside (() => { ... })() so its names stay apart from js/planner.js.
+// It uses planner.js's page, current, at, span, shown, makeDoc, edit, saveDoc, show and element.
+
+(() => {
+
+const $ = (id) => document.getElementById(id);
+
+// The blocks: what each is for (shown in the / list). To add one: add a line here and a case in noteLook.
+const BLOCKS = [
+  { name: 'plain',   for: 'quick notes with • ○ – bullets' },
+  { name: 'cornell', for: 'a class: ? question on the left, notes on the right, summary: at the end' },
+  { name: 'outline', for: 'a textbook: # headings, tab to go in' },
+  { name: 'cards',   for: 'to remember: front :: back' },
+  { name: 'map',     for: 'mind map: tab in to branch out, drawn as a tree' },
+  { name: 'code',    for: 'programming: code as you type it' },
+  { name: 'vocab',   for: 'words: word | reading | meaning | example' },
+  { name: 'term',    for: 'definitions: word: what it means' },
+  { name: 'quote',   for: 'a quote, then — who said it, where' },
+  { name: 'book',    for: 'reading: title: author: chapter:, then the ideas' },
+  { name: 'song',    for: 'music: [verse] [chorus], chords over the words' },
+  { name: 'details', for: 'facts about one thing: key: value' },
+  { name: 'compare', for: 'side by side: a | b | c, the first row on top' },
+  { name: 'explain', for: 'say it simply, ? where you got stuck' }
+];
+
+// ===== Notes =====
+
+const isNote = (doc) => String(doc.date).startsWith('note:');
+let openId = '';       // the note on screen
+let reviewing = null;  // the cards being reviewed: { queue, showing }
+
+function noteIds() {
+  return Object.keys(localStorage).filter((n) => n.startsWith('planner:note:')).map((n) => n.slice('planner:note:'.length));
+}
+function textOf(id) {
+  return localStorage.getItem('planner:note:' + id) || '';
+}
+// Its name: the first line that isn't a /block, without # or a bullet
+function nameOf(id) {
+  const line = textOf(id).split('\n').find((l) => l.trim() && !labelOf(l));
+  return line ? line.trim().replace(/^(#{1,6}|>|[•×○⊗–=])\s+/, '') : 'untitled';
+}
+// Newest changed on top
+function sortedIds() {
+  const times = stamps();
+  return noteIds().sort((a, b) => (times['planner:note:' + b] || 0) - (times['planner:note:' + a] || 0));
+}
+
+function drawList() {
+  const ids = sortedIds();
+  if (openId && !ids.includes(openId)) ids.unshift(openId);   // a new note, nothing typed yet
+  $('note-list').innerHTML = '';
+  for (const id of ids) {
+    const li = document.createElement('li');
+    li.textContent = id === openId && !textOf(id).trim() ? 'untitled' : nameOf(id);
+    li.classList.toggle('on', id === openId);
+    li.addEventListener('click', () => openNote(id));
+    $('note-list').appendChild(li);
+  }
+  const due = dueCards().length;
+  $('note-due').textContent = due ? due + ' due' : '';
+}
+
+function openNote(id, writing) {
+  reviewing = null;
+  $('note-card').hidden = true;
+  $('note-doc').hidden = false;
+  openId = id;
+  history.replaceState(null, '', '#note/' + id);
+  page.blur();
+  shown = [];
+  current = null;
+  at = -1;
+  makeDoc($('note-doc'), 'note:' + id, '# a name, then / for a block…');
+  drawList();
+  const doc = shown[0];
+  if (writing) edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
+}
+
+function newNote() {
+  openNote(Date.now().toString(36), true);
+}
+
+// The other notes, one step up or down the list
+function stepNote(n) {
+  const all = sortedIds();
+  if (openId && !all.includes(openId)) all.unshift(openId);
+  const i = all.indexOf(openId);
+  const next = all[Math.max(0, Math.min(all.length - 1, i + n))];
+  if (next && next !== openId) openNote(next);
+}
+
+$('note-new').addEventListener('click', newNote);
+$('note-review').addEventListener('click', startReview);
+
+// js/planner.js calls this when you pick note (and after an import or the autosave file brings changes)
+window.showNotes = () => {
+  if (document.activeElement === page && current && isNote(current)) return;   // never while you're typing
+  const id = location.hash.startsWith('#note/') ? location.hash.slice('#note/'.length) : '';
+  const pick = id || openId || sortedIds()[0];
+  if (pick) openNote(pick);
+  else newNote();   // no notes yet: start one
+};
+
+// The list's names change as you type the first line
+page.addEventListener('input', () => { if (current && isNote(current)) drawList(); });
+
+// ===== Blocks: how each line looks =====
+
+function labelOf(line) {
+  const m = line.match(/^\/([a-z]+)\s*$/);
+  return m && BLOCKS.some((b) => b.name === m[1]) ? m[1] : null;
+}
+// The block line i is in: { name, start } (start: its /block line, -1 when it's above every block)
+function blockAt(lines, i) {
+  for (let j = i; j >= 0; j--) {
+    const name = labelOf(lines[j]);
+    if (name) return { name, start: j };
+  }
+  return { name: 'plain', start: -1 };
+}
+function blockEnd(lines, start) {
+  let end = start + 1;
+  while (end < lines.length && !labelOf(lines[end])) end++;
+  return end;
+}
+
+const div = (className, ...children) => {
+  const el = document.createElement('div');
+  el.className = className;
+  el.append(...children);
+  return el;
+};
+const indentOf = (line) => line.match(/^ */)[0].length;
+const keyValue = (line) => line.match(/^\s*([^\s:•×○⊗–=#>][^:]{0,40}):\s+(.+)$/);   // key: value (not http://)
+const CHORD = /^[A-G][#b]?(m|maj|min|sus|dim|aug|add)?\d*(\/[A-G][#b]?)?$/;
+
+// Line i of a note, drawn the way its block draws it (null: like any line, js/planner.js show)
+window.noteLook = (doc, i) => {
+  if (!isNote(doc)) return null;
+  const lines = doc.lines;
+  const line = lines[i];
+  const label = labelOf(line);
+  if (label) return div('note-label', label);
+  if (!line.trim()) return null;
+  const { name, start } = blockAt(lines, i);
+  let m;
+
+  switch (name) {
+    case 'cornell': {
+      if ((m = line.match(/^\s*summary:\s*(.*)$/i))) return div('note-summary', div('note-muted', 'summary'), element('div', m[1]));
+      if ((m = line.match(/^\s*\? ?(.*)$/))) return div('note-cornell', element('div', m[1]), div(''));
+      return div('note-cornell', div(''), div('', show(line)));   // a div around it: a sub-point's indent stays right of the line
+    }
+    case 'cards':
+      if ((m = line.match(/^\s*(.+?)\s+::\s+(.*)$/))) return div('note-pair', element('div', m[1]), element('div', m[2]));
+      return null;
+    case 'term':
+    case 'details':
+    case 'book':
+      if ((m = keyValue(line))) return div('note-pair note-' + name, element('div', m[1]), element('div', m[2]));
+      return null;
+    case 'vocab':
+    case 'compare': {
+      const cells = line.split(' | ');
+      if (cells.length < 2) return null;
+      const row = div('note-table' + (name === 'compare' && i === start + 1 ? ' note-head' : ''), ...cells.map((c) => element('div', c.trim())));
+      row.style.gridTemplateColumns = 'repeat(' + cells.length + ', minmax(0, 1fr))';
+      return row;
+    }
+    case 'map': {
+      const depth = Math.floor(indentOf(line) / 2);
+      const text = show(line.trim());
+      if (!depth) return div('note-map', text);
+      const end = blockEnd(lines, start);
+      // does the line at j have a line under it at the same depth (before going back out)?
+      const more = (j, d) => {
+        for (let k = j + 1; k < end; k++) {
+          if (!lines[k].trim()) continue;
+          const dk = Math.floor(indentOf(lines[k]) / 2);
+          if (dk < d) return false;
+          if (dk === d) return true;
+        }
+        return false;
+      };
+      let tree = '';
+      for (let d = 1; d < depth; d++) {   // the lines above: │ where a branch goes on
+        let j = i;
+        while (j > start && (Math.floor(indentOf(lines[j]) / 2) !== d || !lines[j].trim())) j--;
+        tree += more(j, d) ? '│ ' : '  ';
+      }
+      tree += more(i, depth) ? '├ ' : '└ ';
+      const tip = Object.assign(document.createElement('span'), { className: 'note-tree', textContent: tree });
+      const el = div('note-map', tip);
+      el.append(...text.childNodes);
+      return el;
+    }
+    case 'code':
+      return Object.assign(document.createElement('div'), { className: 'note-code', textContent: line });
+    case 'quote':
+      if (/^\s*(—|--) /.test(line)) return div('note-muted', line.trim().replace(/^-- /, '— '));
+      return div('note-quote', element('div', line.trim()));
+    case 'song':
+      if (/^\s*\[.+\]\s*$/.test(line)) return div('note-muted', line.trim());
+      if (line.trim().split(/\s+/).every((w) => CHORD.test(w))) return Object.assign(document.createElement('div'), { className: 'note-chords', textContent: line });
+      return null;
+    case 'explain':
+      if ((m = line.match(/^\s*\? ?(.*)$/))) return div('note-stuck', element('div', '? ' + m[1]));
+      return null;
+  }
+  return null;
+};
+
+// ===== The / list: start a block =====
+
+const menu = $('note-menu');
+let picks = [];
+let picked = 0;
+
+function slashWord() {
+  if (!current || !isNote(current) || span > 1) return null;
+  const m = page.value.match(/^\/([a-z]*)$/);
+  return m && page.selectionStart === page.value.length ? m[1] : null;
+}
+
+page.addEventListener('input', () => {
+  const word = slashWord();
+  picks = word === null ? [] : BLOCKS.filter((b) => b.name.startsWith(word));
+  menu.hidden = !picks.length;
+  if (!picks.length) return;
+  $('suggest').hidden = true;   // not the h1 / bold list
+  picked = 0;
+  menu.innerHTML = '';
+  for (const b of picks) {
+    const li = document.createElement('li');
+    li.textContent = b.name.padEnd(9) + b.for;
+    li.addEventListener('mousedown', (event) => { event.preventDefault(); useBlock(b); });
+    menu.appendChild(li);
+  }
+  showPicked();
+  const spot = page.getBoundingClientRect();
+  const where = menu.parentElement.getBoundingClientRect();
+  menu.style.left = (spot.left - where.left) + 'px';
+  menu.style.top = (spot.bottom - where.top) + 'px';
+});
+page.addEventListener('blur', () => { menu.hidden = true; });
+
+function showPicked() {
+  [...menu.children].forEach((li, i) => li.setAttribute('aria-selected', i === picked));
+}
+
+// The line becomes /cornell (or ...), and you keep typing on a new line under it
+function useBlock(b) {
+  menu.hidden = true;
+  current.lines[at] = '/' + b.name;
+  current.lines.splice(at + 1, 0, '');
+  saveDoc(current);
+  edit(current, at + 1, 0);
+}
+
+// ===== Keys =====
+// capture: before js/planner.js uses them on the line
+
+document.addEventListener('keydown', (event) => {
+  if (view !== 'note') return;
+
+  // the / list
+  if (!menu.hidden) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      picked = (picked + (event.key === 'ArrowDown' ? 1 : -1) + picks.length) % picks.length;
+      showPicked();
+    } else if (event.key === 'Enter' || event.key === 'Tab') {
+      useBlock(picks[picked]);
+    } else if (event.key === 'Escape') {
+      menu.hidden = true;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+
+  // option + s: show or hide the list of notes
+  if (event.altKey && event.code === 'KeyS' && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    const hide = !$('note-layout').classList.contains('no-side');
+    $('note-layout').classList.toggle('no-side', hide);
+    localStorage.setItem('note-side', hide ? 'hidden' : '');
+    return;
+  }
+
+  // option + ↑ ↓ on a /block line: the whole block moves past the block above or below
+  if (event.target === page && event.altKey && !event.shiftKey && !event.metaKey && span === 1 &&
+      (event.key === 'ArrowUp' || event.key === 'ArrowDown') && current && isNote(current) && labelOf(current.lines[at])) {
+    event.preventDefault();
+    event.stopPropagation();
+    const lines = current.lines;
+    const chunks = [];   // [start, end) of each block (and the lines above the first one)
+    let s = 0;
+    for (let i = 1; i <= lines.length; i++) {
+      if (i === lines.length || labelOf(lines[i])) { chunks.push(lines.slice(s, i)); s = i; }
+    }
+    const k = chunks.findIndex((c, n) => chunks.slice(0, n).reduce((sum, x) => sum + x.length, 0) === at);
+    const other = k + (event.key === 'ArrowUp' ? -1 : 1);
+    if (k < 0 || other < 0 || other >= chunks.length) return;
+    [chunks[k], chunks[other]] = [chunks[other], chunks[k]];
+    const caret = page.selectionStart;
+    current.lines = chunks.flat();
+    saveDoc(current);
+    edit(current, chunks.slice(0, other).reduce((sum, x) => sum + x.length, 0), caret);
+    return;
+  }
+
+  // reviewing cards
+  if (reviewing) { reviewKeys(event); return; }
+
+  // keys when you're not typing
+  if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, textarea, select')) return;
+  if (event.key === 'Enter' && event.target.closest('button, a')) return;
+  const keys = {
+    n: newNote,
+    r: startReview,
+    j: () => stepNote(1),
+    k: () => stepNote(-1),
+    ArrowDown: () => stepNote(1),
+    ArrowUp: () => stepNote(-1),
+    Enter: () => openNote(openId, true)
+  };
+  if (!keys[event.key]) return;
+  event.preventDefault();
+  keys[event.key]();
+}, true);
+
+if (localStorage.getItem('note-side') === 'hidden') $('note-layout').classList.add('no-side');
+
+// ===== Cards =====
+// Every 'front :: back' (cards), 'word: meaning' (term) and 'word | reading | meaning' (vocab) line of every note.
+// Each card waits a few days after you know it: again (today, once more), hard, good, easy (longer and longer).
+
+function today() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+function loadCards() {
+  try { return JSON.parse(localStorage.getItem('cards')) || {}; } catch (e) { return {}; }
+}
+
+function allCards() {
+  const cards = [];
+  for (const id of noteIds()) {
+    const lines = textOf(id).split('\n');
+    lines.forEach((line, i) => {
+      const { name } = blockAt(lines, i);
+      let m;
+      if (name === 'cards' && (m = line.match(/^\s*(.+?)\s+::\s+(.*)$/))) cards.push({ front: m[1], back: m[2] });
+      if (name === 'term' && (m = keyValue(line))) cards.push({ front: m[1], back: m[2] });
+      if (name === 'vocab' && line.includes(' | ')) {
+        const [front, ...rest] = line.split(' | ').map((c) => c.trim());
+        cards.push({ front, back: rest.join('  ·  ') });
+      }
+    });
+  }
+  return cards;
+}
+function dueCards() {
+  const saved = loadCards();
+  return allCards().filter((c) => !saved[c.front] || saved[c.front].due <= today());
+}
+
+function startReview() {
+  page.blur();
+  reviewing = { queue: dueCards(), showing: false };
+  $('note-doc').hidden = true;
+  $('note-card').hidden = false;
+  drawCard();
+}
+function stopReview() {
+  reviewing = null;
+  $('note-card').hidden = true;
+  $('note-doc').hidden = false;
+  drawList();
+}
+
+function drawCard() {
+  const card = reviewing.queue[0];
+  const box = $('note-card');
+  box.innerHTML = '';
+  if (!card) {
+    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'esc  back to the note'));
+    return;
+  }
+  box.append(element('div', card.front));
+  box.firstChild.className = 'note-card-front';
+  if (reviewing.showing) {
+    box.append(element('div', card.back));
+    box.lastChild.className = 'note-card-back';
+    box.append(div('note-muted', '1 again    2 hard    3 good    4 easy'));
+  } else {
+    box.append(div('note-muted', 'space  show the answer'));
+  }
+  box.append(div('note-muted note-card-left', reviewing.queue.length + ' left    esc  stop'));
+}
+
+function reviewKeys(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const card = reviewing.queue[0];
+  if (event.key === 'Escape') stopReview();
+  else if (event.key === ' ' && card) { reviewing.showing = true; drawCard(); }
+  else if (/^[1-4]$/.test(event.key) && card && reviewing.showing) rate(card, Number(event.key));
+  else return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function rate(card, how) {
+  const saved = loadCards();
+  const gap = saved[card.front]?.gap || 0;
+  const next = [0, Math.max(1, Math.round(gap * 1.2)), gap ? Math.round(gap * 2.5) : 1, gap ? Math.round(gap * 4) : 4][how - 1];
+  const due = new Date();
+  due.setDate(due.getDate() + next);
+  saved[card.front] = { gap: next, due: due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0') };
+  localStorage.setItem('cards', JSON.stringify(saved));
+  stamp('cards');   // when it changed, so the newest wins when syncing (js/backup.js)
+  autosave();
+  reviewing.queue.shift();
+  if (how === 1) reviewing.queue.push(card);   // again: once more at the end
+  reviewing.showing = false;
+  drawCard();
+}
+
+// ===== Hold control to see the keys (js/planner.js puts these on top of its own) =====
+
+window.NOTE_KEYS =
+  'note\n/ at the start of a line  start a block (↑ ↓ enter)     ⌥↑ ⌥↓ on a /block line  move the whole block' +
+  '\n⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
+  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards' +
+  '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
+  '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
+
+if (view === 'note') showNotes();   // the page opened on the note view (life.html#note)
+
+})();

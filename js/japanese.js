@@ -1,13 +1,17 @@
-// Japanese Writing Practice
+// Japanese Writing Practice: the japanese view of .life (life.html#japanese, ⌥j).
 // Questions and model writings come from SAMPLES in js/japanese-data.js.
+// It's all inside (() => { ... })() so its names ($, current, save, load, show ...) stay apart from js/planner.js,
+// and its ids start with jp-.
+
+(() => {
 
 const $ = function (id) { return document.getElementById(id); };
 let current = null;   // the sample the current question comes from
 
 // ===== Tabs =====
-document.querySelectorAll('.tab').forEach(function (tab) {
+document.querySelectorAll('#japanese-view .tab').forEach(function (tab) {
   tab.addEventListener('click', function () {
-    document.querySelectorAll('.tab').forEach(function (t) {
+    document.querySelectorAll('#japanese-view .tab').forEach(function (t) {
       const on = t === tab;
       t.setAttribute('aria-selected', on);
       $(t.getAttribute('aria-controls')).hidden = !on;
@@ -50,29 +54,29 @@ function show(id) {
   current = SAMPLES.find(function (s) { return s.id === id; });
   save('jp-current', id);
 
-  $('q-level').textContent = current.level;
-  $('q-text').textContent = current.question_ja;
+  $('jp-q-level').textContent = current.level;
+  $('jp-q-text').textContent = current.question_ja;
 
-  $('q-points').innerHTML = '';
+  $('jp-q-points').innerHTML = '';
   current.points.forEach(function (point) {
     const li = document.createElement('li');
     li.textContent = point;
-    $('q-points').appendChild(li);
+    $('jp-q-points').appendChild(li);
   });
 
   // Hide the example again
-  $('example').hidden = true;
-  $('example').innerHTML = '';
-  $('example').appendChild(sampleCard(current));
-  $('show-example').textContent = 'お手本を見る';
-  $('show-example').setAttribute('aria-expanded', 'false');
+  $('jp-example').hidden = true;
+  $('jp-example').innerHTML = '';
+  $('jp-example').appendChild(sampleCard(current));
+  $('jp-show-example').textContent = 'お手本を見る';
+  $('jp-show-example').setAttribute('aria-expanded', 'false');
 }
 
 // ===== Buttons =====
-$('next').addEventListener('click', nextQuestion);
+$('jp-next').addEventListener('click', nextQuestion);
 
-$('show-example').addEventListener('click', function () {
-  const box = $('example');
+$('jp-show-example').addEventListener('click', function () {
+  const box = $('jp-example');
   box.hidden = !box.hidden;
   this.textContent = box.hidden ? 'お手本を見る' : 'お手本を閉じる';
   this.setAttribute('aria-expanded', !box.hidden);
@@ -194,10 +198,12 @@ function genko(title, text) {
 SAMPLES.forEach(function (s) {
   const card = sampleCard(s);
   card.className = 'panel';
-  $('gallery').appendChild(card);
+  $('jp-gallery').appendChild(card);
 });
 
 // ===== Start: reopen the last question, or pick a new one =====
 const last = load('jp-current');
 if (SAMPLES.some(function (s) { return s.id === last; })) show(last);
 else nextQuestion();
+
+})();

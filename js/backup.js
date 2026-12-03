@@ -44,7 +44,8 @@ function backupData() {
   }
   const writings = JSON.parse(localStorage.getItem('write')) || [];
   const habit = JSON.parse(localStorage.getItem('habit')) || null;   // js/habit.js
-  return JSON.stringify({ kind: 'po.wor', planner, writings, habit, changed: stamps() }, null, 2);
+  const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/note.js: how well you know each card
+  return JSON.stringify({ kind: 'po.wor', planner, writings, habit, cards, changed: stamps() }, null, 2);
 }
 
 function exportAll() {
@@ -138,10 +139,17 @@ function merge(data) {
       if (theirTimes.habit) stamp('habit', theirTimes.habit);
       habits = true;
     }
-    if (days || added || habits) autosave();   // something came in: the file gets it too
+    // the cards (js/note.js) the same way
+    let cards = false;
+    if (data.cards && (newer('cards') || (!theirTimes.cards && !localStorage.getItem('cards')))) {
+      localStorage.setItem('cards', JSON.stringify(data.cards));
+      if (theirTimes.cards) stamp('cards', theirTimes.cards);
+      cards = true;
+    }
+    if (days || added || habits || cards) autosave();   // something came in: the file gets it too
 
     return 'imported: ' + days + ' planner ' + (days === 1 ? 'page' : 'pages') + ', ' +
-           added + (added === 1 ? ' writing' : ' writings') + (habits ? ', habits' : '');
+           added + (added === 1 ? ' writing' : ' writings') + (habits ? ', habits' : '') + (cards ? ', cards' : '');
   } catch (e) {
     return 'not saved: this browser blocked saving';   // like a private window
   }

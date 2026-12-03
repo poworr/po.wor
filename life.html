@@ -37,6 +37,8 @@
             <button data-view="todo">todo <kbd>⌥/</kbd></button>
             <button data-view="habit">habit <kbd>⌥h</kbd></button>
             <button data-view="write">write <kbd>⌥r</kbd></button>
+            <button data-view="note">note <kbd>⌥n</kbd></button>
+            <button data-view="japanese">japanese <kbd>⌥j</kbd></button>
           </span>
         </span>
         <button id="read" aria-pressed="false" title="view mode (v)">view</button>
@@ -113,6 +115,51 @@
       </div>
     </section>
 
+    <!-- Note: notes for studying, reading, code, words, songs ... (js/note.js).
+         The list of notes on the left (⌥s hides it), the open note on the right: one line per row, like the day.
+         Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ... -->
+    <section id="note-view" hidden>
+      <div class="note-layout" id="note-layout">
+        <aside class="note-side">
+          <button id="note-new" title="new note (n)">+ new</button>
+          <ul class="note-list" id="note-list"></ul>
+          <button id="note-review" title="review the cards of every note (r)">review cards</button>
+          <p class="note-due" id="note-due"></p>
+        </aside>
+        <div class="note-main">
+          <div class="doc" id="note-doc"></div>
+          <div class="note-card" id="note-card" hidden></div>
+          <p class="habit-help" id="note-help">/ at the start of a line: a block · ⌥s the list · hold ctrl to see the keys</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Japanese: writing practice (js/japanese.js, questions and model writings in js/japanese-data.js).
+         練習: a question and the 3 points to answer.  お手本: every model writing, also on 原稿用紙. -->
+    <section id="japanese-view" lang="ja" hidden>
+      <div class="buttons" role="tablist">
+        <button class="btn tab" role="tab" id="jp-tab-practice" aria-controls="jp-practice" aria-selected="true">練習</button>
+        <button class="btn tab" role="tab" id="jp-tab-good" aria-controls="jp-good" aria-selected="false">お手本</button>
+      </div>
+      <section id="jp-practice" role="tabpanel" aria-labelledby="jp-tab-practice">
+        <div class="panel">
+          <span class="tag" id="jp-q-level"></span>
+          <p class="question" id="jp-q-text"></p>
+          <!-- The 3 points your answer must cover, like the sub-questions on a real test -->
+          <p class="label">答えること</p>
+          <ol class="points" id="jp-q-points"></ol>
+        </div>
+        <div class="buttons">
+          <button class="btn" id="jp-next">次の問題</button>
+          <button class="btn" id="jp-show-example" aria-expanded="false">お手本を見る</button>
+        </div>
+        <div class="panel" id="jp-example" hidden></div>
+      </section>
+      <section id="jp-good" role="tabpanel" aria-labelledby="jp-tab-good" hidden>
+        <div id="jp-gallery"></div>
+      </section>
+    </section>
+
     <!-- The box to add or change a habit: pick an icon, type the name, enter -->
     <dialog class="picker" id="picker">
       <form method="dialog" id="picker-form">
@@ -127,6 +174,9 @@
 
     <!-- The list that pops up while you type (day and week) -->
     <ul class="suggest" id="suggest" hidden></ul>
+
+    <!-- Note: the blocks you can start, when a line starts with / -->
+    <ul class="suggest" id="note-menu" hidden></ul>
 
     <!-- Right-click on selected text: what to do with it -->
     <ul class="suggest format-menu" id="format-menu" hidden></ul>
@@ -152,5 +202,8 @@
   <script src="js/planner.js"></script>
   <script src="js/habit.js"></script>
   <script src="js/write.js"></script>
+  <script src="js/note.js"></script>
+  <script src="js/japanese-data.js"></script>
+  <script src="js/japanese.js"></script>
 </body>
 </html>

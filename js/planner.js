@@ -17,9 +17,13 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-// day, week, month, todo, habit or write. The address says which for habit (#habit) and write (#write, #write/id),
-// so a reload, a bookmark, habit.html and write.html open on them.
-let view = location.hash === '#habit' ? 'habit' : location.hash.startsWith('#write') ? 'write' : 'day';
+// The views with their own top line and keys, each in its own file (js/habit.js, js/write.js, js/note.js, js/japanese.js).
+// The address says which one is open (#habit, #write/id, #note/id, #japanese), so a reload, a bookmark
+// and habit.html, write.html and japanese.html open on them.
+const OWN = ['habit', 'write', 'note', 'japanese'];
+
+// day, week, month, todo, or one of OWN
+let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -41,8 +45,9 @@ function format(date, options) {
 // ===== Saving =====
 
 const TODO = 'todo';   // the todo list is saved like a day, with "todo" instead of a date
+// A page is a day (a Date), the todo list ('todo') or a note ('note:mx44g8bx', js/note.js)
 function nameOf(date) {
-  return 'planner:' + (date === TODO ? TODO : keyOf(date));
+  return 'planner:' + (typeof date === 'string' ? date : keyOf(date));
 }
 function load(date) {
   try { return localStorage.getItem(nameOf(date)) || ''; } catch (e) { return ''; }
@@ -73,7 +78,9 @@ function render() {
   $('todo-view').hidden = view !== 'todo';
   $('habit-view').hidden = view !== 'habit';
   $('write-view').hidden = view !== 'write';
-  const own = view === 'habit' || view === 'write';   // views with their own top line and keys (js/habit.js, js/write.js)
+  $('note-view').hidden = view !== 'note';
+  $('japanese-view').hidden = view !== 'japanese';
+  const own = OWN.includes(view);
   $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
   $('title').hidden = own;
   if (view === 'day') renderDay();
@@ -82,6 +89,7 @@ function render() {
   if (view === 'todo') renderTodo();
   if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
   if (view === 'write') window.showWriting?.();  // js/write.js
+  if (view === 'note') window.showNotes?.();     // js/note.js
 }
 
 // Day: the date on top, then blank space to write
@@ -221,12 +229,12 @@ function step(n) {
 // Point at it (or click it) to see the list. Or use the keys: option + d w m / h r,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'write'];
+const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'write', 'note', 'japanese'];
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
-  // the address: #habit or #write for those two, nothing for the rest (replaceState: no new back-button step)
-  history.replaceState(null, '', name === 'habit' || name === 'write' ? '#' + name : location.pathname);
+  // the address: #habit, #write, #note or #japanese for those, nothing for the rest (replaceState: no new back-button step)
+  history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
   openViews(false);
   render();
 }
@@ -243,7 +251,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyR: 'write' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyR: 'write', KeyN: 'note', KeyJ: 'japanese' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
@@ -272,7 +280,7 @@ function setReading(on) {
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
-  if ((view === 'habit' || view === 'write') && event.key !== 'Escape') return;   // they have their own keys; esc still shows export / import
+  if (OWN.includes(view) && event.key !== 'Escape') return;   // they have their own keys; esc still shows export / import
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     v: () => setReading(!reading),
@@ -291,7 +299,7 @@ document.addEventListener('keydown', (event) => {
 function startWriting() {
   if (reading) return;
   if (!shown.length) { view = 'day'; render(); }   // the week and month have nothing to type on: go to the day
-  const doc = shown.find((d) => d.date !== TODO && keyOf(d.date) === keyOf(new Date())) || shown[0];
+  const doc = shown.find((d) => typeof d.date !== 'string' && keyOf(d.date) === keyOf(new Date())) || shown[0];
   edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
 
@@ -337,6 +345,11 @@ function setUpTyping() {
     if (event.ctrlKey && !event.metaKey && bullet) {
       event.preventDefault();
       setBullet(bullet.symbol);
+    }
+    // Ctrl+; today's date, Ctrl+shift+; the time (like in Excel and Google Sheets)
+    if (event.ctrlKey && !event.metaKey && !event.altKey && event.code === 'Semicolon') {
+      event.preventDefault();
+      document.execCommand('insertText', false, event.shiftKey ? timeNow() : dateNow());   // cmd+z still works
     }
   });
 
@@ -417,7 +430,7 @@ function draw(doc) {
     const row = document.createElement('div');
     row.className = 'row';
     row.dataset.i = i;   // which line it is
-    row.append(typing() ? page : show(line));
+    row.append(typing() ? page : look(doc, i));
     row.addEventListener('click', (event) => {
       if (typing() || reading) return;
       if (String(getSelection())) return;   // you selected text (to copy it): don't start typing
@@ -450,7 +463,7 @@ function edit(doc, i, caret) {
   at = i;
   span = 1;
   page.value = doc.lines[i];
-  page.setAttribute('aria-label', doc.date === TODO ? 'todo' : format(doc.date, { weekday: 'long', day: 'numeric', month: 'long' }));
+  page.setAttribute('aria-label', typeof doc.date === 'string' ? doc.date.replace(/:.*/, '') : format(doc.date, { weekday: 'long', day: 'numeric', month: 'long' }));
   draw(doc);
   if (before && before !== doc) draw(before);   // the page you left shows its results again
   grow(page);
@@ -460,6 +473,11 @@ function edit(doc, i, caret) {
 
 function saveDoc(doc) {
   save(doc.date, doc.lines.join('\n'));
+}
+
+// What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
+function look(doc, i) {
+  return (window.noteLook && window.noteLook(doc, i)) || show(doc.lines[i]);
 }
 
 // What one line looks like when you're not typing on it
@@ -599,11 +617,12 @@ page.addEventListener('blur', () => {
       const line = doc.lines[at];
       const row = page.parentElement;
       const several = span > 1;
+      const note = String(doc.date).startsWith('note:');   // a note: one line can change how the lines under it look
       current = null;
       at = -1;
       span = 1;
       // Only the line you left changes, so a click or a text selection on another line still works
-      if (doc.lines.join('') === '' || several) draw(doc);   // empty page: show the placeholder
+      if (doc.lines.join('') === '' || several || note) draw(doc);   // empty page: show the placeholder
       else if (row) row.replaceChildren(show(line));
     }
   });
@@ -713,8 +732,17 @@ page.addEventListener('keydown', (event) => {
 // ===== Slash words: type /t and space, and it turns into the time =====
 // To add one: copy a line. The letter after / is the word, the part after => is what it turns into.
 const SLASH = {
-  t: () => new Date().toTimeString().slice(0, 5)   // the time right now, like 14:05
+  t: () => timeNow(),                    // the time right now, like 14:05
+  d: () => dateNow(),                    // today, like thu 3 dec 2026
+  n: () => dateNow() + ' ' + timeNow()   // both: thu 3 dec 2026 14:05
 };
+function timeNow() {
+  return new Date().toTimeString().slice(0, 5);
+}
+function dateNow() {
+  const now = new Date();
+  return DAYS[now.getDay()].slice(0, 3) + ' ' + now.getDate() + ' ' + format(now, { month: 'short' }) + ' ' + now.getFullYear();
+}
 
 page.addEventListener('input', () => {
   const caret = page.selectionStart;
@@ -1251,16 +1279,21 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\nclick •  done\nclick ○  done, click again  cancelled' +
   '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab uses it     ↑ ↓ + enter picks another     esc closes' +
   '\n\n( [ { " \' `  close themselves, like in VS Code' +
-  '\n\n/t and space  the time right now' +
+  '\n\n/t and space  the time   /d  the date   /n  both     ctrl+;  the date   ctrl+shift+;  the time' +
   '\n\ntab  sub-task   shift+tab  back out' +
   '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo' +
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥r  write   ⌥n  note   ⌥j  japanese' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
-document.addEventListener('keydown', (event) => { if (event.key === 'Control' && view !== 'habit' && view !== 'write') $('legend').hidden = false; });
+const LEGEND = $('legend').textContent;
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Control' || view === 'habit' || view === 'write' || view === 'japanese') return;
+  $('legend').textContent = view === 'note' ? (window.NOTE_KEYS || '') + '\n\n' + LEGEND : LEGEND;   // note: its own keys on top (js/note.js)
+  $('legend').hidden = false;
+});
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });
 window.addEventListener('blur', () => { $('legend').hidden = true; });
 

@@ -1328,3 +1328,147 @@ footer > span {
   margin: 12px 0 0;
   font-size: 11px;
 }
+
+/* ===== Note view in .life (js/note.js): the list of notes on the left, the note on the right ===== */
+.note-layout {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 32px;
+}
+.note-layout.no-side {   /* option + s hides the list */
+  grid-template-columns: minmax(0, 1fr);
+}
+.note-layout.no-side .note-side {
+  display: none;
+}
+.note-side {
+  font-size: 13px;
+}
+.planner .note-side button {
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-side button:hover {
+  color: var(--text);
+}
+.note-list {
+  margin: 10px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.note-list li {
+  padding: 2px 0;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.note-list li:hover,
+.note-list li.on {   /* the note on screen */
+  color: var(--text);
+}
+.note-due {
+  margin: 2px 0 0;
+}
+.note-muted {
+  color: var(--muted);
+}
+.note-label {   /* /cornell, /cards ...: the name of the block, small and grey */
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.note-cornell {   /* question | notes */
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+}
+.note-cornell > :first-child {
+  padding-right: 12px;
+  color: var(--muted);
+}
+.note-cornell > :last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+.note-summary {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  padding-top: 2px;
+  border-top: 1px solid var(--line-strong);
+}
+.note-pair {   /* front :: back, word: meaning, key: value */
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+}
+.note-pair > :first-child {
+  padding-right: 12px;
+}
+.note-pair > :last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+.note-term > :first-child {
+  font-weight: bold;
+}
+.note-details > :first-child,
+.note-book > :first-child {
+  color: var(--muted);
+}
+.note-table {   /* a | b | c */
+  display: grid;
+}
+.note-table > * {
+  padding-right: 12px;
+}
+.note-table.note-head {   /* compare: the first row */
+  font-weight: bold;
+  border-bottom: 1px solid var(--line-strong);
+}
+.note-tree {   /* mind map: ├ └ │ */
+  color: var(--muted);
+  white-space: pre;
+}
+.note-map > * {
+  display: inline;
+}
+.note-code {
+  white-space: pre;
+  background: var(--hover);
+  padding: 0 8px;
+}
+.note-quote {
+  padding-left: 12px;
+  font-style: italic;
+  border-left: 2px solid var(--text);
+}
+.note-chords {   /* song: C  G  Am  F over the words */
+  white-space: pre;
+  color: var(--muted);
+}
+.note-stuck {   /* explain: ? where you got stuck */
+  background: var(--hover);
+}
+.note-card {   /* review cards */
+  padding: 48px 0;
+  text-align: center;
+}
+.note-card > * {
+  margin-bottom: 16px;
+}
+.note-card-front {
+  font-size: 20px;
+}
+.note-card-back {
+  font-size: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+.note-card-left {
+  font-size: 12px;
+}
+@media (max-width: 700px) {   /* phones: the list goes on top */
+  .note-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
