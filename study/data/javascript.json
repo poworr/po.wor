@@ -1847,5 +1847,35 @@
     "builtFrom": "a keydown listener, an early return, tagName",
     "remember": "Typing in a box? Return first, shortcuts after.",
     "mastered": false
+  },
+  {
+    "id": "javascript-180",
+    "category": "Scope",
+    "syntax": "(() => {\n  function draw() { console.log('habit draw'); }\n  draw();\n})();\n\n(() => {\n  function draw() { console.log('day draw'); }   // no clash: each lives in its own ( )\n  draw();\n})();",
+    "explain": "An IIFE (\"immediately invoked function expression\") is a function that runs right away: (() => { ... })(). Names made inside it stay inside it, so two script files on one page can both have a draw() without one replacing the other.",
+    "example": "life.html: js/life.js and js/habit.js are each wrapped in (() => { ... })(); so both can have their own draw().",
+    "builtFrom": "an arrow function, wrapped in ( ) and called with ()",
+    "remember": "(() => { ... })(); = run now, keep my names to myself.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-181",
+    "category": "Scope",
+    "syntax": "(() => {\n  function draw() { console.log('the habit grid'); }\n  window.showHabits = () => draw();   // the one name the other file may use\n})();\n\nwindow.showHabits?.();",
+    "explain": "Names inside an IIFE are private. To share just one, put it on window: window.showHabits = ... . Every script on the page can then call it. ?.() calls it only if it is there, in case that file has not loaded.",
+    "example": "life.html: habit.js sets window.showHabits, and life.js calls window.showHabits?.() when you switch to the habit view.",
+    "builtFrom": "an IIFE, an arrow function, window, ?.()",
+    "remember": "Private inside; share one thing with window.name = .",
+    "mastered": false
+  },
+  {
+    "id": "javascript-182",
+    "category": "Pages",
+    "syntax": "const next = 'life.html' + '#habit';   // keep the #part, so the same view opens\nconsole.log(next);\n// location.replace(next);   go there; Back skips this page\n// location.href = next;      go there; Back comes back here",
+    "explain": "location.replace(url) opens another page in place of this one, so this page is not left in the back-button history. location.href = url opens it and keeps this page, so Back returns here. Use replace for a page that only sends you on.",
+    "example": "planner.html now only sends you on: location.replace('life.html' + location.hash).",
+    "builtFrom": "location, string +",
+    "remember": "replace = go, and forget this page. href = go, and keep it.",
+    "mastered": false
   }
 ]

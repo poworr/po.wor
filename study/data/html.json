@@ -645,5 +645,15 @@
     "builtFrom": "a dialog element, a form, a method call",
     "remember": "showModal() = open on top. Enter = send and close. Esc = just close.",
     "mastered": false
+  },
+  {
+    "id": "html-60",
+    "category": "Pages",
+    "syntax": "<head>\n  <meta http-equiv=\"refresh\" content=\"0; url=life.html\">\n</head>\n<p>This page moved: <a href=\"life.html\">open life.html</a>.</p>",
+    "explain": "In the head, this sends the browser to another page after the number of seconds before the ; (0 = at once). It works even with JavaScript turned off. Add a normal link too, for anything that ignores it.",
+    "example": "po.wor: the old planner.html sends you on to life.html, so old links and bookmarks still work.",
+    "builtFrom": "a meta tag with http-equiv and content",
+    "remember": "refresh, 0 seconds, url = the new page.",
+    "mastered": false
   }
 ]
