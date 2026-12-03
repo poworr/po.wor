@@ -331,5 +331,15 @@
     "example": "do.wor: LookSync.swift and the Mac layouts.",
     "remember": "#if = a different build, not a different run.",
     "mastered": false
+  },
+  {
+    "id": "swift-38",
+    "category": "App icon",
+    "syntax": "{\n  \"fill\" : { \"automatic-gradient\" : \"extended-gray:0.18000,1.00000\" },\n  \"groups\" : [ { \"layers\" : [ {\n    \"glass\" : true,\n    \"image-name\" : \"P.png\",\n    \"position\" : { \"scale\" : 0.8 }\n  } ] } ],\n  \"supported-platforms\" : { \"squares\" : [ \"macOS\" ] }\n}",
+    "explain": "Icon Composer (Apple's icon app) saves an .icon folder with the pictures and an icon.json that says how to stack them. fill is the background (here a dark grey gradient: gray 0.18, fully opaque). Each layer names a picture; \"glass\": true gives it the Liquid Glass look, and position.scale sizes it (0.8 = 80%). supported-platforms says where it is used.",
+    "example": "po.wor Mac app (app/po.wor.icon/icon.json): the white P on glass over a dark gradient; actool turns it into the app icon.",
+    "builtFrom": "JSON: objects { } with \"key\" : value, and lists [ ]",
+    "remember": "fill = the background, layers = the pictures on top, glass: true = Liquid Glass.",
+    "mastered": false
   }
 ]

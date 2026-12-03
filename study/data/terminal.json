@@ -414,5 +414,95 @@
     "explain": "restore throws away changes to a file. stash hides changes for later; pop brings them back.",
     "example": "Undoing a mistake.",
     "mastered": false
+  },
+  {
+    "id": "terminal-37",
+    "category": "Scripts",
+    "syntax": "#!/bin/sh\nset -e\necho \"step 1\"\nfalse            # a command that fails\necho \"never shown\"",
+    "explain": "#! on the first line (the shebang) says which program runs this file: /bin/sh, the shell. set -e makes the script stop at the first command that fails, instead of carrying on and making a mess.",
+    "example": "po.wor Mac app (app/build.sh): #!/bin/sh then set -e   # stop at the first error.",
+    "builtFrom": "#! and a path on line 1; set and a flag",
+    "remember": "#! = who reads me. set -e = stop at the first error.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-38",
+    "category": "Scripts",
+    "syntax": "cd \"$(dirname \"$0\")\"\npwd",
+    "explain": "$0 is the path of the script itself. dirname cuts off the file name, leaving its folder. $( ) runs a command and puts its output in that spot. So this goes into the script's own folder, wherever you ran it from. The quotes keep folder names with spaces in one piece.",
+    "example": "po.wor Mac app (app/build.sh): cd \"$(dirname \"$0\")\" works inside app/, so sh app/build.sh works from the po.wor folder.",
+    "builtFrom": "cd, then $( ) around dirname \"$0\", all in quotes",
+    "remember": "$0 = me, dirname = my folder, $( ) = use the answer here.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-39",
+    "category": "Scripts",
+    "syntax": "for size in 16 32 128; do\n  double=$((size * 2))\n  echo \"$size and $double\"\ndone",
+    "explain": "for name in a list; do ... done runs the lines in between once for each word, with $size set to that word. $(( )) does maths in the shell. No spaces around = when you set a name.",
+    "example": "po.wor Mac app (app/build.sh): for size in 16 32 128 256; do makes each icon size and its @2x size with $((size * 2)).",
+    "builtFrom": "for, a name, in, a list; do, lines, done",
+    "remember": "for ... in ...; do ... done. $(( )) = maths.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-40",
+    "category": "Pipes",
+    "syntax": "ls > /dev/null\nls missing-folder > log.txt 2>&1\ncat log.txt",
+    "explain": "> sends the output into a file. /dev/null is a bin that throws everything away, so > /dev/null means \"be quiet\". Errors go to a second stream (2); 2>&1 sends them to the same place as normal output (1), so the log file catches both.",
+    "example": "po.wor Mac app (app/build.sh): sips ... > /dev/null hides the noise; python3 setup.py py2app > build/py2app.log 2>&1 keeps everything in a log.",
+    "builtFrom": "a command, then > and a place; 2>&1 at the end",
+    "remember": "/dev/null = the bin. 1 = output, 2 = errors. 2>&1 = errors go with the output.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-41",
+    "category": "Pipes",
+    "syntax": "ls missing-folder || { echo \"that failed\"; exit 1; }",
+    "explain": "|| means \"only if the one before failed\": the opposite of &&. { ...; } groups several commands into one, with a ; after each. exit 1 ends the script and tells whoever ran it that it failed (0 means OK).",
+    "example": "po.wor Mac app (app/build.sh): python3 setup.py py2app ... || { echo \"py2app failed, see app/build/py2app.log\"; exit 1; }",
+    "builtFrom": "a command, ||, then { commands; } in braces",
+    "remember": "&& = and then. || = or else. exit 1 = it went wrong.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-42",
+    "category": "macOS",
+    "syntax": "sips -z 64 64 logo.png --out icon_64.png\niconutil -c icns icons.iconset -o app.icns",
+    "explain": "sips is the Mac's picture tool in the terminal: -z height width resizes. iconutil -c icns packs a folder of sizes (named icon_16x16.png, icon_16x16@2x.png ...) ending in .iconset into one .icns app icon.",
+    "example": "po.wor Mac app (app/build.sh): resizes images/logo.png to every size, then iconutil -c icns build/po.wor.iconset -o build/po.wor.icns.",
+    "builtFrom": "a command with flags and numbers, an input file, --out / -o and the output file",
+    "remember": "sips = resize (-z height width). iconutil -c icns = a folder of sizes → one icon.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-43",
+    "category": "macOS",
+    "syntax": "defaults write com.apple.dock persistent-apps -array-add '<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>/Applications/po.wor.app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>'\nkillall Dock",
+    "explain": "defaults write changes an app's settings from the terminal: com.apple.dock is the Dock, persistent-apps is its list of kept apps, and -array-add adds one item to that list, written in the plist <dict> format. The Dock only reads its settings when it starts, so killall Dock quits it and macOS opens it again with the new app in place.",
+    "example": "po.wor Mac app: the Dock step adds /Applications/po.wor.app to the Dock for good.",
+    "builtFrom": "defaults write, the app's id, the setting, -array-add and the value in quotes; then killall and a name",
+    "remember": "defaults write = change a setting. killall Dock = restart it so it sees the change.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-44",
+    "category": "macOS",
+    "syntax": "xcrun actool po.wor.icon --compile build/icon --app-icon po.wor --platform macosx \\\n  --minimum-deployment-target 11.0 --target-device mac \\\n  --output-partial-info-plist build/icon/partial.plist",
+    "explain": "xcrun runs a tool that comes with Xcode. actool is the asset compiler: it turns an Icon Composer .icon into Assets.car (the Liquid Glass icon) and a .icns (a flat picture of it). --app-icon is the icon's name, --platform and --target-device say it's for the Mac, and --output-partial-info-plist writes the plist keys the app needs.",
+    "example": "po.wor Mac app (app/build.sh): compiles po.wor.icon into build/icon/Assets.car and po.wor.icns.",
+    "builtFrom": "xcrun, the tool, the input, then --name value pairs",
+    "remember": "xcrun = run an Xcode tool. actool = .icon in, Assets.car out.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-45",
+    "category": "Scripts",
+    "syntax": "echo one two \\\n  three four",
+    "explain": "A \\ at the very end of a line means \"the command goes on, on the next line\". The shell joins them into one line before running it. Nothing may come after the \\, not even a space, or it stops working.",
+    "example": "po.wor Mac app (app/build.sh): the long xcrun actool command is split over three lines with \\ at the end of each.",
+    "builtFrom": "a \\ as the last character of the line",
+    "remember": "\\ at the end = to be continued. No space after it.",
+    "mastered": false
   }
 ]

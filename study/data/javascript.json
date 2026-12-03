@@ -337,8 +337,9 @@
     "category": "Functions",
     "syntax": "function greet(name = \"friend\") {\n  return \"Hi \" + name;\n}\nconsole.log(greet(), greet(\"Ada\"));",
     "explain": "name = \"friend\" is a default, used when nothing is passed.",
-    "example": "Optional settings.",
-    "mastered": false
+    "example": "po.wor backup.js: function stamp(name, time = Date.now()) — stamp(name) uses now, stamp(name, theirTime) keeps their time.",
+    "mastered": false,
+    "remember": "= in the brackets = \"if you leave it out, use this\"."
   },
   {
     "id": "javascript-21",
@@ -670,8 +671,8 @@
     "id": "javascript-59",
     "category": "DOM",
     "syntax": "document.body.innerHTML = '<button data-view=\"week\">week</button>';\nconst button = document.querySelector(\"[data-view]\");\nconsole.log(button.dataset.view);   // week\nbutton.dataset.view = \"day\";",
-    "explain": "data-view=\"week\" in HTML is button.dataset.view in JavaScript. data-some-name becomes dataset.someName.",
-    "example": "po.wor planner: the day and week buttons; the 100, 200 numbers on the Japanese paper.",
+    "explain": "data-view=\"week\" in HTML is button.dataset.view in JavaScript. data-some-name becomes dataset.someName. A data- value is always text, even if you put a number in: Number(row.dataset.i) turns it back into a number.",
+    "example": "po.wor planner: the day and week buttons; the 100, 200 numbers on the Japanese paper. Each drawn line keeps its number in row.dataset.i = i, read back with Number(row.dataset.i).",
     "remember": "data- disappears and the rest becomes the key. Dashes turn into camelCase.",
     "mastered": false
   },
@@ -952,7 +953,7 @@
     "category": "Timers",
     "syntax": "let timer;\nfunction showNote(text) {\n  clearTimeout(timer);\n  timer = setTimeout(() => console.log(\"hide \" + text), 100);\n}\nshowNote(\"a\");\nshowNote(\"b\");",
     "explain": "setTimeout returns a number; clearTimeout(that number) cancels it. Clear the old timer before starting a new one, so only the last one runs.",
-    "example": "po.wor: the \"moved to Fri\" note in the planner.",
+    "example": "po.wor: the \"moved to Fri\" note in the planner. Autosave: clearTimeout, then setTimeout(writeAutosave, 500), so it saves half a second after the last key (a \"debounce\").",
     "remember": "Keep the ticket (timer), tear it up (clearTimeout).",
     "builtFrom": "variable + function call + arrow function",
     "mastered": false
@@ -1245,6 +1246,476 @@
     "example": "po.wor write page: opening a writing starts you at the top, not where the list was scrolled.",
     "builtFrom": "a method call on window with two numbers",
     "remember": "scrollTo(x, y) like a map: across, then down. 0, 0 = top-left.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-120",
+    "category": "Events",
+    "syntax": "const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo' };\ndocument.addEventListener('keydown', (event) => {\n  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;\n  const name = keys[event.code];\n});",
+    "explain": "event.key is the character the key types; event.code is which key it is on the keyboard ('KeyD', 'Slash', 'ArrowLeft'). On a Mac, option + d types ∂, so event.key is '∂', but event.code is still 'KeyD'. The first line stops unless option is the only modifier held.",
+    "example": "po.wor planner: option + d / w / m / / switches to day, week, month and todo.",
+    "builtFrom": "an object of names, a guard if with ! and ||, then a lookup with [ ]",
+    "remember": "key = what it types, code = where it sits. Option changes the key, never the code.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-121",
+    "category": "Arrays",
+    "syntax": "const VIEWS = ['day', 'week', 'month', 'todo'];\nconst next = VIEWS[(VIEWS.indexOf(view) + n + VIEWS.length) % VIEWS.length];",
+    "explain": "Steps n places through a list and wraps around at both ends. % gives the remainder, so past the last item you land back on 0. Adding VIEWS.length first keeps it from going negative: in JavaScript -1 % 4 is -1, but (-1 + 4) % 4 is 3.",
+    "example": "po.wor planner: option + ← / → goes day, week, month, todo and round again.",
+    "builtFrom": "indexOf, + and % inside the [ ] of an array",
+    "remember": "Add the length, then % the length: a clock face for lists.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-122",
+    "category": "Dates",
+    "syntax": "const next = new Date(day.getFullYear(), day.getMonth() + 1, 1);",
+    "explain": "The first of the next month. new Date(year, month, day) fixes numbers that are too big: month 12 becomes January of the next year, and -1 becomes December of the year before. Using day 1 avoids a trap: January 31 plus one month would be \"February 31\", which rolls over into March.",
+    "example": "po.wor planner: the month view's < and > buttons.",
+    "builtFrom": "new Date with three numbers, two of them read from another date",
+    "remember": "Jump months on the 1st: Date rolls 12 into next year for you.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-123",
+    "category": "Events",
+    "syntax": "document.addEventListener('click', (event) => {\n  if (!menu.contains(event.target)) menu.classList.remove('open');\n});",
+    "explain": "Closes a menu when you click anywhere else. A click anywhere reaches document; event.target is what was clicked. menu.contains(x) is true if x is the menu itself or anything inside it, so ! means \"the click was outside\".",
+    "example": "po.wor planner: clicking away closes the day / week / month / todo menu.",
+    "builtFrom": "a listener on document, then if with ! and a method call",
+    "remember": "contains = \"is it inside me?\" Not inside → close.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-124",
+    "category": "Events",
+    "syntax": "document.addEventListener('contextmenu', (event) => {\n  if (event.shiftKey) return;   // shift + right-click: the normal menu\n  event.preventDefault();\n  openMenu(event.clientX, event.clientY);\n});",
+    "explain": "'contextmenu' fires on a right-click (or a two-finger click). preventDefault stops the browser's own menu, so you can show yours at clientX / clientY, where the pointer is. Returning early when shift is held keeps the normal menu one key away.",
+    "example": "po.wor planner: right-click selected text for the format menu (bold, heading, bullet …).",
+    "builtFrom": "a listener, a guard if, preventDefault, then a call with the pointer position",
+    "remember": "contextmenu = right-click. preventDefault hides the browser's menu so yours can show.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-125",
+    "category": "Text boxes",
+    "syntax": "if (!document.execCommand('insertText', false, text)) {\n  page.setRangeText(text);\n  page.dispatchEvent(new Event('input'));\n}",
+    "explain": "execCommand('insertText') types into the box so ⌘Z still undoes it, and returns false where it isn't supported. Then setRangeText swaps the selected text for the new text instead (no undo), and dispatchEvent(new Event('input')) fires the 'input' listeners by hand, because changing text from code doesn't fire them.",
+    "example": "po.wor planner: the format menu changes your line and ⌘Z undoes it.",
+    "builtFrom": "if with ! around a call that returns true/false, then two method calls as the fallback",
+    "remember": "Try the undo-friendly way; if it says no, setRangeText and fire input yourself.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-126",
+    "category": "Text boxes",
+    "syntax": "const sel = getSelection();\nif (sel.isCollapsed || !sel.rangeCount) return;\nconst row = sel.anchorNode.parentElement?.closest('.row');\nconst text = sel.toString();",
+    "explain": "isCollapsed is true when nothing is selected (just a blinking cursor), and rangeCount is 0 when there is no selection at all. anchorNode is where you started dragging, focusNode where you stopped; both are usually text, so parentElement gets the element around it. toString() is the selected text.",
+    "example": "po.wor planner: select words on a line you are not typing on, then right-click to format them.",
+    "builtFrom": "a call, a guard if, property chains with ?. and closest, then toString()",
+    "remember": "anchor = where the drag started, focus = where it ended. Collapsed = nothing selected.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-127",
+    "category": "Events",
+    "syntax": "document.addEventListener('keydown', (event) => {\n  if (menu.hidden) return;\n  // handle ↑ ↓ enter for the menu …\n  event.preventDefault();\n  event.stopPropagation();\n}, true);",
+    "explain": "The true at the end is capture: this listener runs on the way down to the element, before the listeners on the element itself and before bubbling. Together with stopPropagation, the open menu gets ↑ ↓ and enter first and the text box never sees them.",
+    "example": "po.wor planner: while the format menu is open, ↑ ↓ move in the menu instead of between lines.",
+    "builtFrom": "addEventListener with a third value: true",
+    "remember": "true = capture: catch it on the way down, before anyone else.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-128",
+    "category": "Regex",
+    "syntax": "const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=] )?(.*?)(\\s\\*{1,3})?$/);\nconst block = m[2] || '';",
+    "explain": "Splits a line into parts. Each ( ) captures one part and ? after it makes the whole part optional: the heading mark, the bullet, the stars at the end. A missing part is undefined, so || '' turns it into empty text. (.*?) is lazy: it takes as little as it can, leaving the stars for the last group.",
+    "example": "po.wor planner: a line is spaces, # or >, a bullet, the text and * ** ***; the menu changes one part and keeps the rest.",
+    "builtFrom": "match with a regex of five groups, then [index] || ''",
+    "remember": "( )? = a part that may be missing. Missing → undefined → || ''.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-129",
+    "category": "DOM",
+    "syntax": "menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + 'px';\nmenu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';",
+    "explain": "Keeps a pop-up inside the window. innerWidth / innerHeight are the window's size, offsetWidth / offsetHeight the menu's own size. Math.min moves it left (or up) when it would stick out past the edge, Math.max keeps it off the top; 8 leaves a small gap.",
+    "example": "po.wor planner: right-click near the bottom or the right edge and the menu still fits.",
+    "builtFrom": "Math.min / Math.max around a subtraction, then + 'px'",
+    "remember": "min = not past the far edge, max = not past the near edge.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-130",
+    "category": "Files",
+    "syntax": "if ('showSaveFilePicker' in window) {\n  const file = await showSaveFilePicker({\n    suggestedName: 'po.wor-autosave.json',\n    types: [{ description: 'po.wor backup', accept: { 'application/json': ['.json'] } }]\n  });\n  const out = await file.createWritable();\n  await out.write(text);\n  await out.close();\n}",
+    "explain": "The File System Access API lets a page write to a real file you picked, again and again, instead of downloading a new copy each time. showSaveFilePicker asks where to save and gives back a file handle. createWritable opens it, write puts the text in, and close saves it. Only Chrome and Edge have it, so check with 'name' in window first.",
+    "example": "po.wor autosave: pick a file once, and every change is written to it.",
+    "builtFrom": "an in check, then await on a call with an options object, then three awaits on the handle",
+    "remember": "Pick → createWritable → write → close. Check it exists first: Chrome and Edge only.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-131",
+    "category": "Files",
+    "syntax": "if (await file.queryPermission({ mode: 'readwrite' }) !== 'granted') {\n  await file.requestPermission({ mode: 'readwrite' });   // only from a click\n}",
+    "explain": "After the page reloads, the browser asks again before a page can write to your file. queryPermission just checks ('granted', 'prompt' or 'denied'). requestPermission shows the question, and it only works right after a click or key press, so a page can't nag you on its own.",
+    "example": "po.wor autosave: after a restart, one click turns autosave back on.",
+    "builtFrom": "await on a method call with an options object, compared with ===",
+    "remember": "query = just look; request = ask, and only after a click.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-132",
+    "category": "Storage",
+    "syntax": "function fileStore(use) {\n  return new Promise((done) => {\n    const open = indexedDB.open('po.wor', 1);\n    open.onupgradeneeded = () => open.result.createObjectStore('files');\n    open.onsuccess = () => {\n      const ask = use(open.result.transaction('files', 'readwrite').objectStore('files'));\n      ask.onsuccess = () => done(ask.result);\n    };\n  });\n}\nawait fileStore((store) => store.put(file, 'autosave'));",
+    "explain": "localStorage only keeps text, but IndexedDB, the browser's bigger database, can keep objects like a file handle. It answers with onsuccess callbacks instead of promises, so new Promise wraps it: done(...) is called inside the callback, and then you can await the whole thing. onupgradeneeded runs the first time, to make the store.",
+    "example": "po.wor autosave: the picked file is remembered between visits.",
+    "builtFrom": "a function returning new Promise, callbacks set as properties, done called inside them",
+    "remember": "Callbacks → new Promise((done) => … done(result)) → now you can await it.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-133",
+    "category": "Objects",
+    "syntax": "navigator.storage?.persist?.();",
+    "explain": "?. before a call only calls it if it exists. navigator.storage?.persist?.() asks the browser not to clear this site's saved data when space runs low, and does nothing (no crash) in a browser that doesn't have it.",
+    "example": "po.wor backup.js: asks once, so the planner and writings are kept.",
+    "builtFrom": "property access with ?., then a call with ?.()",
+    "remember": "?.() = \"call it, if it's there\".",
+    "mastered": false
+  },
+  {
+    "id": "javascript-134",
+    "category": "Errors",
+    "syntax": "try {\n  const file = await showSaveFilePicker();\n} catch (e) {\n  if (e.name !== 'AbortError') done('could not use that file');\n}",
+    "explain": "Every error has a name. Closing the file picker throws an AbortError: that is you saying no, not a real problem, so it is skipped quietly; any other error gets a message.",
+    "example": "po.wor autosave: cancel the picker and nothing complains.",
+    "builtFrom": "try / catch, then if on e.name",
+    "remember": "AbortError = \"you cancelled\". Check e.name before you complain.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-135",
+    "category": "Files",
+    "syntax": "const text = await (await file.getFile()).text();",
+    "explain": "A file handle is not the file itself. getFile() gives the File (a promise), and .text() reads it (another promise). The inner await gets the File, the outer one its text.",
+    "example": "po.wor autosave: an old autosave file is read and merged in before it is written over.",
+    "builtFrom": "two awaits: one inside ( ), then a method on its result",
+    "remember": "Handle → getFile() → text(): two awaits, inside first.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-136",
+    "category": "Objects",
+    "syntax": "const PAIRS = { '(': ')', '[': ']', '{': '}', '\"': '\"', \"'\": \"'\", '`': '`' };\nconst CLOSERS = Object.values(PAIRS);   // [')', ']', '}', '\"', \"'\", '`']\nconst close = PAIRS['('];               // ')'",
+    "explain": "An object used as a lookup table: the opening mark is the name, the closing one the value. PAIRS[key] finds the partner in one step, without a chain of ifs. Object.values gives just the values as an array (Object.keys gives the names).",
+    "example": "po.wor planner: type ( and the ) comes too; CLOSERS tells which keys can be stepped over.",
+    "builtFrom": "an object literal with quoted names, then Object.values and [ ] lookup",
+    "remember": "keys = the names on the left, values = what's on the right.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-137",
+    "category": "Regex",
+    "syntax": "/[\\p{L}\\p{N}]/u.test(before)   // a letter or number, in any language",
+    "explain": "\\p{L} is any letter in any script (a, é, あ, 한), \\p{N} any number. They only work with the u (unicode) flag at the end. [a-z] would miss everything that isn't plain English.",
+    "example": "po.wor planner: a quote right after a letter stays single, so don't and it's work, and in Japanese too.",
+    "builtFrom": "a regex character class with \\p{…}, the u flag, then .test()",
+    "remember": "\\p{L} = any Letter, \\p{N} = any Number. Needs u at the end.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-138",
+    "category": "Events",
+    "syntax": "if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;",
+    "explain": "isComposing is true while an input method is still building a character, like typing Japanese with romaji before you pick the kanji. Those keys belong to the input method, so a shortcut handler should leave them alone.",
+    "example": "po.wor planner: auto-closing brackets stay out of the way while you type Japanese.",
+    "builtFrom": "a guard if with || between event properties",
+    "remember": "isComposing = \"still choosing the character\": hands off.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-139",
+    "category": "Text boxes",
+    "syntax": "page.setSelectionRange(s - 1, s + 1);\ndocument.execCommand('delete');",
+    "explain": "Selects the two characters around the cursor and deletes them as if you pressed delete, so ⌘Z can bring them back. Removing them by changing page.value would lose the undo.",
+    "example": "po.wor planner: backspace inside an empty () removes both.",
+    "builtFrom": "setSelectionRange, then execCommand with one name",
+    "remember": "Select it, then execCommand('delete'): a delete that ⌘Z remembers.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-140",
+    "category": "Text boxes",
+    "syntax": "const v = page.value, s = page.selectionStart;\nconst before = v[s - 1] || '';\nconst after = v[s] || '';",
+    "explain": "A string can be read like an array: v[i] is one character. The cursor sits between two characters, so the one before it is v[s - 1] and the one after it v[s]. At the very start or end there is nothing there (undefined), and || '' turns that into empty text so the checks after it don't crash.",
+    "example": "po.wor planner: looks at the characters around the cursor to decide whether to add the closing bracket.",
+    "builtFrom": "several consts on one line, string [index], then || ''",
+    "remember": "The cursor is between: before = [s - 1], after = [s].",
+    "mastered": false
+  },
+  {
+    "id": "javascript-141",
+    "category": "Collections",
+    "syntax": "const byId = new Map(writings.map((w) => [w.id, w]));\nif (!byId.has(old.id)) console.log(\"gone\");",
+    "explain": "map turns each item into a [key, value] pair, and new Map(pairs) makes a lookup from them. has(key) says true or false: is that key in it? Faster and shorter than searching the whole array each time.",
+    "example": "po.wor backup.js: const now = new Map(writings.map((w) => [w.id, w])); then if (!now.has(b.id)) a writing was deleted.",
+    "builtFrom": "new Map( array.map( arrow returning [key, value] ) ), then .has(key)",
+    "remember": "[key, value] pairs in → a Map out. has = \"is it in there?\"",
+    "mastered": false
+  },
+  {
+    "id": "javascript-142",
+    "category": "Collections",
+    "syntax": "const all = new Set([...listA, ...listB]);\nfor (const name of all) console.log(name);",
+    "explain": "...listA spreads the items of a list into a new array, so [...listA, ...listB] is both lists joined. new Set of that drops the repeats, so each name comes once. A for...of loop goes through a Set like an array.",
+    "example": "po.wor backup.js: new Set([...Object.keys(data.planner || {}), ...Object.keys(theirTimes)]) is every planner day named in either place, once each.",
+    "builtFrom": "[ ...a, ...b ] (spread two arrays into one), wrapped in new Set( )",
+    "remember": "Spread to join, Set to de-dupe.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-143",
+    "category": "Arrays",
+    "syntax": "const at = items.findIndex((w) => w.id === id);\nif (at >= 0) items[at] = newer;      // replace it\nif (at >= 0) items.splice(at, 1);    // or remove it",
+    "explain": "findIndex finds where the item is, or -1 if it isn't there, so always check at >= 0 first. items[at] = x swaps that one item; splice(at, 1) cuts out 1 item at that place. Both change the array itself.",
+    "example": "po.wor backup.js: a writing changed on the other computer replaces yours (writings[at] = theirs); one deleted there is cut out (writings.splice(at, 1)).",
+    "builtFrom": "findIndex, an if on >= 0, then [index] = or splice(index, 1)",
+    "remember": "Find where, check ≥ 0, then swap [at] or splice(at, 1).",
+    "mastered": false
+  },
+  {
+    "id": "javascript-144",
+    "category": "Numbers",
+    "syntax": "const mine = 1764225900000, theirs = undefined;\nconst theirsIsNewer = (theirs || 0) > (mine || 0);\nconsole.log(theirsIsNewer);   // false",
+    "explain": "Date.now() is a time stamp: milliseconds since 1970, so a bigger number means later. Comparing two stamps with > says which is newer. A missing stamp is undefined, and || 0 turns it into 0, \"the oldest possible\", so it always loses.",
+    "example": "po.wor backup.js: const newer = (name) => (theirTimes[name] || 0) > (myTimes[name] || 0); the newest page wins.",
+    "builtFrom": "( value || 0 ) on each side of >",
+    "remember": "Bigger stamp = later. No stamp = 0 = oldest.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-145",
+    "category": "Data",
+    "syntax": "// deleting a page: remove the text, but keep its time\nlocalStorage.removeItem(name);\nstamp(name);   // { \"planner:2026-11-27\": 1764225960000 }",
+    "explain": "A \"tombstone\" is a mark that says \"this was deleted, at this time\". If you only removed the page, the other computer would still have it and sync would bring it back. Keeping the time stamp lets the deletion win like any other newer change.",
+    "example": "po.wor backup.js: a planner day that was emptied keeps its time, so merge() sees it is newer and removes the day on the other side too.",
+    "builtFrom": "not new syntax: an idea, built from removeItem and a time stamp",
+    "remember": "A tombstone = \"deleted at this time\". No tombstone, and the deleted page comes back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-146",
+    "category": "Events",
+    "syntax": "window.addEventListener('focus', () => console.log('welcome back'));",
+    "explain": "The window gets 'focus' when you come back to this tab or window (from another tab, another app, or the Dock). It's a good moment to check for news, like a file another computer changed while you were away.",
+    "example": "po.wor planner and write page: window.addEventListener('focus', syncFromFile); reads the autosave file again when you come back.",
+    "builtFrom": "addEventListener on window, with the event name and a function",
+    "remember": "An input's focus = you clicked into the box. window focus = you came back to the page.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-147",
+    "category": "Events",
+    "syntax": "document.addEventListener('visibilitychange', () => {\n  if (!document.hidden) console.log('the tab is showing again');\n});",
+    "explain": "visibilitychange fires when the tab is hidden (you switch tab, lock the phone, minimise) and when it shows again. document.hidden is true while it's hidden, so !document.hidden means \"it's back\". On phones this fires more reliably than window focus.",
+    "example": "po.wor: if (!document.hidden) syncFromFile(); picks up changes when you return to the tab on a phone.",
+    "builtFrom": "addEventListener on document, then an if on !document.hidden",
+    "remember": "hidden = you can't see the page. !hidden = it's back on screen.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-148",
+    "category": "DOM",
+    "syntax": "if (document.activeElement === page) return;   // you're typing in it: leave it alone",
+    "explain": "document.activeElement is the element that has focus right now: the box the cursor is in, or the page body if nothing does. Comparing it with === tells you whether the person is typing in that box, so code can wait instead of changing the text under their fingers.",
+    "example": "po.wor planner: the file sync doesn't redraw the page while you're typing in it.",
+    "builtFrom": "a property of document, compared with ===",
+    "remember": "activeElement = where the cursor is right now.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-149",
+    "category": "Async",
+    "syntax": "async function changed() {\n  const text = await readFile();\n  return text !== old;   // true or false\n}\nif (await changed() && !busy) render();",
+    "explain": "An async function always gives back a Promise, even when it returns true or false. await waits for it and hands you the real true/false, so it can go straight into an if and be joined with && like any other check. Without await, the if sees a Promise, which counts as true every time.",
+    "example": "po.wor: if (await readAutosave() && document.activeElement !== page) render(); redraws only when the file brought something new and you're not typing.",
+    "builtFrom": "an async function that returns a boolean, then await inside an if, joined with &&",
+    "remember": "async = a promise of an answer. await = open it. No await, and the if is always true.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-150",
+    "category": "DOM",
+    "syntax": "const y = window.scrollY;   // how far down you are, in pixels\nrender();                   // redraw the page\nwindow.scrollTo(0, y);      // back to the same spot",
+    "explain": "window.scrollY is how many pixels the page is scrolled down. Redrawing a page can jump you back to the top, so save scrollY first and scrollTo(0, y) after, and the reader stays where they were.",
+    "example": "po.wor planner: after the autosave file brings changes, the planner redraws without losing your place.",
+    "builtFrom": "save a number, do the work, then scrollTo with it",
+    "remember": "scrollY = how far down. Save it, redraw, scroll back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-151",
+    "category": "Data",
+    "syntax": "const before = JSON.stringify(data);\nmerge(data, other);\nconst changed = JSON.stringify(data) !== before;",
+    "explain": "Two objects are never === even with the same contents, but two strings are equal when every character matches. So turn the data into a JSON string before and after the work and compare the strings: if they're different, something changed.",
+    "example": "po.wor backup.js: const before = backupData(); merge(data); return backupData() !== before; says whether the file brought anything new.",
+    "builtFrom": "JSON.stringify before and after, compared with !==",
+    "remember": "Objects can't be compared, strings can: stringify, then compare.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-152",
+    "category": "Browser",
+    "syntax": "const inApp = navigator.userAgent.includes('po.wor-app');\nconsole.log(inApp ? 'in the Mac app' : 'in a browser');",
+    "explain": "navigator.userAgent is the text a browser uses to say what it is, like \"Mozilla/5.0 (Macintosh ...) Chrome/...\". An app can set its own, so checking it with includes tells the page where it is running.",
+    "example": "po.wor js/backup.js: const inApp = navigator.userAgent.includes('po.wor-app'); app/powor.py sets user_agent=\"po.wor-app\".",
+    "builtFrom": "a text property of navigator, then .includes( )",
+    "remember": "userAgent = the browser's name tag. includes = does it say ...?",
+    "mastered": false
+  },
+  {
+    "id": "javascript-153",
+    "category": "Events",
+    "syntax": "button.addEventListener('click', () => console.log('only the first click'), { once: true });",
+    "explain": "The third thing you can give addEventListener is options. { once: true } removes the listener after it has run one time, so you don't need removeEventListener.",
+    "example": "po.wor js/backup.js: window.addEventListener('pywebviewready', ok, { once: true }); waits for the app's Python once.",
+    "builtFrom": "addEventListener( name, function, { once: true } )",
+    "remember": "once: true = listen one time, then stop.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-154",
+    "category": "Conditions",
+    "syntax": "const on = 'app';\nconst label = on === 'app' ? 'on (app)' : on ? 'on' : 'click to turn on';\nconsole.log(label);",
+    "explain": "A ternary can hold another one: a ? x : b ? y : z reads \"if a, x; otherwise if b, y; otherwise z\", like if / else if / else. Read it left to right and stop at the first ? that is true. More than two levels gets hard to read; use if then.",
+    "example": "po.wor planner.js and write.js: $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';",
+    "builtFrom": "condition ? value : (condition ? value : value)",
+    "remember": "? : ? : reads like if / else if / else. Stop at the first true.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-155",
+    "category": "Text boxes",
+    "syntax": "box.value = 'one';\nbox.setSelectionRange(0, 3);   // 'one' is selected\nbox.setRangeText('\\ntwo', 3, 3, 'preserve');\nconsole.log(box.value, box.selectionStart, box.selectionEnd);   // one⏎two 0 3",
+    "explain": "setRangeText(text, start, end, how) swaps the characters from start to end for text (start = end just inserts). The last word says where the selection goes after: 'preserve' keeps it where it was, 'select' selects the new text, 'start' / 'end' put the cursor before / after it.",
+    "example": "po.wor planner (js/planner.js): page.setRangeText('\\n' + lines[at + span], v.length, v.length, 'preserve') adds the next line to the box without moving your selection.",
+    "builtFrom": "a method on the textarea with text, two positions and a word",
+    "remember": "setRangeText(what, from, to, 'preserve') = add text, don't touch my selection.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-156",
+    "category": "Text boxes",
+    "syntax": "const s = box.selectionStart, e = box.selectionEnd, dir = box.selectionDirection;\n// ... redraw ...\nbox.setSelectionRange(s, e, dir);",
+    "explain": "When you select with shift + arrows, one end stays put and the other moves. selectionDirection says which: 'forward' (you went right / down, the moving end is selectionEnd) or 'backward' (you went left / up, it is selectionStart). Giving it back to setSelectionRange as the third value keeps shift + arrows growing the right way.",
+    "example": "po.wor planner (js/planner.js): redrawKeep() saves s, e and selectionDirection, redraws, then page.setSelectionRange(s, e, back).",
+    "builtFrom": "three properties of the textarea, then setSelectionRange with three values",
+    "remember": "forward = the end moves, backward = the start moves. Save all three, give all three back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-157",
+    "category": "DOM",
+    "syntax": "document.addEventListener('mousemove', (event) => {\n  const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('.row');\n  if (row) console.log('over line', row.dataset.i);\n});",
+    "explain": "elementFromPoint(x, y) gives the element on top at that spot on the screen (x, y in pixels from the top-left of the window), or null outside the window. closest('.row') then walks up to the row it is inside. ?. stops it crashing when there is nothing there.",
+    "example": "po.wor planner (js/planner.js): while you drag a selection, document.elementFromPoint(x, y)?.closest('.row') finds the line under the mouse.",
+    "builtFrom": "a document method with two numbers, then ?. and closest( )",
+    "remember": "elementFromPoint = what's under my finger here? closest = and which row is it in?",
+    "mastered": false
+  },
+  {
+    "id": "javascript-158",
+    "category": "Selection",
+    "syntax": "const head = document.createRange();\nhead.selectNodeContents(row);                     // the whole row\nhead.setEnd(range.startContainer, range.startOffset);   // ...up to where the selection starts\nconsole.log(head.toString().length);              // how many characters come before it",
+    "explain": "A Range is a stretch of the page between two points, like a selection you don't see. createRange makes an empty one, selectNodeContents(el) stretches it over everything in el, and setEnd / setStart move one end to a node and a position in it. toString() is its text.",
+    "example": "po.wor planner (js/planner.js): blockFromSelection() measures how much of row A comes before your selection, to find the same spot in the line's text.",
+    "builtFrom": "createRange, then methods on the range, then toString()",
+    "remember": "A Range = an invisible selection. select the whole thing, then move one end.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-159",
+    "category": "Selection",
+    "syntax": "const sel = getSelection();\nif (!sel.isCollapsed && sel.rangeCount) {\n  const range = sel.getRangeAt(0);\n  console.log(range.startContainer, range.startOffset);\n  sel.removeAllRanges();   // unselect\n}",
+    "explain": "getSelection() is what you have highlighted on the page. getRangeAt(0) gives it as a Range, with startContainer / startOffset and endContainer / endOffset saying exactly where it starts and ends. removeAllRanges() clears the highlight.",
+    "example": "po.wor planner (js/planner.js): a selection dragged across shown lines becomes a range, then sel.removeAllRanges() and the lines open in the text box, still selected.",
+    "builtFrom": "getSelection(), then getRangeAt(0) and removeAllRanges()",
+    "remember": "getRangeAt(0) = where is the highlight exactly? removeAllRanges = unhighlight.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-160",
+    "category": "Arrays",
+    "syntax": "const lines = ['a', 'b', 'c', 'd'];\nconst fresh = ['B1', 'B2', 'B3'];\nlines.splice(1, 2, ...fresh);   // at 1: take out 2, put 3 in\nconsole.log(lines);   // a B1 B2 B3 d",
+    "explain": "splice(at, howMany, ...items) takes out howMany items at position at and puts the new ones there. ...fresh spreads an array into separate values, so a whole list goes in, even when it is longer or shorter than what came out.",
+    "example": "po.wor planner (js/planner.js): lines.splice(at, span, ...page.value.split('\\n')) puts the edited lines back where the old ones were.",
+    "builtFrom": "splice with a position, a count, then ...array",
+    "remember": "splice(where, how many out, ...what in). The ... unpacks the list.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-161",
+    "category": "Text boxes",
+    "syntax": "const v = 'one\\ntwo\\nthree', s = 6;   // the cursor is in 'two'\nconst from = v.lastIndexOf('\\n', s - 1) + 1;\nconsole.log(from, v.slice(from, s));   // 4 'tw'",
+    "explain": "lastIndexOf('\\n', s - 1) searches backwards from just before the cursor for the last line break. The line starts one character after it, hence + 1. On the first line there is none: -1 + 1 is 0, the very start. Just right.",
+    "example": "po.wor planner (js/planner.js): changeLine() finds where the cursor's line starts with v.lastIndexOf('\\n', s - 1) + 1, to put a bullet or heading there.",
+    "builtFrom": "lastIndexOf with a second value (where to search back from), then + 1",
+    "remember": "Back to the last ⏎, then one step on = the start of my line. None found: -1 + 1 = 0.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-162",
+    "category": "Loops",
+    "syntax": "const line = 'buy **milk**', piece = 'milk and eggs';\nlet found = '';\nfor (let n = piece.length; n > 0; n--) {\n  if (line.includes(piece.slice(0, n))) { found = piece.slice(0, n); break; }\n}\nconsole.log(found);   // milk",
+    "explain": "A loop can count down: start big, n-- each round, stop at 0. Trying the longest piece first and stopping with break at the first one that fits gives the longest match, without checking the rest.",
+    "example": "po.wor planner (js/planner.js): for (let n = restA.length; n > 0; n--) if (lineA.includes(restA.slice(0, n))) { ...; break; } finds where the selection starts when ** marks cut the text short.",
+    "builtFrom": "for with n-- , an if, then break",
+    "remember": "Longest first, count down, break at the first fit.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-163",
+    "category": "Dates",
+    "syntax": "const days = new Date(2026, 1 + 1, 0).getDate();   // February 2026\nconsole.log(days);   // 28",
+    "explain": "Months count from 0 (January = 0). Day 0 of a month means \"the day before the 1st\", which is the last day of the month before. So new Date(year, month + 1, 0) is the last day of month, and getDate() of it is how many days that month has. Leap years come out right on their own.",
+    "example": "po.wor habit page (js/habit.js): new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate() gives how many rows the month needs.",
+    "builtFrom": "new Date(year, month + 1, 0), then .getDate()",
+    "remember": "Day 0 of next month = the last day of this one.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-164",
+    "category": "Objects",
+    "syntax": "const marks = { '1 walk': 'done', '2 walk': 'skip', '1 read': 'done' };\nfor (const name of Object.keys(marks)) {\n  if (name.endsWith(' walk')) delete marks[name];\n}\nconsole.log(marks);   // { '1 read': 'done' }",
+    "explain": "delete obj[key] takes a name and its value out of an object. Object.keys(obj) makes a list of the names first, so you can loop over that list and delete safely while you go.",
+    "example": "po.wor habit page (js/habit.js): removing a habit: for (const name of Object.keys(data.marks)) if (name.endsWith(' ' + id)) delete data.marks[name];",
+    "builtFrom": "for...of over Object.keys( ), an if, then delete obj[name]",
+    "remember": "delete obj[name] = take that name out. Loop over Object.keys to find them.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-165",
+    "category": "Browser",
+    "syntax": "const name = prompt('new habit');\nif (name === null) console.log('cancelled');\nelse if (name.trim() === '') console.log('left empty');\nelse console.log('added', name);\nif (confirm('remove walk?')) console.log('removed');",
+    "explain": "prompt(question, start) opens the browser's own box with a text field and gives back what was typed: null if you pressed Cancel, '' if you cleared it. confirm(question) asks OK / Cancel and gives true or false. Both stop the page until you answer, so they suit quick tools, not polished sites.",
+    "example": "po.wor habit page (js/habit.js): prompt('new habit') adds one; confirm('remove ' + habit.name + ' and all its squares?') before deleting.",
+    "builtFrom": "a built-in function with a question, its answer kept in a const or used in an if",
+    "remember": "prompt = ask for text (null = cancel). confirm = yes or no.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-166",
+    "category": "Objects",
+    "syntax": "const NEXT = { '': 'done', done: 'skip', skip: '' };\nlet square = '';\nfor (let i = 0; i < 4; i++) {\n  square = NEXT[square];\n  console.log(JSON.stringify(square));   // done, skip, '', done\n}",
+    "explain": "A lookup object can say \"after this comes that\". Each value is also a key, so following it again and again goes round in a circle. One line replaces a chain of if / else, and adding a step is one more pair.",
+    "example": "po.wor habit page (js/habit.js): const NEXT = { '': 'done', done: 'skip', skip: '' }; each click on a square goes empty → done → skip → empty.",
+    "builtFrom": "an object whose values are its own keys, then obj[current]",
+    "remember": "NEXT[now] = what comes after. The last points back to the first.",
     "mastered": false
   }
 ]

@@ -9,56 +9,81 @@
 </head>
 <body>
 
-  <!-- Laid out like VS Code: activity bar | explorer | editor (with a panel at the bottom) -->
+  <!-- One language at a time: a bar on top, the page under it (with a panel at the bottom) -->
   <div class="layout">
 
-    <!-- ===== Activity bar: the four modes ===== -->
-    <nav class="activity" id="modes">
-      <!-- Icons: a light bulb for learn, </> syntax, a book for lessons, a ticked box for test -->
-      <button class="btn" data-mode="learn" title="Learn" aria-label="Learn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
-      <button class="btn" data-mode="syntax" aria-pressed="true" title="Syntax" aria-label="Syntax"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/></svg></button>
-      <button class="btn" data-mode="lessons" title="Lessons" aria-label="Lessons"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg></button>
-      <button class="btn" data-mode="test" title="Test" aria-label="Test"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><polyline points="8 12 11 15 16 9"/></svg></button>
-      <!-- Hide or show the explorer -->
-      <button class="btn toggle" id="toggle-explorer" aria-pressed="true" title="Hide the explorer (⌘B)" aria-label="Explorer" aria-keyshortcuts="Meta+B"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
-    </nav>
-
-    <!-- ===== Explorer: every language, with how many you mastered ===== -->
-    <nav class="explorer">
-      <p class="side-title">Explorer</p>
-      <ul id="languages"></ul>
-    </nav>
+    <!-- ===== Top bar: the language you're learning, and what to do with it ===== -->
+    <header class="topbar">
+      <select id="lang-pick" aria-label="Language"></select>
+      <nav id="modes">
+        <button class="btn" data-mode="lessons" aria-pressed="true">Lessons</button>
+        <button class="btn" data-mode="syntax">Cards</button>
+        <button class="btn" data-mode="learn">Read</button>
+        <button class="btn" data-mode="test">Test</button>
+      </nav>
+    </header>
 
     <main>
-      <!-- The editor tab: which language and mode is open -->
-      <div class="tabs"><span class="tab" id="tab"></span></div>
-
       <div class="editor">
 
-      <!-- ===== Learn: plain-language pages (filled in by learn.js) ===== -->
-      <article id="learn" hidden></article>
+      <!-- ===== The first visit: pick a language (remembered after that) ===== -->
+      <section id="welcome" hidden>
+        <h1 class="page-title">What are you learning?</h1>
+        <p class="muted">Pick one. You can switch any time at the top left.</p>
+        <ul id="welcome-langs"></ul>
+      </section>
 
-      <!-- ===== Mode 1: Syntax cards ===== -->
-      <section id="syntax">
+      <!-- ===== Read: plain-language pages (filled in by learn.js) ===== -->
+      <section id="read" hidden>
+        <div class="bar"><select id="page-pick" aria-label="Page"></select></div>
+        <article id="learn"></article>
+      </section>
+
+      <!-- ===== Cards: every syntax of the language ===== -->
+      <section id="syntax" hidden>
         <div class="bar">
-          <input id="search" type="search" placeholder="Search everything…" aria-label="Search">
+          <input id="search" type="search" placeholder="Search…" aria-label="Search">
           <select id="filter" aria-label="Show">
             <option value="all">All</option>
             <option value="learning">Still learning</option>
             <option value="mastered">Mastered</option>
           </select>
           <button class="btn" id="add">+ Add syntax</button>
-          <button class="btn" id="toggle-playground" aria-pressed="false">Playground</button>
+          <button class="btn" id="toggle-scratch" aria-pressed="false">Scratch</button>
+        </div>
+
+        <!-- Scratch: an empty page to try code on ("Try it" on a card puts the card here) -->
+        <div id="scratch" hidden>
+          <textarea id="code" class="code" spellcheck="false" placeholder="Type code here. ⌘↵ runs it."></textarea>
+          <div class="bar">
+            <button class="btn" id="run">Run ⌘↵</button>
+            <span class="muted" id="run-note"></span>
+          </div>
+          <iframe id="preview" class="preview" sandbox="allow-scripts" title="Result" hidden></iframe>
         </div>
 
         <!-- Syntax cards (filled in by app.js) -->
         <div id="cards"></div>
       </section>
 
-      <!-- ===== Mode 2: Lessons. A task; you write the code; Check tells you if it's right. ===== -->
+      <!-- ===== Lessons: a task; you write the code; Check tells you if it's right. ===== -->
       <section id="lessons" hidden>
-        <div class="bar" id="lesson-list"></div>
-        <div class="card">
+        <div class="bar" id="lesson-filters">
+          <input id="lesson-search" type="search" placeholder="Find a lesson…" aria-label="Find a lesson">
+          <select id="lesson-level-pick" aria-label="Level"><option value="">Every level</option></select>
+          <select id="lesson-status" aria-label="Done or not">
+            <option value="">Done and to do</option>
+            <option value="todo">To do</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="bar" id="lesson-bar">
+          <select id="lesson-pick" aria-label="Lesson"></select>
+          <button class="btn" id="lesson-next">Next →</button>
+          <span class="muted" id="lesson-progress"></span>
+        </div>
+        <p class="muted" id="lesson-none" hidden>No lessons for this one yet. Its syntax is in Cards.</p>
+        <div class="card" id="lesson-card">
           <p class="tag" id="lesson-level"></p>
           <h2 class="lesson-title" id="lesson-title"></h2>
           <p id="lesson-task"></p>
@@ -72,7 +97,6 @@
             <span id="lesson-result"></span>
           </div>
           <iframe id="lesson-preview" class="preview" sandbox="allow-scripts" title="Result" hidden></iframe>
-          <pre id="lesson-output" class="output"></pre>
           <pre id="lesson-solution" hidden></pre>
           <div id="lesson-explain" hidden>
             <p class="tag">How it works</p>
@@ -81,22 +105,33 @@
         </div>
       </section>
 
-      <!-- ===== Mode 3: Test. Read what a syntax does, type it from memory. ===== -->
+      <!-- ===== Test: what a syntax does; write it from memory, run it, Check it ===== -->
       <section id="test" hidden>
         <div class="card">
           <p class="muted" id="test-progress"></p>
           <p class="tag" id="test-category"></p>
           <p class="test-question" id="test-question"></p>
-          <textarea id="test-answer" class="code" spellcheck="false" placeholder="Type the syntax from memory…"></textarea>
+          <div id="test-goal" hidden>
+            <p class="muted">Your code should print:</p>
+            <pre class="code-block" id="test-expected"></pre>
+          </div>
+          <textarea id="test-answer" class="code" spellcheck="false" placeholder="Type the syntax from memory… ⌘↵ runs it."></textarea>
           <div class="bar" id="test-ask">
+            <button class="btn" id="test-run">Run ⌘↵</button>
+            <button class="btn" id="test-check-answer">Check</button>
             <button class="btn" id="test-reveal">Show answer</button>
+            <span id="test-result"></span>
           </div>
           <div id="test-check" hidden>
-            <pre id="test-solution"></pre>
+            <pre class="code-block" id="test-solution"></pre>
             <p class="muted" id="test-remember"></p>
-            <div class="bar">
+            <div class="bar" id="test-grade">
+              <span class="muted">Was yours the same?</span>
               <button class="btn" id="test-right">I got it</button>
               <button class="btn" id="test-wrong">Not yet</button>
+            </div>
+            <div class="bar" id="test-next-bar">
+              <button class="btn" id="test-next">Next question →</button>
             </div>
           </div>
           <div id="test-done" hidden>
@@ -107,25 +142,20 @@
       </section>
       </div>
 
-    <!-- ===== Practice Playground: the panel at the bottom (the Playground button opens it) ===== -->
-    <aside id="playground" hidden>
-      <h2 class="tag" id="playground-title">Playground</h2>
-      <div id="editor">
-        <textarea id="code" class="code" spellcheck="false" placeholder="Type code here. ⌘↵ runs it."></textarea>
-        <div class="bar">
-          <button class="btn" id="run">Run ⌘↵</button>
-          <span class="muted" id="run-note"></span>
+      <!-- ===== Terminal: the panel at the bottom, like VS Code's (⌘J shows or hides it) =====
+           Run and Check print here. For Mac Terminal, Homebrew and Git you can also type
+           commands into it: a pretend terminal (terminal.js) that never touches your Mac. -->
+      <aside id="panel" hidden>
+        <div class="panel-head">
+          <span class="panel-title">Terminal</span>
+          <button class="btn" id="term-clear">Clear</button>
+          <button class="btn" id="panel-close" title="Hide (⌘J)" aria-label="Hide the terminal">✕</button>
         </div>
-        <iframe id="preview" class="preview" sandbox="allow-scripts" title="Result" hidden></iframe>
-        <pre id="output" class="output"></pre>
-      </div>
-
-      <!-- The practice terminal (terminal.js): for Mac Terminal, Homebrew and Git -->
-      <div id="terminal" hidden>
-        <pre id="term-output"></pre>
-        <div class="term-line"><span id="term-prompt"></span><input id="term-input" spellcheck="false" autocomplete="off" aria-label="Type a command"></div>
-      </div>
-    </aside>
+        <div id="terminal">
+          <pre id="term-output"></pre>
+          <div class="term-line" id="term-line"><span id="term-prompt"></span><input id="term-input" spellcheck="false" autocomplete="off" aria-label="Type a command" placeholder="type a command (help lists them)"></div>
+        </div>
+      </aside>
     </main>
   </div>
 

@@ -289,18 +289,24 @@ function runCommand(line) {
   return output;
 }
 
-// ===== The terminal on the page =====
+// ===== The terminal in the panel at the bottom =====
 const termOutput = document.getElementById('term-output');
 const termInput = document.getElementById('term-input');
 const termPrompt = document.getElementById('term-prompt');
 
-function print(text) {
-  termOutput.textContent += text + '\n';
+// Print a line. kind gives it a colour: 'cmd' (what was run), 'error', 'ok' or 'muted'.
+// Gives back the line, so it can be taken away again (like "Running…").
+function print(text, kind) {
+  const line = document.createElement('span');
+  if (kind) line.className = 't-' + kind;
+  line.textContent = text + '\n';
+  termOutput.appendChild(line);
   termOutput.scrollTop = termOutput.scrollHeight;
+  return line;
 }
 
 function typeCommand(line) {
-  print(prompt() + ' ' + line);
+  print(prompt() + ' ' + line, 'cmd');
   if (line.trim() === 'clear') termOutput.textContent = '';
   else {
     const output = runCommand(line);
@@ -333,4 +339,4 @@ termInput.addEventListener('keydown', (event) => {
 document.getElementById('terminal').addEventListener('click', () => termInput.focus());
 
 termPrompt.textContent = prompt();
-print('Practice terminal. Nothing here touches your real Mac. Type help to see the commands.');
+print('Run and Check print here. ⌘J hides or shows this panel.', 'muted');

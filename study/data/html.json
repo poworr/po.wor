@@ -605,5 +605,25 @@
     "remember": "placeholder = a hint, not a value.",
     "builtFrom": "void element + attributes (one with no value)",
     "mastered": false
+  },
+  {
+    "id": "html-56",
+    "category": "Text",
+    "syntax": "<button data-view=\"month\">month <kbd>⌥m</kbd></button>",
+    "explain": "<kbd> marks keys someone presses. Browsers show it in a monospace font, and screen readers know it is a key.",
+    "example": "po.wor planner: the views menu shows ⌥d, ⌥w, ⌥m next to each view.",
+    "builtFrom": "an element inside the text of another element",
+    "remember": "kbd = keyboard: for keys to press.",
+    "mastered": false
+  },
+  {
+    "id": "html-57",
+    "category": "Text",
+    "syntax": "<strong><em>bold and italic</em></strong>",
+    "explain": "Tags can nest: em inside strong makes text both bold and italic. Close them in the opposite order you opened them.",
+    "example": "po.wor planner: ***text*** (three stars, as in Markdown) shows as <strong><em>text</em></strong>.",
+    "builtFrom": "one element inside another",
+    "remember": "Last opened, first closed: <strong><em> … </em></strong>.",
+    "mastered": false
   }
 ]

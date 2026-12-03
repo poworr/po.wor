@@ -1,4 +1,4 @@
-// editor.js: turns the Playground and Lesson code boxes into Monaco, the editor inside VS Code.
+// editor.js: turns the Scratch and Lesson code boxes into Monaco, the editor inside VS Code.
 // You get Emmet (type ul>li*3 or ! then Tab), auto-closing tags and brackets, suggestions,
 // colours and line numbers. The Test box stays plain, so you still type from memory there.
 //
@@ -54,6 +54,7 @@ function makeEditor(box, run) {
   editor.onDidChangeModelContent((event) => {
     box.dispatchEvent(new Event('input'));
     closeTag(editor, event);
+    if (box.errorLine) markError(box, null);   // you're fixing it: the red goes away
   });
 
   // ⌘↵ (Ctrl+Enter) runs, like before
@@ -64,6 +65,25 @@ function makeEditor(box, run) {
     keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, monaco.KeyMod.WinCtrl | monaco.KeyCode.Enter],
     run: () => run()
   });
+}
+
+// After a run that stopped with an error: the line turns red, with a squiggle and the message
+// when you point at it (like VS Code). error is { line, message }, or null to take it away.
+// A plain box (the Test box) has no line numbers, so there the terminal says which line.
+function markError(box, error) {
+  if (!box.editor) return;
+  const editor = box.editor;
+  const line = error && error.line && error.line <= editor.getModel().getLineCount() ? error.line : null;
+  monaco.editor.setModelMarkers(editor.getModel(), 'run', line ? [{
+    startLineNumber: line, endLineNumber: line, startColumn: 1,
+    endColumn: editor.getModel().getLineMaxColumn(line),
+    message: error.message, severity: monaco.MarkerSeverity.Error
+  }] : []);
+  box.errorDecorations = editor.deltaDecorations(box.errorDecorations || [], line ? [{
+    range: new monaco.Range(line, 1, line, 1), options: { isWholeLine: true, className: 'error-line' }
+  }] : []);
+  box.errorLine = line;
+  if (line) editor.revealLineInCenterIfOutsideViewport(line);
 }
 
 // HTML: when you type the > of <p>, add </p> after the cursor (VS Code does this too).
@@ -94,7 +114,7 @@ window.addEventListener('DOMContentLoaded', () => {
     emmetMonaco.emmetHTML(monaco, ['html']);   // Emmet in HTML…
     emmetMonaco.emmetCSS(monaco, ['css']);     // …and in CSS
     makeEditor($('code'), runCode);
-    makeEditor($('lesson-code'), runLesson);
+    makeEditor($('lesson-code'), runLessonFresh);
     dark.addEventListener('change', () => monaco.editor.setTheme(themeName()));
   });
 });
