@@ -7,9 +7,12 @@
 //     "walkthrough": "how the solution works, line by line, then a common mistake",
 //     "shortcut": "what to type in VS Code to get the code fast (optional)",
 //     "learn": ["python-core-1"],   the syntax cards shown first, under "1. Learn"
-//     "starter": "print(___)",       the code you start with: fill in each ___
-//     "hints": ["…", "…"],           shown one at a time, before the solution
-//     "useIt": "where you'll use this in real code" }
+//     "useIt": "where you'll use this in real code",
+//     "challenge": { "task": "…", "setup": "…", "solution": "…", "expected": "…" (or "mustInclude"),
+//                    "hints": ["…", "…"] } }
+// The lesson's own task, solution and walkthrough are the worked example under "1. Learn".
+// "challenge" is "2. Your turn": the same idea in a new situation. The code box starts with only
+// its setup (data, #include …), and the hints nudge without giving the code.
 // "expected" is what your code must print. HTML, CSS, Terminal, Homebrew and Git can't be
 // checked by output, so they use "mustInclude": the pieces your code must contain.
 
@@ -38,6 +41,9 @@ const STARTERS = {
 const LEVELS = ['Beginner', 'Core', 'Intermediate', 'Advanced', 'Master'];   // the path: lessons go in this order
 let filterLang = null;    // the language the filters were set for (they reset when it changes)
 let hintsShown = 0;       // how many hints of the open lesson you've seen
+
+// The part you do yourself: the challenge (a lesson without one uses its own task)
+const turn = (lesson) => lesson.challenge || lesson;
 
 // The lessons of the language you're learning, in path order, then only the ones the filters let through
 const languageLessons = () => lessons.filter((l) => l.lang === current)
@@ -81,25 +87,27 @@ function renderLessons() {
   if (!lesson) return;
   $('lesson-level').textContent = 'Lesson ' + (all.indexOf(lesson) + 1) + ' of ' + all.length + ' · ' + lesson.level;
   $('lesson-title').textContent = lesson.title;
+  const t = turn(lesson);
   fillLearn(lesson);
+  $('lesson-example').hidden = !lesson.challenge;   // the lesson's own task, solved, as the example
+  $('lesson-example-task').textContent = lesson.task;
+  $('lesson-example-code').textContent = lesson.solution;
+  $('lesson-walkthrough').textContent = lesson.walkthrough || '';
   $('lesson-turn-title').textContent = (lesson.learn ? '2' : '1') + '. Your turn';
-  $('lesson-explain-title').textContent = (lesson.learn ? '3' : '2') + '. How it works';
-  $('lesson-task').textContent = lesson.task;
-  $('lesson-goal').hidden = lesson.expected === undefined;
-  $('lesson-expected').textContent = lesson.expected || '';
-  $('lesson-blanks').hidden = !(lesson.starter || '').includes('___');
+  $('lesson-explain-title').textContent = (lesson.learn ? '3' : '2') + '. Where you\'ll use it';
+  $('lesson-task').textContent = t.task;
+  $('lesson-goal').hidden = t.expected === undefined;
+  $('lesson-expected').textContent = t.expected || '';
   $('lesson-remember').textContent = lesson.remember ? 'Remember: ' + lesson.remember : '';
   $('lesson-remember').hidden = !lesson.remember;
   $('lesson-shortcut').textContent = lesson.shortcut ? 'Shortcut in VS Code: ' + lesson.shortcut : '';
   $('lesson-shortcut').hidden = !lesson.shortcut;
   setEditorLanguage($('lesson-code'), lesson.lang);   // in editor.js
-  $('lesson-code').value = drafts[lesson.id] !== undefined ? drafts[lesson.id] : lesson.starter || STARTERS[lesson.lang] || '';
+  $('lesson-code').value = drafts[lesson.id] !== undefined ? drafts[lesson.id] : t.setup || STARTERS[lesson.lang] || '';
   markError($('lesson-code'), null);                  // a new lesson: no red line from the last one
-  $('lesson-solution').textContent = lesson.solution;
+  $('lesson-solution').textContent = t.solution;
   $('lesson-solution').hidden = true;
-  $('lesson-walkthrough').textContent = lesson.walkthrough || '';
   $('lesson-use').textContent = lesson.useIt || '';
-  $('lesson-use-box').hidden = !lesson.useIt;
   $('lesson-explain').hidden = true;
   hintsShown = 0;
   showHints();
@@ -108,7 +116,7 @@ function renderLessons() {
   $('lesson-preview').srcdoc = framePage('');   // empty, in the app's colours (framePage is in app.js)
 }
 
-// "1. Learn": the syntax cards this lesson uses (from the Cards tab), so you see it before you write it
+// "1. Learn": the syntax cards this lesson uses (from the Cards tab), then the worked example
 function fillLearn(lesson) {
   $('lesson-learn-step').hidden = !lesson.learn;
   $('lesson-learn').innerHTML = '';
@@ -135,7 +143,7 @@ function fillLearn(lesson) {
 
 // Hints: one more each time you press Hint. When they're all out, the button goes.
 function showHints() {
-  const hints = openLesson().hints || [];
+  const hints = turn(openLesson()).hints || [];
   $('lesson-hints').innerHTML = '';
   for (const hint of hints.slice(0, hintsShown)) {
     const li = document.createElement('li');
@@ -242,21 +250,18 @@ function showDifference(expected, output) {
 
 async function checkLesson() {
   const lesson = openLesson();
-  if ((lesson.starter || '').includes('___') && $('lesson-code').value.includes('___')) {
-    $('lesson-result').textContent = 'Fill in each ___ first.';   // a blank left: no need to run it
-    return;
-  }
+  const t = turn(lesson);
   $('lesson-result').textContent = 'Checking…';
   const { output, error } = await runLesson();
   let right;
 
   if (error) {
     right = false;
-  } else if (lesson.expected !== undefined) {
-    right = tidy(output) === tidy(lesson.expected);
-    if (!right) showDifference(lesson.expected, output);
+  } else if (t.expected !== undefined) {
+    right = tidy(output) === tidy(t.expected);
+    if (!right) showDifference(t.expected, output);
   } else {
-    const missing = lesson.mustInclude.filter((piece) => !squash($('lesson-code').value).includes(squash(piece)));
+    const missing = t.mustInclude.filter((piece) => !squash($('lesson-code').value).includes(squash(piece)));
     right = missing.length === 0;
     showPanel(true);
     if (!right) print('✗ Still missing: ' + missing.join('   '), 'error');
@@ -264,7 +269,7 @@ async function checkLesson() {
 
   if (right) print('✓ Correct!', 'ok');
   $('lesson-result').textContent = right ? '✓ Correct!' : error ? '✗ There is an error' + (error.line ? ' on line ' + error.line : '') + '.' : 'Not yet: see the terminal.';
-  if (right) $('lesson-explain').hidden = !(lesson.walkthrough || lesson.useIt);   // now see why it works, and where it's used
+  if (right) $('lesson-explain').hidden = !lesson.useIt;   // now see where it's used
   if (right && !solved.includes(lesson.id)) {
     solved.push(lesson.id);
     saveSolved();
@@ -285,7 +290,7 @@ $('lesson-check').addEventListener('click', checkLesson);
 $('lesson-show').addEventListener('click', () => {
   const show = $('lesson-solution').hidden;
   $('lesson-solution').hidden = !show;
-  $('lesson-explain').hidden = !show || !(openLesson().walkthrough || openLesson().useIt);   // the solution comes with how it works
+  $('lesson-explain').hidden = !show || !openLesson().useIt;   // the solution comes with where it's used
 });
 codeKeys($('lesson-code'), runLessonFresh);   // codeKeys is in app.js
 
