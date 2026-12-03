@@ -1,6 +1,6 @@
 // backup.js: one backup file with everything, so your writing can move to another computer.
 // Export saves every planner page, every writing and your habits in one file (it goes to Downloads).
-// Import reads it back in. Nothing goes online. The planner, write and habit pages all use this.
+// Import reads it back in. Nothing goes online. The planner, habit and note pages all use this.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
 // In the Mac app (app/powor.py) it's always on: Python reads and writes the file in iCloud Drive.
@@ -21,17 +21,6 @@ function stamp(name, time = Date.now()) {
   const all = stamps();
   all[name] = time;
   localStorage.setItem('po.wor:changed', JSON.stringify(all));
-}
-
-// The write page saves every writing at once: stamp only the ones that changed or went away
-function stampWritings(writings) {
-  const before = JSON.parse(localStorage.getItem('write') || '[]');
-  const now = new Map(writings.map((w) => [w.id, w]));
-  for (const w of writings) {
-    const old = before.find((b) => b.id === w.id);
-    if (!old || old.title !== w.title || old.text !== w.text) stamp('write:' + w.id);
-  }
-  for (const b of before) if (!now.has(b.id)) stamp('write:' + b.id);
 }
 
 // Every planner page, every writing, the habits, and when each changed:

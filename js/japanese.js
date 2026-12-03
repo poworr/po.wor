@@ -1,4 +1,4 @@
-// Japanese Writing Practice: the japanese view of .life (life.html#japanese, ⌥j).
+// Japanese Writing Practice: in note, in .life (life.html#note/japanese, "japanese practice" under the list of notes).
 // Questions and model writings come from SAMPLES in js/japanese-data.js.
 // It's all inside (() => { ... })() so its names ($, current, save, load, show ...) stay apart from js/planner.js,
 // and its ids start with jp-.
@@ -200,6 +200,10 @@ SAMPLES.forEach(function (s) {
   card.className = 'panel';
   $('jp-gallery').appendChild(card);
 });
+
+// ===== For js/note.js: the question on screen (答えを書く makes a note from it), and a sample's model writing =====
+window.japaneseNow = function () { return current; };
+window.japaneseCard = function (s) { return sampleCard(s); };
 
 // ===== Start: reopen the last question, or pick a new one =====
 const last = load('jp-current');

@@ -1,4 +1,4 @@
-// note.js: the note view of .life (life.html#note): notes for studying, reading, code, words, songs ...
+// note.js: the note view of .life (life.html#note): to take notes, remember things and study.
 //
 // A note is a page like a day: one line per row, and the line you're on is the text box (js/planner.js does the typing).
 // It's saved like a day, as 'planner:note:mx44g8bx', so export, import and autosave already have it (js/backup.js).
@@ -10,6 +10,13 @@
 //
 // Cards: every line of a cards, term and vocab block is a flash card. "review cards" asks the ones that are due.
 // How well you knew each one is saved under 'cards' (and in the backup file).
+//
+// Japanese practice (js/japanese.js): "japanese practice" under the list shows a question (life.html#note/japanese).
+// 答えを書く starts a note with its name and the question (> ...); a note with a question in it gets
+// an お手本を見る button under it, for the model answer.
+//
+// Writings: the write view is gone; each writing it saved ('write') became a note with the same id, once.
+// The old copy stays in 'write' (and in the backup file).
 //
 // It's all inside (() => { ... })() so its names stay apart from js/planner.js.
 // It uses planner.js's page, current, at, span, shown, makeDoc, edit, saveDoc, show and element.
@@ -41,6 +48,7 @@ const BLOCKS = [
 const isNote = (doc) => String(doc.date).startsWith('note:');
 let openId = '';       // the note on screen
 let reviewing = null;  // the cards being reviewed: { queue, showing }
+let practicing = false;   // japanese practice is on screen
 
 function noteIds() {
   return Object.keys(localStorage).filter((n) => n.startsWith('planner:note:')).map((n) => n.slice('planner:note:'.length));
@@ -74,10 +82,19 @@ function drawList() {
   $('note-due').textContent = due ? due + ' due' : '';
 }
 
+// What's on the right: the note ('doc'), the cards ('review') or japanese practice ('japanese')
+function showPart(part) {
+  reviewing = part === 'review' ? reviewing : null;
+  practicing = part === 'japanese';
+  $('note-doc').hidden = part !== 'doc';
+  $('note-card').hidden = part !== 'review';
+  $('japanese-view').hidden = part !== 'japanese';
+  $('note-model').hidden = true;
+  $('note-japanese').classList.toggle('on', practicing);
+}
+
 function openNote(id, writing) {
-  reviewing = null;
-  $('note-card').hidden = true;
-  $('note-doc').hidden = false;
+  showPart('doc');
   openId = id;
   history.replaceState(null, '', '#note/' + id);
   page.blur();
@@ -86,6 +103,7 @@ function openNote(id, writing) {
   at = -1;
   makeDoc($('note-doc'), 'note:' + id, '# a name, then / for a block…');
   drawList();
+  drawModel();
   const doc = shown[0];
   if (writing) edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
@@ -105,10 +123,74 @@ function stepNote(n) {
 
 $('note-new').addEventListener('click', newNote);
 $('note-review').addEventListener('click', startReview);
+$('note-japanese').addEventListener('click', openJapanese);
+
+// ===== Japanese practice (js/japanese.js) =====
+
+function openJapanese() {
+  page.blur();
+  showPart('japanese');
+  history.replaceState(null, '', '#note/japanese');
+  for (const li of $('note-list').children) li.classList.remove('on');
+}
+
+// 答えを書く: a new note with the question's name and the question, and you write the answer under it
+$('jp-answer').addEventListener('click', () => {
+  const s = window.japaneseNow();
+  const id = Date.now().toString(36);
+  localStorage.setItem('planner:note:' + id, '# ' + s.title + '\n> ' + s.question_ja + '\n');
+  stamp('planner:note:' + id);
+  autosave();
+  openNote(id, true);
+});
+
+// The sample whose question is in the open note (a line "> question"), or null
+function sampleIn(id) {
+  const lines = textOf(id).split('\n');
+  return SAMPLES.find((s) => lines.includes('> ' + s.question_ja)) || null;
+}
+function drawModel() {
+  const s = sampleIn(openId);
+  $('note-model').hidden = !s;
+  $('note-model-card').hidden = true;
+  $('note-model-show').textContent = 'お手本を見る';
+  $('note-model-show').setAttribute('aria-expanded', 'false');
+}
+$('note-model-show').addEventListener('click', () => {
+  const box = $('note-model-card');
+  box.hidden = !box.hidden;
+  box.replaceChildren(...(box.hidden ? [] : [window.japaneseCard(sampleIn(openId))]));
+  $('note-model-show').textContent = box.hidden ? 'お手本を見る' : 'お手本を閉じる';
+  $('note-model-show').setAttribute('aria-expanded', !box.hidden);
+});
+
+// ===== The writings from the old write view become notes (once each) =====
+
+function moveWritings() {
+  let writings, moved;
+  try { writings = JSON.parse(localStorage.getItem('write')) || []; } catch (e) { writings = []; }
+  try { moved = JSON.parse(localStorage.getItem('write-moved')) || []; } catch (e) { moved = []; }
+  const before = moved.length;
+  let any = false;
+  for (const w of writings) {
+    if (moved.includes(w.id)) continue;
+    const name = 'planner:note:' + w.id;
+    if (!localStorage.getItem(name) && (w.title.trim() || w.text.trim())) {
+      localStorage.setItem(name, (w.title.trim() ? '# ' + w.title.trim() + '\n' : '') + w.text);
+      stamp(name);
+      any = true;
+    }
+    moved.push(w.id);
+  }
+  if (moved.length !== before) localStorage.setItem('write-moved', JSON.stringify(moved));
+  if (any) autosave();
+}
 
 // js/planner.js calls this when you pick note (and after an import or the autosave file brings changes)
 window.showNotes = () => {
   if (document.activeElement === page && current && isNote(current)) return;   // never while you're typing
+  moveWritings();
+  if (location.hash === '#note/japanese') { drawList(); openJapanese(); return; }
   const id = location.hash.startsWith('#note/') ? location.hash.slice('#note/'.length) : '';
   const pick = id || openId || sortedIds()[0];
   if (pick) openNote(pick);
@@ -328,12 +410,22 @@ document.addEventListener('keydown', (event) => {
   // reviewing cards
   if (reviewing) { reviewKeys(event); return; }
 
+  // japanese practice: esc goes back to the note
+  if (practicing && event.key === 'Escape' && !event.target.matches('input, textarea')) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (openId) openNote(openId);
+    else showNotes();
+    return;
+  }
+
   // keys when you're not typing
   if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, textarea, select')) return;
   if (event.key === 'Enter' && event.target.closest('button, a')) return;
   const keys = {
     n: newNote,
     r: startReview,
+    p: openJapanese,
     j: () => stepNote(1),
     k: () => stepNote(-1),
     ArrowDown: () => stepNote(1),
@@ -384,15 +476,13 @@ function dueCards() {
 function startReview() {
   page.blur();
   reviewing = { queue: dueCards(), showing: false };
-  $('note-doc').hidden = true;
-  $('note-card').hidden = false;
+  showPart('review');
   drawCard();
 }
 function stopReview() {
-  reviewing = null;
-  $('note-card').hidden = true;
-  $('note-doc').hidden = false;
+  showPart('doc');
   drawList();
+  drawModel();
 }
 
 function drawCard() {
@@ -447,8 +537,9 @@ function rate(card, how) {
 window.NOTE_KEYS =
   'note\n/ at the start of a line  start a block (↑ ↓ enter)     ⌥↑ ⌥↓ on a /block line  move the whole block' +
   '\n⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
-  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards' +
+  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice' +
   '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
+  '\njapanese practice:  答えを書く  a note for your answer, with an お手本を見る button under it    esc  back to the note' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 
 if (view === 'note') showNotes();   // the page opened on the note view (life.html#note)

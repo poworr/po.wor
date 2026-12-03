@@ -17,10 +17,10 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-// The views with their own top line and keys, each in its own file (js/habit.js, js/write.js, js/note.js, js/japanese.js).
-// The address says which one is open (#habit, #write/id, #note/id, #japanese), so a reload, a bookmark
-// and habit.html, write.html and japanese.html open on them.
-const OWN = ['habit', 'write', 'note', 'japanese'];
+// The views with their own top line and keys, each in its own file (js/habit.js, js/note.js).
+// The address says which one is open (#habit, #note/id), so a reload, a bookmark
+// and habit.html, write.html and japanese.html (they go to note) open on them.
+const OWN = ['habit', 'note'];
 
 // day, week, month, todo, or one of OWN
 let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
@@ -77,9 +77,7 @@ function render() {
   $('month-view').hidden = view !== 'month';
   $('todo-view').hidden = view !== 'todo';
   $('habit-view').hidden = view !== 'habit';
-  $('write-view').hidden = view !== 'write';
   $('note-view').hidden = view !== 'note';
-  $('japanese-view').hidden = view !== 'japanese';
   const own = OWN.includes(view);
   $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
   $('title').hidden = own;
@@ -88,7 +86,6 @@ function render() {
   if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
   if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
-  if (view === 'write') window.showWriting?.();  // js/write.js
   if (view === 'note') window.showNotes?.();     // js/note.js
 }
 
@@ -225,15 +222,15 @@ function step(n) {
   render();
 }
 
-// ===== The dot: day, week, month, todo, habit, write =====
-// Point at it (or click it) to see the list. Or use the keys: option + d w m / h r,
+// ===== The dot: day, week, month, todo, habit, note =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m / h n,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'write', 'note', 'japanese'];
+const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'note'];
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
-  // the address: #habit, #write, #note or #japanese for those, nothing for the rest (replaceState: no new back-button step)
+  // the address: #habit or #note for those, nothing for the rest (replaceState: no new back-button step)
   history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
   openViews(false);
   render();
@@ -251,7 +248,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyR: 'write', KeyN: 'note', KeyJ: 'japanese' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyN: 'note' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
@@ -631,9 +628,9 @@ page.addEventListener('blur', () => {
 // ===== Suggestions while you type, like VS Code =====
 // Type a word like h1, hr, quote or bold (or < and a tag name) and a list pops up.
 // Each syntax has two rows: the short Markdown way (md) and the HTML way (html).
-//   Tab           use the highlighted row
-//   ↑ ↓ + Enter   pick another row and use it
-//   Esc           close the list (or just keep typing)
+//   Tab or Enter  use the highlighted row
+//   ↑ ↓           pick another row first
+//   Esc           close the list (then Enter is a new line), or just keep typing
 // To add one: copy a line. | is where the cursor goes. Leave md or html empty if there isn't one.
 const SNIPPETS = [
   { name: 'h1',         md: '# |',      html: '<h1>|</h1>' },
@@ -658,7 +655,6 @@ const SNIPPETS = [
 let picks = [];        // the rows in the list right now: { name, text, kind }
 let picked = 0;        // which row is highlighted
 let from = 0;          // where the word you're typing starts
-let moved = false;     // did you use ↑ ↓ (then Enter picks too)
 let tagMode = false;   // started with <
 
 function suggest() {
@@ -682,7 +678,6 @@ function suggest() {
 
   from = caret - (tag ? tag[0].length : typed.length);
   picked = 0;
-  moved = false;
   $('suggest').innerHTML = '';
   picks.forEach((pick) => {
     const li = document.createElement('li');
@@ -716,13 +711,11 @@ page.addEventListener('keydown', (event) => {
   if ($('suggest').hidden) return;
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     picked = (picked + (event.key === 'ArrowDown' ? 1 : -1) + picks.length) % picks.length;
-    moved = true;
     showPicked();
-  } else if (event.key === 'Tab' || (event.key === 'Enter' && (moved || tagMode))) {
+  } else if (event.key === 'Tab' || event.key === 'Enter') {
     usePick(picks[picked]);
-  } else if (event.key === 'Escape' || event.key === 'Enter') {
-    $('suggest').hidden = true;   // Enter without picking: just a new line
-    if (event.key === 'Enter') return;
+  } else if (event.key === 'Escape') {
+    $('suggest').hidden = true;
   } else {
     return;
   }
@@ -1277,7 +1270,7 @@ page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after t
 $('legend').textContent = BULLETS.map((b) =>
   b.symbol + '  ' + b.name.padEnd(6) + '  ctrl+' + b.ctrl + '   or type ' + b.type + ' and space').join('\n') +
   '\n\nclick •  done\nclick ○  done, click again  cancelled' +
-  '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab uses it     ↑ ↓ + enter picks another     esc closes' +
+  '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab or enter uses it     ↑ ↓ picks another     esc closes (then enter is a new line)' +
   '\n\n( [ { " \' `  close themselves, like in VS Code' +
   '\n\n/t and space  the time   /d  the date   /n  both     ctrl+;  the date   ctrl+shift+;  the time' +
   '\n\ntab  sub-task   shift+tab  back out' +
@@ -1285,12 +1278,12 @@ $('legend').textContent = BULLETS.map((b) =>
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥r  write   ⌥n  note   ⌥j  japanese' +
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥n  note' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Control' || view === 'habit' || view === 'write' || view === 'japanese') return;
+  if (event.key !== 'Control' || view === 'habit') return;
   $('legend').textContent = view === 'note' ? (window.NOTE_KEYS || '') + '\n\n' + LEGEND : LEGEND;   // note: its own keys on top (js/note.js)
   $('legend').hidden = false;
 });
