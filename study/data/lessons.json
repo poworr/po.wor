@@ -3972,5 +3972,30 @@
         "Build the start of the line from that list for depths 0 up to (not including) this line's depth, then update the list for this depth."
       ]
     }
+  },
+  {
+    "id": "javascript-41",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Move old saved data once",
+    "task": "Move each old writing into notes, once. Keep the ids already moved in store under 'write-moved', skip those, and save the list after. Run the move twice: the second time nothing should move.",
+    "solution": "// a pretend localStorage, so it runs here too\nconst store = { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = String(v); } };\nconst old = [{ id: 'w1', text: 'Day one' }, { id: 'w2', text: 'Rainy walk' }];\nconst notes = [];\nfunction moveOnce() {\n  let moved = JSON.parse(store.getItem('write-moved')) || [];\n  let count = 0;\n  for (const w of old) {\n    if (moved.includes(w.id)) continue;\n    notes.push(w.text);\n    moved.push(w.id);\n    count++;\n  }\n  store.setItem('write-moved', JSON.stringify(moved));\n  console.log('moved ' + count + ', notes: ' + notes.join(', '));\n}\nmoveOnce();\nmoveOnce();",
+    "expected": "moved 2, notes: Day one, Rainy walk\nmoved 0, notes: Day one, Rainy walk",
+    "remember": "Keep a \"done\" list: skip what is on it, add what you just did.",
+    "walkthrough": "store.getItem gives null the first time, JSON.parse(null) is null, so || [] starts an empty list.\nThe first run moves w1 and w2 and remembers both ids.\nThe second run reads ['w1','w2'] back, so continue skips both: moved 0, and the notes stay as they were.\nCommon mistake: forgetting setItem at the end. Then the list is lost and every reload moves everything again.",
+    "learn": [
+      "javascript-193"
+    ],
+    "useIt": "Your .life note view moved the write page's writings and the Japanese practice into notes this way, so nothing is copied twice.",
+    "challenge": {
+      "task": "Same move, but some old writings are empty (only spaces). Skip those: don't make a note and don't add their id. Then a new writing w4 is added and you run the move again. Print what each run moved.",
+      "setup": "// a pretend localStorage, so it runs here too\nconst store = { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = String(v); } };\nconst old = [{ id: 'w1', text: 'Day one' }, { id: 'w2', text: '   ' }, { id: 'w3', text: 'Rainy walk' }];\nconst notes = [];\nfunction moveOnce() {\n  let moved = JSON.parse(store.getItem('write-moved')) || [];\n  let count = 0;\n\n  store.setItem('write-moved', JSON.stringify(moved));\n  console.log('moved ' + count + ', notes: ' + notes.join(', '));\n}\nmoveOnce();\nold.push({ id: 'w4', text: 'New idea' });\nmoveOnce();",
+      "solution": "// a pretend localStorage, so it runs here too\nconst store = { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = String(v); } };\nconst old = [{ id: 'w1', text: 'Day one' }, { id: 'w2', text: '   ' }, { id: 'w3', text: 'Rainy walk' }];\nconst notes = [];\nfunction moveOnce() {\n  let moved = JSON.parse(store.getItem('write-moved')) || [];\n  let count = 0;\n  for (const w of old) {\n    if (moved.includes(w.id) || !w.text.trim()) continue;\n    notes.push(w.text);\n    moved.push(w.id);\n    count++;\n  }\n  store.setItem('write-moved', JSON.stringify(moved));\n  console.log('moved ' + count + ', notes: ' + notes.join(', '));\n}\nmoveOnce();\nold.push({ id: 'w4', text: 'New idea' });\nmoveOnce();",
+      "expected": "moved 2, notes: Day one, Rainy walk\nmoved 1, notes: Day one, Rainy walk, New idea",
+      "hints": [
+        "One more reason to skip: text with only spaces is empty once you trim it.",
+        "Both reasons can share one continue."
+      ]
+    }
   }
 ]

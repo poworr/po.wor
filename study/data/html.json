@@ -655,5 +655,15 @@
     "builtFrom": "a meta tag with http-equiv and content",
     "remember": "refresh, 0 seconds, url = the new page.",
     "mastered": false
+  },
+  {
+    "id": "html-61",
+    "category": "Pages",
+    "syntax": "<script src=\"js/japanese-data.js\"></script>   <!-- makes const SAMPLES -->\n<script src=\"js/note.js\"></script>            <!-- uses SAMPLES at once -->",
+    "explain": "Scripts run in the order they are on the page. A file that uses another file's const must come after it. The other way round gives \"ReferenceError: SAMPLES is not defined\", because SAMPLES does not exist yet when note.js runs.",
+    "example": "life.html loads japanese-data.js before note.js.",
+    "builtFrom": "two script tags",
+    "remember": "Make it first, use it after: the file that makes a name goes above the file that uses it.",
+    "mastered": false
   }
 ]

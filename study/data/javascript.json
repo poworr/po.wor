@@ -1967,5 +1967,25 @@
     "builtFrom": "element.style, string +, repeat(), minmax()",
     "remember": "grid-template-columns in CSS = style.gridTemplateColumns in JS.",
     "mastered": false
+  },
+  {
+    "id": "javascript-192",
+    "category": "DOM",
+    "syntax": "document.body.innerHTML = '<div id=\"box\"><p>old</p></div>';\nconst box = document.querySelector('#box');\nconst card = document.createElement('p');\ncard.textContent = 'new card';\nbox.replaceChildren(...(box.hidden ? [] : [card]));\nconsole.log(box.innerHTML);   // <p>new card</p>\nbox.replaceChildren();\nconsole.log(box.innerHTML === '');   // true",
+    "explain": "replaceChildren(a, b) takes out everything in the element and puts a and b in. With nothing, it just empties the element. ...(test ? [] : [el]) spreads either nothing or one element into the call.",
+    "example": ".life note view: the Japanese practice box shows one card, or nothing when the box is hidden.",
+    "builtFrom": "replaceChildren, spread in a call, ? :",
+    "remember": "replaceChildren() = empty it. replaceChildren(el) = this instead of what was there.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-193",
+    "category": "Storage",
+    "syntax": "let moved = JSON.parse(localStorage.getItem('write-moved')) || [];\nfor (const w of oldWritings) {\n  if (moved.includes(w.id)) continue;   // already done last time\n  addNote(w);\n  moved.push(w.id);\n}\nlocalStorage.setItem('write-moved', JSON.stringify(moved));",
+    "explain": "A one-time move: keep a list of the ids already moved under its own key. Each time the page loads, skip those and move only the new ones, then save the list. Nothing gets moved twice. JSON.parse(null) is null, so || [] starts an empty list the first time.",
+    "example": ".life note view: the old write page's writings become notes once, even though the code runs on every load.",
+    "builtFrom": "localStorage, JSON.parse / stringify, includes, continue",
+    "remember": "Keep a \"done\" list: skip what is on it, add what you just did.",
+    "mastered": false
   }
 ]
