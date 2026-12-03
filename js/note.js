@@ -376,12 +376,12 @@ document.addEventListener('keydown', (event) => {
     return;
   }
 
-  // option + s: show or hide the list of notes
-  if (event.altKey && event.code === 'KeyS' && !event.ctrlKey && !event.metaKey) {
+  // cmd + b (like VS Code's sidebar) or option + s: show or hide the list of notes
+  const cmdB = event.metaKey && event.code === 'KeyB' && !event.altKey && !event.ctrlKey && !event.shiftKey;
+  const optS = event.altKey && event.code === 'KeyS' && !event.ctrlKey && !event.metaKey;
+  if (cmdB || optS) {
     event.preventDefault();
-    const hide = !$('note-layout').classList.contains('no-side');
-    $('note-layout').classList.toggle('no-side', hide);
-    localStorage.setItem('note-side', hide ? 'hidden' : '');
+    toggleSide();
     return;
   }
 
@@ -437,7 +437,19 @@ document.addEventListener('keydown', (event) => {
   keys[event.key]();
 }, true);
 
-if (localStorage.getItem('note-side') === 'hidden') $('note-layout').classList.add('no-side');
+// The list of notes on the left: ‹ (or cmd + b, option + s) hides it, › shows it again. It stays as you left it.
+function setSide(hide) {
+  $('note-layout').classList.toggle('no-side', hide);
+  $('note-side-toggle').textContent = hide ? '›' : '‹';
+  $('note-side-toggle').title = (hide ? 'show' : 'hide') + ' the list (⌘b)';
+  $('note-side-toggle').setAttribute('aria-label', (hide ? 'show' : 'hide') + ' the list');
+  localStorage.setItem('note-side', hide ? 'hidden' : '');
+}
+function toggleSide() {
+  setSide(!$('note-layout').classList.contains('no-side'));
+}
+$('note-side-toggle').addEventListener('click', toggleSide);
+setSide(localStorage.getItem('note-side') === 'hidden');
 
 // ===== Cards =====
 // Every 'front :: back' (cards), 'word: meaning' (term) and 'word | reading | meaning' (vocab) line of every note.
@@ -536,7 +548,7 @@ function rate(card, how) {
 
 window.NOTE_KEYS =
   'note\n/ at the start of a line  start a block (↑ ↓ enter)     ⌥↑ ⌥↓ on a /block line  move the whole block' +
-  '\n⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
+  '\n⌘b or ⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
   '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice' +
   '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
   '\njapanese practice:  答えを書く  a note for your answer, with an お手本を見る button under it    esc  back to the note' +

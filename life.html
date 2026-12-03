@@ -100,6 +100,8 @@
          Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
          Under the list: review cards, and japanese practice (js/japanese.js). -->
     <section id="note-view" hidden>
+      <!-- hide or show the list of notes (or cmd + b, option + s) -->
+      <button class="note-side-toggle" id="note-side-toggle" title="hide the list (⌘b)" aria-label="hide the list">‹</button>
       <div class="note-layout" id="note-layout">
         <aside class="note-side">
           <button id="note-new" title="new note (n)">+ new</button>
@@ -145,7 +147,7 @@
               <div id="jp-gallery"></div>
             </section>
           </section>
-          <p class="habit-help" id="note-help">/ at the start of a line: a block · ⌥s the list · hold ctrl to see the keys</p>
+          <p class="habit-help" id="note-help">/ at the start of a line: a block · ‹ or ⌘b hides the list · hold ctrl to see the keys</p>
         </div>
       </div>
     </section>

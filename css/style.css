@@ -1277,6 +1277,15 @@ footer > span {
   grid-template-columns: 160px minmax(0, 1fr);
   gap: 32px;
 }
+.planner .note-side-toggle {   /* ‹ hides the list, › shows it */
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-side-toggle:hover {
+  color: var(--text);
+}
 .note-layout.no-side {   /* option + s hides the list */
   grid-template-columns: minmax(0, 1fr);
 }
