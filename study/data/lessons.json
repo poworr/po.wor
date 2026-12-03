@@ -1904,5 +1904,29 @@
     "expected": "0\n5",
     "remember": "struct copies, class shares.",
     "walkthrough": "boxCopy is a separate copy, so changing it leaves box at 0.\nstoreCopy points at the same object as store, so store.n is 5 too.\nThat's why do.wor's AppStore is a class: every screen must see the same data.\nCommon mistake: expecting a struct to change everywhere, like a class."
+  },
+  {
+    "lang": "javascript",
+    "id": "javascript-33",
+    "level": "Beginner",
+    "title": "Days in a month",
+    "task": "Write daysIn(year, month) (month counts from 0, like Date) using new Date(year, month + 1, 0).getDate(). Print daysIn(2026, 0), daysIn(2026, 1), daysIn(2028, 1) and daysIn(2026, 11).",
+    "solution": "function daysIn(year, month) {\n  return new Date(year, month + 1, 0).getDate();\n}\n\nconsole.log(daysIn(2026, 0));    // January\nconsole.log(daysIn(2026, 1));    // February\nconsole.log(daysIn(2028, 1));    // February in a leap year\nconsole.log(daysIn(2026, 11));   // December",
+    "remember": "Day 0 of next month = the last day of this one.",
+    "walkthrough": "month + 1 is the next month, and day 0 of it is the day before its 1st: the last day of the month you asked about.\ngetDate() reads that day's number, which is how many days the month has: 31 for January.\nFebruary 2026 has 28; 2028 is a leap year, so February has 29. Date works that out for you.\nFor December (11), month + 1 is 12, which Date turns into January of the next year, and day 0 of that is 31 December.\npo.wor's habit page uses this to know how many rows to draw.\nCommon mistake: new Date(year, month, 0), which gives the month before's length.",
+    "shortcut": "function,  log  (pick it from the list)",
+    "expected": "31\n28\n29\n31"
+  },
+  {
+    "lang": "javascript",
+    "id": "javascript-34",
+    "level": "Beginner",
+    "title": "Click to cycle",
+    "task": "Make NEXT = { '': 'done', done: 'skip', skip: '' }. Start with square = ''. Five times, set square = NEXT[square] and print JSON.stringify(square).",
+    "solution": "const NEXT = { '': 'done', done: 'skip', skip: '' };\n\nlet square = '';\nfor (let i = 0; i < 5; i++) {\n  square = NEXT[square];\n  console.log(JSON.stringify(square));\n}",
+    "remember": "NEXT[now] = what comes after. The last points back to the first.",
+    "walkthrough": "NEXT[''] is 'done', so the first click fills the square.\nNEXT['done'] is 'skip', then NEXT['skip'] is '' again: empty, and round it goes.\nSo five clicks give done, skip, empty, done, skip.\nJSON.stringify shows the empty text as \"\" so you can see it.\npo.wor's habit page does this on every click on a square.\nCommon mistake: an if / else chain that forgets one case, or NEXT.square (the name 'square', not its value). Use NEXT[square].",
+    "shortcut": "for,  log  (pick it from the list)",
+    "expected": "\"done\"\n\"skip\"\n\"\"\n\"done\"\n\"skip\""
   }
 ]

@@ -854,5 +854,45 @@
     "builtFrom": "position relative on the parent, absolute on the child, and a selector list with :hover and a class",
     "remember": "Hidden child, shown when the parent is hovered or open.",
     "mastered": false
+  },
+  {
+    "id": "css-81",
+    "category": "Text",
+    "syntax": ".name {\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}",
+    "explain": "writing-mode: vertical-rl turns the text to run from top to bottom, letters on their side. Adding rotate(180deg) flips it, so it reads from the bottom up, like the spine of a book on a shelf. Good for narrow column headings.",
+    "example": "po.wor habit page (css/style.css): the habit names above each column stand up: .habit-grid .habit-name.",
+    "builtFrom": "writing-mode, then a transform",
+    "remember": "vertical-rl = text stands up. rotate(180deg) = read it from the bottom.",
+    "mastered": false
+  },
+  {
+    "id": "css-82",
+    "category": "Backgrounds",
+    "syntax": ".half {\n  background: linear-gradient(to top right, black 50%, transparent 50%);\n}",
+    "explain": "A gradient blends between colours, but if one stops at 50% and the next starts at 50% there is no room to blend: you get a sharp line. to top right makes that line run corner to corner, so half the square is filled.",
+    "example": "po.wor habit page (css/style.css): a skipped day: .habit-grid .skip { background: linear-gradient(to top right, var(--text) 50%, transparent 50%); }",
+    "builtFrom": "linear-gradient( direction, colour stop%, colour stop% ) with the same stop twice",
+    "remember": "Same stop twice = a hard line, not a fade.",
+    "mastered": false
+  },
+  {
+    "id": "css-83",
+    "category": "Tables",
+    "syntax": "table {\n  border-collapse: collapse;\n}\ntd {\n  border: 1px solid gray;\n}",
+    "explain": "By default each table cell has its own border, so between two cells you see two lines with a gap. border-collapse: collapse lets neighbours share one border: a clean grid with one line between cells.",
+    "example": "po.wor habit page (css/style.css): .habit-grid { border-collapse: collapse; } makes the days × habits grid.",
+    "builtFrom": "one property on the table",
+    "remember": "collapse = neighbours share one line.",
+    "mastered": false
+  },
+  {
+    "id": "css-84",
+    "category": "States",
+    "syntax": ".here {\n  outline: 2px solid gray;\n  outline-offset: -2px;\n}",
+    "explain": "An outline is drawn around a box without taking any space. outline-offset moves it out (a positive number) or in (a negative one). -2px with a 2px outline puts it just inside the edge, so it doesn't cover the neighbours or get cut off.",
+    "example": "po.wor habit page (css/style.css): the square the arrow keys are on: .habit-grid .here { outline: 2px solid var(--line-hover); outline-offset: -2px; }",
+    "builtFrom": "outline, then outline-offset with a negative number",
+    "remember": "outline-offset: minus = inside the box, plus = outside.",
+    "mastered": false
   }
 ]

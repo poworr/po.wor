@@ -968,3 +968,53 @@ footer > span {
   border-radius: 4px;
   outline: none;
 }
+
+/* ===== Habit page: days down the side, one column per habit ===== */
+.habit-bar {   /* < december 2026 > */
+  margin: 0 0 16px -6px;
+  white-space: nowrap;
+}
+.habit-grid {
+  border-collapse: collapse;
+}
+.habit-grid td {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+.habit-grid .day {   /* the day number on the left */
+  padding-right: 8px;
+  text-align: right;
+  color: var(--muted);
+  border: 0;
+  cursor: default;
+}
+.habit-grid .today .day {
+  color: var(--text);
+}
+.habit-grid th {
+  vertical-align: bottom;
+  font-weight: normal;
+}
+.habit-grid .habit-name {   /* the names stand up, read from the bottom */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 6px 2px;
+}
+.habit-grid .done {   /* done: filled in */
+  background: var(--text);
+}
+.habit-grid .skip {   /* skipped: the bottom-left half filled in */
+  background: linear-gradient(to top right, var(--text) 50%, transparent 50%);
+}
+.habit-grid .here {   /* the square the keys work on */
+  outline: 2px solid var(--line-hover);
+  outline-offset: -2px;
+}
+.habit-help {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}

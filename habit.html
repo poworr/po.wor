@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habit — po.wor</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- planner-page: plain white or black, and the header hides like on the planner -->
+<body class="planner-page">
+
+  <!-- Same header as the homepage -->
+  <header>
+    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
+    <a class="plan" href="planner.html" aria-label="Planner" data-tip="Plan"><span>•</span></a>
+    <a class="box" href="box.html" aria-label="box" data-tip="Inside the box">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
+        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
+        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
+      </svg>
+    </a>
+  </header>
+
+  <!-- A habit tracker: one page per month. Saved in this browser only. -->
+  <main class="planner">
+
+    <div class="habit-bar">
+      <button id="before" title="month before">&lt;</button>
+      <span id="month-name"></span>
+      <button id="after" title="month after">&gt;</button>
+    </div>
+
+    <!-- Days down the side, one column per habit (js/habit.js fills it in) -->
+    <table class="habit-grid" id="grid"></table>
+
+    <p class="habit-help">click a square or press x · \ skip · space clear · arrows move</p>
+  </main>
+
+  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
+       hidden until you point at the bottom -->
+  <footer>
+    <nav class="footer-nav" id="footer-nav"></nav>
+    <span>&copy; 2026 po.wor</span>
+  </footer>
+  <script src="js/footer.js"></script>
+
+  <script src="js/habit.js"></script>
+</body>
+</html>

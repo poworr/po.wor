@@ -1677,5 +1677,45 @@
     "builtFrom": "for with n-- , an if, then break",
     "remember": "Longest first, count down, break at the first fit.",
     "mastered": false
+  },
+  {
+    "id": "javascript-163",
+    "category": "Dates",
+    "syntax": "const days = new Date(2026, 1 + 1, 0).getDate();   // February 2026\nconsole.log(days);   // 28",
+    "explain": "Months count from 0 (January = 0). Day 0 of a month means \"the day before the 1st\", which is the last day of the month before. So new Date(year, month + 1, 0) is the last day of month, and getDate() of it is how many days that month has. Leap years come out right on their own.",
+    "example": "po.wor habit page (js/habit.js): new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate() gives how many rows the month needs.",
+    "builtFrom": "new Date(year, month + 1, 0), then .getDate()",
+    "remember": "Day 0 of next month = the last day of this one.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-164",
+    "category": "Objects",
+    "syntax": "const marks = { '1 walk': 'done', '2 walk': 'skip', '1 read': 'done' };\nfor (const name of Object.keys(marks)) {\n  if (name.endsWith(' walk')) delete marks[name];\n}\nconsole.log(marks);   // { '1 read': 'done' }",
+    "explain": "delete obj[key] takes a name and its value out of an object. Object.keys(obj) makes a list of the names first, so you can loop over that list and delete safely while you go.",
+    "example": "po.wor habit page (js/habit.js): removing a habit: for (const name of Object.keys(data.marks)) if (name.endsWith(' ' + id)) delete data.marks[name];",
+    "builtFrom": "for...of over Object.keys( ), an if, then delete obj[name]",
+    "remember": "delete obj[name] = take that name out. Loop over Object.keys to find them.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-165",
+    "category": "Browser",
+    "syntax": "const name = prompt('new habit');\nif (name === null) console.log('cancelled');\nelse if (name.trim() === '') console.log('left empty');\nelse console.log('added', name);\nif (confirm('remove walk?')) console.log('removed');",
+    "explain": "prompt(question, start) opens the browser's own box with a text field and gives back what was typed: null if you pressed Cancel, '' if you cleared it. confirm(question) asks OK / Cancel and gives true or false. Both stop the page until you answer, so they suit quick tools, not polished sites.",
+    "example": "po.wor habit page (js/habit.js): prompt('new habit') adds one; confirm('remove ' + habit.name + ' and all its squares?') before deleting.",
+    "builtFrom": "a built-in function with a question, its answer kept in a const or used in an if",
+    "remember": "prompt = ask for text (null = cancel). confirm = yes or no.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-166",
+    "category": "Objects",
+    "syntax": "const NEXT = { '': 'done', done: 'skip', skip: '' };\nlet square = '';\nfor (let i = 0; i < 4; i++) {\n  square = NEXT[square];\n  console.log(JSON.stringify(square));   // done, skip, '', done\n}",
+    "explain": "A lookup object can say \"after this comes that\". Each value is also a key, so following it again and again goes round in a circle. One line replaces a chain of if / else, and adding a step is one more pair.",
+    "example": "po.wor habit page (js/habit.js): const NEXT = { '': 'done', done: 'skip', skip: '' }; each click on a square goes empty → done → skip → empty.",
+    "builtFrom": "an object whose values are its own keys, then obj[current]",
+    "remember": "NEXT[now] = what comes after. The last points back to the first.",
+    "mastered": false
   }
 ]
