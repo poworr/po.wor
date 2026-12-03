@@ -1807,5 +1807,45 @@
     "builtFrom": "map, string +, join",
     "remember": "map to HTML, join(''), then innerHTML.",
     "mastered": false
+  },
+  {
+    "id": "javascript-176",
+    "category": "Events",
+    "syntax": "document.body.innerHTML = '<table id=\"grid\"><tr><td><input></td><td><input></td></tr></table>';\nconst grid = document.getElementById('grid');\ngrid.addEventListener('focusin', (event) => {\n  if (event.target.tagName === 'INPUT') console.log('typing in box ' + event.target.closest('td').cellIndex);\n});\ndocument.querySelectorAll('input')[1].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));   // as if you clicked in (a click or .focus() does this for real)",
+    "explain": "focus doesn't bubble: it only fires on the box itself. focusin is the same event, but it bubbles up to the parents, so one listener on the table hears every box inside it. focusout is the opposite of focusin.",
+    "example": "Habit page: one focusin listener on the grid for the note box next to every date.",
+    "builtFrom": "addEventListener, event.target, tagName",
+    "remember": "focusin = focus that bubbles up. One listener on the parent.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-177",
+    "category": "Events",
+    "syntax": "document.body.innerHTML = '<div id=\"grid\"><input data-day=\"1\"><input data-day=\"2\"></div>';\nconst notes = {};\ndocument.getElementById('grid').addEventListener('input', (event) => {\n  notes[Number(event.target.dataset.day)] = event.target.value;\n  console.log(JSON.stringify(notes));\n});\nconst box = document.querySelector('[data-day=\"2\"]');\nbox.value = 'ran 5 km';\nbox.dispatchEvent(new Event('input', { bubbles: true }));   // as if you typed",
+    "explain": "input bubbles, so one listener on the parent hears typing in every box. event.target is the box that changed, and data-day on it says which day it is. It fires on every key, so you can save as you type.",
+    "example": "Habit page: grid.addEventListener('input', ...) saves each day's note while you type it.",
+    "builtFrom": "an input listener on a parent, dataset, an object as a store",
+    "remember": "One input listener on the parent; data-* says which box.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-178",
+    "category": "DOM",
+    "syntax": "document.body.innerHTML = '<input id=\"box\">';\nconst box = document.getElementById('box');\nbox.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape') {\n    box.blur();   // out of the box: keys go back to the page\n    console.log('Escape: the cursor left the box');\n  }\n});\nbox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));   // as if you pressed Escape in it",
+    "explain": "focus() puts the cursor in the box; blur() takes it out again, so keys go back to the page. It fires the blur and focusout events.",
+    "example": "Habit page: Escape or Enter in a note box calls box.blur(), so the arrow keys move around the grid again.",
+    "builtFrom": "a method on an element, a keydown listener, the blur event",
+    "remember": "focus() = in. blur() = out.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-179",
+    "category": "Events",
+    "syntax": "document.body.innerHTML = '<input id=\"note\">';\ndocument.addEventListener('keydown', (event) => {\n  if (event.target.tagName === 'INPUT') return;   // typing: no page shortcuts\n  if (event.key === 'd') console.log('mark done');\n});\ndocument.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true }));\ndocument.getElementById('note').dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true }));",
+    "explain": "A page-wide key shortcut would also fire while you type a 'd' in a box. Check event.target first: if the key was pressed in an INPUT (or TEXTAREA), return and let the box have it. tagName is always in capitals.",
+    "example": "Habit page: if (event.target.tagName === 'INPUT') return noteKeys(event); so typing a note doesn't mark days.",
+    "builtFrom": "a keydown listener, an early return, tagName",
+    "remember": "Typing in a box? Return first, shortcuts after.",
+    "mastered": false
   }
 ]
