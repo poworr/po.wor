@@ -3,54 +3,65 @@
 // The data comes from the server (server.js), which reads the JSON files in /data:
 //   GET  /api/syntax          all languages and their items
 //   POST /api/syntax/<lang>   save one item (new or edited)
-//   POST /api/run             run code on the Mac, get the output back
+//   POST /api/run             run code on the Mac, get the output back (and ok: false after an error)
 //
-// The Lessons and Test tabs live in practice.js, the Learn pages in learn.js,
+// The Lessons and Test tabs live in practice.js, the Read pages in learn.js,
 // and the practice terminal in terminal.js.
 
 const $ = (id) => document.getElementById(id);   // a short way to find an element by id
 
 let langs = [];            // [{ id, name, runs, items: [...] }, ...]
-let current = 'all';       // the language shown in the sidebar ('all' = every language)
-let folded = false;        // the open language's list in the explorer, folded away?
-let mode = 'syntax';       // which tab is open: learn, syntax, lessons or test
-let playLang = 'html';     // the language the playground runs
-const lessonList = $('lesson-list');   // practice.js fills it; the explorer shows it under the open language
-let playOpen = false;      // is the playground panel open at the bottom?
+let current = null;        // the language you're learning (remembered in this browser)
+let mode = 'lessons';      // which tab is open: lessons, syntax (Cards), learn (Read) or test
+let scratchOpen = false;   // is the Scratch box open on the Cards tab?
+
+// The language you picked last time. If storage is blocked (a private window), it just asks again.
+try { current = localStorage.getItem('study-lang'); } catch (e) {}
 
 // ===== Start: load the data, then draw the page =====
 async function start() {
   const response = await fetch('/api/syntax');
   langs = await response.json();
+  await Promise.all([lessonsReady, pagesReady]);   // in practice.js and learn.js
+  if (!langs.some((l) => l.id === current)) current = null;   // a language that's gone: ask again
+  render();
+}
+
+// Pick the language to learn, and remember it
+function setLanguage(id) {
+  current = id;
+  try { localStorage.setItem('study-lang', id); } catch (e) {}
+  $('search').value = '';
   render();
 }
 
 // ===== Draw everything =====
 function render() {
-  $('learn').hidden = mode !== 'learn';
-  if (mode === 'learn') {   // Learn has its own explorer list and tab (learn.js)
-    $('syntax').hidden = $('lessons').hidden = $('test').hidden = $('playground').hidden = true;
-    renderLearn();
+  // No language yet: only the question "What are you learning?". The Progress tab shows the same list.
+  $('welcome').hidden = !!current && mode !== 'progress';
+  document.querySelector('.topbar').hidden = !current;
+  if (!current) {
+    $('read').hidden = $('syntax').hidden = $('lessons').hidden = $('test').hidden = $('panel').hidden = true;
+    renderWelcome();
     return;
   }
-  renderSidebar();
-  $('tab').textContent = current + '.' + mode;   // like a file name: javascript.syntax
+
+  renderLanguagePick();
+  $('read').hidden = mode !== 'learn';
   $('syntax').hidden = mode !== 'syntax';
   $('lessons').hidden = mode !== 'lessons';
   $('test').hidden = mode !== 'test';
   const lang = langs.find((l) => l.id === current);
-  if (lang && lang.runs !== 'none') playLang = current;   // shortcuts don't run, so keep the last language
+  $('term-line').hidden = lang.runs !== 'terminal';   // you type commands in it only for Terminal, Homebrew, Git
 
-  // The playground panel: only on the Syntax tab, and only when it's open
-  $('playground').hidden = mode !== 'syntax' || !playOpen;
-  $('toggle-playground').setAttribute('aria-pressed', playOpen);
-
-  if (mode === 'syntax') { renderCards(); updatePlayground(); }
+  if (mode === 'learn') renderLearn();       // in learn.js
+  if (mode === 'syntax') { renderCards(); updateScratch(); }
   if (mode === 'lessons') renderLessons();   // in practice.js
   if (mode === 'test') startTest();          // in practice.js
+  if (mode === 'progress') renderWelcome();
 }
 
-// The Learn / Syntax / Lessons / Test buttons
+// The Lessons / Cards / Read / Test buttons
 function setMode(name) {
   mode = name;
   for (const b of document.querySelectorAll('#modes [data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === name);
@@ -60,95 +71,72 @@ for (const button of document.querySelectorAll('#modes [data-mode]')) {
   button.addEventListener('click', () => setMode(button.dataset.mode));
 }
 
-// The explorer toggle at the bottom of the activity bar: hide or show the explorer
-$('toggle-explorer').addEventListener('click', () => {
-  const explorer = document.querySelector('.explorer');
-  explorer.hidden = !explorer.hidden;
-  document.querySelector('.layout').classList.toggle('no-explorer', explorer.hidden);
-  $('toggle-explorer').setAttribute('aria-pressed', !explorer.hidden);
-  $('toggle-explorer').title = explorer.hidden ? 'Show the explorer (⌘B)' : 'Hide the explorer (⌘B)';
-});
+// How many lessons a language has (lessons is in practice.js)
+const lessonCount = (id) => lessons.filter((l) => l.lang === id).length;
 
-// ⌘B (Ctrl+B): show or hide the explorer, like VS Code
-window.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() === 'b' && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    $('toggle-explorer').click();
+// The language menu at the top left
+function renderLanguagePick() {
+  $('lang-pick').innerHTML = '';
+  for (const lang of langs) {
+    const option = document.createElement('option');
+    option.value = lang.id;
+    option.textContent = lang.name;
+    $('lang-pick').appendChild(option);
   }
-});
+  $('lang-pick').value = current;
+}
+$('lang-pick').addEventListener('change', () => setLanguage($('lang-pick').value));
 
-// Sidebar: "All" at the top, then one button per language, with "mastered / total"
-function renderSidebar() {
-  $('languages').innerHTML = '';
-  const all = { id: 'all', name: 'All', items: langs.flatMap((l) => l.items) };
-  for (const lang of [all].concat(langs)) {
-    const done = lang.items.filter((item) => item.mastered).length;
+// The first visit and the Progress tab: one row per language, with a bar for the lessons you've done
+// (solved is in practice.js) and how many of its cards you ticked Mastered
+function renderWelcome() {
+  const progress = !!current;   // a language is picked: this is the Progress tab
+  $('welcome-title').textContent = progress ? 'Your progress' : 'What are you learning?';
+  $('welcome-note').textContent = progress ? 'The bar is the lessons you have done. ✓ = every lesson done. Click a language to go on with it.'
+                                           : 'Pick one. You can switch any time at the top left.';
+  $('welcome-langs').innerHTML = '';
+  for (const lang of langs) {
+    const total = lessonCount(lang.id);
+    const done = lessons.filter((l) => l.lang === lang.id && solved.includes(l.id)).length;
+    const mastered = lang.items.filter((i) => i.mastered).length;
+
     const button = document.createElement('button');
-    button.innerHTML = '<span></span><span class="count"></span>';
-    button.children[0].textContent = lang.name;
-    button.children[1].textContent = done + '/' + lang.items.length;
-    button.setAttribute('aria-current', lang.id === current);
-    button.setAttribute('aria-expanded', lang.id === current && !folded);
-    button.addEventListener('click', () => {
-      folded = lang.id === current ? !folded : false;   // click the open one again: fold or unfold it
-      current = lang.id;
-      $('search').value = '';
-      render();
-    });
+    button.className = 'btn';
+    button.textContent = lang.name + (total && done === total ? ' ✓' : '');
+    button.addEventListener('click', () => { setLanguage(lang.id); setMode('lessons'); });
+    const track = document.createElement('span');
+    track.className = 'progress-track';
+    const fill = document.createElement('span');
+    fill.className = 'progress-fill';
+    fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    track.appendChild(fill);
+    const count = document.createElement('span');
+    count.className = 'muted';
+    count.textContent = (total ? done + ' of ' + total + ' lessons' : 'no lessons yet') + ' · ' + mastered + ' of ' + lang.items.length + ' cards mastered';
     const li = document.createElement('li');
-    li.appendChild(button);
-    $('languages').appendChild(li);
-    if (lang.id === current && !folded && lang.id !== 'all' && mode === 'syntax') li.appendChild(categoryList(lang));
-    if (lang.id === current && !folded && mode === 'lessons') li.appendChild(lessonList);
+    li.append(button, track, count);
+    $('welcome-langs').appendChild(li);
   }
 }
 
-// Under the open language: its categories. Click one to scroll to its first card.
-function categoryList(lang) {
-  const ul = document.createElement('ul');
-  for (const category of new Set(lang.items.map((item) => item.category))) {
-    const button = document.createElement('button');
-    button.className = 'category-link';
-    button.textContent = category;
-    button.addEventListener('click', () => {
-      const card = [...document.querySelectorAll('#cards .category')].find((el) => el.textContent === category);
-      if (card) card.closest('.card').scrollIntoView({ behavior: 'smooth' });
-    });
-    const li = document.createElement('li');
-    li.appendChild(button);
-    ul.appendChild(li);
-  }
-  return ul;
-}
-
-// Cards: with "All" or while searching, show every language; otherwise the current one
+// Cards: the language you're learning, filtered by the search box and the menu next to it
 function renderCards() {
   const search = $('search').value.trim().toLowerCase();
   const filter = $('filter').value;
-  const shown = search || current === 'all' ? langs : langs.filter((l) => l.id === current);
+  const lang = langs.find((l) => l.id === current);
   $('cards').innerHTML = '';
 
-  for (const lang of shown) {
-    const items = lang.items.filter((item) => {
-      if (filter === 'mastered' && !item.mastered) return false;
-      if (filter === 'learning' && item.mastered) return false;
-      const text = (lang.name + ' ' + item.category + ' ' + item.syntax + ' ' + item.explain + ' ' + item.example + ' ' + (item.remember || '') + ' ' + (item.builtFrom || '')).toLowerCase();
-      return text.includes(search);
-    });
-    if (items.length === 0) continue;
-
-    // A heading with the language name (useful when searching all of them)
-    const title = document.createElement('h2');
-    title.className = 'group-title';
-    title.textContent = lang.name;
-    $('cards').appendChild(title);
-
-    for (const item of items) {
-      $('cards').appendChild(makeCard(lang, item));
-    }
+  const items = lang.items.filter((item) => {
+    if (filter === 'mastered' && !item.mastered) return false;
+    if (filter === 'learning' && item.mastered) return false;
+    const text = (item.category + ' ' + item.syntax + ' ' + item.explain + ' ' + item.example + ' ' + (item.remember || '') + ' ' + (item.builtFrom || '')).toLowerCase();
+    return text.includes(search);
+  });
+  for (const item of items) {
+    $('cards').appendChild(makeCard(lang, item));
   }
 
-  if ($('cards').children.length === 0) {
+  if (items.length === 0) {
     $('cards').innerHTML = '<p class="muted">Nothing found.</p>';
   }
 }
@@ -181,19 +169,31 @@ function makeCard(lang, item) {
     render();
   });
 
-  // Put the syntax in the playground (for Terminal, Homebrew and Git: the first line, in the terminal)
+  // Put the syntax in Scratch (for Terminal, Homebrew and Git: the first line, in the terminal)
   card.querySelector('.try').addEventListener('click', () => {
-    if (current !== 'all') current = lang.id;
-    playLang = lang.id;
-    playOpen = true;
+    if (lang.runs === 'terminal') {
+      showPanel(true);
+      $('term-input').value = item.syntax.split('\n')[0];
+      $('term-input').focus();
+      return;
+    }
+    scratchOpen = true;
     render();
-    const box = lang.runs === 'terminal' ? $('term-input') : $('code');
-    box.value = lang.runs === 'terminal' ? item.syntax.split('\n')[0] : item.syntax;
-    box.scrollIntoView({ behavior: 'smooth' });
-    box.focus();
+    $('code').value = item.syntax;
+    $('scratch').scrollIntoView({ behavior: 'smooth' });
+    $('code').focus();
   });
 
   card.querySelector('.try').hidden = lang.runs === 'none';   // nothing to try for shortcuts
+
+  // Practise this: the first lesson that teaches this card (lessons list it under "learn")
+  const lesson = lessons.find((l) => l.lang === lang.id && (l.learn || []).includes(item.id));
+  card.querySelector('.practise').hidden = !lesson;
+  card.querySelector('.practise').addEventListener('click', () => {
+    resetLessonFilters();   // in practice.js: so no filter hides the lesson
+    lessonId = lesson.id;
+    setMode('lessons');
+  });
   card.querySelector('.edit').addEventListener('click', () => openForm(lang.id, item));
   return card;
 }
@@ -231,8 +231,8 @@ function openForm(langId, item) {
   $('form-dialog').showModal();
 }
 
-$('add').addEventListener('click', () => openForm(current === 'all' ? 'html' : current, null));
-$('toggle-playground').addEventListener('click', () => { playOpen = !playOpen; render(); });
+$('add').addEventListener('click', () => openForm(current, null));
+$('toggle-scratch').addEventListener('click', () => { scratchOpen = !scratchOpen; render(); });
 $('cancel').addEventListener('click', () => $('form-dialog').close());
 
 $('form').addEventListener('submit', async (event) => {
@@ -255,12 +255,12 @@ $('form').addEventListener('submit', async (event) => {
   // Update our copy of the data, then redraw
   if (old) Object.assign(old, saved);
   else lang.items.push(saved);
-  current = lang.id;
   $('form-dialog').close();
-  render();
+  if (lang.id === current) render();
+  else setLanguage(lang.id);   // added to another language: go there to see it
 });
 
-// ===== Playground =====
+// ===== Scratch: try code on an empty page =====
 
 // For browser JavaScript: send console.log and errors from the frame back to this page
 const CATCH_CONSOLE = `<script>
@@ -293,53 +293,113 @@ const CSS_SAMPLE = `<h1>Heading</h1>
 
 async function runCode() {
   const code = $('code').value;
-  const lang = langs.find((l) => l.id === playLang);
   const preview = $('preview');
-  $('output').textContent = '';
 
   // HTML, CSS and browser JavaScript run in the sealed-off frame
-  if (lang.id === 'html') {
+  if (current === 'html') {
     preview.srcdoc = framePage(code);
-  } else if (lang.id === 'css') {
+  } else if (current === 'css') {
     preview.srcdoc = framePage(CSS_SAMPLE) + '<style>' + code + '</style>';
-  } else if (lang.id === 'javascript') {
+  } else if (current === 'javascript') {
+    showPanel(true);
+    print('% (runs in the page)', 'cmd');   // print is in terminal.js
     preview.srcdoc = framePage('<body>') + CATCH_CONSOLE + '<script>' + code + '<\/script>';   // <body> first, so document.body exists
   } else {
-    // Python, Node.js, C and C++ run on the Mac, through server.js
-    $('output').textContent = 'Running…';
-    $('output').textContent = await runOnServer(lang.id, code);
+    await runInTerminal(current, code, $('code'));   // Python, Node.js, C, C++, Swift: on the Mac
   }
 }
 
-// Send code to server.js, get back what it printed
+// Printed lines coming back from the frame go to the terminal
+window.addEventListener('message', (event) => {
+  if (event.source !== $('preview').contentWindow) return;
+  print(event.data, event.data.startsWith('Error: ') ? 'error' : '');
+});
+
+// The Scratch box fits the language; Terminal, Homebrew and Git use the terminal instead
+function updateScratch() {
+  const lang = langs.find((l) => l.id === current);
+  const canRun = lang.runs === 'browser' || lang.runs === 'server';
+  $('toggle-scratch').hidden = !canRun;
+  $('toggle-scratch').setAttribute('aria-pressed', scratchOpen);
+  $('scratch').hidden = !canRun || !scratchOpen;
+  setEditorLanguage($('code'), lang.id);   // in editor.js
+  $('preview').hidden = lang.id !== 'html' && lang.id !== 'css';
+  $('run-note').textContent = lang.runs === 'browser' ? 'Runs in the page.' : 'Runs on your Mac. What it prints shows in the terminal below.';
+}
+
+$('run').addEventListener('click', runCode);
+
+// ===== Running on the Mac, into the terminal =====
+
+// Send code to server.js: { output, ok }. ok is false when it stopped with an error.
 async function runOnServer(langId, code) {
   const response = await fetch('/api/run', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lang: langId, code: code })
+    body: JSON.stringify({ lang: langId === 'javascript' ? 'node' : langId, code: code })   // JavaScript lessons print with console.log, so Node.js runs them
   });
-  return (await response.json()).output;
+  return response.json();
 }
 
-// Printed lines coming back from the frame
-window.addEventListener('message', (event) => {
-  if (event.source !== $('preview').contentWindow) return;
-  $('output').textContent += event.data + '\n';
-});
+// What the terminal shows as the command, like you'd type it in VS Code
+const RUN_COMMAND = {
+  python: 'python3 main.py', node: 'node main.js', javascript: 'node main.js', hardware: 'node main.js',
+  c: 'gcc main.c -o main && ./main', cpp: 'g++ main.cpp -o main && ./main', swift: 'swiftc main.swift -o main && ./main'
+};
 
-// Terminal, Homebrew and Git get the practice terminal; the rest get the code box.
-// The frame is only for HTML, CSS and browser JavaScript.
-function updatePlayground() {
-  const lang = langs.find((l) => l.id === playLang);
-  $('playground-title').textContent = 'Playground · ' + lang.name;
-  setEditorLanguage($('code'), lang.id);   // in editor.js
-  $('editor').hidden = lang.runs === 'terminal';
-  $('terminal').hidden = lang.runs !== 'terminal';
-  $('preview').hidden = lang.runs !== 'browser';
-  $('run-note').textContent = lang.runs === 'browser' ? 'Runs in the page.' : 'Runs on your Mac.';
+// Run code, show it in the terminal, and mark the line with the error in box (a code box).
+// Gives back { output, ok, error }. error is { line, message } or null.
+async function runInTerminal(langId, code, box) {
+  showPanel(true);
+  print('% ' + RUN_COMMAND[langId], 'cmd');
+  const wait = print(langId === 'swift' ? 'Running… (Swift builds first: a few seconds)' : 'Running…', 'muted');
+  const { output, ok } = await runOnServer(langId, code);
+  wait.remove();
+  print(output.trimEnd());
+  const error = ok ? null : findError(langId, output);
+  if (error) print('✗ ' + (error.line ? 'line ' + error.line + ': ' : '') + error.message, 'error');
+  if (box) markError(box, error);   // in editor.js
+  return { output, ok, error };
 }
 
-$('run').addEventListener('click', runCode);
+// Find the line and the message in an error, for each language's way of saying it
+function findError(langId, text) {
+  const lines = text.split('\n').map((line) => line.trim());
+  // C, C++ and Swift: main.c:5:3: error: what went wrong
+  const compiled = text.match(/main\.(?:c|cpp|swift):(\d+):\d+: error: (.*)/);
+  if (compiled) return { line: Number(compiled[1]), message: compiled[2] };
+  // Python: File "main.py", line 2 (the last one is where it stopped), then NameError: ...
+  // Node.js: main.js:2 then SyntaxError: ...
+  const places = [...text.matchAll(/main\.py", line (\d+)|main\.js:(\d+)/g)];
+  const place = places[places.length - 1];
+  const message = lines.filter((line) => /^[A-Z]\w*(Error|Exception|Interrupt)\b/.test(line)).pop();
+  if (place || message) return { line: place ? Number(place[1] || place[2]) : null, message: message || 'it stopped with an error' };
+  if (text.includes('(stopped: it ran longer')) return { line: null, message: 'it took too long. A loop that never ends?' };
+  return { line: null, message: 'it stopped with an error' };
+}
+
+// ===== The terminal panel: ⌘J shows or hides it, like VS Code =====
+function showPanel(open) {
+  $('panel').hidden = !open;
+}
+$('panel-close').addEventListener('click', () => showPanel(false));
+$('term-clear').addEventListener('click', () => { $('term-output').textContent = ''; });
+// Capture: before the code editor sees the key, so ⌘J works while you type in it too
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'j' && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    showPanel($('panel').hidden);
+    if (!$('panel').hidden && !$('term-line').hidden) $('term-input').focus();
+  }
+  // ⌘K (or Ctrl+L) clears the terminal, like Mac Terminal
+  const key = event.key.toLowerCase();
+  if (!$('panel').hidden && ((key === 'k' && event.metaKey) || (key === 'l' && event.ctrlKey)) && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    $('term-output').textContent = '';
+  }
+}, true);
 
 // Keys for any code box: ⌘↵ (or Ctrl+Enter) runs, Tab types two spaces instead of leaving the box
 function codeKeys(box, run) {

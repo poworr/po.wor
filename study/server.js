@@ -37,6 +37,7 @@ const LANGS = [
   { id: 'git',        name: 'Git',          runs: 'terminal' },
   { id: 'hardware',   name: 'Hardware',     runs: 'server' },     // written in JavaScript, run by Node
   { id: 'swift',      name: 'Swift',        runs: 'server' },     // the language do.wor is written in
+  { id: 'arduino',    name: 'Arduino',      runs: 'none' },       // runs on the board, so cards and pieces only
   { id: 'shortcuts',  name: 'Shortcuts',    runs: 'none' }
 ];
 
@@ -113,26 +114,29 @@ app.get('/api/learn', function (req, res) {
 // ===== Playground: run code on this Mac =====
 
 // Run one program and wait for it. Always resolves with { ok, text }.
+// PYTHONHASHSEED=0: a Python set prints in the same order every time, so outputs can be compared.
 function run(command, args, cwd, seconds) {
   return new Promise(function (resolve) {
-    execFile(command, args, { cwd: cwd, timeout: seconds * 1000, maxBuffer: 1024 * 1024 },
+    const env = Object.assign({}, process.env, { PYTHONHASHSEED: '0' });
+    const child = execFile(command, args, { cwd: cwd, env: env, timeout: seconds * 1000, maxBuffer: 1024 * 1024 },
       function (error, stdout, stderr) {
         let text = stdout + stderr;
         if (error && error.killed) text += '\n(stopped: it ran longer than ' + seconds + ' seconds)';
         else if (error && !text) text = error.message;
         resolve({ ok: !error, text: text || '(no output)' });
       });
+    child.stdin.end();   // nothing to type in: input() stops with an error instead of waiting
   });
 }
 
 async function runCode(lang, code, dir) {
   if (lang === 'python') {
     fs.writeFileSync(path.join(dir, 'main.py'), code);
-    return (await run('python3', ['main.py'], dir, 10)).text;
+    return run('python3', ['main.py'], dir, 10);
   }
   if (lang === 'node' || lang === 'hardware') {
     fs.writeFileSync(path.join(dir, 'main.js'), code);
-    return (await run('node', ['main.js'], dir, 10)).text;
+    return run('node', ['main.js'], dir, 10);
   }
   if (lang === 'c' || lang === 'cpp') {
     // Compile first, then run the program it made
@@ -141,25 +145,30 @@ async function runCode(lang, code, dir) {
     const flags = lang === 'cpp' ? ['-std=c++17'] : [];
     fs.writeFileSync(path.join(dir, file), code);
     const build = await run(compiler, flags.concat([file, '-o', 'main']), dir, 20);
-    if (!build.ok) return build.text;
-    return (await run(path.join(dir, 'main'), [], dir, 10)).text;
+    if (!build.ok) return build;
+    return run(path.join(dir, 'main'), [], dir, 10);
   }
   if (lang === 'swift') {
     // Like C: compile with swiftc, then run what it made (the first build is slow)
     fs.writeFileSync(path.join(dir, 'main.swift'), code);
     const build = await run('swiftc', ['main.swift', '-o', 'main'], dir, 60);
-    if (!build.ok) return build.text;
-    return (await run(path.join(dir, 'main'), [], dir, 10)).text;
+    if (!build.ok) return build;
+    return run(path.join(dir, 'main'), [], dir, 10);
   }
-  return 'This one runs in the browser, not on the server.';
+  return { ok: true, text: 'This one runs in the browser, not on the server.' };
 }
 
-// POST /api/run  { lang, code }  →  { output }
+// POST /api/run  { lang, code }  →  { output, ok }   (ok: false when it stopped with an error)
 app.post('/api/run', async function (req, res) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));   // a fresh, empty folder per run
   try {
-    const output = await runCode(req.body.lang, String(req.body.code || ''), dir);
-    res.json({ output: output });
+    const result = await runCode(req.body.lang, String(req.body.code || ''), dir);
+    // Errors name the file with its long temporary folder: keep just main.py, main.js...
+    let output = result.text;
+    for (const folder of [fs.realpathSync(dir), dir]) output = output.split(folder + path.sep).join('');
+    // ...and leave out Node.js's own inner workings, which say nothing about your code
+    output = output.split('\n').filter((line) => !/^\s+at .*node:internal|^Node\.js v\d/.test(line)).join('\n');
+    res.json({ output: output, ok: result.ok });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });             // clean up afterwards
   }

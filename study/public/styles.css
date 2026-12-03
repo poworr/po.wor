@@ -4,8 +4,7 @@
 :root {
   color-scheme: light dark;
   --editor: #FFFFFF;       /* the middle, where the cards are */
-  --side: #F8F8F8;         /* explorer and bottom panel */
-  --activity: #F0F0F0;     /* the thin bar on the far left */
+  --side: #F8F8F8;         /* top bar and bottom panel */
   --text: #1F1F1F;
   --muted: #6E6E73;        /* explanations, counts */
   --faint: #A0A0A0;        /* // comments, placeholders */
@@ -19,7 +18,6 @@
   :root {
     --editor: #1E1E1E;
     --side: #252526;
-    --activity: #181818;
     --text: #CCCCCC;
     --muted: #9D9D9D;
     --faint: #6A6A6A;
@@ -41,119 +39,70 @@ body {
   line-height: 1.6;
 }
 
-/* activity | explorer | editor, filling the window */
+/* hidden always wins, even over display: flex */
+[hidden] {
+  display: none !important;
+}
+
+/* the top bar, then the page, filling the window */
 .layout {
-  display: grid;
-  grid-template-columns: 44px 200px 1fr;
-  height: 100vh;
-}
-.layout.no-explorer {
-  grid-template-columns: 44px 1fr;   /* explorer hidden: the editor gets the room */
-}
-
-/* ===== Activity bar: the mode icons ===== */
-.activity {
   display: flex;
   flex-direction: column;
-  background: var(--activity);
-  border-right: 1px solid var(--line);
+  height: 100vh;
 }
-.activity .btn {
+
+/* ===== Top bar: the language, then Lessons / Cards / Read / Test ===== */
+.topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  height: 44px;
-  color: var(--faint);
-  border-left: 2px solid transparent;
-}
-.activity .toggle {
-  margin-top: auto;   /* at the bottom, like VS Code's settings */
-}
-.activity .toggle[aria-pressed="true"] {
-  border-left-color: transparent;   /* a switch, not a mode: no line */
-}
-.activity .btn:hover {
-  color: var(--text);
-  text-decoration: none;
-}
-.activity .btn[aria-pressed="true"] {
-  color: var(--text);
-  border-left-color: var(--text);   /* the line VS Code puts on the open one */
-  text-decoration: none;
-}
-
-/* ===== Explorer ===== */
-.explorer {
-  overflow-y: auto;
-  background: var(--side);
-  border-right: 1px solid var(--line);
-}
-.side-title {
-  margin: 0;
-  padding: 10px 14px 6px;
-  font-size: 11px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-#languages,
-#languages ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#languages button {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  padding: 2px 14px;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-#languages button:hover {
-  background: var(--hover);
-}
-#languages > li > button::before {
-  content: "▸ ";
-  color: var(--faint);
-}
-#languages > li > button[aria-current="true"] {
-  background: var(--hover);
-}
-#languages > li > button[aria-expanded="true"]::before {
-  content: "▾ ";
-}
-#languages > li > button span:first-child {
-  margin-right: auto;
-}
-#languages .count {
-  color: var(--faint);
-}
-#languages .category-link {
-  padding-left: 40px;
-  color: var(--muted);
-}
-
-/* ===== Editor: a tab on top, the content, then the panel ===== */
-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: 100vh;
-}
-.tabs {
-  display: flex;
+  gap: 6px 24px;
+  padding: 8px 24px;
   background: var(--side);
   border-bottom: 1px solid var(--line);
 }
-.tab {
-  padding: 6px 14px;
-  background: var(--editor);
-  border-right: 1px solid var(--line);
-  margin-bottom: -1px;   /* sits over the line, like an open tab */
+#modes {
+  display: flex;
+  gap: 18px;
+}
+
+/* ===== The first visit: pick a language ===== */
+#welcome-langs {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#welcome-langs li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+/* The progress bar: the grey track, filled as far as the lessons you've done */
+.progress-track {
+  flex: none;
+  width: 160px;
+  height: 6px;
+  background: var(--line);
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+#welcome-langs .btn {
+  min-width: 120px;
+  text-align: left;
+  color: var(--text);
+}
+
+/* ===== The page, then the panel at the bottom ===== */
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 .editor {
   flex: 1;
@@ -300,7 +249,7 @@ pre {
   color: var(--muted);
 }
 
-/* ===== Code boxes (playground, lessons, test) ===== */
+/* ===== Code boxes (scratch, lessons, test) ===== */
 .code {
   display: block;
   box-sizing: border-box;
@@ -323,41 +272,62 @@ pre {
 .preview[hidden] {
   display: none;
 }
-.output {
-  min-height: 20px;
-  white-space: pre-wrap;
-}
-.output:not(:empty) {   /* printed output sits in a panel, like VS Code's terminal */
-  padding: 10px 12px;
-  background: var(--side);
-  border: 1px solid var(--line);
+/* ===== Scratch: the try-it box above the cards ===== */
+#scratch {
+  max-width: 860px;
+  margin-bottom: 16px;
 }
 
-/* ===== Bottom panel: the playground ===== */
-#playground {
-  max-height: 45vh;
-  overflow-y: auto;
-  padding: 8px 24px 16px;
-  background: var(--side);
+/* ===== Terminal: the panel at the bottom, dark like Terminal.app ===== */
+#panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: 32vh;
+  min-height: 140px;
+  background: #1D1D1F;
   border-top: 1px solid var(--line);
 }
-#playground .code {
-  min-height: 100px;
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 24px;
+  background: var(--side);
+  border-bottom: 1px solid var(--line);
 }
-
-/* ===== Practice terminal: dark, like Terminal.app ===== */
+.panel-title {
+  margin-right: auto;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 #terminal {
-  padding: 10px;
-  background: #1D1D1F;
-  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 24px;
   cursor: text;
 }
 #term-output {
-  max-height: 260px;
+  flex: 1;
   margin: 0;
   overflow-y: auto;
   white-space: pre-wrap;
   color: #F5F5F5;
+}
+.t-cmd {
+  color: #9BE39B;   /* what was run, green like the prompt */
+}
+.t-error {
+  color: #F48771;
+}
+.t-ok {
+  color: #89D185;
+}
+.t-muted {
+  color: #9D9D9D;
 }
 .term-line {
   display: flex;
@@ -372,6 +342,14 @@ pre {
   border: 0;
   outline: none;
 }
+#term-input::placeholder {
+  color: #6A6A6A;
+}
+
+/* The line with the error, red in the code editor (editor.js) */
+.error-line {
+  background: rgba(244, 135, 113, 0.18);
+}
 
 /* ===== Lessons and Test ===== */
 #lessons .card,
@@ -383,9 +361,32 @@ pre {
 #test .card > * {
   margin-bottom: 8px;
 }
-#lesson-list {
-  max-width: 860px;
-  gap: 2px 14px;
+
+/* A lesson is steps, top to bottom: 1. Learn, 2. Your turn, 3. How it works */
+.step {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.step > * {
+  margin: 0 0 8px;
+}
+.step-title {
+  font-weight: bold;
+}
+.learn-card p {
+  margin: 0 0 6px;
+}
+.learn-card + .learn-card {
+  margin-top: 12px;
+}
+#lesson-hints {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+#lesson-hints:empty {
+  display: none;
 }
 .lesson-title {
   margin: 0;
@@ -419,58 +420,26 @@ dialog::backdrop {
   min-height: 100px;
 }
 
-/* ===== Phones: everything in one column ===== */
+/* ===== Phones: the page grows, the window scrolls ===== */
 @media (max-width: 700px) {
-  .layout,
-  .layout.no-explorer {
-    grid-template-columns: 1fr;
+  .layout {
     height: auto;
   }
-  .activity {
-    flex-direction: row;
-  }
-  .activity .btn {
-    flex: 1;
-    border-left: 0;
-    border-bottom: 2px solid transparent;
-  }
-  .activity .btn[aria-pressed="true"] {
-    border-bottom-color: var(--text);
-  }
-  .activity .toggle,
-  .activity .toggle[aria-pressed="true"] {
-    margin-top: 0;
-    border-bottom-color: transparent;
-  }
-  .explorer {
-    max-height: 30vh;
-  }
-  main {
-    height: auto;
+  .topbar {
+    padding: 8px 16px;
   }
   .editor {
     padding: 12px 16px 32px;
   }
-}
-
-/* The lesson list, shown in the explorer under the open language */
-.explorer #lesson-list {
-  display: block;
-  margin: 0;
-}
-.explorer #lesson-list .btn {
-  display: block;
-  width: 100%;
-  padding: 2px 14px 2px 28px;
-  text-align: left;
-}
-.explorer #lesson-list .btn:hover {
-  background: var(--hover);
-  text-decoration: none;
-}
-.explorer #lesson-list .btn[aria-pressed="true"] {
-  background: var(--hover);
-  text-decoration: none;
+  #panel {
+    position: sticky;   /* on a phone the window scrolls: keep the terminal at the bottom */
+    bottom: 0;
+  }
+  .panel-head,
+  #terminal {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* The VS Code editor (Monaco) boxes. Drag the bottom edge to make one taller. */
@@ -481,8 +450,8 @@ dialog::backdrop {
   resize: vertical;
   border: 1px solid var(--line);
 }
-#playground .monaco-box {
-  height: 160px;   /* the playground, in the bottom panel */
+#scratch .monaco-box {
+  height: 160px;
 }
 
 /* ===== Learn pages: reading text, like a README ===== */
@@ -544,21 +513,6 @@ dialog::backdrop {
 }
 .sources a {
   color: var(--muted);
-}
-
-/* The Learn page list in the explorer */
-#languages .side-title {
-  padding-top: 14px;
-}
-#languages .page-link {
-  justify-content: flex-start;
-  padding-left: 22px;
-}
-#languages > li > .page-link::before {
-  content: none;   /* pages don't fold, so no ▸ */
-}
-#languages .page-link[aria-current="true"] {
-  background: var(--hover);
 }
 
 /* The lesson walkthrough: one line per step */

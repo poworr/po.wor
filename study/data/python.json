@@ -682,5 +682,95 @@
     "builtFrom": "a list and a dict inside the py2app options dict",
     "remember": "resources = files to pack in. CFBundleIconName = which icon to use from Assets.car.",
     "mastered": false
+  },
+  {
+    "id": "python-flask-1",
+    "category": "Flask",
+    "syntax": "from flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef home():\n    return \"Hello from Flask!\"\n\nclient = app.test_client()\nprint(client.get(\"/\").text)",
+    "explain": "A Flask app: Flask(__name__) makes the app. @app.route(\"/\") says which web address runs the function under it, and what the function returns is the page. app.test_client() lets you visit a page from Python, without starting a server.",
+    "example": "Every Flask project starts like this: one app, then one route per page.",
+    "builtFrom": "a class (Flask), a decorator (@), a def that returns text",
+    "remember": "@app.route(\"/address\") on top = \"this function is that page\".",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-2",
+    "category": "Flask",
+    "syntax": "# app.py, at the bottom:\nif __name__ == \"__main__\":\n    app.run(debug=True)\n\n# or in the terminal:\n# flask --app app run --debug",
+    "explain": "app.run starts the web server; open http://127.0.0.1:5000 in the browser. debug=True reloads when you save and shows errors in the page. The flask command does the same from the terminal.",
+    "example": "Running your school project on your own Mac while you build it.",
+    "builtFrom": "the __name__ == \"__main__\" check, a method call with a keyword argument",
+    "remember": "Run it, then open 127.0.0.1:5000. debug=True = reload when I save.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-3",
+    "category": "Flask",
+    "syntax": "from flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/hello/<name>\")\ndef hello(name):\n    return f\"Hello, {name}!\"\n\n@app.route(\"/habit/<int:day>\")\ndef habit(day):\n    return f\"Day {day + 1}\"\n\nclient = app.test_client()\nprint(client.get(\"/hello/Ada\").text)\nprint(client.get(\"/habit/4\").text)",
+    "explain": "A part of the address in < > becomes a parameter of the function. <int:day> only matches a number, and gives it to you as an int, not text.",
+    "example": "One route for many pages: /user/ada, /user/po, /post/12.",
+    "builtFrom": "a route, a function parameter, an f-string",
+    "remember": "<name> in the address = name in the function.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-4",
+    "category": "Flask",
+    "syntax": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route(\"/add\", methods=[\"GET\", \"POST\"])\ndef add():\n    if request.method == \"POST\":\n        return \"Added \" + request.form[\"habit\"]\n    return \"Send me a habit\"\n\nclient = app.test_client()\nprint(client.get(\"/add\").text)\nprint(client.post(\"/add\", data={\"habit\": \"walk\"}).text)",
+    "explain": "methods=[\"GET\", \"POST\"] lets the page take a form. request.method says which one came in, and request.form[\"name\"] is what was typed in the form field with that name.",
+    "example": "A sign-up or \"add item\" form that sends its data to your Flask app.",
+    "builtFrom": "a list of methods, an if, a dict lookup on request.form",
+    "remember": "GET = show the page. POST = a form was sent. request.form[\"field\"] = what they typed.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-5",
+    "category": "Flask",
+    "syntax": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route(\"/search\")\ndef search():\n    q = request.args.get(\"q\", \"\")\n    return f\"You searched for: {q}\"\n\nclient = app.test_client()\nprint(client.get(\"/search?q=cats\").text)\nprint(client.get(\"/search\").text)",
+    "explain": "request.args is the part of the address after ?, like ?q=cats. .get(\"q\", \"\") gives \"\" when it is not there, instead of crashing.",
+    "example": "Search boxes, filters and page numbers: /search?q=cats&page=2.",
+    "builtFrom": "a dict-like .get with a default, an f-string",
+    "remember": "args = after the ?. form = from a POST form.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-6",
+    "category": "Flask",
+    "syntax": "from flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/api/habits\")\ndef habits():\n    return {\"habits\": [\"walk\", \"read\"], \"count\": 2}\n\nresponse = app.test_client().get(\"/api/habits\")\nprint(response.status_code, response.content_type)\nprint(response.get_json())",
+    "explain": "Return a dict (or use jsonify) and Flask sends it as JSON, the format JavaScript's fetch reads with response.json(). Flask sorts the keys, so count prints before habits.",
+    "example": "An API: your page's JavaScript fetches data from Flask and draws it.",
+    "builtFrom": "a dict with a list inside, returned from a route",
+    "remember": "Return a dict = send JSON.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-7",
+    "category": "Flask",
+    "syntax": "from flask import Flask, render_template_string\n\napp = Flask(__name__)\nPAGE = \"\"\"<h1>{{ title }}</h1>\n<ul>{% for h in habits %}<li>{{ h }}</li>{% endfor %}</ul>\"\"\"\n\n@app.route(\"/\")\ndef home():\n    return render_template_string(PAGE, title=\"Habits\", habits=[\"walk\", \"read\"])\n\nprint(app.test_client().get(\"/\").text)",
+    "explain": "Templates are HTML with Jinja: {{ name }} prints a value, {% for %} ... {% endfor %} repeats a part. In a real project the HTML lives in templates/home.html and you call render_template(\"home.html\", title=...).",
+    "example": "Every page that shows your data: a list of posts, a profile, a results table.",
+    "builtFrom": "HTML, plus {{ }} for values and {% %} for loops and ifs",
+    "remember": "{{ }} = show it. {% %} = do something (for, if). Files go in templates/.",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-8",
+    "category": "Flask",
+    "syntax": "from flask import Flask, redirect, url_for\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef home():\n    return \"Home\"\n\n@app.route(\"/old\")\ndef old():\n    return redirect(url_for(\"home\"))\n\n@app.route(\"/secret\")\ndef secret():\n    return \"Not found\", 404\n\nclient = app.test_client()\nr = client.get(\"/old\")\nprint(r.status_code, r.headers[\"Location\"])\nprint(client.get(\"/secret\").status_code)",
+    "explain": "redirect sends the browser to another address. url_for(\"home\") builds the address of the function named home, so it stays right if you change the route. Return (text, 404) to send a status code with the page.",
+    "example": "After a form is sent, redirect back to the list. A 404 page for things that don't exist.",
+    "builtFrom": "imports, a tuple (text, number), the function name as text",
+    "remember": "url_for(\"function\") = its address. Return text, 404 = \"not found\".",
+    "mastered": false
+  },
+  {
+    "id": "python-flask-9",
+    "category": "Flask",
+    "syntax": "from flask import Flask, session\n\napp = Flask(__name__)\napp.secret_key = \"change-me\"\n\n@app.route(\"/visit\")\ndef visit():\n    session[\"count\"] = session.get(\"count\", 0) + 1\n    return f\"Visit {session['count']}\"\n\nclient = app.test_client()\nprint(client.get(\"/visit\").text)\nprint(client.get(\"/visit\").text)",
+    "explain": "session remembers things for one visitor between pages (in a signed cookie). It needs app.secret_key. Use a long random key in a real app and keep it out of git.",
+    "example": "Remembering who is logged in, or what is in a shopping cart.",
+    "builtFrom": "a dict (session) with .get and a default",
+    "remember": "session = a dict that sticks to this visitor. No secret_key, no session.",
+    "mastered": false
   }
 ]

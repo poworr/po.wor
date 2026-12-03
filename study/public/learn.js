@@ -1,4 +1,4 @@
-// learn.js: the Learn tab. Plain-language pages about what each language is for,
+// learn.js: the Read tab. Plain-language pages about what each language is for,
 // how they connect, and what clean code looks like.
 //
 // The pages come from data/learn.json. One page looks like this:
@@ -13,7 +13,7 @@
 let pages = [];
 let pageId = null;   // the page that is open
 
-fetch('/api/learn').then((r) => r.json()).then((data) => { pages = data; });
+const pagesReady = fetch('/api/learn').then((r) => r.json()).then((data) => { pages = data; });   // app.js waits for it
 
 // Make an element with some text in it. textContent, so the text is never run as HTML.
 function el(tag, text, className) {
@@ -23,35 +23,40 @@ function el(tag, text, className) {
   return element;
 }
 
-function renderLearn() {
-  if (pages.length === 0) return;
-  if (!pageId) pageId = pages.some((p) => p.id === current) ? current : pages[0].id;   // start on the open language
-  const page = pages.find((p) => p.id === pageId);
-  $('tab').textContent = page.id + '.learn';
-  renderLearnExplorer();
-  renderPage(page);
+// The pages for the language you're learning (its own, and ones that send you to its lessons),
+// then the "Start here" pages, which are for everyone
+function readPages() {
+  const own = pages.filter((p) => p.id === current || p.practise === current);
+  return own.concat(pages.filter((p) => p.group === 'Start here'));
 }
 
-// The explorer lists the pages, in their groups (Start here, Languages, Tools)
-function renderLearnExplorer() {
-  $('languages').innerHTML = '';
-  for (const group of new Set(pages.map((p) => p.group))) {
-    $('languages').appendChild(el('li', group, 'side-title'));
-    for (const page of pages.filter((p) => p.group === group)) {
-      const button = el('button', page.title.split(':')[0]);   // "Python: readable…" → "Python"
-      button.className = 'page-link';
-      button.setAttribute('aria-current', page.id === pageId);
-      button.addEventListener('click', () => {
-        pageId = page.id;
-        render();
-        $('learn').scrollIntoView();
-      });
-      const li = el('li');
-      li.appendChild(button);
-      $('languages').appendChild(li);
-    }
-  }
+function renderLearn() {
+  const list = readPages();
+  if (!list.some((p) => p.id === pageId)) pageId = list[0].id;   // start on the language's own page
+  renderPagePick(list);
+  renderPage(pages.find((p) => p.id === pageId));
 }
+
+// The page menu above the page, in its groups
+function renderPagePick(list) {
+  $('page-pick').innerHTML = '';
+  for (const group of new Set(list.map((p) => p.group))) {
+    const optgroup = el('optgroup');
+    optgroup.label = group;
+    for (const page of list.filter((p) => p.group === group)) {
+      const option = el('option', page.title.split(':')[0]);   // "Python: readable…" → "Python"
+      option.value = page.id;
+      optgroup.appendChild(option);
+    }
+    $('page-pick').appendChild(optgroup);
+  }
+  $('page-pick').value = pageId;
+}
+$('page-pick').addEventListener('change', () => {
+  pageId = $('page-pick').value;
+  render();
+  $('read').scrollIntoView();
+});
 
 function renderPage(page) {
   const learn = $('learn');
@@ -90,12 +95,9 @@ function renderPage(page) {
   // A language page leads to its lessons. Other pages can name theirs: "practise": "hardware"
   const lessonLang = page.practise || page.id;
   const lang = langs.find((l) => l.id === lessonLang);
-  if (lang) {
+  if (lang && lang.id === current) {   // only the language you're learning
     const practice = el('button', '→ Practise it: open the ' + lang.name + ' lessons', 'btn');
-    practice.addEventListener('click', () => {
-      current = lessonLang;
-      setMode('lessons');   // in app.js
-    });
+    practice.addEventListener('click', () => setMode('lessons'));   // in app.js
     learn.appendChild(practice);
   }
 
