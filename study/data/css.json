@@ -894,5 +894,35 @@
     "builtFrom": "outline, then outline-offset with a negative number",
     "remember": "outline-offset: minus = inside the box, plus = outside.",
     "mastered": false
+  },
+  {
+    "id": "css-85",
+    "category": "Backgrounds",
+    "syntax": ".graph {\n  background: linear-gradient(to right, #ccc 1px, transparent 1px) 0 0 / 30px 100%;\n}",
+    "explain": "The gradient is 1px of colour then see-through, so it is a thin line. After the / comes the tile size: 30px wide and full height, and backgrounds repeat, so you get a line every 30px. Like graph paper.",
+    "example": "Habit page: the hour lines behind the sleep graph.",
+    "builtFrom": "linear-gradient, background-size after /",
+    "remember": "A 1px line in a 30px tile = a line every 30px.",
+    "mastered": false
+  },
+  {
+    "id": "css-86",
+    "category": "Effects",
+    "syntax": ".icon { filter: grayscale(1); }\n.icon:hover { filter: none; }",
+    "explain": "filter changes how the element is drawn. grayscale(1) removes all colour (0.5 = half). It works on emoji and pictures too.",
+    "example": "Habit page: the habit emoji are grey, to match the black-and-white page.",
+    "builtFrom": "the filter property",
+    "remember": "grayscale(1) = no colour.",
+    "mastered": false
+  },
+  {
+    "id": "css-87",
+    "category": "Position",
+    "syntax": ".label {\n  position: absolute;\n  left: 60px;\n  transform: translateX(-50%);\n}",
+    "explain": "left: 60px puts the label's left edge at 60px. translateX(-50%) moves it back by half its own width, so its middle sits at 60px. % in translate means % of the element itself.",
+    "example": "Habit page: the 6h, 8h, 10h labels centred under their lines.",
+    "builtFrom": "position, transform",
+    "remember": "translateX(-50%) = move back half of me = centred.",
+    "mastered": false
   }
 ]

@@ -625,5 +625,15 @@
     "builtFrom": "one element inside another",
     "remember": "Last opened, first closed: <strong><em> … </em></strong>.",
     "mastered": false
+  },
+  {
+    "id": "html-58",
+    "category": "SVG",
+    "syntax": "<svg width=\"180\" height=\"24\" fill=\"none\" stroke=\"currentColor\">\n  <polyline points=\"0,20 30,8 60,14 90,4\"/>\n  <circle cx=\"90\" cy=\"4\" r=\"3\" fill=\"currentColor\"/>\n</svg>",
+    "explain": "polyline draws one line through all its points; points is \"x,y x,y …\", counted from the top left. Give it fill=\"none\" and a stroke, or it fills the shape in. circle needs its centre (cx, cy) and radius r.",
+    "example": "Habit page: the sleep line is a polyline through one point per day, with a circle on each day.",
+    "builtFrom": "svg, attributes with numbers",
+    "remember": "points = \"x,y x,y\". fill none + stroke = a line.",
+    "mastered": false
   }
 ]

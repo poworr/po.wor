@@ -5,7 +5,11 @@
 //     "task": "Print Hello, world!", "solution": "print(\"Hello, world!\")",
 //     "expected": "Hello, world!", "remember": "a tip for remembering it (optional)",
 //     "walkthrough": "how the solution works, line by line, then a common mistake",
-//     "shortcut": "what to type in VS Code to get the code fast (optional)" }
+//     "shortcut": "what to type in VS Code to get the code fast (optional)",
+//     "learn": ["python-core-1"],   the syntax cards shown first, under "1. Learn"
+//     "starter": "print(___)",       the code you start with: fill in each ___
+//     "hints": ["…", "…"],           shown one at a time, before the solution
+//     "useIt": "where you'll use this in real code" }
 // "expected" is what your code must print. HTML, CSS, Terminal, Homebrew and Git can't be
 // checked by output, so they use "mustInclude": the pieces your code must contain.
 
@@ -31,11 +35,13 @@ const STARTERS = {
 
 // ===== Lessons =====
 
-const LEVELS = ['Core', 'Beginner', 'Intermediate', 'Advanced', 'Master'];   // in this order in the menu
+const LEVELS = ['Beginner', 'Core', 'Intermediate', 'Advanced', 'Master'];   // the path: lessons go in this order
 let filterLang = null;    // the language the filters were set for (they reset when it changes)
+let hintsShown = 0;       // how many hints of the open lesson you've seen
 
-// The lessons of the language you're learning, then only the ones the filters let through
-const languageLessons = () => lessons.filter((l) => l.lang === current);
+// The lessons of the language you're learning, in path order, then only the ones the filters let through
+const languageLessons = () => lessons.filter((l) => l.lang === current)
+  .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
 function shownLessons() {
   const search = $('lesson-search').value.trim().toLowerCase();
   const level = $('lesson-level-pick').value;
@@ -67,30 +73,79 @@ function renderLessons() {
   fillLessonPick(list);
 
   const lesson = list.find((l) => l.id === lessonId);
-  $('lesson-filters').hidden = all.length === 0;
+  $('lesson-find').hidden = all.length === 0;
   $('lesson-bar').hidden = $('lesson-card').hidden = !lesson;
   $('lesson-none').hidden = !!lesson;
   $('lesson-none').textContent = all.length ? 'No lessons match. Change the filters above.'
                                             : 'No lessons for this one yet. Its syntax is in Cards.';
   if (!lesson) return;
-  $('lesson-level').textContent = lesson.level;
+  $('lesson-level').textContent = 'Lesson ' + (all.indexOf(lesson) + 1) + ' of ' + all.length + ' · ' + lesson.level;
   $('lesson-title').textContent = lesson.title;
+  fillLearn(lesson);
+  $('lesson-turn-title').textContent = (lesson.learn ? '2' : '1') + '. Your turn';
+  $('lesson-explain-title').textContent = (lesson.learn ? '3' : '2') + '. How it works';
   $('lesson-task').textContent = lesson.task;
+  $('lesson-goal').hidden = lesson.expected === undefined;
+  $('lesson-expected').textContent = lesson.expected || '';
+  $('lesson-blanks').hidden = !(lesson.starter || '').includes('___');
   $('lesson-remember').textContent = lesson.remember ? 'Remember: ' + lesson.remember : '';
   $('lesson-remember').hidden = !lesson.remember;
   $('lesson-shortcut').textContent = lesson.shortcut ? 'Shortcut in VS Code: ' + lesson.shortcut : '';
   $('lesson-shortcut').hidden = !lesson.shortcut;
   setEditorLanguage($('lesson-code'), lesson.lang);   // in editor.js
-  $('lesson-code').value = drafts[lesson.id] !== undefined ? drafts[lesson.id] : STARTERS[lesson.lang] || '';
+  $('lesson-code').value = drafts[lesson.id] !== undefined ? drafts[lesson.id] : lesson.starter || STARTERS[lesson.lang] || '';
   markError($('lesson-code'), null);                  // a new lesson: no red line from the last one
   $('lesson-solution').textContent = lesson.solution;
   $('lesson-solution').hidden = true;
   $('lesson-walkthrough').textContent = lesson.walkthrough || '';
+  $('lesson-use').textContent = lesson.useIt || '';
+  $('lesson-use-box').hidden = !lesson.useIt;
   $('lesson-explain').hidden = true;
+  hintsShown = 0;
+  showHints();
   $('lesson-result').textContent = '';
   $('lesson-preview').hidden = lesson.lang !== 'html' && lesson.lang !== 'css';
   $('lesson-preview').srcdoc = framePage('');   // empty, in the app's colours (framePage is in app.js)
 }
+
+// "1. Learn": the syntax cards this lesson uses (from the Cards tab), so you see it before you write it
+function fillLearn(lesson) {
+  $('lesson-learn-step').hidden = !lesson.learn;
+  $('lesson-learn').innerHTML = '';
+  for (const id of lesson.learn || []) {
+    const item = langs.flatMap((l) => l.items).find((i) => i.id === id);
+    if (!item) continue;
+    const box = document.createElement('div');
+    box.className = 'learn-card';
+    const code = document.createElement('pre');
+    code.className = 'code-block';
+    code.textContent = item.syntax;
+    const explain = document.createElement('p');
+    explain.textContent = item.explain;
+    box.append(code, explain);
+    if (item.remember) {
+      const remember = document.createElement('p');
+      remember.className = 'muted';
+      remember.textContent = 'Remember: ' + item.remember;
+      box.appendChild(remember);
+    }
+    $('lesson-learn').appendChild(box);
+  }
+}
+
+// Hints: one more each time you press Hint. When they're all out, the button goes.
+function showHints() {
+  const hints = openLesson().hints || [];
+  $('lesson-hints').innerHTML = '';
+  for (const hint of hints.slice(0, hintsShown)) {
+    const li = document.createElement('li');
+    li.textContent = hint;
+    $('lesson-hints').appendChild(li);
+  }
+  $('lesson-hint').hidden = hintsShown >= hints.length;
+  $('lesson-hint').textContent = 'Hint ' + (hintsShown + 1) + ' of ' + hints.length;
+}
+$('lesson-hint').addEventListener('click', () => { hintsShown++; showHints(); });
 
 // The lesson menu: "1. Say hello ✓" (its number in the language), and how many are done
 function fillLessonPick(list) {
@@ -105,7 +160,7 @@ function fillLessonPick(list) {
   $('lesson-pick').value = lessonId;
   const done = all.filter((l) => solved.includes(l.id)).length;
   $('lesson-progress').textContent = all.length ? done + ' of ' + all.length + ' done' : '';
-  $('lesson-next').hidden = !nextLesson();   // the last one: no Next
+  $('lesson-next').hidden = $('lesson-done-next').hidden = !nextLesson();   // the last one: no Next
 }
 // The lesson after the open one, among the ones the filters show
 function nextLesson() {
@@ -113,9 +168,20 @@ function nextLesson() {
   return list[list.findIndex((l) => l.id === lessonId) + 1];
 }
 $('lesson-pick').addEventListener('change', () => { lessonId = $('lesson-pick').value; renderLessons(); });
-$('lesson-next').addEventListener('click', () => {
+function goNext() {
   lessonId = nextLesson().id;
   renderLessons();
+  $('lessons').scrollIntoView();   // back to the top of the new lesson
+}
+$('lesson-next').addEventListener('click', goNext);
+$('lesson-done-next').addEventListener('click', goNext);
+// "Find a lesson" shows the filters. Hiding them empties them, so you're back on the whole path.
+$('lesson-find').addEventListener('click', () => {
+  const open = $('lesson-filters').hidden;
+  $('lesson-filters').hidden = !open;
+  $('lesson-find').setAttribute('aria-pressed', open);
+  if (open) $('lesson-search').focus();
+  else { resetLessonFilters(); renderLessons(); }
 });
 $('lesson-search').addEventListener('input', renderLessons);
 $('lesson-level-pick').addEventListener('change', renderLessons);
@@ -176,6 +242,10 @@ function showDifference(expected, output) {
 
 async function checkLesson() {
   const lesson = openLesson();
+  if ((lesson.starter || '').includes('___') && $('lesson-code').value.includes('___')) {
+    $('lesson-result').textContent = 'Fill in each ___ first.';   // a blank left: no need to run it
+    return;
+  }
   $('lesson-result').textContent = 'Checking…';
   const { output, error } = await runLesson();
   let right;
@@ -194,7 +264,7 @@ async function checkLesson() {
 
   if (right) print('✓ Correct!', 'ok');
   $('lesson-result').textContent = right ? '✓ Correct!' : error ? '✗ There is an error' + (error.line ? ' on line ' + error.line : '') + '.' : 'Not yet: see the terminal.';
-  if (right) $('lesson-explain').hidden = !lesson.walkthrough;   // now see why it works
+  if (right) $('lesson-explain').hidden = !(lesson.walkthrough || lesson.useIt);   // now see why it works, and where it's used
   if (right && !solved.includes(lesson.id)) {
     solved.push(lesson.id);
     saveSolved();
@@ -215,7 +285,7 @@ $('lesson-check').addEventListener('click', checkLesson);
 $('lesson-show').addEventListener('click', () => {
   const show = $('lesson-solution').hidden;
   $('lesson-solution').hidden = !show;
-  $('lesson-explain').hidden = !show || !openLesson().walkthrough;   // the solution comes with how it works
+  $('lesson-explain').hidden = !show || !(openLesson().walkthrough || openLesson().useIt);   // the solution comes with how it works
 });
 codeKeys($('lesson-code'), runLessonFresh);   // codeKeys is in app.js
 
@@ -225,7 +295,7 @@ codeKeys($('lesson-code'), runLessonFresh);   // codeKeys is in app.js
 // Check compares your code with the card, and if they differ you see the answer and say if you knew it.
 
 const SERVER_LANGS = ['python', 'node', 'javascript', 'c', 'cpp', 'swift', 'hardware'];
-const CHANGES_EACH_RUN = /random|Date\.now|new Date|date\.today|datetime|time\.time|uuid|perf_counter|input\(/;
+const CHANGES_EACH_RUN = /app\.run\(|random|Date\.now|new Date|date\.today|datetime|time\.time|uuid|perf_counter|input\(/;
 
 let test = { items: [], index: 0, missed: [] };
 let question = { expected: null, done: false, ready: true };   // the open question: its goal output, answered?, ready?

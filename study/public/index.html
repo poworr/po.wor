@@ -20,16 +20,18 @@
         <button class="btn" data-mode="syntax">Cards</button>
         <button class="btn" data-mode="learn">Read</button>
         <button class="btn" data-mode="test">Test</button>
+        <button class="btn" data-mode="progress">Progress</button>
       </nav>
     </header>
 
     <main>
       <div class="editor">
 
-      <!-- ===== The first visit: pick a language (remembered after that) ===== -->
+      <!-- ===== The first visit: pick a language (remembered after that).
+           Also the Progress tab: the same list, with how far you are in each. ===== -->
       <section id="welcome" hidden>
-        <h1 class="page-title">What are you learning?</h1>
-        <p class="muted">Pick one. You can switch any time at the top left.</p>
+        <h1 class="page-title" id="welcome-title">What are you learning?</h1>
+        <p class="muted" id="welcome-note">Pick one. You can switch any time at the top left.</p>
         <ul id="welcome-langs"></ul>
       </section>
 
@@ -66,9 +68,15 @@
         <div id="cards"></div>
       </section>
 
-      <!-- ===== Lessons: a task; you write the code; Check tells you if it's right. ===== -->
+      <!-- ===== Lessons: one page, top to bottom: learn the syntax, write it, check it, see where it's used ===== -->
       <section id="lessons" hidden>
-        <div class="bar" id="lesson-filters">
+        <div class="bar" id="lesson-bar">
+          <select id="lesson-pick" aria-label="Lesson"></select>
+          <button class="btn" id="lesson-next">Next →</button>
+          <span class="muted" id="lesson-progress"></span>
+          <button class="btn" id="lesson-find" aria-pressed="false">Find a lesson</button>
+        </div>
+        <div class="bar" id="lesson-filters" hidden>
           <input id="lesson-search" type="search" placeholder="Find a lesson…" aria-label="Find a lesson">
           <select id="lesson-level-pick" aria-label="Level"><option value="">Every level</option></select>
           <select id="lesson-status" aria-label="Done or not">
@@ -77,30 +85,47 @@
             <option value="done">Done</option>
           </select>
         </div>
-        <div class="bar" id="lesson-bar">
-          <select id="lesson-pick" aria-label="Lesson"></select>
-          <button class="btn" id="lesson-next">Next →</button>
-          <span class="muted" id="lesson-progress"></span>
-        </div>
         <p class="muted" id="lesson-none" hidden>No lessons for this one yet. Its syntax is in Cards.</p>
         <div class="card" id="lesson-card">
           <p class="tag" id="lesson-level"></p>
           <h2 class="lesson-title" id="lesson-title"></h2>
-          <p id="lesson-task"></p>
-          <p class="muted" id="lesson-remember"></p>
-          <p class="muted" id="lesson-shortcut"></p>
-          <textarea id="lesson-code" class="code" spellcheck="false" placeholder="Write your code here. ⌘↵ runs it."></textarea>
-          <div class="bar">
-            <button class="btn" id="lesson-run">Run ⌘↵</button>
-            <button class="btn" id="lesson-check">Check</button>
-            <button class="btn" id="lesson-show">Show solution</button>
-            <span id="lesson-result"></span>
+
+          <div class="step" id="lesson-learn-step">
+            <p class="step-title">1. Learn</p>
+            <div id="lesson-learn"></div>
           </div>
-          <iframe id="lesson-preview" class="preview" sandbox="allow-scripts" title="Result" hidden></iframe>
-          <pre id="lesson-solution" hidden></pre>
-          <div id="lesson-explain" hidden>
-            <p class="tag">How it works</p>
+
+          <div class="step">
+            <p class="step-title" id="lesson-turn-title">2. Your turn</p>
+            <p id="lesson-task"></p>
+            <div id="lesson-goal" hidden>
+              <p class="muted">Your code should print:</p>
+              <pre class="code-block" id="lesson-expected"></pre>
+            </div>
+            <p class="muted" id="lesson-blanks" hidden>Fill in each ___ below.</p>
+            <p class="muted" id="lesson-remember"></p>
+            <p class="muted" id="lesson-shortcut"></p>
+            <textarea id="lesson-code" class="code" spellcheck="false" placeholder="Write your code here. ⌘↵ runs it."></textarea>
+            <div class="bar">
+              <button class="btn" id="lesson-run">Run ⌘↵</button>
+              <button class="btn" id="lesson-check">Check</button>
+              <button class="btn" id="lesson-hint">Hint</button>
+              <button class="btn" id="lesson-show">Show solution</button>
+              <span id="lesson-result"></span>
+            </div>
+            <ol id="lesson-hints"></ol>
+            <iframe id="lesson-preview" class="preview" sandbox="allow-scripts" title="Result" hidden></iframe>
+            <pre class="code-block" id="lesson-solution" hidden></pre>
+          </div>
+
+          <div class="step" id="lesson-explain" hidden>
+            <p class="step-title" id="lesson-explain-title">3. How it works</p>
             <p class="walkthrough" id="lesson-walkthrough"></p>
+            <div id="lesson-use-box">
+              <p class="tag">Where you'll use it</p>
+              <p id="lesson-use"></p>
+            </div>
+            <button class="btn" id="lesson-done-next">Next lesson →</button>
           </div>
         </div>
       </section>
@@ -148,7 +173,7 @@
       <aside id="panel" hidden>
         <div class="panel-head">
           <span class="panel-title">Terminal</span>
-          <button class="btn" id="term-clear">Clear</button>
+          <button class="btn" id="term-clear" title="Clear (⌘K)">Clear</button>
           <button class="btn" id="panel-close" title="Hide (⌘J)" aria-label="Hide the terminal">✕</button>
         </div>
         <div id="terminal">
@@ -174,6 +199,7 @@
       <div class="card-actions">
         <label><input type="checkbox" class="mastered"> Mastered</label>
         <button class="btn small try">Try it</button>
+        <button class="btn small practise" hidden>Practise this →</button>
         <button class="btn small edit">Edit</button>
       </div>
     </article>

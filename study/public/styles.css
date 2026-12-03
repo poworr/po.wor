@@ -73,7 +73,22 @@ body {
   list-style: none;
 }
 #welcome-langs li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 4px;
+}
+/* The progress bar: the grey track, filled as far as the lessons you've done */
+.progress-track {
+  flex: none;
+  width: 160px;
+  height: 6px;
+  background: var(--line);
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--good);
 }
 #welcome-langs .btn {
   min-width: 120px;
@@ -347,6 +362,32 @@ pre {
   margin-bottom: 8px;
 }
 
+/* A lesson is steps, top to bottom: 1. Learn, 2. Your turn, 3. How it works */
+.step {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.step > * {
+  margin: 0 0 8px;
+}
+.step-title {
+  font-weight: bold;
+}
+.learn-card p {
+  margin: 0 0 6px;
+}
+.learn-card + .learn-card {
+  margin-top: 12px;
+}
+#lesson-hints {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+#lesson-hints:empty {
+  display: none;
+}
 .lesson-title {
   margin: 0;
   font-size: 13px;

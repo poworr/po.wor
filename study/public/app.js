@@ -37,8 +37,8 @@ function setLanguage(id) {
 
 // ===== Draw everything =====
 function render() {
-  // No language yet: only the question "What are you learning?"
-  $('welcome').hidden = !!current;
+  // No language yet: only the question "What are you learning?". The Progress tab shows the same list.
+  $('welcome').hidden = !!current && mode !== 'progress';
   document.querySelector('.topbar').hidden = !current;
   if (!current) {
     $('read').hidden = $('syntax').hidden = $('lessons').hidden = $('test').hidden = $('panel').hidden = true;
@@ -58,6 +58,7 @@ function render() {
   if (mode === 'syntax') { renderCards(); updateScratch(); }
   if (mode === 'lessons') renderLessons();   // in practice.js
   if (mode === 'test') startTest();          // in practice.js
+  if (mode === 'progress') renderWelcome();
 }
 
 // The Lessons / Cards / Read / Test buttons
@@ -86,19 +87,34 @@ function renderLanguagePick() {
 }
 $('lang-pick').addEventListener('change', () => setLanguage($('lang-pick').value));
 
-// The first visit: one button per language, with how much is in it
+// The first visit and the Progress tab: one row per language, with a bar for the lessons you've done
+// (solved is in practice.js) and how many of its cards you ticked Mastered
 function renderWelcome() {
+  const progress = !!current;   // a language is picked: this is the Progress tab
+  $('welcome-title').textContent = progress ? 'Your progress' : 'What are you learning?';
+  $('welcome-note').textContent = progress ? 'The bar is the lessons you have done. ✓ = every lesson done. Click a language to go on with it.'
+                                           : 'Pick one. You can switch any time at the top left.';
   $('welcome-langs').innerHTML = '';
   for (const lang of langs) {
+    const total = lessonCount(lang.id);
+    const done = lessons.filter((l) => l.lang === lang.id && solved.includes(l.id)).length;
+    const mastered = lang.items.filter((i) => i.mastered).length;
+
     const button = document.createElement('button');
     button.className = 'btn';
-    button.textContent = lang.name;
-    button.addEventListener('click', () => setLanguage(lang.id));
+    button.textContent = lang.name + (total && done === total ? ' ✓' : '');
+    button.addEventListener('click', () => { setLanguage(lang.id); setMode('lessons'); });
+    const track = document.createElement('span');
+    track.className = 'progress-track';
+    const fill = document.createElement('span');
+    fill.className = 'progress-fill';
+    fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    track.appendChild(fill);
     const count = document.createElement('span');
     count.className = 'muted';
-    count.textContent = '  ' + lessonCount(lang.id) + ' lessons · ' + lang.items.length + ' cards';
+    count.textContent = (total ? done + ' of ' + total + ' lessons' : 'no lessons yet') + ' · ' + mastered + ' of ' + lang.items.length + ' cards mastered';
     const li = document.createElement('li');
-    li.append(button, count);
+    li.append(button, track, count);
     $('welcome-langs').appendChild(li);
   }
 }
@@ -169,6 +185,15 @@ function makeCard(lang, item) {
   });
 
   card.querySelector('.try').hidden = lang.runs === 'none';   // nothing to try for shortcuts
+
+  // Practise this: the first lesson that teaches this card (lessons list it under "learn")
+  const lesson = lessons.find((l) => l.lang === lang.id && (l.learn || []).includes(item.id));
+  card.querySelector('.practise').hidden = !lesson;
+  card.querySelector('.practise').addEventListener('click', () => {
+    resetLessonFilters();   // in practice.js: so no filter hides the lesson
+    lessonId = lesson.id;
+    setMode('lessons');
+  });
   card.querySelector('.edit').addEventListener('click', () => openForm(lang.id, item));
   return card;
 }
@@ -366,6 +391,13 @@ window.addEventListener('keydown', (event) => {
     event.stopPropagation();
     showPanel($('panel').hidden);
     if (!$('panel').hidden && !$('term-line').hidden) $('term-input').focus();
+  }
+  // ⌘K (or Ctrl+L) clears the terminal, like Mac Terminal
+  const key = event.key.toLowerCase();
+  if (!$('panel').hidden && ((key === 'k' && event.metaKey) || (key === 'l' && event.ctrlKey)) && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    $('term-output').textContent = '';
   }
 }, true);
 

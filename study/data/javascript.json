@@ -1717,5 +1717,35 @@
     "builtFrom": "an object whose values are its own keys, then obj[current]",
     "remember": "NEXT[now] = what comes after. The last points back to the first.",
     "mastered": false
+  },
+  {
+    "id": "javascript-167",
+    "category": "Objects",
+    "syntax": "function load(saved) {\n  return { habits: [], marks: {}, sleep: {}, ...saved };\n}\nconsole.log(load({ habits: ['walk'] }));\nconsole.log(load(null));   // ...null adds nothing",
+    "explain": "Defaults first, then ...saved on top: every key saved has wins over the default, and any key it is missing keeps its default. Spreading null or undefined adds nothing, so a first visit (nothing saved) still works.",
+    "example": "Habit page (js/habit.js): return { habits: [], marks: {}, sleep: {}, ...saved }; so an old backup without sleep still loads.",
+    "builtFrom": "an object literal and the ... spread",
+    "remember": "Defaults on the left, saved on the right: the right side wins.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-168",
+    "category": "Events",
+    "syntax": "document.body.innerHTML = '<div id=\"bar\" style=\"width:180px;height:24px;background:#ddd\"></div>';\nconst HOUR = 30, LEAST = 4;   // 30 px per hour, the bar starts at 4 h\ndocument.getElementById('bar').addEventListener('click', (event) => {\n  console.log(LEAST + Math.round(event.offsetX / HOUR * 2) / 2);\n});",
+    "explain": "event.offsetX is how far from the left edge of the element you clicked, in pixels (offsetY is from the top). Divide by the pixels per hour to get hours; Math.round(x * 2) / 2 rounds to the nearest half.",
+    "example": "Habit page sleep line: clicking the row sets the hours slept, to the nearest half hour.",
+    "builtFrom": "a click listener, the event object, Math.round",
+    "remember": "offsetX = x inside me. × 2, round, ÷ 2 = nearest half.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-169",
+    "category": "Strings",
+    "syntax": "const key = '6';\nconsole.log(key >= '4' && key <= '9');   // true\nconsole.log('10' >= '4');                 // false: text compares letter by letter",
+    "explain": "Strings compare by their characters, one by one, so '4' to '9' works for a single digit key. It breaks for longer text: '10' is smaller than '4' because '1' comes before '4'. Use Number() when it can be more than one digit.",
+    "example": "Habit page: event.key >= '4' && event.key <= '9' types the hours slept with one key.",
+    "builtFrom": "comparison operators, &&",
+    "remember": "One character: compare as text. More: Number() first.",
+    "mastered": false
   }
 ]

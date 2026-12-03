@@ -339,4 +339,4 @@ termInput.addEventListener('keydown', (event) => {
 document.getElementById('terminal').addEventListener('click', () => termInput.focus());
 
 termPrompt.textContent = prompt();
-print('Run and Check print here. ⌘J hides or shows this panel.', 'muted');
+print('Run and Check print here. ⌘J hides or shows this panel. ⌘K clears it.', 'muted');
