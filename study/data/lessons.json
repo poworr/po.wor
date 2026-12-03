@@ -1928,5 +1928,26 @@
     "walkthrough": "NEXT[''] is 'done', so the first click fills the square.\nNEXT['done'] is 'skip', then NEXT['skip'] is '' again: empty, and round it goes.\nSo five clicks give done, skip, empty, done, skip.\nJSON.stringify shows the empty text as \"\" so you can see it.\npo.wor's habit page does this on every click on a square.\nCommon mistake: an if / else chain that forgets one case, or NEXT.square (the name 'square', not its value). Use NEXT[square].",
     "shortcut": "for,  log  (pick it from the list)",
     "expected": "\"done\"\n\"skip\"\n\"\"\n\"done\"\n\"skip\""
+  },
+  {
+    "id": "javascript-35",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Half-hour rounding",
+    "task": "Write nearestHalf(x) that rounds x to the nearest 0.5 with Math.round(x * 2) / 2. Print x + \" -> \" + nearestHalf(x) for 7.2, 7.3, 6.74 and 8.",
+    "solution": "function nearestHalf(x) {\n  return Math.round(x * 2) / 2;\n}\n\nfor (const x of [7.2, 7.3, 6.74, 8]) {\n  console.log(x + \" -> \" + nearestHalf(x));\n}",
+    "expected": "7.2 -> 7\n7.3 -> 7.5\n6.74 -> 6.5\n8 -> 8",
+    "remember": "× 2, round, ÷ 2 = the nearest half. (× 4 … ÷ 4 = the nearest quarter.)",
+    "walkthrough": "Math.round only rounds to whole numbers.\nx * 2 turns halves into whole steps: 7.3 becomes 14.6.\nMath.round(14.6) is 15, and 15 / 2 is 7.5.\n7.2 * 2 = 14.4 rounds to 14, so 7.\nCommon mistake: Math.round(x) / 2. That halves the number instead of rounding to halves.",
+    "learn": [
+      "javascript-168",
+      "javascript-31"
+    ],
+    "starter": "function nearestHalf(x) {\n  return Math.round(___) / 2;\n}\n\nfor (const x of [7.2, 7.3, 6.74, 8]) {\n  console.log(x + \" -> \" + nearestHalf(x));\n}",
+    "hints": [
+      "Math.round gives whole numbers, so first make halves into whole numbers.",
+      "Double it first: Math.round(x * 2), then the / 2 halves it back."
+    ],
+    "useIt": "Your habit page sets the hours slept to the nearest half hour when you click the sleep line. Also prices to the nearest 5 cents (× 20, ÷ 20)."
   }
 ]
