@@ -982,6 +982,7 @@ footer > span {
 }
 .habit-grid td {
   width: 24px;
+  min-width: 24px;   /* phones: keep the squares square, and slide instead */
   height: 24px;
   padding: 0;
   border: 1px solid var(--line-strong);
@@ -1001,10 +1002,10 @@ footer > span {
   vertical-align: bottom;
   font-weight: normal;
 }
-.habit-grid .habit-name {   /* the names stand up, read from the bottom */
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  padding: 6px 2px;
+.habit-grid .habit-name {   /* the habit's icon, in grey like the rest of the page */
+  padding: 2px 0;
+  font-size: 16px;
+  filter: grayscale(1);
 }
 .habit-grid .done {   /* done: filled in */
   background: var(--text);
@@ -1015,6 +1016,53 @@ footer > span {
 .habit-grid .here {   /* the square the keys work on */
   outline: 2px solid var(--line-hover);
   outline-offset: -2px;
+}
+.habit-scroll {   /* phones: the table slides sideways when it's wider than the screen */
+  overflow-x: auto;
+}
+/* The sleep line: graph paper, one line per hour, and the hours on top */
+.habit-grid .gap {   /* the space between the habits and the sleep line (+ sits on top) */
+  width: 28px;
+  min-width: 28px;
+  border: 0;
+  text-align: left;
+  cursor: default;
+}
+.habit-grid .sleep {
+  width: 180px;
+  min-width: 180px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 30px 100%;   /* a line every hour */
+}
+.habit-grid .sleep svg {
+  display: block;
+  overflow: visible;      /* the line reaches into the rows above and below */
+  pointer-events: none;   /* clicks go to the square, which works out the hours */
+}
+.habit-grid .sleep polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.habit-grid .sleep circle {
+  fill: var(--text);
+}
+.habit-grid .sleep-hours {   /* sleep, and under it 4 5 6 7 8 9 10 */
+  position: relative;
+  height: 40px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: left;
+  vertical-align: top;
+}
+.habit-grid .sleep-hours span {
+  position: absolute;
+  bottom: 4px;
+  transform: translateX(-50%);   /* each number sits centred on its line */
+  font-size: 11px;
+  color: var(--muted);
 }
 .habit-help {
   margin: 16px 0 0;

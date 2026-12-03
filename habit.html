@@ -42,9 +42,12 @@
     </div>
 
     <!-- Days down the side, one column per habit (js/habit.js fills it in) -->
-    <table class="habit-grid" id="grid"></table>
+    <div class="habit-scroll"><table class="habit-grid" id="grid"></table></div>
 
-    <p class="habit-help">click a square or press x · \ skip · space clear · arrows move</p>
+    <p class="habit-help">click a square, or hold ctrl to see the keys</p>
+
+    <!-- Shows while you hold control -->
+    <pre class="legend" id="legend" hidden></pre>
   </main>
 
   <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
