@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>.life — po.wor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- The small .life for the Chrome extension (extension/popup.html shows this page).
+     It's 360 px wide, so it has no header or footer: "open .life" goes to the full page. -->
+<body class="popup-page">
+  <main class="planner popup">
+
+    <div class="popup-top">
+      <a href="life.html" target="_blank">• .life</a>
+      <span class="popup-muted" id="date"></span>
+    </div>
+
+    <!-- Type a line, enter: it goes at the end of today's page -->
+    <input class="popup-add" id="add" placeholder="add to today…" autocomplete="off" spellcheck="false">
+    <p class="popup-hint">enter adds it   . task  o event  - note  = mood</p>
+
+    <!-- Today's page, in groups: tasks, events, notes, mood, other (scrolls when it's long) -->
+    <div class="popup-today" id="today"></div>
+
+    <!-- Habits: the last three days, and the streaks -->
+    <table class="popup-habits" id="habits"></table>
+
+    <div class="popup-foot">
+      <span class="popup-muted" id="sleep"></span>
+      <a href="life.html" target="_blank">open .life →</a>
+    </div>
+  </main>
+
+  <script src="js/backup.js"></script>
+  <script src="js/popup.js"></script>
+</body>
+</html>

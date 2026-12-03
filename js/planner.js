@@ -1239,6 +1239,8 @@ async function syncFromFile() {
   if (await readAutosave() && document.activeElement !== page) render();
 }
 window.addEventListener('focus', syncFromFile);
+// Another tab or the Chrome extension's popup changed what's saved: show it (not while you're typing a line)
+window.addEventListener('storage', () => { if (document.activeElement !== page) render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
 page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after the line shows its result
 
