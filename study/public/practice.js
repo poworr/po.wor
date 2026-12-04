@@ -128,9 +128,23 @@ function fillLearn(lesson) {
     const code = document.createElement('pre');
     code.className = 'code-block';
     code.textContent = item.syntax;
-    const explain = document.createElement('p');
-    explain.textContent = item.explain;
-    box.append(code, explain);
+    if (item.what) {   // a card in plain words (see makeCard in app.js)
+      const what = document.createElement('p');
+      what.className = 'what';
+      what.textContent = item.what;
+      box.append(what, code);
+      if (item.result) {
+        const result = document.createElement('p');
+        result.className = 'muted';
+        result.textContent = '→ ' + item.result;
+        box.append(result);
+      }
+      box.append(partsList(item));
+    } else {
+      const explain = document.createElement('p');
+      explain.textContent = item.explain;
+      box.append(code, explain);
+    }
     if (item.remember) {
       const remember = document.createElement('p');
       remember.className = 'muted';
@@ -335,7 +349,7 @@ async function showQuestion() {
   question = { expected: null, done: false, ready: false };
   $('test-progress').textContent = 'Question ' + (test.index + 1) + ' of ' + test.items.length;
   $('test-category').textContent = item.category;
-  $('test-question').textContent = item.explain;
+  $('test-question').textContent = item.what || item.explain;
   $('test-answer').value = '';
   $('test-answer').focus();
 

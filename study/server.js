@@ -96,9 +96,9 @@ app.post('/api/syntax/:lang', function (req, res) {
   const items = readItems(lang.id);
   const index = items.findIndex(function (i) { return i.id === item.id; });
   if (index === -1) items.push(item);   // new
-  else items[index] = item;             // edited
+  else items[index] = Object.assign({}, items[index], item);   // edited: keep the fields the form doesn't have (what, result, parts, use)
   writeItems(lang.id, items);
-  res.json(item);
+  res.json(items[index === -1 ? items.length - 1 : index]);
 });
 
 // GET /api/lessons: every lesson (task, solution, and what the answer must print)
