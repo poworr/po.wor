@@ -1987,5 +1987,25 @@
     "builtFrom": "localStorage, JSON.parse / stringify, includes, continue",
     "remember": "Keep a \"done\" list: skip what is on it, add what you just did.",
     "mastered": false
+  },
+  {
+    "id": "javascript-194",
+    "category": "Events",
+    "syntax": "document.body.innerHTML = '<button id=\"py\">Python</button>';\nconst button = document.getElementById('py');\nbutton.focus();\nconsole.log(document.activeElement === button);   // true\ndocument.activeElement.blur();\nconsole.log(document.activeElement === document.body);   // true",
+    "explain": "document.activeElement is the element that has the keyboard right now. .blur() takes the focus off it, whatever it is. After a click on a button the button keeps focus, so Space would press it again; blurring it lets Space reach your own key handler.",
+    "example": ".life note view (startStudy): after you pick a language, the button lets go, so Space shows the answer instead of pressing the button again.",
+    "builtFrom": "document.activeElement, blur()",
+    "remember": "activeElement = who has the keyboard; blur() = let go.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-195",
+    "category": "Async",
+    "syntax": "const studyCards = {};\nasync function cardsFor(lang) {\n  if (!studyCards[lang]) {\n    studyCards[lang] = await fetch('study/data/' + lang + '.json').then((r) => r.json());\n  }\n  return studyCards[lang];\n}\n// await cardsFor('python');   fetches the file\n// await cardsFor('python');   uses the copy in studyCards",
+    "explain": "An object as a cache: look in it first, and only fetch when the file is not there yet. fetch(url).then((r) => r.json()) gets the file and turns it into data; await waits for it inside an async function. Each file loads once, however often you ask.",
+    "example": ".life note view: the study cards for a language load the first time you open it, and come from studyCards after that.",
+    "builtFrom": "an object, async / await, fetch, .then",
+    "remember": "Check the box before you go to the shop.",
+    "mastered": false
   }
 ]
