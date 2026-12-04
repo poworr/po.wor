@@ -129,7 +129,7 @@ function renderCards() {
   const items = lang.items.filter((item) => {
     if (filter === 'mastered' && !item.mastered) return false;
     if (filter === 'learning' && item.mastered) return false;
-    const text = (item.category + ' ' + item.syntax + ' ' + item.explain + ' ' + item.example + ' ' + (item.remember || '') + ' ' + (item.builtFrom || '')).toLowerCase();
+    const text = (item.category + ' ' + item.syntax + ' ' + item.explain + ' ' + item.example + ' ' + (item.remember || '') + ' ' + (item.builtFrom || '') + ' ' + (item.what || '') + ' ' + (item.use || '')).toLowerCase();
     return text.includes(search);
   });
   for (const item of items) {
@@ -142,16 +142,41 @@ function renderCards() {
 }
 
 // Make one card from the <template> in index.html
+// Each piece of a card's syntax with what it means: [["n % 2 === 0", "is n even?"], ...]
+function partsList(item) {
+  const list = document.createElement('ul');
+  list.className = 'parts';
+  for (const [piece, meaning] of item.parts || []) {
+    const li = document.createElement('li');
+    const code = document.createElement('code');
+    code.textContent = piece;
+    li.append(code, ' = ' + meaning);
+    list.append(li);
+  }
+  list.hidden = !list.children.length;
+  return list;
+}
+
 function makeCard(lang, item) {
   const card = $('card-template').content.firstElementChild.cloneNode(true);
+  const plain = Boolean(item.what);   // a card in plain words: what, result, parts, use (older cards: explain, example)
   card.querySelector('.category').textContent = item.category;
+  card.querySelector('.what').textContent = item.what || '';
+  card.querySelector('.what').hidden = !plain;
   card.querySelector('.syntax').textContent = item.syntax;
+  card.querySelector('.result').textContent = item.result ? '→ ' + item.result : '';
+  card.querySelector('.result').hidden = !item.result;
+  card.querySelector('.parts').replaceWith(partsList(item));
+  card.querySelector('.use').textContent = item.use ? 'Used for: ' + item.use : '';
+  card.querySelector('.use').hidden = !item.use;
   card.querySelector('.explain').textContent = item.explain;
+  card.querySelector('.explain').hidden = plain;
   card.querySelector('.example').textContent = item.example ? 'Used for: ' + item.example : '';
+  card.querySelector('.example').hidden = plain || !item.example;
   card.querySelector('.remember').textContent = item.remember ? 'Remember: ' + item.remember : '';
   card.querySelector('.remember').hidden = !item.remember;
   card.querySelector('.built').textContent = item.builtFrom ? 'Built from: ' + item.builtFrom : '';
-  card.querySelector('.built').hidden = !item.builtFrom;
+  card.querySelector('.built').hidden = plain || !item.builtFrom;
   card.querySelector('.mastered').checked = item.mastered;
   card.classList.toggle('done', item.mastered);
 

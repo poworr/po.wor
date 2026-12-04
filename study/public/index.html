@@ -93,6 +93,12 @@
           <div class="step" id="lesson-learn-step">
             <p class="step-title">1. Learn</p>
             <div id="lesson-learn"></div>
+            <div id="lesson-example" hidden>
+              <p class="tag">Worked example</p>
+              <p id="lesson-example-task"></p>
+              <pre class="code-block" id="lesson-example-code"></pre>
+              <p class="walkthrough" id="lesson-walkthrough"></p>
+            </div>
           </div>
 
           <div class="step">
@@ -102,7 +108,6 @@
               <p class="muted">Your code should print:</p>
               <pre class="code-block" id="lesson-expected"></pre>
             </div>
-            <p class="muted" id="lesson-blanks" hidden>Fill in each ___ below.</p>
             <p class="muted" id="lesson-remember"></p>
             <p class="muted" id="lesson-shortcut"></p>
             <textarea id="lesson-code" class="code" spellcheck="false" placeholder="Write your code here. ⌘↵ runs it."></textarea>
@@ -119,12 +124,8 @@
           </div>
 
           <div class="step" id="lesson-explain" hidden>
-            <p class="step-title" id="lesson-explain-title">3. How it works</p>
-            <p class="walkthrough" id="lesson-walkthrough"></p>
-            <div id="lesson-use-box">
-              <p class="tag">Where you'll use it</p>
-              <p id="lesson-use"></p>
-            </div>
+            <p class="step-title" id="lesson-explain-title">3. Where you'll use it</p>
+            <p id="lesson-use"></p>
             <button class="btn" id="lesson-done-next">Next lesson →</button>
           </div>
         </div>
@@ -188,10 +189,14 @@
   <template id="card-template">
     <article class="card">
       <p class="tag category"></p>
+      <p class="what" hidden></p>
       <div class="code-box">
         <pre class="syntax"></pre>
         <button class="btn small copy">Copy</button>
       </div>
+      <p class="result" hidden></p>
+      <ul class="parts" hidden></ul>
+      <p class="use" hidden></p>
       <p class="explain"></p>
       <p class="example muted"></p>
       <p class="built muted"></p>
