@@ -5190,5 +5190,31 @@
         "Both reasons can share one continue."
       ]
     }
+  },
+  {
+    "id": "javascript-42",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Drag a box",
+    "task": "A box starts at left 100, top 40. Play back the pointer moves of a drag: each one gives how far the pointer is from where it went down (dx, dy). Ignore moves shorter than 4px (Math.hypot), so a click doesn't move it. Print the box's place after each move.",
+    "solution": "const start = { left: 100, top: 40 };\nconst moves = [[1, 2], [30, 10], [55, 25]];   // dx, dy from where the pointer went down\nfor (const [dx, dy] of moves) {\n  if (Math.hypot(dx, dy) < 4) {\n    console.log('still a click');\n    continue;\n  }\n  console.log('box at', start.left + dx, start.top + dy);\n}",
+    "expected": "still a click\nbox at 130 50\nbox at 155 65",
+    "remember": "New place = start + how far the pointer moved. Under 4px is still a click.",
+    "walkthrough": "start is where the box was when the pointer went down (its offsetLeft and offsetTop).\ndx and dy are how far the pointer has moved since then, like m.clientX - x0.\nMath.hypot(1, 2) is about 2.2, less than 4, so the first move is still a click.\n30, 10 puts the box at 130, 50; 55, 25 at 155, 65.\nCommon mistake: adding each move to the last place. dx is from the START, so always add it to start.",
+    "learn": [
+      "javascript-196",
+      "javascript-197"
+    ],
+    "useIt": "Your .life note board moves boxes this way when you drag their top bar.",
+    "challenge": {
+      "task": "Same drag, but when the pointer comes up the box snaps to a 20px grid (Math.round(n / 20) * 20) and must stay inside the 300 × 200 board: left between 0 and 300 - width, top between 0 and 200 - height. The box is 80 × 40. Print where it lands.",
+      "setup": "const start = { left: 100, top: 40 }, size = { width: 80, height: 40 };\nconst board = { width: 300, height: 200 };\nconst drop = [173, 51];   // dx, dy when the pointer comes up\n",
+      "solution": "const start = { left: 100, top: 40 }, size = { width: 80, height: 40 };\nconst board = { width: 300, height: 200 };\nconst drop = [173, 51];   // dx, dy when the pointer comes up\nconst snap = (n) => Math.round(n / 20) * 20;\nconst keep = (n, max) => Math.max(0, Math.min(max, n));\nconst left = keep(snap(start.left + drop[0]), board.width - size.width);\nconst top = keep(snap(start.top + drop[1]), board.height - size.height);\nconsole.log('lands at', left, top);",
+      "expected": "lands at 220 100",
+      "hints": [
+        "First work out where the pointer would put it, then snap that, then keep it inside.",
+        "Keeping a number inside a range is a min (the ceiling) inside a max (the floor)."
+      ]
+    }
   }
 ]

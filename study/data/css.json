@@ -2,963 +2,2670 @@
   {
     "id": "css-core-1",
     "category": "Core",
+    "what": "rule: the shape of all CSS",
     "syntax": "p {\n  color: red;\n}",
+    "result": "every paragraph turns red",
+    "parts": [
+      [
+        "p",
+        "the selector: which elements (here, every <p>)"
+      ],
+      [
+        "{ }",
+        "holds the settings for them"
+      ],
+      [
+        "color",
+        "the property: what to change"
+      ],
+      [
+        "red",
+        "the value: what to change it to"
+      ],
+      [
+        ";",
+        "ends one setting"
+      ]
+    ],
+    "use": "every line of css/style.css",
     "explain": "A rule: a selector (which elements), then { } with declarations. A declaration is property: value; All of CSS is rules.",
     "example": "po.wor: css/style.css is a list of rules.",
-    "remember": "WHO { WHAT: HOW; }: selector, property, value.",
+    "remember": "Who { what: how; }. Point at it, then say what to change.",
     "mastered": false
   },
   {
     "id": "css-core-2",
     "category": "Core",
+    "what": "selectors: how CSS picks elements",
     "syntax": "p { }\n.bubble { }\n#main { }\nnav a { }",
+    "result": "each rule styles a different group of elements",
+    "parts": [
+      [
+        "p",
+        "every <p> tag"
+      ],
+      [
+        ".bubble",
+        "every element with class=\"bubble\" (. = class)"
+      ],
+      [
+        "#main",
+        "the one element with id=\"main\" (# = id)"
+      ],
+      [
+        "nav a",
+        "every <a> inside a <nav> (a space = inside)"
+      ]
+    ],
+    "use": "po.wor uses .bubble, header and nav a",
     "explain": "Selectors: a tag name, a .class, an #id, or a combination (nav a = an a inside a nav).",
     "example": "po.wor: .bubble, header, nav a.",
-    "remember": ". = class (many), # = id (one). A space = \"inside\".",
+    "remember": ". is for a class (many), # is for an id (one).",
     "mastered": false
   },
   {
     "id": "css-core-3",
     "category": "Core",
+    "what": "cascade: which rule wins",
     "syntax": "p { color: red; }\np { color: blue; }  /* wins */",
+    "result": "paragraphs are blue: the later rule wins",
+    "parts": [
+      [
+        "two rules, same property",
+        "they fight"
+      ],
+      [
+        "more specific wins",
+        "#id beats .class beats tag"
+      ],
+      [
+        "equally specific",
+        "the one lower in the file wins"
+      ]
+    ],
+    "use": "overriding a style for one part of the page",
     "explain": "The cascade: when two rules set the same property, the more specific selector wins (#id > .class > tag); if equal, the later one wins.",
     "example": "Why a style \"doesn't work\": another rule beats it.",
-    "remember": "Specific beats general; later beats earlier.",
+    "remember": "Cascade = a waterfall: the last rule to land wins, unless an earlier one is more specific.",
     "mastered": false
   },
   {
     "id": "css-core-4",
     "category": "Core",
+    "what": "box model: every element is a box",
     "syntax": ".box {\n  width: 100px;\n  padding: 10px;\n  border: 1px solid;\n  margin: 20px;\n  box-sizing: border-box;\n}",
+    "result": "a box 100px wide in total, with 10px of room inside and 20px of space around it",
+    "parts": [
+      [
+        "width: 100px",
+        "how wide"
+      ],
+      [
+        "padding: 10px",
+        "space INSIDE, between the content and the border"
+      ],
+      [
+        "border: 1px solid",
+        "a line around the box"
+      ],
+      [
+        "margin: 20px",
+        "space OUTSIDE, between this box and its neighbours"
+      ],
+      [
+        "box-sizing: border-box",
+        "width includes the padding and border, so it stays 100px"
+      ]
+    ],
+    "use": "the cards and bubbles on po.wor",
     "explain": "The box model: every element is a box. Content, then padding (inside), border, then margin (outside).",
     "example": "po.wor: the cards and bubbles.",
-    "remember": "Inside out: content, padding, border, margin (like a framed picture on a wall).",
+    "remember": "A picture in a frame: padding is the mat, border is the frame, margin is the wall around it.",
     "mastered": false
   },
   {
     "id": "css-core-5",
     "category": "Core",
+    "what": "variables: name a value once, use it everywhere",
     "syntax": ":root { --ink: #1D1D1F; }\np { color: var(--ink); }",
+    "result": "paragraphs are dark grey #1D1D1F",
+    "parts": [
+      [
+        ":root",
+        "the top of the page, so every element can see the variable"
+      ],
+      [
+        "--ink",
+        "a variable name you make up; it must start with --"
+      ],
+      [
+        "var(--ink)",
+        "read the variable"
+      ]
+    ],
+    "use": "the theme colours of po.wor, light and dark",
     "explain": "A custom property (--name) stores a value; var(--name) reads it. Change it in one place, it changes everywhere.",
     "example": "po.wor: theme colours (light and dark).",
-    "remember": "-- makes it, var() uses it.",
+    "remember": "--name = a labelled jar. var(--name) = take from the jar.",
     "mastered": false
   },
   {
     "id": "css-core-6",
     "category": "Core: built from it",
+    "what": "pseudo-class: style a state",
     "syntax": "a:hover { text-decoration: underline; }",
+    "result": "a link gets underlined while the mouse is on it",
+    "parts": [
+      [
+        "a",
+        "every link"
+      ],
+      [
+        ":hover",
+        "only while the mouse is over it"
+      ],
+      [
+        "text-decoration: underline",
+        "draw a line under the text"
+      ]
+    ],
+    "use": "links underline on hover on po.wor",
     "explain": "A pseudo-class is a selector with :state added. The rule shape stays the same.",
     "example": "po.wor: links underline on hover.",
-    "remember": ": = \"when it is…\" (hovered, focused, first).",
     "builtFrom": "rule + selector with :pseudo-class",
+    "remember": "The colon = \"when\": a:hover = a link, when pointed at.",
     "mastered": false
   },
   {
     "id": "css-core-7",
     "category": "Core: built from it",
+    "what": "@media: rules only for some screens",
     "syntax": "@media (max-width: 700px) {\n  .layout { display: block; }\n}",
+    "result": "on screens 700px wide or less, .layout stops being side by side",
+    "parts": [
+      [
+        "@media",
+        "only use these rules when..."
+      ],
+      [
+        "(max-width: 700px)",
+        "...the screen is 700px wide or less"
+      ],
+      [
+        "the rules inside",
+        "normal rules, used only then"
+      ]
+    ],
+    "use": "the phone layout of po.wor",
     "explain": "An at-rule wraps normal rules. @media means \"only use these rules when the screen matches\".",
     "example": "po.wor: the phone layout.",
-    "remember": "@media = an if around rules.",
     "builtFrom": "at-rule { rules }",
+    "remember": "@media = \"if the screen is like this, then...\"",
     "mastered": false
   },
   {
     "id": "css-core-8",
     "category": "Core: built from it",
+    "what": "@keyframes + animation: make something move",
     "syntax": "@keyframes bounce {\n  50% { transform: translateY(-6px); }\n}\n.logo { animation: bounce 1s infinite; }",
+    "result": "the logo moves up 6px and back, every second, forever",
+    "parts": [
+      [
+        "@keyframes bounce",
+        "a named animation"
+      ],
+      [
+        "50% { ... }",
+        "halfway through, look like this"
+      ],
+      [
+        "translateY(-6px)",
+        "move up 6px"
+      ],
+      [
+        "animation: bounce 1s infinite",
+        "play bounce, 1 second long, again and again"
+      ]
+    ],
+    "use": "the bouncing po.wor logo",
     "explain": "@keyframes is a rule wrapping mini-rules (the selectors are times). The animation property then uses it by name.",
     "example": "po.wor: the bouncing logo.",
-    "remember": "Name the moves in @keyframes, play them with animation.",
     "builtFrom": "at-rule + declarations + a value that names it",
+    "remember": "keyframes = the flip-book pages. animation = press play.",
     "mastered": false
   },
   {
     "id": "seed-10",
     "category": "Box model",
+    "what": "size and space around a box",
     "syntax": ".box {\n  width: 300px;\n  padding: 16px;\n  border: 1px solid #ccc;\n  margin: 20px;\n}",
+    "result": "a 300px-wide box with a light grey line, room inside, and space around",
+    "parts": [
+      [
+        "width",
+        "how wide"
+      ],
+      [
+        "padding",
+        "space inside the line"
+      ],
+      [
+        "border",
+        "the line: 1px thick, solid, light grey"
+      ],
+      [
+        "margin",
+        "space outside the line"
+      ]
+    ],
+    "use": "cards, buttons, anything that needs room",
     "explain": "Size, space inside (padding), a line around (border), space outside (margin).",
     "example": "Spacing out cards so they do not touch.",
-    "remember": "Box model, inside out: content → padding → border → margin.",
+    "remember": "Padding is inside the fence, margin is outside it.",
     "mastered": false
   },
   {
     "id": "seed-11",
     "category": "Layout",
+    "what": "flex: put things in a row",
     "syntax": ".row {\n  display: flex;\n  gap: 12px;\n  align-items: center;\n}",
+    "result": "the children side by side, 12px apart, lined up through their middles",
+    "parts": [
+      [
+        "display: flex",
+        "the children go in a row"
+      ],
+      [
+        "gap: 12px",
+        "12px between each child"
+      ],
+      [
+        "align-items: center",
+        "line them up through the middle, top to bottom"
+      ]
+    ],
+    "use": "a header with a logo and links in one row",
     "explain": "Puts the children in a row with gaps between them, centered top to bottom.",
     "example": "A navigation bar with a logo and links.",
+    "remember": "flex = put the kids in a line.",
     "mastered": false
   },
   {
     "id": "seed-12",
     "category": "Layout",
+    "what": "grid: equal columns",
     "syntax": ".grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}",
+    "result": "3 columns of the same width, 16px apart",
+    "parts": [
+      [
+        "display: grid",
+        "the children go in a grid"
+      ],
+      [
+        "repeat(3, 1fr)",
+        "3 columns, each 1 share of the space"
+      ],
+      [
+        "1fr",
+        "one fraction (share) of the free space"
+      ],
+      [
+        "gap: 16px",
+        "space between the cells"
+      ]
+    ],
+    "use": "a gallery of photos or products",
     "explain": "A grid of 3 equal columns. 1fr means one share of the free space.",
     "example": "A photo gallery.",
-    "remember": "fr = a fraction (share) of the free space.",
+    "remember": "fr = a fair share. 3 × 1fr = 3 equal slices.",
     "mastered": false
   },
   {
     "id": "seed-13",
     "category": "Typography",
+    "what": "font, size and line spacing",
     "syntax": "body {\n  font-family: system-ui, sans-serif;\n  font-size: 16px;\n  line-height: 1.6;\n}",
+    "result": "text in the Mac's own font, 16px, with room between lines",
+    "parts": [
+      [
+        "font-family",
+        "which font; the next one is a backup"
+      ],
+      [
+        "font-size: 16px",
+        "how big the letters are"
+      ],
+      [
+        "line-height: 1.6",
+        "each line is 1.6 times the font size tall"
+      ]
+    ],
+    "use": "the body text of any page",
     "explain": "The font, its size, and the space between lines.",
     "example": "Making a long article easy to read.",
+    "remember": "line-height = the gap between the lines of a notebook.",
     "mastered": false
   },
   {
     "id": "seed-14",
     "category": "Colors",
+    "what": "colours, and a new one on hover",
     "syntax": ".button {\n  color: white;\n  background: #0071e3;\n}\n.button:hover {\n  background: #005bb5;\n}",
+    "result": "a blue button with white text that goes darker blue when pointed at",
+    "parts": [
+      [
+        "color",
+        "the text colour"
+      ],
+      [
+        "background",
+        "the colour behind it"
+      ],
+      [
+        "#0071e3",
+        "a colour as a hex code: red, green, blue"
+      ],
+      [
+        ":hover",
+        "while the mouse is on it"
+      ]
+    ],
+    "use": "buttons that react when you point at them",
     "explain": "Text and background colors, and a different color while the mouse is over it.",
     "example": "Buttons that react when you point at them.",
+    "remember": "color = the ink. background = the paper.",
     "mastered": false
   },
   {
     "id": "seed-15",
     "category": "Positioning",
+    "what": "absolute: place a box on its parent",
     "syntax": ".parent { position: relative; }\n.badge  { position: absolute; top: 0; right: 0; }",
+    "result": "the badge sits in the top-right corner of its parent",
+    "parts": [
+      [
+        "position: relative",
+        "on the parent: \"measure from me\""
+      ],
+      [
+        "position: absolute",
+        "on the child: take it out of the flow and place it"
+      ],
+      [
+        "top: 0; right: 0",
+        "stick it to the top-right corner"
+      ]
+    ],
+    "use": "a red notification dot on an icon",
     "explain": "absolute places an element by its nearest parent that has position: relative.",
     "example": "A red notification count on the corner of an icon.",
-    "remember": "absolute moves to the nearest relative parent. Relative = the anchor, absolute = the boat.",
+    "remember": "relative = the parent is the board. absolute = a pin on that board.",
     "mastered": false
   },
   {
     "id": "seed-16",
     "category": "Responsive",
+    "what": "phone layout: one column on small screens",
     "syntax": "@media (max-width: 600px) {\n  .grid { grid-template-columns: 1fr; }\n}",
+    "result": "on screens 600px or less, the grid has one column",
+    "parts": [
+      [
+        "max-width: 600px",
+        "only when the screen is 600px wide or less"
+      ],
+      [
+        "grid-template-columns: 1fr",
+        "one column, full width"
+      ]
+    ],
+    "use": "a product grid that stacks on a phone",
     "explain": "Rules inside only apply on screens 600px wide or less.",
     "example": "One column on phones, three columns on laptops.",
-    "remember": "max-width = \"up to this wide\" (phones). min-width = \"at least this wide\" (big screens).",
+    "remember": "max-width = \"up to this size\".",
     "mastered": false
   },
   {
     "id": "seed-17",
     "category": "Selectors",
+    "what": "a link inside .nav, on hover",
     "syntax": ".nav a:hover {\n  text-decoration: underline;\n}",
+    "result": "links in the nav get underlined while pointed at",
+    "parts": [
+      [
+        ".nav a",
+        "links inside the element with class nav"
+      ],
+      [
+        ":hover",
+        "only while the mouse is on it"
+      ]
+    ],
+    "use": "a menu that shows which link you're on",
     "explain": "Picks links inside .nav, but only while the mouse is over them.",
     "example": "Menu links that underline when you point at them.",
+    "remember": "Read it right to left: hovered link, inside .nav.",
     "mastered": false
   },
   {
     "id": "css-1",
     "category": "Selectors",
+    "what": "tag, .class and #id selectors",
     "syntax": "p { color: gray; }\n.note { color: blue; }\n#title { color: black; }",
+    "result": "paragraphs grey, .note blue, #title black",
+    "parts": [
+      [
+        "p",
+        "every paragraph"
+      ],
+      [
+        ".note",
+        "everything with class=\"note\""
+      ],
+      [
+        "#title",
+        "the one element with id=\"title\""
+      ]
+    ],
+    "use": "styling groups of elements",
     "explain": "Select by tag name, by .class, or by #id.",
     "example": "Styling all paragraphs, some boxes, one heading.",
+    "remember": "No mark = tag. . = class. # = id.",
     "mastered": false
   },
   {
     "id": "css-2",
     "category": "Selectors",
+    "what": "inside, and directly inside",
     "syntax": "nav a { color: white; }\nul > li { list-style: none; }",
+    "result": "links in the nav are white; items right under a ul have no bullets",
+    "parts": [
+      [
+        "nav a",
+        "a space: an a anywhere inside nav"
+      ],
+      [
+        "ul > li",
+        ">: an li that is a direct child of ul, not deeper"
+      ]
+    ],
+    "use": "menus where only the top level looks one way",
     "explain": "A space means \"anywhere inside\". > means \"direct child only\".",
     "example": "Links only inside the menu.",
-    "remember": "space = any child or grandchild. > = direct child only.",
+    "remember": "space = anywhere inside. > = right inside (children, not grandchildren).",
     "mastered": false
   },
   {
     "id": "css-3",
     "category": "Selectors",
+    "what": "comma: one style, many selectors",
     "syntax": "h1, h2, h3 { font-weight: normal; }",
+    "result": "h1, h2 and h3 are all not bold",
+    "parts": [
+      [
+        "h1, h2, h3",
+        "the comma means \"and\""
+      ],
+      [
+        "font-weight: normal",
+        "not bold"
+      ]
+    ],
+    "use": "giving every heading the same font",
     "explain": "A comma gives several selectors the same style.",
     "example": "All headings at once.",
+    "remember": "The comma is a list: this, and this, and this.",
     "mastered": false
   },
   {
     "id": "css-4",
     "category": "Selectors",
+    "what": "attribute selectors",
     "syntax": "input[type=\"email\"] { border-color: blue; }\na[href^=\"https\"] { color: green; }",
+    "result": "email boxes get a blue border; links starting with https are green",
+    "parts": [
+      [
+        "[type=\"email\"]",
+        "whose type is exactly email"
+      ],
+      [
+        "[href^=\"https\"]",
+        "whose href starts with https (^= = starts with)"
+      ]
+    ],
+    "use": "marking secure or outside links",
     "explain": "[attr=\"value\"] selects by attribute. ^= means \"starts with\".",
     "example": "Styling only email inputs.",
-    "remember": "^= starts with, $= ends with, *= contains.",
+    "remember": "^ = the start of the line.",
     "mastered": false
   },
   {
     "id": "css-5",
     "category": "Selectors",
+    "what": "pick by position",
     "syntax": "li:first-child { font-weight: bold; }\nli:last-child { border: none; }\ntr:nth-child(even) { background: #EEE; }",
+    "result": "first item bold, last item no border, every even row grey",
+    "parts": [
+      [
+        ":first-child",
+        "the first child of its parent"
+      ],
+      [
+        ":last-child",
+        "the last one"
+      ],
+      [
+        ":nth-child(even)",
+        "the 2nd, 4th, 6th..."
+      ]
+    ],
+    "use": "striped table rows",
     "explain": "Pick elements by their position. even/odd or 2n+1 also work.",
     "example": "Striped table rows.",
+    "remember": "nth-child(even) = every second one, like zebra stripes.",
     "mastered": false
   },
   {
     "id": "css-6",
     "category": "Selectors",
+    "what": "::before and ::after: add text with CSS",
     "syntax": ".tip::before { content: \"💡 \"; }\n.link::after { content: \" →\"; }",
+    "result": "💡 appears before each tip, → after each link",
+    "parts": [
+      [
+        "::before",
+        "a piece added at the start, inside the element"
+      ],
+      [
+        "::after",
+        "a piece added at the end"
+      ],
+      [
+        "content: \"...\"",
+        "what the piece shows; needed, or nothing appears"
+      ]
+    ],
+    "use": "icons and arrows that aren't in the HTML",
     "explain": "::before and ::after add content before or after an element using CSS.",
     "example": "Icons and arrows without extra HTML.",
-    "remember": "::before = first thing inside, ::after = last thing inside. They need content to show.",
+    "remember": "before = a prefix. after = a suffix.",
     "mastered": false
   },
   {
     "id": "css-7",
     "category": "Selectors",
+    "what": "states: focus, disabled, not",
     "syntax": "input:focus { outline: 2px solid blue; }\nbutton:disabled { opacity: 0.5; }\nli:not(.done) { color: black; }",
+    "result": "the box you type in gets a blue ring; off buttons are faded; items not done are black",
+    "parts": [
+      [
+        ":focus",
+        "the element you're typing in"
+      ],
+      [
+        ":disabled",
+        "a button or input that is turned off"
+      ],
+      [
+        ":not(.done)",
+        "everything except .done"
+      ]
+    ],
+    "use": "showing where the keyboard is",
     "explain": ":focus is the box you're typing in, :disabled is a turned-off button, :not() excludes something.",
     "example": "Showing which field is active.",
+    "remember": ":not() = \"except\".",
     "mastered": false
   },
   {
     "id": "css-8",
     "category": "Selectors",
+    "what": "*: every element",
     "syntax": "* { box-sizing: border-box; }",
+    "result": "every element measures its width including padding and border",
+    "parts": [
+      [
+        "*",
+        "every single element"
+      ],
+      [
+        "box-sizing: border-box",
+        "width includes the padding and border"
+      ]
+    ],
+    "use": "the first rule in many CSS files",
     "explain": "* selects every element.",
     "example": "A reset at the top of a stylesheet.",
-    "remember": "border-box: the width you set includes padding and border. Sizes stop surprising you.",
+    "remember": "* = everyone.",
     "mastered": false
   },
   {
     "id": "css-9",
     "category": "Box model",
+    "what": "shorthand for margin and padding",
     "syntax": ".card {\n  margin: 10px 20px;\n  padding: 10px 20px 30px 40px;\n}",
+    "result": "10px above and below, 20px left and right; padding 10 top, 20 right, 30 bottom, 40 left",
+    "parts": [
+      [
+        "two values",
+        "top & bottom, then left & right"
+      ],
+      [
+        "four values",
+        "top, right, bottom, left: clockwise from 12 o'clock"
+      ]
+    ],
+    "use": "spacing out cards",
     "explain": "Shorthand: two values = top/bottom then left/right; four = top, right, bottom, left (clockwise).",
     "example": "Spacing around and inside boxes.",
-    "remember": "Padding is inside the border (cushion), margin is outside (personal space).",
+    "remember": "Four values go clockwise: TRouBLe (Top Right Bottom Left).",
     "mastered": false
   },
   {
     "id": "css-10",
     "category": "Box model",
+    "what": "center a box",
     "syntax": ".center {\n  width: 600px;\n  max-width: 100%;\n  margin: 0 auto;\n}",
+    "result": "a 600px box in the middle of the page, never wider than the screen",
+    "parts": [
+      [
+        "width: 600px",
+        "the box needs a width"
+      ],
+      [
+        "max-width: 100%",
+        "but never wider than its parent"
+      ],
+      [
+        "margin: 0 auto",
+        "0 top & bottom; left & right share the free space equally"
+      ]
+    ],
+    "use": "centering the text column of a blog",
     "explain": "margin: 0 auto centers a block that has a width. max-width stops it overflowing on phones.",
     "example": "A centered page column.",
+    "remember": "auto margins = both sides take the same, so it lands in the middle.",
     "mastered": false
   },
   {
     "id": "css-11",
     "category": "Box model",
+    "what": "border and round corners",
     "syntax": ".box {\n  border: 1px solid #CCC;\n  border-radius: 8px;\n}",
+    "result": "a light grey line around the box, corners rounded",
+    "parts": [
+      [
+        "border: 1px solid #CCC",
+        "thickness, style, colour"
+      ],
+      [
+        "border-radius: 8px",
+        "round each corner by 8px"
+      ]
+    ],
+    "use": "cards and buttons",
     "explain": "border is width, style and color. border-radius rounds the corners.",
     "example": "Cards and buttons.",
+    "remember": "radius = how round. Big radius, round corner.",
     "mastered": false
   },
   {
     "id": "css-12",
     "category": "Box model",
+    "what": "min-height and overflow",
     "syntax": ".box { min-height: 100vh; overflow: auto; }",
+    "result": "the box is at least as tall as the screen, and scrolls if its content is taller",
+    "parts": [
+      [
+        "min-height: 100vh",
+        "at least 100% of the window's height (vh = viewport height)"
+      ],
+      [
+        "overflow: auto",
+        "add a scroll bar only when needed"
+      ]
+    ],
+    "use": "a page that fills the window",
     "explain": "min-height sets the smallest height. overflow: auto adds a scrollbar when content is too big.",
     "example": "A full-screen section, a scrolling list.",
+    "remember": "min = at least. overflow: auto = scroll if it spills.",
     "mastered": false
   },
   {
     "id": "css-13",
     "category": "Layout",
+    "what": "display: how a box sits",
     "syntax": "span { display: inline-block; }\n.hide { display: none; }",
+    "result": "spans can get a width; .hide elements vanish",
+    "parts": [
+      [
+        "inline-block",
+        "sits in the line like a word, but can have a width and height"
+      ],
+      [
+        "none",
+        "not shown, and takes no space"
+      ],
+      [
+        "block",
+        "takes the whole line"
+      ],
+      [
+        "inline",
+        "flows with the text"
+      ]
+    ],
+    "use": "hiding things, and buttons that sit in a sentence",
     "explain": "block takes a full line, inline flows with text, inline-block flows but can have a width. none hides it.",
     "example": "Hiding a menu, sizing badges.",
+    "remember": "block = a brick (own line). inline = a word. none = gone.",
     "mastered": false
   },
   {
     "id": "css-14",
     "category": "Layout",
+    "what": "space things out in a row",
     "syntax": ".row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}",
+    "result": "the first item left, the last right, the rest spread between; all lined up through the middle",
+    "parts": [
+      [
+        "justify-content: space-between",
+        "spread along the row, first and last at the edges"
+      ],
+      [
+        "align-items: center",
+        "line up across the row, through the middle"
+      ]
+    ],
+    "use": "a header: logo left, menu right",
     "explain": "justify-content spaces items along the row, align-items lines them up across it.",
     "example": "A header with logo left and menu right.",
-    "remember": "justify = along the row (main way), align = across it.",
+    "remember": "justify = along the row. align = across it.",
     "mastered": false
   },
   {
     "id": "css-15",
     "category": "Layout",
+    "what": "a column with gaps",
     "syntax": ".stack { display: flex; flex-direction: column; gap: 12px; }",
+    "result": "the children stacked top to bottom, 12px apart",
+    "parts": [
+      [
+        "flex-direction: column",
+        "stack top to bottom instead of left to right"
+      ],
+      [
+        "gap: 12px",
+        "12px between each"
+      ]
+    ],
+    "use": "a form with one field under another",
     "explain": "flex-direction: column stacks items top to bottom. gap adds space between them.",
     "example": "A form with fields under each other.",
+    "remember": "column = a stack of plates.",
     "mastered": false
   },
   {
     "id": "css-16",
     "category": "Layout",
+    "what": "grow, and wrap to the next line",
     "syntax": ".grow { flex: 1; }\n.wrap { display: flex; flex-wrap: wrap; }",
+    "result": ".grow takes the leftover space; items in .wrap go to a new line when the row is full",
+    "parts": [
+      [
+        "flex: 1",
+        "take the free space that is left"
+      ],
+      [
+        "flex-wrap: wrap",
+        "when they don't fit, start a new row"
+      ]
+    ],
+    "use": "a search box that fills the bar, tags that wrap",
     "explain": "flex: 1 makes an item take the leftover space. flex-wrap lets items go to the next line.",
     "example": "A search box that fills the bar; tags that wrap.",
+    "remember": "flex: 1 = \"the rest is mine\". wrap = like words in a paragraph.",
     "mastered": false
   },
   {
     "id": "css-17",
     "category": "Layout",
+    "what": "as many columns as fit",
     "syntax": ".gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));\n  gap: 16px;\n}",
+    "result": "columns at least 200px wide; more on a wide screen, fewer on a phone",
+    "parts": [
+      [
+        "auto-fill",
+        "make as many columns as fit"
+      ],
+      [
+        "minmax(200px, 1fr)",
+        "each at least 200px, and they share any extra"
+      ]
+    ],
+    "use": "a photo gallery that fits any screen",
     "explain": "Makes as many 200px+ columns as fit. It changes by itself with the screen size.",
     "example": "A photo gallery that works on any screen.",
-    "remember": "auto-fill + minmax = \"as many columns as fit, each at least this wide\".",
+    "remember": "auto-fill = pack the shelf as full as it goes.",
     "mastered": false
   },
   {
     "id": "css-18",
     "category": "Layout",
+    "what": "a cell that covers more columns",
     "syntax": ".wide { grid-column: span 2; }\n.full { grid-column: 1 / -1; }",
+    "result": ".wide is two columns wide; .full goes across the whole grid",
+    "parts": [
+      [
+        "span 2",
+        "take 2 columns"
+      ],
+      [
+        "1 / -1",
+        "from the first line to the last line"
+      ],
+      [
+        "-1",
+        "the last line, counted from the end"
+      ]
+    ],
+    "use": "a big featured item in a grid",
     "explain": "span 2 takes two columns. 1 / -1 goes from the first to the last column.",
     "example": "A big featured card in a grid.",
+    "remember": "1 / -1 = from the start to the very end.",
     "mastered": false
   },
   {
     "id": "css-19",
     "category": "Layout",
+    "what": "put something in the exact middle",
     "syntax": ".middle { display: grid; place-items: center; }",
+    "result": "the content sits in the center, across and down",
+    "parts": [
+      [
+        "display: grid",
+        "make it a grid"
+      ],
+      [
+        "place-items: center",
+        "center across and down"
+      ]
+    ],
+    "use": "a loading spinner in the middle of a box",
     "explain": "place-items: center puts the content in the exact middle.",
     "example": "Centering a login box on the screen.",
+    "remember": "place-items: center = the bullseye.",
     "mastered": false
   },
   {
     "id": "css-20",
     "category": "Positioning",
+    "what": "sticky and fixed",
     "syntax": ".top-bar { position: sticky; top: 0; }\n.chat { position: fixed; bottom: 20px; right: 20px; }",
+    "result": "the top bar sticks once you scroll to it; the chat button stays in the corner",
+    "parts": [
+      [
+        "sticky; top: 0",
+        "scrolls normally, then sticks to the top"
+      ],
+      [
+        "fixed",
+        "stuck to the window, never scrolls"
+      ],
+      [
+        "bottom/right: 20px",
+        "20px from the bottom and right edges"
+      ]
+    ],
+    "use": "a header that stays, a chat button in the corner",
     "explain": "sticky stays on screen once you scroll to it. fixed always stays in the same spot on the screen.",
     "example": "Sticky headers, a chat button.",
+    "remember": "sticky = a sticker that lands and stays. fixed = glued to the glass.",
     "mastered": false
   },
   {
     "id": "css-21",
     "category": "Positioning",
+    "what": "z-index: what is on top",
     "syntax": ".popup { position: absolute; z-index: 10; }",
+    "result": "the popup shows in front of things with a lower z-index",
+    "parts": [
+      [
+        "position: absolute",
+        "z-index needs a position"
+      ],
+      [
+        "z-index: 10",
+        "its layer: bigger numbers are in front"
+      ]
+    ],
+    "use": "popups and menus over the page",
     "explain": "z-index decides what is on top. Bigger numbers go in front.",
     "example": "Menus that cover the page.",
+    "remember": "z-index = the floor number. Higher floor, on top.",
     "mastered": false
   },
   {
     "id": "css-22",
     "category": "Typography",
+    "what": "rem and line-height",
     "syntax": "html { font-size: 16px; }\nh1 { font-size: 2rem; }\np { line-height: 1.6; }",
+    "result": "h1 is 32px (2 × 16); paragraph lines have room between them",
+    "parts": [
+      [
+        "html { font-size: 16px }",
+        "the base size"
+      ],
+      [
+        "2rem",
+        "2 × the base = 32px (rem = root em)"
+      ],
+      [
+        "line-height: 1.6",
+        "lines 1.6 × the font size apart"
+      ]
+    ],
+    "use": "sizes that grow when the user wants bigger text",
     "explain": "rem is relative to the html font size. line-height is the space between lines.",
     "example": "Easy-to-read text.",
+    "remember": "rem = a multiple of the root size.",
     "mastered": false
   },
   {
     "id": "css-23",
     "category": "Typography",
+    "what": "bold, centered, CAPITALS, spaced letters",
     "syntax": ".title {\n  font-weight: 700;\n  text-align: center;\n  text-transform: uppercase;\n  letter-spacing: 0.1em;\n}",
+    "result": "TITLE, bold, in the middle, with letters spread out",
+    "parts": [
+      [
+        "font-weight: 700",
+        "bold (400 is normal)"
+      ],
+      [
+        "text-align: center",
+        "in the middle"
+      ],
+      [
+        "text-transform: uppercase",
+        "show in CAPITALS"
+      ],
+      [
+        "letter-spacing: 0.1em",
+        "a little space between letters"
+      ]
+    ],
+    "use": "small headings and labels",
     "explain": "Boldness, alignment, capital letters, and space between letters.",
     "example": "Small labels like \"NEW\".",
+    "remember": "weight = how heavy. spacing = how far apart.",
     "mastered": false
   },
   {
     "id": "css-24",
     "category": "Typography",
+    "what": "use a font from Google Fonts",
     "syntax": "@import url(\"https://fonts.googleapis.com/css2?family=Inter&display=swap\");\nbody { font-family: \"Inter\", sans-serif; }",
+    "result": "the page text is in Inter; if it can't load, a plain sans-serif",
+    "parts": [
+      [
+        "@import url(...)",
+        "load the font file"
+      ],
+      [
+        "\"Inter\"",
+        "use it"
+      ],
+      [
+        "sans-serif",
+        "the backup if Inter doesn't load"
+      ]
+    ],
+    "use": "giving a site its own look",
     "explain": "Load a font from Google Fonts, then use it. The second name is a backup.",
     "example": "Using a custom font.",
+    "remember": "First load, then use. Always add a backup.",
     "mastered": false
   },
   {
     "id": "css-25",
     "category": "Typography",
+    "what": "cut long text with …",
     "syntax": ".cut {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}",
+    "result": "Very long text that does not fi…",
+    "parts": [
+      [
+        "white-space: nowrap",
+        "keep it on one line"
+      ],
+      [
+        "overflow: hidden",
+        "hide what sticks out"
+      ],
+      [
+        "text-overflow: ellipsis",
+        "show … where it was cut"
+      ]
+    ],
+    "use": "long file names in a list",
     "explain": "Keeps text on one line and adds \"...\" when it doesn't fit.",
     "example": "Long file names in a list.",
+    "remember": "All three together: one line, hide the rest, add dots.",
     "mastered": false
   },
   {
     "id": "css-26",
     "category": "Colors",
+    "what": "four ways to write a colour",
     "syntax": ".a { color: #1D1D1F; }\n.b { color: rgb(255, 0, 0); }\n.c { color: rgba(0, 0, 0, 0.5); }\n.d { color: hsl(200, 80%, 50%); }",
+    "result": "dark grey, red, half see-through black, and a sky blue",
+    "parts": [
+      [
+        "#1D1D1F",
+        "hex: red, green, blue as 2 digits each"
+      ],
+      [
+        "rgb(255, 0, 0)",
+        "red, green, blue from 0 to 255"
+      ],
+      [
+        "rgba(..., 0.5)",
+        "the last number: 0 invisible, 1 solid"
+      ],
+      [
+        "hsl(200, 80%, 50%)",
+        "hue (colour wheel angle), how strong, how light"
+      ]
+    ],
+    "use": "any colour in CSS",
     "explain": "Four ways to write a color. The last number in rgba is see-through-ness (0 to 1).",
     "example": "Matching brand colors.",
+    "remember": "The a in rgba = alpha = how see-through.",
     "mastered": false
   },
   {
     "id": "css-27",
     "category": "Colors",
+    "what": "gradient: fade between colours",
     "syntax": ".hero { background: linear-gradient(to right, #FF7E5F, #FEB47B); }",
+    "result": "a background going from orange on the left to peach on the right",
+    "parts": [
+      [
+        "linear-gradient",
+        "a fade in a straight line"
+      ],
+      [
+        "to right",
+        "from left to right"
+      ],
+      [
+        "the colours",
+        "start, then end"
+      ]
+    ],
+    "use": "colourful page tops",
     "explain": "A gradient fades from one color to another.",
     "example": "Colorful banners.",
+    "remember": "gradient = a sunset in CSS.",
     "mastered": false
   },
   {
     "id": "css-28",
     "category": "Colors",
+    "what": "box-shadow: a shadow under a box",
     "syntax": ".card { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }",
+    "result": "the card looks lifted off the page",
+    "parts": [
+      [
+        "0",
+        "no move sideways"
+      ],
+      [
+        "4px",
+        "shadow 4px down"
+      ],
+      [
+        "12px",
+        "how blurry"
+      ],
+      [
+        "rgba(0,0,0,0.15)",
+        "a light see-through black"
+      ]
+    ],
+    "use": "cards that look raised",
     "explain": "box-shadow: x, y, blur, color. It makes the box look lifted.",
     "example": "Cards that float above the page.",
+    "remember": "x, y, blur, colour.",
     "mastered": false
   },
   {
     "id": "css-29",
     "category": "Variables",
+    "what": "variables: one colour, many places",
     "syntax": ":root {\n  --main: #0071E3;\n}\n.button { background: var(--main); }",
+    "result": "the button is blue #0071E3",
+    "parts": [
+      [
+        "--main",
+        "a variable you name"
+      ],
+      [
+        ":root",
+        "set at the top, so everything can use it"
+      ],
+      [
+        "var(--main)",
+        "use it"
+      ]
+    ],
+    "use": "brand colours you might change later",
     "explain": "--name stores a value. var(--name) uses it. Change it once, it changes everywhere.",
     "example": "Theme colors.",
+    "remember": "Change the jar, every var() changes.",
     "mastered": false
   },
   {
     "id": "css-30",
     "category": "Effects",
+    "what": "transition: change smoothly",
     "syntax": ".button { transition: background 0.3s; }\n.button:hover { background: black; }",
+    "result": "on hover the button fades to black over 0.3 seconds",
+    "parts": [
+      [
+        "transition: background 0.3s",
+        "when background changes, take 0.3 seconds"
+      ],
+      [
+        ":hover",
+        "the change: a black background"
+      ]
+    ],
+    "use": "buttons that fade instead of snapping",
     "explain": "transition makes changes smooth instead of instant.",
     "example": "Buttons that fade when you hover.",
-    "remember": "Put transition on the normal state, not the :hover one, so it animates both ways.",
+    "remember": "transition = a dimmer switch, not an on/off switch.",
     "mastered": false
   },
   {
     "id": "css-31",
     "category": "Effects",
+    "what": "transform: grow or turn",
     "syntax": ".icon:hover { transform: scale(1.1) rotate(10deg); }",
+    "result": "on hover the icon grows 10% and tilts 10 degrees",
+    "parts": [
+      [
+        "scale(1.1)",
+        "1.1 times as big"
+      ],
+      [
+        "rotate(10deg)",
+        "turn 10 degrees"
+      ],
+      [
+        "transform",
+        "the neighbours don't move"
+      ]
+    ],
+    "use": "icons that react to the mouse",
     "explain": "transform moves, grows, or turns an element without moving others.",
     "example": "A playful hover effect.",
-    "remember": "transform moves the drawing, not the layout: nothing around it shifts.",
+    "remember": "transform = move it without pushing anyone.",
     "mastered": false
   },
   {
     "id": "css-32",
     "category": "Effects",
+    "what": "a spinning loader",
     "syntax": "@keyframes spin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}\n.loader { animation: spin 1s linear infinite; }",
+    "result": "the loader turns all the way round every second, forever",
+    "parts": [
+      [
+        "@keyframes spin",
+        "a named animation"
+      ],
+      [
+        "from / to",
+        "start and end"
+      ],
+      [
+        "rotate(360deg)",
+        "one full turn"
+      ],
+      [
+        "linear infinite",
+        "steady speed, never stop"
+      ]
+    ],
+    "use": "a loading spinner",
     "explain": "@keyframes describes an animation; animation plays it.",
     "example": "A loading spinner.",
-    "remember": "Write the keyframes once (the dance), play it with animation (press play).",
+    "remember": "from → to, then press play with animation.",
     "mastered": false
   },
   {
     "id": "css-33",
     "category": "Effects",
+    "what": "cursor and opacity",
     "syntax": "a { cursor: pointer; }\n.faded { opacity: 0.4; }",
+    "result": "a hand pointer over links; .faded is 40% visible",
+    "parts": [
+      [
+        "cursor: pointer",
+        "the hand mouse pointer"
+      ],
+      [
+        "opacity: 0.4",
+        "0 is invisible, 1 is solid"
+      ]
+    ],
+    "use": "showing something can be clicked, or is off",
     "explain": "cursor changes the mouse pointer. opacity makes an element see-through.",
     "example": "Showing something is clickable or disabled.",
+    "remember": "opacity = how solid. 0 = ghost.",
     "mastered": false
   },
   {
     "id": "css-34",
     "category": "Responsive",
+    "what": "min-width: rules for big screens",
     "syntax": "@media (min-width: 900px) {\n  .grid { grid-template-columns: 1fr 1fr 1fr; }\n}",
+    "result": "from 900px wide, the grid has 3 columns",
+    "parts": [
+      [
+        "min-width: 900px",
+        "only when 900px wide or wider"
+      ],
+      [
+        "1fr 1fr 1fr",
+        "three equal columns"
+      ]
+    ],
+    "use": "phone-first layouts that grow on a computer",
     "explain": "min-width rules apply on screens this wide or wider. Start with phones, add for big screens.",
     "example": "Mobile-first layouts.",
+    "remember": "min-width = \"from this size up\".",
     "mastered": false
   },
   {
     "id": "css-35",
     "category": "Responsive",
+    "what": "images that shrink to fit",
     "syntax": "img { max-width: 100%; height: auto; }",
+    "result": "big pictures shrink to fit their box, without stretching",
+    "parts": [
+      [
+        "max-width: 100%",
+        "never wider than the box"
+      ],
+      [
+        "height: auto",
+        "keep the shape"
+      ]
+    ],
+    "use": "photos on a phone",
     "explain": "Images shrink to fit their box and keep their shape.",
     "example": "Photos that never overflow on phones.",
+    "remember": "Shrink, don't squash.",
     "mastered": false
   },
   {
     "id": "css-36",
     "category": "Responsive",
+    "what": "clamp: a size between a min and a max",
     "syntax": "h1 { font-size: clamp(24px, 5vw, 48px); }",
+    "result": "the heading grows with the window, between 24px and 48px",
+    "parts": [
+      [
+        "clamp(min, best, max)",
+        "use best, but keep it between min and max"
+      ],
+      [
+        "5vw",
+        "5% of the window's width"
+      ]
+    ],
+    "use": "headings that fit phones and big screens",
     "explain": "clamp(min, preferred, max). vw is 1% of the screen width.",
     "example": "Headings that grow with the screen.",
+    "remember": "clamp = a size on a leash.",
     "mastered": false
   },
   {
     "id": "css-37",
     "category": "Responsive",
+    "what": "dark mode",
     "syntax": "@media (prefers-color-scheme: dark) {\n  body { background: #111; color: #EEE; }\n}",
+    "result": "a dark page with light text when the computer is in dark mode",
+    "parts": [
+      [
+        "prefers-color-scheme: dark",
+        "only when the computer is set to dark"
+      ],
+      [
+        "the rules",
+        "dark background, light text"
+      ]
+    ],
+    "use": "following the Mac's light or dark setting",
     "explain": "Applies when the computer is in dark mode.",
     "example": "Dark mode.",
+    "remember": "prefers = what the user picked.",
     "mastered": false
   },
   {
     "id": "css-38",
     "category": "Sizing",
+    "what": "calc, aspect-ratio and object-fit",
     "syntax": ".side { width: calc(100% - 200px); }\n.photo { aspect-ratio: 16 / 9; object-fit: cover; }",
+    "result": ".side is the width minus 200px; photos are 16:9 and fill it without stretching",
+    "parts": [
+      [
+        "calc(100% - 200px)",
+        "do maths with different units"
+      ],
+      [
+        "aspect-ratio: 16 / 9",
+        "keep this shape"
+      ],
+      [
+        "object-fit: cover",
+        "fill the shape, cut the edges, don't stretch"
+      ]
+    ],
+    "use": "video thumbnails and side panels",
     "explain": "calc() does math with units. aspect-ratio keeps a shape; object-fit: cover fills it without stretching.",
     "example": "Video thumbnails.",
+    "remember": "cover = fill the frame like a wallpaper, cut what spills.",
     "mastered": false
   },
   {
     "id": "css-39",
     "category": "Selectors",
+    "what": "attr(): show an attribute as text",
     "syntax": "[data-tip]::after {\n  content: attr(data-tip);\n}",
+    "result": "the logo shows a bubble with \"Home?\" from its data-tip",
+    "parts": [
+      [
+        "[data-tip]",
+        "elements that have a data-tip attribute"
+      ],
+      [
+        "::after",
+        "a piece added after"
+      ],
+      [
+        "attr(data-tip)",
+        "the value of data-tip, as text"
+      ]
+    ],
+    "use": "the po.wor header bubble, with no JavaScript",
     "explain": "attr() reads an attribute from the HTML and shows its value as text. A tooltip with no JavaScript.",
     "example": "po.wor header: data-tip=\"Home?\" on the logo becomes the message bubble.",
-    "remember": "attr() = \"read this tag's attribute\". data-tip in HTML → attr(data-tip) in CSS.",
+    "remember": "attr() = read the sticky note and show it.",
     "mastered": false
   },
   {
     "id": "css-40",
     "category": "Counters",
+    "what": "counters: CSS numbers the lines",
     "syntax": ".doc { counter-reset: line; }\n.row { counter-increment: line; }\n.row::before { content: counter(line); }",
+    "result": "each row shows 1, 2, 3... in front",
+    "parts": [
+      [
+        "counter-reset: line",
+        "start a counter called line at 0"
+      ],
+      [
+        "counter-increment: line",
+        "+1 on each row"
+      ],
+      [
+        "content: counter(line)",
+        "show the number"
+      ]
+    ],
+    "use": "line numbers in the planner",
     "explain": "CSS counts for you: counter-reset starts at 0, counter-increment adds 1 on each row, counter() shows the number.",
     "example": "Numbering rows like a code editor's line numbers.",
-    "remember": "Like a tally clicker: reset it, click once per row, read it.",
+    "remember": "reset = start, increment = +1, counter() = show it.",
     "mastered": false
   },
   {
     "id": "css-41",
     "category": "Effects",
+    "what": "keyframes with steps in %",
     "syntax": "@keyframes bounce {\n  0%   { transform: translateY(0) scale(1); }\n  30%  { transform: translateY(-5px) scale(1.12); }\n  100% { transform: translateY(0) scale(1); }\n}\na:hover > * { animation: bounce 0.6s ease; }",
+    "result": "on hover the logo pops up a little bigger, then lands back",
+    "parts": [
+      [
+        "0%",
+        "the start"
+      ],
+      [
+        "30%",
+        "30% of the way through the time: up 5px, 12% bigger"
+      ],
+      [
+        "100%",
+        "the end: back to normal"
+      ],
+      [
+        "a:hover > *",
+        "the things right inside a pointed-at link"
+      ]
+    ],
+    "use": "the po.wor logo, the • and the box bounce",
     "explain": "Percent steps give an animation many stops, not only from and to. 30% means 30% of the way through the time.",
     "example": "po.wor: the logo, the • and the box bounce when you point at them.",
-    "remember": "0% = start, 100% = end; the steps in between are stops along the way.",
+    "remember": "% = a point on the time line.",
     "mastered": false
   },
   {
     "id": "css-42",
     "category": "Effects",
+    "what": "transform-origin and a springy curve",
     "syntax": ".lid {\n  transform-origin: 4px 7.5px;\n  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);\n}\n.box:hover .lid { transform: rotate(-28deg); }",
+    "result": "on hover the lid swings open on its corner and springs back a little",
+    "parts": [
+      [
+        "transform-origin",
+        "the hinge: the point it turns around"
+      ],
+      [
+        "cubic-bezier(...1.56...)",
+        "a speed curve; above 1 overshoots and springs back"
+      ],
+      [
+        "rotate(-28deg)",
+        "turn 28 degrees the other way"
+      ]
+    ],
+    "use": "the po.wor box lid",
     "explain": "transform-origin is the point it turns around (the hinge). cubic-bezier is a custom speed curve; a number above 1 makes it go past the end and spring back.",
     "example": "po.wor header: the box lid swings open on its corner, a little springy.",
-    "remember": "origin = where the pin goes in. In cubic-bezier, a number over 1 = overshoot (springy).",
+    "remember": "origin = where the hinge is.",
     "mastered": false
   },
   {
     "id": "css-43",
     "category": "Effects",
+    "what": "transition-delay: wait, then change",
     "syntax": ".bubble {\n  opacity: 0;\n  transition: opacity 0.2s;\n}\na:hover .bubble {\n  opacity: 1;\n  transition-delay: 0.15s;\n}",
+    "result": "the bubble appears 0.15 seconds after you point, but hides at once",
+    "parts": [
+      [
+        "opacity: 0 → 1",
+        "invisible to visible"
+      ],
+      [
+        "transition-delay: 0.15s",
+        "wait 0.15s before starting"
+      ],
+      [
+        "on the :hover rule",
+        "so it waits only on the way in"
+      ]
+    ],
+    "use": "bubbles that don't flash when the mouse passes",
     "explain": "transition-delay waits before the change starts. Put it on the hover rule and it only waits on the way in.",
     "example": "po.wor: the message bubbles appear after a short pause, so they don't flash when the mouse passes by.",
-    "remember": "delay = wait, then go.",
+    "remember": "delay = count to one before you go.",
     "mastered": false
   },
   {
     "id": "css-44",
     "category": "Effects",
+    "what": "pointer-events: none: clicks go through",
     "syntax": ".bubble { pointer-events: none; }",
+    "result": "clicking the bubble clicks whatever is under it",
+    "parts": [
+      [
+        "pointer-events: none",
+        "the mouse ignores this element"
+      ]
+    ],
+    "use": "message bubbles that never block a click",
     "explain": "Clicks and hovers go straight through the element to whatever is under it.",
     "example": "po.wor: the message bubbles never block a click.",
-    "remember": "none = a ghost: the mouse passes right through.",
+    "remember": "none = a ghost: the mouse passes through.",
     "mastered": false
   },
   {
     "id": "css-45",
     "category": "Positioning",
+    "what": "put a box just under its parent",
     "syntax": ".has-bubble { position: relative; }\n.bubble {\n  position: absolute;\n  top: calc(100% + 10px);\n  left: 0;\n}",
+    "result": "the bubble sits 10px under its link",
+    "parts": [
+      [
+        "position: relative",
+        "on the parent: measure from me"
+      ],
+      [
+        "top: calc(100% + 10px)",
+        "the parent's full height, plus 10px"
+      ],
+      [
+        "left: 0",
+        "lined up with the left edge"
+      ]
+    ],
+    "use": "each po.wor message bubble under its link",
     "explain": "top: 100% puts it right under its parent; calc adds a 10px gap. The parent needs position: relative.",
     "example": "po.wor: each message bubble sits just under its link.",
-    "remember": "100% of the parent's height = just below it.",
+    "remember": "100% = right under me.",
     "mastered": false
   },
   {
     "id": "css-46",
     "category": "Selectors",
+    "what": ":first-of-type",
     "syntax": ".entry:first-of-type { border-top: none; }",
+    "result": "no line above the first .entry",
+    "parts": [
+      [
+        ":first-of-type",
+        "the first of its tag among its siblings"
+      ]
+    ],
+    "use": "the po.wor homepage list",
     "explain": "The first element of its tag type among its siblings.",
     "example": "po.wor homepage: no line above the first entry.",
-    "remember": "first-child = the first kid. first-of-type = the first kid of that kind.",
+    "remember": "first-of-type = the first one of its kind.",
     "mastered": false
   },
   {
     "id": "css-47",
     "category": "Selectors",
+    "what": "+: the one right after",
     "syntax": ".panel + .panel { margin-top: 16px; }",
+    "result": "space between panels, but none above the first",
+    "parts": [
+      [
+        ".panel + .panel",
+        "a .panel that comes right after another .panel"
+      ]
+    ],
+    "use": "gaps between boxes",
     "explain": "+ picks an element that comes right after another one. A gap between boxes, but none above the first.",
     "example": "po.wor Japanese page: space between the white panels.",
-    "remember": "+ = \"the one right next to it\".",
+    "remember": "+ = \"the next one\".",
     "mastered": false
   },
   {
     "id": "css-48",
     "category": "Typography",
+    "what": "move the underline down",
     "syntax": ".text a {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}",
+    "result": "links underlined 3px below the letters",
+    "parts": [
+      [
+        "text-decoration: underline",
+        "draw the line"
+      ],
+      [
+        "text-underline-offset: 3px",
+        "move it 3px lower"
+      ]
+    ],
+    "use": "the po.wor project links",
     "explain": "Moves the underline a little lower, so it doesn't touch the letters.",
     "example": "po.wor homepage: the project links.",
-    "remember": "offset = how far below the text.",
+    "remember": "offset = how far away.",
     "mastered": false
   },
   {
     "id": "css-49",
     "category": "Sizing",
+    "what": "ch and em: sizes from the text",
     "syntax": ".row::before { width: 3ch; }\n.icon { width: 1.5em; }",
+    "result": "3 characters wide; an icon 1.5 times the text size",
+    "parts": [
+      [
+        "3ch",
+        "as wide as three \"0\" characters"
+      ],
+      [
+        "1.5em",
+        "1.5 × this element's font size"
+      ]
+    ],
+    "use": "line numbers, icons that grow with text",
     "explain": "ch is the width of the \"0\" character, good for numbers and monospace text. em is the element's font size, so it grows with the text.",
     "example": "Line numbers 3ch wide fit 3 digits; po.wor homepage icons are 1.5em.",
-    "remember": "ch = characters wide. em = \"as big as the font\".",
+    "remember": "ch = character. em = the font size.",
     "mastered": false
   },
   {
     "id": "css-50",
     "category": "Sizing",
+    "what": "min() and svh",
     "syntax": ".genko { width: min(100%, calc(55svh + 30px)); }",
+    "result": "the paper is as wide as the screen, but never taller than you can see",
+    "parts": [
+      [
+        "min(a, b)",
+        "use whichever is smaller"
+      ],
+      [
+        "svh",
+        "1% of the phone screen's height with the browser bars showing"
+      ],
+      [
+        "calc(55svh + 30px)",
+        "55% of that, plus 30px"
+      ]
+    ],
+    "use": "the Japanese writing paper",
     "explain": "min() uses the smaller value. svh is 1% of the screen height on phones when the browser bars are showing.",
     "example": "po.wor Japanese page: the writing paper is never wider than the screen or too tall to see.",
-    "remember": "min() = a ceiling: never bigger than the smallest choice. svh = small viewport height.",
+    "remember": "min() = the smaller one wins.",
     "mastered": false
   },
   {
     "id": "css-51",
     "category": "Responsive",
+    "what": "container units: size from the box",
     "syntax": ".genko { container-type: inline-size; }\n.genko-row span { font-size: 3cqi; }",
+    "result": "the letters grow when the paper grows, not the window",
+    "parts": [
+      [
+        "container-type: inline-size",
+        "this box is a container others can measure"
+      ],
+      [
+        "3cqi",
+        "3% of the container's width"
+      ]
+    ],
+    "use": "letters in the Japanese paper squares",
     "explain": "cqi is 1% of the container's width, so text grows with the box, not with the whole window.",
     "example": "po.wor Japanese page: the letters in the squares grow with the paper.",
-    "remember": "cqi = container query inline (% of the box). vw = % of the window.",
+    "remember": "cqi = container query inline: % of the box, not the window.",
     "mastered": false
   },
   {
     "id": "css-52",
     "category": "Layout",
+    "what": "7 equal columns that don't overflow",
     "syntax": "#week {\n  display: grid;\n  grid-template-columns: repeat(7, minmax(0, 1fr));\n}",
+    "result": "Monday to Sunday in 7 equal columns, even with a long word",
+    "parts": [
+      [
+        "repeat(7, ...)",
+        "7 columns"
+      ],
+      [
+        "minmax(0, 1fr)",
+        "as narrow as needed, up to an equal share"
+      ],
+      [
+        "plain 1fr",
+        "never narrower than the longest word, so it can push off the screen"
+      ]
+    ],
+    "use": "the planner's week view",
     "explain": "7 equal columns. minmax(0, 1fr) lets them get narrow even when a word is long. Plain 1fr means \"at least as wide as the longest text\", so a long line pushes the column past the screen. With 0 as the minimum the column stays put, and text-overflow: ellipsis can cut the text with … instead.",
     "example": "po.wor planner: the week view, Monday to Sunday; on phones, one column: grid-template-columns: minmax(0, 1fr).",
-    "remember": "7 days = repeat(7, …). minmax(0, …) = \"you may get tiny\".",
+    "remember": "minmax(0, 1fr) = equal, and allowed to shrink.",
     "mastered": false
   },
   {
     "id": "css-53",
     "category": "Layout",
+    "what": "push one item to the right",
     "syntax": "header { display: flex; }\n.plan { margin-left: auto; }",
+    "result": "the planner • sits at the right end of the header",
+    "parts": [
+      [
+        "display: flex",
+        "the header is a row"
+      ],
+      [
+        "margin-left: auto",
+        "take all the free space on the left"
+      ]
+    ],
+    "use": "a menu pushed to the right of a header",
     "explain": "In a flex row, margin-left: auto takes all the free space on the left, pushing the item to the right.",
     "example": "po.wor header: the planner • sits on the right, next to the box.",
-    "remember": "An auto margin eats all the empty space.",
+    "remember": "auto margin = a spring that pushes.",
     "mastered": false
   },
   {
     "id": "css-54",
     "category": "Layout",
+    "what": "flex: none and min-width: 0",
     "syntax": ".row > * { flex: 1; min-width: 0; }\n.row::before { flex: none; }",
+    "result": "the line number stays its size; the text takes the rest and wraps",
+    "parts": [
+      [
+        "flex: 1",
+        "take the free space"
+      ],
+      [
+        "min-width: 0",
+        "allowed to shrink, so long text wraps"
+      ],
+      [
+        "flex: none",
+        "keep its own size"
+      ]
+    ],
+    "use": "planner rows",
     "explain": "flex: none keeps an item at its own size. min-width: 0 lets a flex item shrink, so long text wraps instead of sticking out.",
     "example": "po.wor planner: the line number stays fixed, the text takes the rest.",
-    "remember": "Flex items won't shrink below their content until you say min-width: 0.",
+    "remember": "none = don't grow, don't shrink.",
     "mastered": false
   },
   {
     "id": "css-55",
     "category": "Layout",
+    "what": "align-self: one item lined up differently",
     "syntax": ".row > hr { align-self: center; }",
+    "result": "the divider sits in the middle of its row",
+    "parts": [
+      [
+        "align-self: center",
+        "only this item: center across the row"
+      ]
+    ],
+    "use": "the planner --- divider",
     "explain": "Lines up one item differently from the others in a flex row.",
     "example": "po.wor planner: a --- divider sits in the middle of its row.",
-    "remember": "align-items = for all the kids, align-self = for one kid.",
+    "remember": "self = just me.",
     "mastered": false
   },
   {
     "id": "css-56",
     "category": "Layout",
+    "what": "make hidden work with display",
     "syntax": ".bullet-bar { display: flex; }\n.bullet-bar[hidden] { display: none; }",
+    "result": "the bar hides when it has the hidden attribute",
+    "parts": [
+      [
+        "display: flex",
+        "your rule; it beats hidden, so it would still show"
+      ],
+      [
+        "[hidden] { display: none }",
+        "puts hidden back in charge"
+      ]
+    ],
+    "use": "the planner's phone bullet bar",
     "explain": "A display rule in CSS beats the hidden attribute, so the element would still show. This rule makes hidden work again.",
     "example": "po.wor planner: the phone bullet bar.",
-    "remember": "CSS display beats HTML hidden. [hidden] { display: none } puts hidden back in charge.",
+    "remember": "hidden is only display: none. Any display you write wins.",
     "mastered": false
   },
   {
     "id": "css-57",
     "category": "Typography",
+    "what": "keep spaces and line breaks, and still wrap",
     "syntax": ".row { white-space: pre-wrap; overflow-wrap: break-word; }\n.sample { white-space: pre-line; }",
+    "result": "text keeps its spaces; long lines wrap; very long words break",
+    "parts": [
+      [
+        "pre-wrap",
+        "keep spaces and line breaks, wrap at the edge"
+      ],
+      [
+        "pre-line",
+        "keep only the line breaks"
+      ],
+      [
+        "overflow-wrap: break-word",
+        "break a word that is too long"
+      ]
+    ],
+    "use": "planner lines and Japanese samples",
     "explain": "pre-wrap keeps your spaces and line breaks as typed, and still wraps at the edge. pre-line keeps only the line breaks. break-word breaks a very long word so it fits.",
     "example": "po.wor: planner lines keep their spaces; Japanese samples keep their paragraphs.",
-    "remember": "pre = keep it as typed. wrap = but still wrap at the edge.",
+    "remember": "pre = as typed. wrap = still fits.",
     "mastered": false
   },
   {
     "id": "css-58",
     "category": "Forms",
+    "what": "a textarea that looks like plain text",
     "syntax": "#page {\n  border: 0;\n  background: none;\n  outline: none;\n  resize: none;\n}\n#page::placeholder { color: #A8A8A8; }",
+    "result": "no border, no glow, no drag corner; grey hint text",
+    "parts": [
+      [
+        "border: 0",
+        "no line around"
+      ],
+      [
+        "outline: none",
+        "no glow when typing"
+      ],
+      [
+        "resize: none",
+        "no drag corner"
+      ],
+      [
+        "::placeholder",
+        "styles the grey hint"
+      ]
+    ],
+    "use": "the planner's typing line",
     "explain": "Makes a textarea look like plain text: no border, no focus ring, no drag corner. ::placeholder styles the grey hint text.",
     "example": "po.wor planner: the line you type on looks the same as the other lines.",
-    "remember": "resize: none removes the corner handle. ::placeholder is a pseudo-element, like ::before.",
+    "remember": "Take off the frame and it looks like paper.",
     "mastered": false
   },
   {
     "id": "css-59",
     "category": "Forms",
+    "what": "buttons that look like the text around them",
     "syntax": "button {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: 0;\n}",
+    "result": "buttons in the page's font and colour, with no box",
+    "parts": [
+      [
+        "font: inherit",
+        "use the parent's font"
+      ],
+      [
+        "color: inherit",
+        "use the parent's colour"
+      ],
+      [
+        "background: none; border: 0",
+        "no box"
+      ]
+    ],
+    "use": "the planner's plain-word buttons",
     "explain": "Buttons don't take the page's font on their own. inherit makes them use their parent's font and colour.",
     "example": "po.wor: the planner buttons look like the rest of the text.",
-    "remember": "inherit = \"use what my parent has\".",
+    "remember": "inherit = copy my parent.",
     "mastered": false
   },
   {
     "id": "css-60",
     "category": "Colors",
+    "what": "invert a logo in dark mode",
     "syntax": "@media (prefers-color-scheme: dark) {\n  .logo { filter: invert(1); }\n}",
+    "result": "the black logo turns white in dark mode",
+    "parts": [
+      [
+        "prefers-color-scheme: dark",
+        "only in dark mode"
+      ],
+      [
+        "filter: invert(1)",
+        "flip every colour"
+      ]
+    ],
+    "use": "the po.wor logo",
     "explain": "filter: invert(1) flips every colour: black becomes white. Handy for a black logo on a dark page.",
     "example": "po.wor: the logo in dark mode.",
-    "remember": "invert = turn it inside out (1 = fully, 0 = not at all).",
     "builtFrom": "at-rule { rule { property: function(value) } }",
+    "remember": "invert = a photo negative.",
     "mastered": false
   },
   {
     "id": "css-61",
     "category": "Responsive",
+    "what": "@media (hover: hover): only with a mouse",
     "syntax": "@media (hover: hover) {\n  header { transform: translateY(-100%); }\n}",
+    "result": "on a computer the header hides above the window; phones skip it",
+    "parts": [
+      [
+        "hover: hover",
+        "the device can point without tapping"
+      ],
+      [
+        "translateY(-100%)",
+        "move up by its own height, out of sight"
+      ]
+    ],
+    "use": "the planner header hides only on a computer",
     "explain": "Only when the device can hover (a mouse or trackpad). Phones can't point, so they skip these rules.",
     "example": "po.wor: the planner header hides only on a computer.",
-    "remember": "hover: hover = \"has a pointer\". Hide hover-only things from phones.",
     "builtFrom": "at-rule { rules }",
+    "remember": "hover: hover = has a mouse.",
     "mastered": false
   },
   {
     "id": "css-62",
     "category": "Selectors",
+    "what": ":focus-within",
     "syntax": "header:hover,\nheader:focus-within {\n  transform: none;\n}",
+    "result": "the header shows when pointed at, or when you Tab into it",
+    "parts": [
+      [
+        ":hover",
+        "the mouse is on it"
+      ],
+      [
+        ":focus-within",
+        "it, or something inside, has the keyboard"
+      ],
+      [
+        "the comma",
+        "either one"
+      ]
+    ],
+    "use": "the planner header for keyboard users",
     "explain": ":focus-within matches an element when it, or anything inside it, has keyboard focus. Two selectors with a comma share one rule.",
     "example": "po.wor: the hidden planner header comes back when you Tab into it.",
-    "remember": "focus-within = \"focus is somewhere inside me\".",
     "builtFrom": "selector:pseudo-class , selector:pseudo-class { rule }",
+    "remember": "within = anything inside.",
     "mastered": false
   },
   {
     "id": "css-63",
     "category": "Colors",
+    "what": "dark mode with variables",
     "syntax": ":root {\n  color-scheme: light dark;\n  --bg: #F5F5F5;\n}\n@media (prefers-color-scheme: dark) {\n  :root { --bg: #000000; }\n}\nbody { background: var(--bg); }",
+    "result": "light grey page normally, black in dark mode",
+    "parts": [
+      [
+        "color-scheme: light dark",
+        "scroll bars and inputs follow too"
+      ],
+      [
+        "--bg",
+        "the background colour, set once"
+      ],
+      [
+        "in @media dark",
+        "give --bg a new value"
+      ],
+      [
+        "var(--bg)",
+        "changes by itself"
+      ]
+    ],
+    "use": "the whole po.wor site",
     "explain": "Dark mode with variables: set the colours once on :root, then give the same variables new values inside the dark-mode @media. Every var(--bg) changes by itself. color-scheme also makes scrollbars and form fields follow.",
     "example": "po.wor: the whole site follows the Mac's light or dark setting.",
-    "remember": "Same names, new values in the dark.",
     "builtFrom": "rule with custom properties + at-rule wrapping a rule",
+    "remember": "Change the jar, not every var().",
     "mastered": false
   },
   {
     "id": "css-64",
     "category": "Colors",
+    "what": "a variable set again on one part",
     "syntax": ".planner-page { --bg: #FFFFFF; }",
+    "result": "only the planner page is white",
+    "parts": [
+      [
+        ".planner-page { --bg }",
+        "a new --bg, only inside this element"
+      ]
+    ],
+    "use": "one page with its own colour",
     "explain": "A variable can be set again on any element. Everything inside it uses the new value; the rest of the site keeps the old one.",
     "example": "po.wor: only the planner page is plain white.",
-    "remember": "Variables flow down: set it on a parent, the children get it.",
     "builtFrom": "rule + custom property",
+    "remember": "Inside wins: the nearest jar is used.",
     "mastered": false
   },
   {
     "id": "css-65",
     "category": "Pseudo-elements",
+    "what": "an invisible strip with ::before",
     "syntax": "header::before {\n  content: \"\";\n  position: absolute;\n  top: 100%;\n  left: 0;\n  right: 0;\n  height: 12px;\n}",
+    "result": "pointing at the top of the window brings the header down",
+    "parts": [
+      [
+        "content: \"\"",
+        "an empty piece; without content it doesn't exist"
+      ],
+      [
+        "position: absolute; top: 100%",
+        "right under the header"
+      ],
+      [
+        "left: 0; right: 0; height: 12px",
+        "a full-width 12px strip"
+      ]
+    ],
+    "use": "the planner header slides down when you point at the top",
     "explain": "content: \"\" makes an empty ::before box. Here it is an invisible strip under the hidden header: point at it and the header's :hover kicks in.",
     "example": "po.wor: the planner header slides down when you point at the top.",
-    "remember": "No content = no box. Empty quotes still make one.",
     "builtFrom": "selector::pseudo-element { declarations }",
+    "remember": "content: \"\" = make an empty box.",
     "mastered": false
   },
   {
     "id": "css-66",
     "category": "Selectors",
+    "what": "faint icons, except this page",
     "syntax": ".footer-nav a { opacity: 0.4; }\n.footer-nav a:hover,\n.footer-nav a[aria-current=\"page\"] { opacity: 1; }",
+    "result": "footer icons are faint, except the hovered one and the page you're on",
+    "parts": [
+      [
+        "opacity: 0.4",
+        "faint"
+      ],
+      [
+        "[aria-current=\"page\"]",
+        "the link to this page"
+      ],
+      [
+        "opacity: 1",
+        "fully visible"
+      ]
+    ],
+    "use": "the po.wor footer icons",
     "explain": "[attribute=\"value\"] picks elements whose attribute has that value. opacity fades an element: 0 is invisible, 1 is full.",
     "example": "po.wor: footer icons are faint, except the page you are on.",
-    "remember": "Square brackets = \"with this attribute\".",
     "builtFrom": "selector[attribute=\"value\"] { property: value }",
+    "remember": "You are here = full colour.",
     "mastered": false
   },
   {
     "id": "css-67",
     "category": "Cascade",
+    "what": "more specific wins",
     "syntax": ".plan { margin-left: auto; }\n.footer-nav .plan { margin-left: 0; }   /* wins */",
+    "result": "in the footer, the planner link has no left margin",
+    "parts": [
+      [
+        ".plan",
+        "one class"
+      ],
+      [
+        ".footer-nav .plan",
+        "two classes: more specific, so it wins"
+      ]
+    ],
+    "use": "the planner link in the footer",
     "explain": "Two classes beat one. The more specific selector wins, wherever it is in the file.",
     "example": "po.wor: the planner link sits differently in the footer.",
-    "remember": "Count the classes: more wins.",
     "builtFrom": "two rules + the cascade",
+    "remember": "More classes beat fewer, wherever they are in the file.",
     "mastered": false
   },
   {
     "id": "css-68",
     "category": "Position",
+    "what": "a footer that hides below the window",
     "syntax": "footer {\n  position: fixed;\n  bottom: 0;\n  transform: translateY(100%);\n  transition: transform 0.2s;\n}\nfooter:hover { transform: none; }",
+    "result": "the footer slides up when you point at the bottom",
+    "parts": [
+      [
+        "position: fixed; bottom: 0",
+        "pinned to the bottom of the window"
+      ],
+      [
+        "translateY(100%)",
+        "pushed down its own height, out of sight"
+      ],
+      [
+        "transition",
+        "slide, don't jump"
+      ],
+      [
+        ":hover → none",
+        "back in place"
+      ]
+    ],
+    "use": "the po.wor footer",
     "explain": "position: fixed; bottom: 0 pins it to the bottom of the window. translateY(100%) pushes it down by its own height, out of sight. transition makes it slide.",
     "example": "po.wor: the footer that hides below the window.",
-    "remember": "100% of its own height = just out of view.",
     "builtFrom": "rule + :hover rule",
+    "remember": "fixed = glued to the window. 100% = its own height.",
     "mastered": false
   },
   {
     "id": "css-69",
     "category": "Transforms",
+    "what": "a small arrow from two borders",
     "syntax": ".tip::before {\n  width: 8px;\n  height: 8px;\n  border-right: 1px solid;\n  border-bottom: 1px solid;\n  transform: rotate(225deg);\n}",
+    "result": "a little arrow pointing up",
+    "parts": [
+      [
+        "width/height: 8px",
+        "a small square"
+      ],
+      [
+        "border-right, border-bottom",
+        "two sides: a corner"
+      ],
+      [
+        "rotate(225deg)",
+        "turn it to point up (45deg points down)"
+      ]
+    ],
+    "use": "the arrow on the footer bubbles",
     "explain": "Two borders of a square make a corner. rotate turns it: 45deg points down, 225deg points up.",
     "example": "po.wor: the little arrow on the footer bubbles.",
-    "remember": "A corner + a turn = an arrow. 45 down, 135 left, 225 up, 315 right.",
     "builtFrom": "pseudo-element + borders + transform",
+    "remember": "Two sides of a square = an arrow head.",
     "mastered": false
   },
   {
     "id": "css-70",
     "category": "Scrolling",
+    "what": "sideways scrolling that stops on each item",
     "syntax": ".footer-nav {\n  display: flex;\n  min-width: 0;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n}\n.footer-nav a { scroll-snap-align: start; }",
+    "result": "the icons slide left and right and stop neatly on one",
+    "parts": [
+      [
+        "overflow-x: auto",
+        "scroll sideways when they don't fit"
+      ],
+      [
+        "scroll-snap-type: x mandatory",
+        "always stop on an item"
+      ],
+      [
+        "scroll-snap-align: start",
+        "stop at the item's left edge"
+      ],
+      [
+        "min-width: 0",
+        "lets the row shrink, so it can scroll"
+      ]
+    ],
+    "use": "the po.wor footer icons on a phone",
     "explain": "overflow-x: auto adds sideways scrolling when the items don't fit. scroll-snap-type makes a swipe stop on an item; scroll-snap-align says which edge of each item to stop at. min-width: 0 lets a flex child shrink, so it can scroll at all.",
     "example": "po.wor: the footer icons slide left and right.",
-    "remember": "Snap = the box (type) + the items (align). Mandatory = always stop on one.",
     "builtFrom": "two rules: the box and its children",
+    "remember": "snap = click into place.",
     "mastered": false
   },
   {
     "id": "css-71",
     "category": "Scrolling",
+    "what": "hide the scroll bar, keep scrolling",
     "syntax": ".footer-nav { scrollbar-width: none; }\n.footer-nav::-webkit-scrollbar { display: none; }",
+    "result": "it still scrolls, with no bar showing",
+    "parts": [
+      [
+        "scrollbar-width: none",
+        "the standard way"
+      ],
+      [
+        "::-webkit-scrollbar",
+        "for older Safari and Chrome"
+      ]
+    ],
+    "use": "the po.wor footer",
     "explain": "Hides the scrollbar but keeps scrolling. scrollbar-width is the standard way; ::-webkit-scrollbar is for older Safari and Chrome, so use both.",
     "example": "po.wor: the footer slides with no bar showing.",
-    "remember": "Two rules, one job: standard + webkit.",
     "builtFrom": "rule + pseudo-element rule",
+    "remember": "Use both: one for new browsers, one for old.",
     "mastered": false
   },
   {
     "id": "css-72",
     "category": "Scrolling",
+    "what": "room inside a scrolling box",
     "syntax": ".footer-nav {\n  padding-top: 40px;\n  margin-top: -40px;\n  pointer-events: none;\n}\n.footer-nav a { pointer-events: auto; }",
+    "result": "the bubbles show above the icons, and clicks pass through the empty room",
+    "parts": [
+      [
+        "padding-top: 40px",
+        "room inside for the bubbles"
+      ],
+      [
+        "margin-top: -40px",
+        "pull it back up, so it stays in place"
+      ],
+      [
+        "pointer-events: none / auto",
+        "clicks pass through the box, but not the links"
+      ]
+    ],
+    "use": "the po.wor footer bubbles",
     "explain": "A scrolling box cuts off anything sticking out, so padding-top makes room inside for the bubbles and an equal negative margin-top keeps it in the same place. pointer-events: none lets clicks pass through that empty room; auto turns clicks back on for the links.",
     "example": "po.wor: the footer bubbles show above the icons.",
-    "remember": "Pad in, pull back. None on the parent, auto on the children.",
     "builtFrom": "rule + child rule",
+    "remember": "Pad in, pull back.",
     "mastered": false
   },
   {
     "id": "css-73",
     "category": "Selectors",
+    "what": ":is(): one selector for many",
     "syntax": ".week-list .row > :is(h1, h2, h3, h4, h5, h6) {\n  font-size: inherit;\n}",
+    "result": "headings in the week view are normal size",
+    "parts": [
+      [
+        ":is(h1, h2, h3, h4, h5, h6)",
+        "any of these"
+      ],
+      [
+        "font-size: inherit",
+        "same size as the parent"
+      ]
+    ],
+    "use": "planner headings in the week view",
     "explain": ":is( ) matches any selector in its list, so you write the rest of the selector once instead of six times. font-size: inherit makes the headings the same size as their parent.",
     "example": "po.wor: headings in the week view stay one line high.",
-    "remember": ":is = \"any of these\". Write the long part once.",
     "builtFrom": "selector + :is( list ) { property: value }",
+    "remember": ":is() = any of these.",
     "mastered": false
   },
   {
     "id": "css-74",
     "category": "Layout",
+    "what": "display: contents: remove the wrapper's box",
     "syntax": ".write-list span {\n  display: contents;\n}",
+    "result": "the span's buttons line up as if the span wasn't there",
+    "parts": [
+      [
+        "display: contents",
+        "the element's own box goes; its children stay"
+      ]
+    ],
+    "use": "the planner bar on phones",
     "explain": "The element's own box disappears, and its children act like children of its parent. Its children stay; only the wrapper stops taking part in the layout.",
     "example": "A <span> wrapped around some buttons: with display: contents on the span, the buttons line up in the parent's flex column as if the span weren't there. po.wor planner on phones: .planner-bar > span:first-child { display: contents; } lets the span's buttons sit on either row of the bar.",
     "builtFrom": "a selector, then one declaration: property: value;",
-    "remember": "\"contents\" = keep the contents, lose the box.",
+    "remember": "contents = take the things out of the bag, throw the bag away.",
     "mastered": false
   },
   {
     "id": "css-75",
     "category": "Selectors",
+    "what": ":has(): pick a parent by what's inside",
     "syntax": ".card:has(textarea:focus) .toolbar {\n  display: none;\n}",
+    "result": "the toolbar hides while you type in the card",
+    "parts": [
+      [
+        ".card:has(textarea:focus)",
+        "a card with a focused textarea inside"
+      ],
+      [
+        ".toolbar",
+        "the toolbar in that card"
+      ]
+    ],
+    "use": "the planner on phones hides buttons while you type",
     "explain": ":has( ) picks an element by what is inside it: .card:has(textarea:focus) means \"a .card that has a focused textarea inside\". So the toolbar in that card hides while you type and comes back when you leave the box. Before :has, CSS could only look down from parent to child, never choose the parent by its children, so this took JavaScript.",
     "example": "po.wor planner on phones (no esc key there): view/export/import hide only while you type on the page. On computers they wait for esc instead.",
     "builtFrom": "selector:has( selector inside it ), a space, then the element to style { property: value }",
-    "remember": ":has() looks down into the box to decide about the box itself.",
+    "remember": ":has() = \"the one that has...\".",
     "mastered": false
   },
   {
     "id": "css-76",
     "category": "Responsive",
+    "what": "mouse or finger?",
     "syntax": "@media (hover: hover) {\n  /* computer with a mouse or trackpad */\n}\n@media (hover: none) {\n  /* phone or tablet: a finger can't hover */\n}",
+    "result": "one set of rules for computers, one for touch screens",
+    "parts": [
+      [
+        "hover: hover",
+        "a mouse or trackpad"
+      ],
+      [
+        "hover: none",
+        "a finger: can't hover"
+      ]
+    ],
+    "use": "computer vs phone behaviour in the planner",
     "explain": "Two sides of one question: can this device point at things without tapping? hover: hover is a computer, hover: none is a touch screen. Better than guessing by screen width, because a big iPad is still a finger.",
     "example": "po.wor planner: on a computer the extra buttons wait for esc; on a phone (no esc key) they show unless you are typing.",
     "builtFrom": "two at-rules with opposite values, each wrapping rules",
-    "remember": "hover: hover = mouse, hover: none = finger.",
+    "remember": "Ask \"can it hover?\", not \"how wide is it?\"",
     "mastered": false
   },
   {
     "id": "css-77",
     "category": "Layout",
+    "what": "a line break in a flex row",
     "syntax": ".bar { display: flex; flex-wrap: wrap; }\n.bar::after {\n  content: \"\";\n  flex-basis: 100%;\n  order: 1;\n}\n.second-row { order: 2; }",
+    "result": "the second-row items start on a new row",
+    "parts": [
+      [
+        "::after with content: \"\"",
+        "an empty piece"
+      ],
+      [
+        "flex-basis: 100%",
+        "as wide as the row, so nothing fits beside it"
+      ],
+      [
+        "order: 1",
+        "after the normal items"
+      ],
+      [
+        "order: 2",
+        "the chosen items go after the break"
+      ]
+    ],
+    "use": "the planner bar on phones, two rows",
     "explain": "A line break for a flex row. ::after adds an empty piece (content: \"\" makes it exist). flex-basis: 100% makes it as wide as the whole row, so with flex-wrap nothing fits beside it and the items after it go to a new row. order: 1 puts the break after the normal items (order 0), and order: 2 puts the chosen items after the break.",
     "example": "po.wor planner on phones: day / week / todo and the dates on row 1, view / export / import on row 2.",
     "builtFrom": "a flex container, a ::after pseudo-element with three declarations, and order on some items",
-    "remember": "An invisible 100%-wide brick: nothing fits next to it, so the rest starts a new row.",
+    "remember": "A full-width empty piece = Enter.",
     "mastered": false
   },
   {
     "id": "css-78",
     "category": "Layout",
+    "what": "order: draw an item later",
     "syntax": ".later { order: 2; }",
+    "result": ".later shows after the others",
+    "parts": [
+      [
+        "order: 2",
+        "drawn after items with 0 or 1"
+      ],
+      [
+        "everyone starts at 0",
+        "higher = later"
+      ]
+    ],
+    "use": "moving buttons to the second row",
     "explain": "order changes where a flex (or grid) item is drawn, without moving it in the HTML. Every item starts at 0; higher numbers go later, lower go earlier. Screen readers and Tab still follow the HTML order, so use it for small layout moves only.",
     "example": "po.wor planner on phones: view / export / import move to the second row.",
     "builtFrom": "a selector, then one declaration: property: number;",
-    "remember": "Everyone starts at 0; bigger number = further back in the line.",
+    "remember": "order changes the look, not the HTML.",
     "mastered": false
   },
   {
     "id": "css-79",
     "category": "Forms",
+    "what": "16px: stop the iPhone zooming",
     "syntax": "textarea, input {\n  font-size: 16px;\n}",
+    "result": "tapping a text box doesn't zoom the page",
+    "parts": [
+      [
+        "font-size: 16px",
+        "Safari zooms in on boxes smaller than this"
+      ]
+    ],
+    "use": "planner text boxes on phones",
     "explain": "On an iPhone, Safari zooms the page in when you tap a text box whose text is smaller than 16px, and it stays zoomed. 16px or more and it doesn't.",
     "example": "po.wor planner on phones: the page and the move box are 16px so tapping them doesn't zoom.",
     "builtFrom": "a selector list, then one declaration",
-    "remember": "Under 16 and the iPhone zooms in.",
+    "remember": "Under 16, iPhone zooms in.",
     "mastered": false
   },
   {
     "id": "css-80",
     "category": "Positioning",
+    "what": "a dropdown menu with CSS",
     "syntax": ".views { position: relative; }\n.view-list {\n  display: none;\n  position: absolute;\n  top: 100%;\n  left: 0;\n}\n.views:hover .view-list,\n.views.open .view-list {\n  display: block;\n}",
+    "result": "point at the dot and the list drops down under it",
+    "parts": [
+      [
+        "display: none",
+        "hidden at first"
+      ],
+      [
+        "position: absolute; top: 100%",
+        "just under its parent"
+      ],
+      [
+        ".views:hover .view-list",
+        "show it while pointed at"
+      ],
+      [
+        ".views.open",
+        "or when JavaScript adds open, for phones"
+      ]
+    ],
+    "use": "the planner's day / week / month menu",
     "explain": "A dropdown. The list is hidden and pinned just under its parent (top: 100%). Pointing at the parent (:hover) shows it, and so does an open class that a click adds with JavaScript, for phones that can't hover. Because the list is inside .views, moving the mouse down onto it still counts as hovering .views.",
     "example": "po.wor planner: point at the dot and day / week / month / todo drop down under it.",
     "builtFrom": "position relative on the parent, absolute on the child, and a selector list with :hover and a class",
-    "remember": "Hidden child, shown when the parent is hovered or open.",
+    "remember": "The list is inside, so moving onto it still counts as hover.",
     "mastered": false
   },
   {
     "id": "css-81",
     "category": "Text",
+    "what": "text standing up",
     "syntax": ".name {\n  writing-mode: vertical-rl;\n  transform: rotate(180deg);\n}",
+    "result": "the habit names read from the bottom up, like book spines",
+    "parts": [
+      [
+        "writing-mode: vertical-rl",
+        "text runs top to bottom"
+      ],
+      [
+        "rotate(180deg)",
+        "flip it to read bottom to top"
+      ]
+    ],
+    "use": "habit names above each column",
     "explain": "writing-mode: vertical-rl turns the text to run from top to bottom, letters on their side. Adding rotate(180deg) flips it, so it reads from the bottom up, like the spine of a book on a shelf. Good for narrow column headings.",
     "example": "po.wor habit page (css/style.css): the habit names above each column stand up: .habit-grid .habit-name.",
     "builtFrom": "writing-mode, then a transform",
-    "remember": "vertical-rl = text stands up. rotate(180deg) = read it from the bottom.",
+    "remember": "Like the spine of a book on a shelf.",
     "mastered": false
   },
   {
     "id": "css-82",
     "category": "Backgrounds",
+    "what": "a square half filled",
     "syntax": ".half {\n  background: linear-gradient(to top right, black 50%, transparent 50%);\n}",
+    "result": "a square split corner to corner: one half dark",
+    "parts": [
+      [
+        "linear-gradient(to top right, ...)",
+        "a line from corner to corner"
+      ],
+      [
+        "black 50%, transparent 50%",
+        "stops and starts at the same place: a sharp edge"
+      ]
+    ],
+    "use": "a skipped day on the habit page",
     "explain": "A gradient blends between colours, but if one stops at 50% and the next starts at 50% there is no room to blend: you get a sharp line. to top right makes that line run corner to corner, so half the square is filled.",
     "example": "po.wor habit page (css/style.css): a skipped day: .habit-grid .skip { background: linear-gradient(to top right, var(--text) 50%, transparent 50%); }",
     "builtFrom": "linear-gradient( direction, colour stop%, colour stop% ) with the same stop twice",
-    "remember": "Same stop twice = a hard line, not a fade.",
+    "remember": "Same % twice = a hard line, not a fade.",
     "mastered": false
   },
   {
     "id": "css-83",
     "category": "Tables",
+    "what": "one line between table cells",
     "syntax": "table {\n  border-collapse: collapse;\n}\ntd {\n  border: 1px solid gray;\n}",
+    "result": "a clean grid, one line between cells",
+    "parts": [
+      [
+        "border-collapse: collapse",
+        "neighbours share one border"
+      ],
+      [
+        "td { border }",
+        "the lines"
+      ]
+    ],
+    "use": "the habit grid",
     "explain": "By default each table cell has its own border, so between two cells you see two lines with a gap. border-collapse: collapse lets neighbours share one border: a clean grid with one line between cells.",
     "example": "po.wor habit page (css/style.css): .habit-grid { border-collapse: collapse; } makes the days × habits grid.",
     "builtFrom": "one property on the table",
-    "remember": "collapse = neighbours share one line.",
+    "remember": "collapse = two lines become one.",
     "mastered": false
   },
   {
     "id": "css-84",
     "category": "States",
+    "what": "outline just inside the edge",
     "syntax": ".here {\n  outline: 2px solid gray;\n  outline-offset: -2px;\n}",
+    "result": "a 2px grey frame inside the square",
+    "parts": [
+      [
+        "outline: 2px solid gray",
+        "a frame that takes no space"
+      ],
+      [
+        "outline-offset: -2px",
+        "moved 2px inward"
+      ]
+    ],
+    "use": "the square the arrow keys are on",
     "explain": "An outline is drawn around a box without taking any space. outline-offset moves it out (a positive number) or in (a negative one). -2px with a 2px outline puts it just inside the edge, so it doesn't cover the neighbours or get cut off.",
     "example": "po.wor habit page (css/style.css): the square the arrow keys are on: .habit-grid .here { outline: 2px solid var(--line-hover); outline-offset: -2px; }",
     "builtFrom": "outline, then outline-offset with a negative number",
-    "remember": "outline-offset: minus = inside the box, plus = outside.",
+    "remember": "Negative offset = inside.",
     "mastered": false
   },
   {
     "id": "css-85",
     "category": "Backgrounds",
+    "what": "graph-paper lines with a gradient",
     "syntax": ".graph {\n  background: linear-gradient(to right, #ccc 1px, transparent 1px) 0 0 / 30px 100%;\n}",
+    "result": "a thin grey line every 30px",
+    "parts": [
+      [
+        "#ccc 1px, transparent 1px",
+        "1px of colour, then see-through"
+      ],
+      [
+        "/ 30px 100%",
+        "each tile is 30px wide, full height"
+      ],
+      [
+        "backgrounds repeat",
+        "so the line repeats"
+      ]
+    ],
+    "use": "hour lines behind the sleep graph",
     "explain": "The gradient is 1px of colour then see-through, so it is a thin line. After the / comes the tile size: 30px wide and full height, and backgrounds repeat, so you get a line every 30px. Like graph paper.",
     "example": "Habit page: the hour lines behind the sleep graph.",
     "builtFrom": "linear-gradient, background-size after /",
-    "remember": "A 1px line in a 30px tile = a line every 30px.",
+    "remember": "One thin line per tile, tiles repeat.",
     "mastered": false
   },
   {
     "id": "css-86",
     "category": "Effects",
+    "what": "grayscale: remove colour",
     "syntax": ".icon { filter: grayscale(1); }\n.icon:hover { filter: none; }",
+    "result": "icons grey; full colour when pointed at",
+    "parts": [
+      [
+        "filter: grayscale(1)",
+        "no colour (0.5 = half)"
+      ],
+      [
+        "filter: none",
+        "colour back"
+      ]
+    ],
+    "use": "habit emoji on a black-and-white page",
     "explain": "filter changes how the element is drawn. grayscale(1) removes all colour (0.5 = half). It works on emoji and pictures too.",
     "example": "Habit page: the habit emoji are grey, to match the black-and-white page.",
     "builtFrom": "the filter property",
-    "remember": "grayscale(1) = no colour.",
+    "remember": "grayscale = an old photo.",
     "mastered": false
   },
   {
     "id": "css-87",
     "category": "Position",
+    "what": "center a label on a point",
     "syntax": ".label {\n  position: absolute;\n  left: 60px;\n  transform: translateX(-50%);\n}",
+    "result": "the label's middle sits at 60px",
+    "parts": [
+      [
+        "left: 60px",
+        "its left edge at 60px"
+      ],
+      [
+        "translateX(-50%)",
+        "move back half its own width"
+      ]
+    ],
+    "use": "the 6h, 8h, 10h labels",
     "explain": "left: 60px puts the label's left edge at 60px. translateX(-50%) moves it back by half its own width, so its middle sits at 60px. % in translate means % of the element itself.",
     "example": "Habit page: the 6h, 8h, 10h labels centred under their lines.",
     "builtFrom": "position, transform",
-    "remember": "translateX(-50%) = move back half of me = centred.",
+    "remember": "% in translate = % of itself.",
     "mastered": false
   },
   {
     "id": "css-88",
     "category": "Grid",
+    "what": "a grid filled by columns",
     "syntax": ".year {\n  display: grid;\n  grid-template-rows: repeat(7, 10px);\n  grid-auto-flow: column;\n  grid-auto-columns: 10px;\n  gap: 2px;\n}",
+    "result": "one square per day, 7 rows, a column per week",
+    "parts": [
+      [
+        "grid-template-rows: repeat(7, 10px)",
+        "7 rows"
+      ],
+      [
+        "grid-auto-flow: column",
+        "fill down first, then the next column"
+      ],
+      [
+        "grid-auto-columns: 10px",
+        "each new column 10px"
+      ]
+    ],
+    "use": "the habit year view",
     "explain": "Seven rows, one per weekday. grid-auto-flow: column fills down a column first, then starts the next one, so each column is a week. grid-auto-columns sizes the columns it makes as it goes.",
     "example": "Habit page year view: a square per day, like the GitHub contributions grid.",
     "builtFrom": "display: grid, repeat()",
-    "remember": "7 rows + flow column = a week per column.",
+    "remember": "auto-flow: column = write down, not across.",
     "mastered": false
   },
   {
     "id": "css-89",
     "category": "Sizing",
+    "what": "max-content: as wide as its text",
     "syntax": ".label { width: max-content; }",
+    "result": "the box is exactly as wide as its content",
+    "parts": [
+      [
+        "max-content",
+        "one line, no wrap, no stretch"
+      ],
+      [
+        "min-content",
+        "the opposite: as narrow as it can be"
+      ]
+    ],
+    "use": "the year grid can scroll on a phone",
     "explain": "The box is exactly as wide as its content on one line: it doesn't stretch to fill, and it doesn't wrap. min-content is the opposite: as narrow as it can be.",
     "example": "Habit page: the year grid is as wide as its weeks, so it can scroll sideways on a phone.",
     "builtFrom": "the width property",
-    "remember": "max-content = as wide as my text, on one line.",
+    "remember": "max-content = \"as big as I am\".",
     "mastered": false
   },
   {
     "id": "css-90",
     "category": "Dialogs",
+    "what": "::backdrop: dim behind a dialog",
     "syntax": "dialog::backdrop {\n  background: rgba(0, 0, 0, 0.2);\n}",
+    "result": "the page goes a little darker behind the box",
+    "parts": [
+      [
+        "::backdrop",
+        "the layer behind a showModal() dialog"
+      ],
+      [
+        "rgba(0,0,0,0.2)",
+        "see-through black"
+      ]
+    ],
+    "use": "the habit icon picker",
     "explain": "::backdrop is the layer between a modal dialog (opened with showModal) and the page. Colour it to dim the page behind the box.",
     "example": "Habit page: the page goes a little darker behind the icon picker.",
     "builtFrom": "a pseudo-element, rgba",
-    "remember": "::backdrop = the shade behind the box.",
+    "remember": "backdrop = the curtain behind the stage.",
     "mastered": false
   },
   {
     "id": "css-91",
     "category": "Box",
+    "what": "a box that scrolls when it gets long",
     "syntax": ".popup-today {\n  max-height: 190px;\n  overflow-y: auto;\n}",
+    "result": "short lists fit; long lists scroll inside a 190px box",
+    "parts": [
+      [
+        "max-height: 190px",
+        "grow up to 190px, no more"
+      ],
+      [
+        "overflow-y: auto",
+        "add a scroll bar only when needed"
+      ]
+    ],
+    "use": "the .life popup's to-do list",
     "explain": "max-height lets the box grow with its content up to 190px, and no further. overflow-y: auto adds a scroll bar only when the content is taller than that.",
     "example": ".life popup: a short to-do list fits; a long one scrolls inside its box.",
     "builtFrom": "max-height, overflow-y",
@@ -968,11 +2675,82 @@
   {
     "id": "css-92",
     "category": "Text",
+    "what": "white-space: pre: exactly as typed",
     "syntax": ".popup-hint {\n  white-space: pre;\n}",
+    "result": "every space and line break stays, and lines never wrap",
+    "parts": [
+      [
+        "pre",
+        "keep everything, never wrap"
+      ],
+      [
+        "pre-wrap",
+        "keep everything, but wrap"
+      ],
+      [
+        "normal",
+        "squash spaces into one"
+      ]
+    ],
+    "use": "the .life popup's shortcut hint",
     "explain": "white-space: pre keeps every space and line break you typed, and never wraps. pre-wrap keeps them too but wraps long lines; normal squashes spaces into one.",
     "example": ".life popup: the shortcut hint lines up its keys with spaces.",
     "builtFrom": "the white-space property",
     "remember": "pre = exactly as typed, like <pre>.",
+    "mastered": false
+  },
+  {
+    "id": "css-93",
+    "category": "Drag",
+    "what": "a drag handle: no scrolling, no selecting, the right cursor",
+    "syntax": ".note-box-top {\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n}\n.note-box-resize {\n  cursor: nwse-resize;\n}",
+    "result": "pointing at the top bar shows a hand; dragging it on a phone moves the box instead of scrolling, and no text gets selected",
+    "parts": [
+      [
+        "cursor: grab",
+        "an open-hand pointer: \"you can drag this\""
+      ],
+      [
+        "touch-action: none",
+        "a finger here doesn't scroll or zoom the page"
+      ],
+      [
+        "user-select: none",
+        "dragging doesn't highlight text"
+      ],
+      [
+        "nwse-resize",
+        "a diagonal arrow ↘↖: \"drag to resize\""
+      ]
+    ],
+    "use": "the top bar and corner of each .life note box",
+    "explain": "touch-action: none hands touch moves to your pointer listeners instead of scrolling. user-select: none stops text highlighting while dragging. cursor shows what dragging will do.",
+    "example": ".life note board: drag a box by its top bar, resize by its corner.",
+    "builtFrom": "cursor, touch-action, user-select",
+    "remember": "grab = a hand. touch-action none = the finger is mine.",
+    "mastered": false
+  },
+  {
+    "id": "css-94",
+    "category": "Backgrounds",
+    "what": "a corner triangle with a gradient",
+    "syntax": ".note-box-resize {\n  width: 12px;\n  height: 12px;\n  background: linear-gradient(135deg, transparent 50%, gray 50%);\n}",
+    "result": "a small square whose bottom-right half is grey: a corner triangle",
+    "parts": [
+      [
+        "135deg",
+        "the gradient runs from top-left to bottom-right"
+      ],
+      [
+        "transparent 50%, gray 50%",
+        "stops and starts at the same spot: a sharp edge, no fade"
+      ]
+    ],
+    "use": "the resize corner of a .life note box",
+    "explain": "Two colour stops at the same 50% leave no room to blend, so the square is cut corner to corner.",
+    "example": ".life note board: the grey resize corner.",
+    "builtFrom": "linear-gradient",
+    "remember": "Same % twice = a hard line. 135deg = the diagonal.",
     "mastered": false
   }
 ]
