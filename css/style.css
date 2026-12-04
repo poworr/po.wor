@@ -1426,6 +1426,39 @@ footer > span {
 .note-card-left {
   font-size: 12px;
 }
+.note-syntax {   /* study cards: the syntax as it is, in the code font */
+  font-family: Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-card-front.note-syntax {
+  font-size: 16px;
+}
+.note-card-back.note-syntax {   /* what it does, the example, remember: easier to read on the left */
+  max-width: 560px;
+  margin: 0 auto 16px;
+  font-size: 14px;
+  text-align: left;
+}
+.note-study[hidden] {
+  display: none;
+}
+.note-study {   /* the languages of the study app */
+  display: grid;
+  gap: 6px;
+  padding: 24px 0;
+}
+.planner .note-study button {
+  display: flex;
+  justify-content: space-between;
+  max-width: 460px;
+  padding: 2px 0;
+  text-align: left;
+}
+.planner .note-study button:hover,
+.planner .note-study button:focus-visible {
+  text-decoration: underline;
+}
 @media (max-width: 700px) {   /* phones: the list goes on top */
   .note-layout {
     grid-template-columns: minmax(0, 1fr);

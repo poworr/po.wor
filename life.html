@@ -98,7 +98,7 @@
     <!-- Note: to take notes, remember things and study (js/note.js).
          The list of notes on the left (⌥s hides it), the open note on the right: one line per row, like the day.
          Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
-         Under the list: review cards, and japanese practice (js/japanese.js). -->
+         Under the list: review cards, japanese practice (js/japanese.js) and study (the study app's cards). -->
     <section id="note-view" hidden>
       <!-- hide or show the list of notes (or cmd + b, option + s) -->
       <button class="note-side-toggle" id="note-side-toggle" title="hide the list (⌘b)" aria-label="hide the list">‹</button>
@@ -109,10 +109,14 @@
           <button id="note-review" title="review the cards of every note (r)">review cards</button>
           <p class="note-due" id="note-due"></p>
           <button id="note-japanese" title="japanese writing practice (p)">japanese practice</button>
+          <button id="note-study" title="study cards: html, css, javascript, python, c ... (s)">study</button>
         </aside>
         <div class="note-main">
           <div class="doc" id="note-doc"></div>
           <div class="note-card" id="note-card" hidden></div>
+
+          <!-- Study: the cards of the study app (study/data/*.json), one list per language -->
+          <div class="note-study" id="note-study-list" hidden></div>
 
           <!-- Under a note that answers a japanese question: its model answer -->
           <div class="note-model" id="note-model" lang="ja" hidden>

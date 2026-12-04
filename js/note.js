@@ -15,6 +15,10 @@
 // 答えを書く starts a note with its name and the question (> ...); a note with a question in it gets
 // an お手本を見る button under it, for the model answer.
 //
+// Study: "study" under the list shows the languages of the study app (study/data/*.json, life.html#note/study).
+// Pick one to review its cards, like "review cards": the syntax on the front, what it does on the back.
+// They're saved under 'cards' too, as 'study:python-core-1'. New cards come 20 at a time.
+//
 // Writings: the write view is gone; each writing it saved ('write') became a note with the same id, once.
 // The old copy stays in 'write' (and in the backup file).
 //
@@ -49,6 +53,7 @@ const isNote = (doc) => String(doc.date).startsWith('note:');
 let openId = '';       // the note on screen
 let reviewing = null;  // the cards being reviewed: { queue, showing }
 let practicing = false;   // japanese practice is on screen
+let studying = false;    // the list of study languages is on screen
 
 function noteIds() {
   return Object.keys(localStorage).filter((n) => n.startsWith('planner:note:')).map((n) => n.slice('planner:note:'.length));
@@ -86,11 +91,14 @@ function drawList() {
 function showPart(part) {
   reviewing = part === 'review' ? reviewing : null;
   practicing = part === 'japanese';
+  studying = part === 'study';
   $('note-doc').hidden = part !== 'doc';
   $('note-card').hidden = part !== 'review';
   $('japanese-view').hidden = part !== 'japanese';
+  $('note-study-list').hidden = part !== 'study';
   $('note-model').hidden = true;
   $('note-japanese').classList.toggle('on', practicing);
+  $('note-study').classList.toggle('on', studying || Boolean(reviewing && reviewing.study));
 }
 
 function openNote(id, writing) {
@@ -124,6 +132,7 @@ function stepNote(n) {
 $('note-new').addEventListener('click', newNote);
 $('note-review').addEventListener('click', startReview);
 $('note-japanese').addEventListener('click', openJapanese);
+$('note-study').addEventListener('click', openStudy);
 
 // ===== Japanese practice (js/japanese.js) =====
 
@@ -191,6 +200,7 @@ window.showNotes = () => {
   if (document.activeElement === page && current && isNote(current)) return;   // never while you're typing
   moveWritings();
   if (location.hash === '#note/japanese') { drawList(); openJapanese(); return; }
+  if (location.hash === '#note/study') { drawList(); openStudy(); return; }
   const id = location.hash.startsWith('#note/') ? location.hash.slice('#note/'.length) : '';
   const pick = id || openId || sortedIds()[0];
   if (pick) openNote(pick);
@@ -410,12 +420,12 @@ document.addEventListener('keydown', (event) => {
   // reviewing cards
   if (reviewing) { reviewKeys(event); return; }
 
-  // japanese practice: esc goes back to the note
-  if (practicing && event.key === 'Escape' && !event.target.matches('input, textarea')) {
+  // japanese practice or the study list: esc goes back to the note
+  if ((practicing || studying) && event.key === 'Escape' && !event.target.matches('input, textarea')) {
     event.preventDefault();
     event.stopPropagation();
     if (openId) openNote(openId);
-    else showNotes();
+    else { history.replaceState(null, '', '#note'); showNotes(); }   // no note open yet: the newest one
     return;
   }
 
@@ -426,6 +436,7 @@ document.addEventListener('keydown', (event) => {
     n: newNote,
     r: startReview,
     p: openJapanese,
+    s: openStudy,
     j: () => stepNote(1),
     k: () => stepNote(-1),
     ArrowDown: () => stepNote(1),
@@ -492,6 +503,7 @@ function startReview() {
   drawCard();
 }
 function stopReview() {
+  if (reviewing.study) { openStudy(); return; }
   showPart('doc');
   drawList();
   drawModel();
@@ -502,14 +514,20 @@ function drawCard() {
   const box = $('note-card');
   box.innerHTML = '';
   if (!card) {
-    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'esc  back to the note'));
+    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'esc  back to the ' + (reviewing.study ? 'languages' : 'note')));
     return;
   }
-  box.append(element('div', card.front));
-  box.firstChild.className = 'note-card-front';
+  if (card.code) box.append(div('note-card-front note-syntax', card.front));   // study cards: the syntax as it is
+  else {
+    box.append(element('div', card.front));
+    box.firstChild.className = 'note-card-front';
+  }
   if (reviewing.showing) {
-    box.append(element('div', card.back));
-    box.lastChild.className = 'note-card-back';
+    if (card.code) box.append(div('note-card-back note-syntax', card.back));
+    else {
+      box.append(element('div', card.back));
+      box.lastChild.className = 'note-card-back';
+    }
     box.append(div('note-muted', '1 again    2 hard    3 good    4 easy'));
   } else {
     box.append(div('note-muted', 'space  show the answer'));
@@ -530,11 +548,12 @@ function reviewKeys(event) {
 
 function rate(card, how) {
   const saved = loadCards();
-  const gap = saved[card.front]?.gap || 0;
+  const key = card.key || card.front;   // study cards: 'study:' + their id
+  const gap = saved[key]?.gap || 0;
   const next = [0, Math.max(1, Math.round(gap * 1.2)), gap ? Math.round(gap * 2.5) : 1, gap ? Math.round(gap * 4) : 4][how - 1];
   const due = new Date();
   due.setDate(due.getDate() + next);
-  saved[card.front] = { gap: next, due: due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0') };
+  saved[key] = { gap: next, due: due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0') };
   localStorage.setItem('cards', JSON.stringify(saved));
   stamp('cards');   // when it changed, so the newest wins when syncing (js/backup.js)
   autosave();
@@ -544,13 +563,76 @@ function rate(card, how) {
   drawCard();
 }
 
+// ===== Study: the cards of the study app (study/data/*.json) =====
+
+const STUDY = [
+  ['html', 'HTML'], ['css', 'CSS'], ['javascript', 'JavaScript'], ['node', 'Node.js'], ['python', 'Python'],
+  ['c', 'C'], ['cpp', 'C++'], ['swift', 'Swift'], ['terminal', 'Mac Terminal'], ['homebrew', 'Homebrew'],
+  ['git', 'Git'], ['hardware', 'Hardware'], ['arduino', 'Arduino'], ['shortcuts', 'Shortcuts']
+];
+const NEW_AT_ONCE = 20;   // new cards in one round
+const studyCards = {};    // language → its cards, once loaded
+
+async function loadStudy(lang) {
+  if (!studyCards[lang]) {
+    const items = await fetch('study/data/' + lang + '.json').then((r) => r.json());
+    studyCards[lang] = items.map((c) => ({
+      key: 'study:' + c.id,
+      front: c.syntax,
+      back: [c.explain, c.example, c.remember && 'remember: ' + c.remember].filter(Boolean).join('\n\n'),
+      code: true
+    }));
+  }
+  return studyCards[lang];
+}
+
+// The cards to ask now: the ones you've seen that are due, then up to 20 new ones
+function studyDue(cards) {
+  const saved = loadCards();
+  const due = cards.filter((c) => saved[c.key] && saved[c.key].due <= today());
+  const fresh = cards.filter((c) => !saved[c.key]);
+  return { due, fresh, queue: due.concat(fresh.slice(0, NEW_AT_ONCE)) };
+}
+
+function openStudy() {
+  page.blur();
+  showPart('study');
+  history.replaceState(null, '', '#note/study');
+  for (const li of $('note-list').children) li.classList.remove('on');
+  const box = $('note-study-list');
+  box.innerHTML = '';
+  for (const [lang, name] of STUDY) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    const count = document.createElement('span');
+    count.className = 'note-muted';
+    button.append(count);
+    button.addEventListener('click', () => startStudy(lang));
+    box.appendChild(button);
+    loadStudy(lang).then((cards) => {
+      const { due, fresh } = studyDue(cards);
+      count.textContent = cards.length + ' cards' + (due.length ? ' · ' + due.length + ' due' : '') + (fresh.length ? ' · ' + fresh.length + ' new' : '');
+    }).catch(() => { count.textContent = 'could not load'; });
+  }
+  box.firstChild.focus();
+}
+
+async function startStudy(lang) {
+  const cards = await loadStudy(lang);
+  document.activeElement.blur();   // so space shows the answer, not presses the button again
+  reviewing = { queue: studyDue(cards).queue, showing: false, study: lang };
+  showPart('review');
+  drawCard();
+}
+
 // ===== Hold control to see the keys (js/planner.js puts these on top of its own) =====
 
 window.NOTE_KEYS =
   'note\n/ at the start of a line  start a block (↑ ↓ enter)     ⌥↑ ⌥↓ on a /block line  move the whole block' +
   '\n⌘b or ⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
-  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice' +
+  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice    s  study' +
   '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
+  '\nstudy:  pick a language (tab, enter) to review its cards, 20 new at a time    esc  back to the note' +
   '\njapanese practice:  答えを書く  a note for your answer, with an お手本を見る button under it    esc  back to the note' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 
