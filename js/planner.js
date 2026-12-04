@@ -421,6 +421,7 @@ function makeDoc(el, date, placeholder) {
 
 function draw(doc) {
   doc.el.innerHTML = '';
+  const home = window.noteHome && window.noteHome(doc);   // a note with blocks: each block's lines go in its own box (js/note.js)
   doc.lines.forEach((line, i) => {
     const typing = () => doc === current && i === at;
     if (doc === current && i > at && i < at + span) return;   // already in the text box
@@ -439,8 +440,9 @@ function draw(doc) {
         edit(doc, i, doc.lines[i].length);
       }
     });
-    doc.el.appendChild(row);
+    (home ? home.box(i) : doc.el).appendChild(row);
   });
+  if (home) home.done();
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
   }

@@ -1440,6 +1440,108 @@ footer > span {
   font-size: 14px;
   text-align: left;
 }
+.note-study-back {   /* the back of a study card: what, you get, piece by piece, used for, remember */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  white-space: normal;
+}
+.note-study-what,
+.note-study-head {   /* across both columns */
+  grid-column: 1 / -1;
+}
+.note-study-what {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.note-study-head {
+  margin-top: 8px;
+}
+.note-study-row {   /* its two cells line up with every other row's */
+  display: contents;
+}
+.note-study-piece {   /* a piece of the syntax, as code */
+  white-space: pre-wrap;
+}
+#note-doc {   /* the note fills the page */
+  min-height: calc(100vh - 220px);
+}
+.note-board {   /* the free board: blocks are boxes you can move and resize */
+  position: relative;
+  min-height: 40px;
+}
+.note-box {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0 12px 8px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.note-box:hover,
+.note-box:focus-within {
+  border-color: var(--line-strong);
+}
+.note-box-top {   /* the block's name: drag it to move the box */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.note-box-top .note-label {
+  margin-top: 4px;
+}
+.note-resize {   /* ◢ drag it to resize the box */
+  position: sticky;
+  float: right;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  margin: -6px -10px -6px 0;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--muted) 50%);
+  opacity: 0;
+}
+.note-box:hover .note-resize {
+  opacity: 0.6;
+}
+@media (max-width: 700px) {   /* phones: the boxes go one under another */
+  .note-board {
+    height: auto !important;
+  }
+  .note-box {
+    position: static;
+    width: auto !important;
+    height: auto !important;
+    margin-bottom: 12px;
+  }
+  .note-resize {
+    display: none;
+  }
+}
+.note-how {   /* under the note: how to use each block in it */
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.planner .note-how > button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-how-line {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 6px;
+}
+.note-how-line .note-label {
+  margin: 0;
+}
+.note-how[hidden] {
+  display: none;
+}
 .note-study[hidden] {
   display: none;
 }

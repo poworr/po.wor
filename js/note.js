@@ -30,21 +30,51 @@
 const $ = (id) => document.getElementById(id);
 
 // The blocks: what each is for (shown in the / list). To add one: add a line here and a case in noteLook.
+// key: / and this letter and space starts it.  start: the example lines it starts with (type over them).
+// how: how to use it, shown under the note ("how to use" shows or hides it).
 const BLOCKS = [
-  { name: 'plain',   for: 'quick notes with • ○ – bullets' },
-  { name: 'cornell', for: 'a class: ? question on the left, notes on the right, summary: at the end' },
-  { name: 'outline', for: 'a textbook: # headings, tab to go in' },
-  { name: 'cards',   for: 'to remember: front :: back' },
-  { name: 'map',     for: 'mind map: tab in to branch out, drawn as a tree' },
-  { name: 'code',    for: 'programming: code as you type it' },
-  { name: 'vocab',   for: 'words: word | reading | meaning | example' },
-  { name: 'term',    for: 'definitions: word: what it means' },
-  { name: 'quote',   for: 'a quote, then — who said it, where' },
-  { name: 'book',    for: 'reading: title: author: chapter:, then the ideas' },
-  { name: 'song',    for: 'music: [verse] [chorus], chords over the words' },
-  { name: 'details', for: 'facts about one thing: key: value' },
-  { name: 'compare', for: 'side by side: a | b | c, the first row on top' },
-  { name: 'explain', for: 'say it simply, ? where you got stuck' }
+  { name: 'plain',   key: 'p', for: 'quick notes with • ○ – bullets',
+    start: ['• a task', '– a note', '○ an event'],
+    how: '. space = • task  ·  - space = – note  ·  o space = ○ event  ·  tab = a sub-point' },
+  { name: 'cornell', key: 'c', for: 'a class: questions on the left, notes on the right',
+    start: ['? a question from the class', 'the answer, in your own words', 'summary: the whole page in one line'],
+    how: '? at the start = a question (left side)  ·  any other line = your notes (right side)  ·  summary: = the last line' },
+  { name: 'outline', key: 'o', for: 'a textbook: headings and points under them',
+    start: ['# a chapter', '  a point in it', '    a detail of that point'],
+    how: '# = a heading  ·  tab = one step in  ·  shift+tab = one step out' },
+  { name: 'cards',   key: 'f', for: 'flash cards to remember',
+    start: ['a question :: its answer'],
+    how: 'one card per line: front :: back  ·  "review cards" (r) asks them' },
+  { name: 'map',     key: 'm', for: 'mind map: one idea, branching out',
+    start: ['your main idea', '  first branch', '    a detail', '  second branch'],
+    how: 'first line = the main idea  ·  tab = a branch under the line above  ·  shift+tab = back out' },
+  { name: 'code',    key: 'k', for: 'programming: code as you type it',
+    start: ['// your code here'],
+    how: 'type code as it is: spaces and symbols stay the same' },
+  { name: 'vocab',   key: 'v', for: 'words of a language',
+    start: ['word | reading | meaning | example'],
+    how: 'one word per line, parts split by " | "  ·  each line is also a flash card' },
+  { name: 'term',    key: 't', for: 'words and what they mean',
+    start: ['word: what it means'],
+    how: 'word: meaning  ·  one per line  ·  each line is also a flash card' },
+  { name: 'quote',   key: 'q', for: 'a quote and who said it',
+    start: ['the words of the quote', '— who said it, where'],
+    how: 'the quote on the first lines  ·  -- space = — who said it' },
+  { name: 'book',    key: 'b', for: 'reading a book: what it is, then the ideas',
+    start: ['title: the book', 'author: who wrote it', 'chapter: 1', '• an idea from it'],
+    how: 'title: author: chapter: on top  ·  then one idea per line' },
+  { name: 'song',    key: 's', for: 'music: parts, chords over the words',
+    start: ['[verse]', 'C        G', 'the words of the song', '[chorus]'],
+    how: '[verse] [chorus] = a part  ·  a line of only chords (C G Am) goes over the words' },
+  { name: 'details', key: 'd', for: 'facts about one thing',
+    start: ['name: value'],
+    how: 'key: value  ·  one fact per line' },
+  { name: 'compare', key: 'x', for: 'side by side',
+    start: ['what | A | B', 'price | 10 | 12'],
+    how: 'cells split by " | "  ·  the first line is the top row' },
+  { name: 'explain', key: 'e', for: 'say it simply, mark where you got stuck',
+    start: ['in simple words: …', '? the part I got stuck on'],
+    how: 'write it like you teach a friend  ·  ? at the start = where you got stuck' }
 ];
 
 // ===== Notes =====
@@ -97,6 +127,7 @@ function showPart(part) {
   $('japanese-view').hidden = part !== 'japanese';
   $('note-study-list').hidden = part !== 'study';
   $('note-model').hidden = true;
+  $('note-how').hidden = part !== 'doc';
   $('note-japanese').classList.toggle('on', practicing);
   $('note-study').classList.toggle('on', studying || Boolean(reviewing && reviewing.study));
 }
@@ -112,6 +143,7 @@ function openNote(id, writing) {
   makeDoc($('note-doc'), 'note:' + id, '# a name, then / for a block…');
   drawList();
   drawModel();
+  drawHow();
   const doc = shown[0];
   if (writing) edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
@@ -207,14 +239,19 @@ window.showNotes = () => {
   else newNote();   // no notes yet: start one
 };
 
-// The list's names change as you type the first line
-page.addEventListener('input', () => { if (current && isNote(current)) drawList(); });
+// The list's names change as you type the first line (and "how to use" as you add blocks)
+page.addEventListener('input', () => { if (current && isNote(current)) { drawList(); drawHow(); } });
 
 // ===== Blocks: how each line looks =====
 
+// A block's first line: /map, or /map 40 120 320 200 once you've moved it (where it is on the board: x y width height)
 function labelOf(line) {
-  const m = line.match(/^\/([a-z]+)\s*$/);
+  const m = line.match(/^\/([a-z]+)(?:\s+\d+){0,4}\s*$/);
   return m && BLOCKS.some((b) => b.name === m[1]) ? m[1] : null;
+}
+function placeOf(line) {
+  const n = line.trim().split(/\s+/).slice(1).map(Number);
+  return n.length === 4 ? { x: n[0], y: n[1], w: n[2], h: n[3] } : null;   // h 0: as tall as its lines
 }
 // The block line i is in: { name, start } (start: its /block line, -1 when it's above every block)
 function blockAt(lines, i) {
@@ -316,6 +353,123 @@ window.noteLook = (doc, i) => {
   return null;
 };
 
+// ===== The board: each block is a box you can drag (its name on top) and resize (the ◢ corner) =====
+// Where you put it is saved in its first line (/map 40 120 320 200), so export, import and autosave keep it.
+// A block you haven't moved goes under the boxes above it, as wide as the page. Phones: one under another.
+
+const GRID = 20;   // boxes snap to it
+const snap = (n) => Math.max(0, Math.round(n / GRID) * GRID);
+
+window.noteHome = (doc) => {
+  if (!isNote(doc) || !doc.lines.some(labelOf)) return null;
+  const boxes = [];
+  let board = null;
+  let box = null;
+  return {
+    // where line i goes: above the first block on the page, then in its block's box
+    box(i) {
+      if (labelOf(doc.lines[i])) {
+        if (!board) board = doc.el.appendChild(div('note-board'));
+        box = board.appendChild(div('note-box'));
+        boxes.push({ el: box, start: i });
+      }
+      return box || doc.el;
+    },
+    done() {
+      let bottom = 0;
+      for (const { el, start } of boxes) {
+        const place = placeOf(doc.lines[start]);
+        el.style.left = (place ? place.x : 0) + 'px';
+        el.style.top = (place ? place.y : bottom + (bottom ? GRID : 0)) + 'px';
+        el.style.width = place ? Math.min(place.w, board.clientWidth) + 'px' : '100%';
+        if (place && place.h) el.style.height = place.h + 'px';
+        bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+        handles(doc, el, start, board);
+      }
+      board.style.height = bottom + GRID + 'px';
+      board.onclick = (event) => {   // click an empty spot: keep writing at the end
+        const last = doc.lines.length - 1;
+        if (event.target === board && !String(getSelection())) edit(doc, last, doc.lines[last].length);
+      };
+    }
+  };
+};
+
+// Drag the name to move the box, drag ◢ to resize it. A click on the name (no drag) still edits that line.
+function handles(doc, el, start, board) {
+  const top = el.firstChild;
+  if (!top || top.contains(page)) return;
+  top.classList.add('note-box-top');
+  const corner = el.appendChild(div('note-resize'));
+  let dragged = false;
+
+  const follow = (event, resizing, move) => {
+    event.preventDefault();
+    const x0 = event.clientX, y0 = event.clientY;
+    const was = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+    const onMove = (e) => {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!dragged && Math.hypot(dx, dy) < 4) return;
+      dragged = true;
+      move(was, dx, dy);
+      board.style.height = Math.max(board.offsetHeight, el.offsetTop + el.offsetHeight + GRID) + 'px';
+    };
+    const onUp = () => {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp);
+      if (!dragged) return;
+      dragged = false;
+      // the click that ends a drag doesn't start typing
+      const swallow = (e) => { e.stopPropagation(); e.preventDefault(); };
+      addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', swallow, { capture: true }));
+      doc.lines[start] = '/' + labelOf(doc.lines[start]) + ' ' +
+        [el.offsetLeft, el.offsetTop, Math.min(el.offsetWidth, board.clientWidth), el.style.height ? el.offsetHeight : 0].join(' ');
+      saveDoc(doc);
+      autosave();
+    };
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp);
+  };
+  top.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    follow(event, false, (was, dx, dy) => {
+      const left = Math.min(snap(was.x + dx), board.clientWidth - 160);
+      el.style.left = left + 'px';
+      el.style.top = snap(was.y + dy) + 'px';
+      el.style.width = Math.min(was.w, board.clientWidth - left) + 'px';   // moved right: narrower, so it still fits
+    });
+  });
+  corner.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    event.stopPropagation();
+    follow(event, true, (was, dx, dy) => {
+      el.style.width = Math.min(Math.max(160, snap(was.w + dx)), board.clientWidth - el.offsetLeft) + 'px';
+      el.style.height = Math.max(60, snap(was.h + dy)) + 'px';
+    });
+  });
+}
+
+// ===== How to use: under the note, how to use each block in it (show or hide it, it stays as you left it) =====
+
+function drawHow() {
+  const box = $('note-how');
+  box.innerHTML = '';
+  if (!openId) return;
+  const lines = current && current.date === 'note:' + openId ? current.lines : textOf(openId).split('\n');
+  const used = [...new Set(lines.map(labelOf).filter(Boolean))].map((name) => BLOCKS.find((b) => b.name === name));
+  if (!used.length) return;
+  const hidden = localStorage.getItem('note-how') === 'hidden';
+  const toggle = document.createElement('button');
+  toggle.textContent = (hidden ? '▸' : '▾') + ' how to use';
+  toggle.setAttribute('aria-expanded', !hidden);
+  toggle.addEventListener('mousedown', (event) => event.preventDefault());   // keep typing where you were
+  toggle.addEventListener('click', () => { localStorage.setItem('note-how', hidden ? '' : 'hidden'); drawHow(); });
+  box.append(toggle);
+  if (hidden) return;
+  for (const b of used) box.append(div('note-how-line', div('note-label', '/' + b.name), div('', b.how)));
+}
+
 // ===== The / list: start a block =====
 
 const menu = $('note-menu');
@@ -329,8 +483,11 @@ function slashWord() {
 }
 
 page.addEventListener('input', () => {
+  const letter = current && isNote(current) && span === 1 && page.value.match(/^\/([a-z]) $/);   // /m and space: mind map
+  const quick = letter && BLOCKS.find((b) => b.key === letter[1]);
+  if (quick) { useBlock(quick); return; }
   const word = slashWord();
-  picks = word === null ? [] : BLOCKS.filter((b) => b.name.startsWith(word));
+  picks = word === null ? [] : BLOCKS.filter((b) => b.key === word).concat(BLOCKS.filter((b) => b.key !== word && b.name.startsWith(word)));   // its letter first
   menu.hidden = !picks.length;
   if (!picks.length) return;
   $('suggest').hidden = true;   // not the h1 / bold list
@@ -338,7 +495,7 @@ page.addEventListener('input', () => {
   menu.innerHTML = '';
   for (const b of picks) {
     const li = document.createElement('li');
-    li.textContent = b.name.padEnd(9) + b.for;
+    li.textContent = '/' + b.key + '  ' + b.name.padEnd(9) + b.for;
     li.addEventListener('mousedown', (event) => { event.preventDefault(); useBlock(b); });
     menu.appendChild(li);
   }
@@ -354,13 +511,15 @@ function showPicked() {
   [...menu.children].forEach((li, i) => li.setAttribute('aria-selected', i === picked));
 }
 
-// The line becomes /cornell (or ...), and you keep typing on a new line under it
+// The line becomes /cornell (or ...) with its example lines under it; the first one is selected, so you type over it
 function useBlock(b) {
   menu.hidden = true;
   current.lines[at] = '/' + b.name;
-  current.lines.splice(at + 1, 0, '');
+  current.lines.splice(at + 1, 0, ...b.start);
   saveDoc(current);
   edit(current, at + 1, 0);
+  page.setSelectionRange(page.value.match(/^\s*(?:[?#•–○—] )?/)[0].length, page.value.length);   // keep ? # • — in front
+  drawHow();
 }
 
 // ===== Keys =====
@@ -579,11 +738,26 @@ async function loadStudy(lang) {
     studyCards[lang] = items.map((c) => ({
       key: 'study:' + c.id,
       front: c.syntax,
-      back: [c.explain, c.example, c.remember && 'remember: ' + c.remember].filter(Boolean).join('\n\n'),
+      back: c.what ? studyBack(c) : [c.explain, c.example, c.remember && 'remember: ' + c.remember].filter(Boolean).join('\n\n'),
       code: true
     }));
   }
   return studyCards[lang];
+}
+
+// The back of a rewritten card: what it does, what you get, piece by piece, a use, and how to remember it
+function studyBack(c) {
+  const box = div('note-study-back');
+  const line = (label, text) => text && box.append(div('note-study-row', div('note-muted', label), div('', text)));
+  box.append(div('note-study-what', c.what));
+  line('you get', c.result);
+  if (c.parts && c.parts.length) {
+    box.append(div('note-muted note-study-head', 'piece by piece'));
+    for (const [piece, meaning] of c.parts) box.append(div('note-study-row', div('note-study-piece', piece), div('', meaning)));
+  }
+  line('used for', c.use);
+  line('remember', c.remember);
+  return box;
 }
 
 // The cards to ask now: the ones you've seen that are due, then up to 20 new ones
