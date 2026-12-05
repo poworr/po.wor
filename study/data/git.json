@@ -2,297 +2,787 @@
   {
     "id": "git-core-1",
     "category": "Core",
-    "syntax": "git <subcommand> [flags] [arguments]",
+    "what": "the shape of a git command",
+    "syntax": "git commit -m \"Add notes\"",
+    "result": "git does the job the subcommand names",
+    "parts": [
+      [
+        "git",
+        "the tool"
+      ],
+      [
+        "commit",
+        "the job"
+      ],
+      [
+        "-m \"...\"",
+        "a flag and its value"
+      ]
+    ],
+    "use": "every git line",
     "explain": "Git is one command with subcommands: git add, git commit, git push. After that, the usual flags and arguments.",
     "example": "git commit -m \"message\"",
-    "remember": "git + verb + how + what.",
+    "remember": "git + job + details.",
     "mastered": false
   },
   {
     "id": "git-core-2",
     "category": "Core",
+    "what": "the three places",
     "syntax": "working folder  →  git add  →  staging  →  git commit  →  history",
+    "result": "a change moves from your files, to staging, to history",
+    "parts": [
+      [
+        "working folder",
+        "your files as they are"
+      ],
+      [
+        "git add",
+        "pick changes"
+      ],
+      [
+        "staging",
+        "what goes in the next commit"
+      ],
+      [
+        "git commit",
+        "save them for good"
+      ]
+    ],
+    "use": "knowing where a change is",
     "explain": "The three places: your files, the staging area (what goes in the next commit), and the history of commits.",
     "example": "Every Git workflow.",
-    "remember": "Edit, add (pack the box), commit (seal the box).",
+    "remember": "Desk → tray → filing cabinet.",
     "mastered": false
   },
   {
     "id": "git-core-3",
     "category": "Core",
+    "what": "push and pull with a remote",
     "syntax": "git push origin main\ngit pull origin main",
+    "result": "your commits go up to GitHub; new ones come down",
+    "parts": [
+      [
+        "origin",
+        "the copy on GitHub"
+      ],
+      [
+        "main",
+        "the branch"
+      ],
+      [
+        "push",
+        "send up"
+      ],
+      [
+        "pull",
+        "bring down"
+      ]
+    ],
+    "use": "syncing with GitHub",
     "explain": "Remotes: origin is the name of the copy on GitHub; main is the branch. push sends commits up, pull brings them down.",
     "example": "po.wor: pushing to GitHub Pages.",
-    "remember": "push up, pull down, origin = GitHub.",
+    "remember": "push up, pull down.",
     "mastered": false
   },
   {
     "id": "git-core-4",
     "category": "Core",
+    "what": "make and switch branches",
     "syntax": "git switch -c new-idea\ngit switch main",
+    "result": "you are on new-idea; then back on main",
+    "parts": [
+      [
+        "switch -c",
+        "create and go"
+      ],
+      [
+        "switch main",
+        "go back"
+      ]
+    ],
+    "use": "trying ideas safely",
     "explain": "A branch is a named line of commits. -c creates one.",
     "example": "Trying an idea without breaking main.",
-    "remember": "Branch = a parallel line of history.",
+    "remember": "-c = create.",
     "mastered": false
   },
   {
     "id": "git-core-5",
     "category": "Core: built from it",
+    "what": "a commit message",
     "syntax": "git commit -m \"feat: add /t time stamp\"",
+    "result": "a commit saved with that message",
+    "parts": [
+      [
+        "commit",
+        "save"
+      ],
+      [
+        "-m",
+        "the message follows"
+      ],
+      [
+        "\"feat: ...\"",
+        "what you did"
+      ]
+    ],
+    "use": "every save",
     "explain": "Subcommand (commit) + flag (-m) + argument (the message in quotes).",
     "example": "po.wor commits.",
-    "remember": "-m = message.",
     "builtFrom": "git + subcommand + flag + argument",
+    "remember": "Message = what and why, short.",
     "mastered": false
   },
   {
     "id": "git-core-6",
     "category": "Core: built from it",
+    "what": "git log --oneline -5",
     "syntax": "git log --oneline -5",
+    "result": "the last 5 commits, one line each",
+    "parts": [
+      [
+        "log",
+        "history"
+      ],
+      [
+        "--oneline",
+        "one line each"
+      ],
+      [
+        "-5",
+        "only 5"
+      ]
+    ],
+    "use": "checking recent work",
     "explain": "Subcommand (log) + a long flag + a short flag with a number.",
     "example": "Seeing the last 5 commits.",
-    "remember": "Read flags as adjectives: short, last 5.",
     "builtFrom": "git + subcommand + two flags",
+    "remember": "oneline = short and sweet.",
     "mastered": false
   },
   {
     "id": "git-1",
     "category": "Setup",
+    "what": "set your name",
     "syntax": "git config --global user.name \"Your Name\"",
+    "result": "every commit says it was made by you",
+    "parts": [
+      [
+        "config",
+        "settings"
+      ],
+      [
+        "--global",
+        "for every project"
+      ],
+      [
+        "user.name",
+        "your name"
+      ]
+    ],
+    "use": "a new computer",
     "explain": "Tells Git your name. It goes on every commit you make. Do it once per computer.",
     "example": "git config --global user.name \"Po\"",
+    "remember": "Once per computer.",
     "mastered": false
   },
   {
     "id": "git-2",
     "category": "Setup",
+    "what": "set your email",
     "syntax": "git config --global user.email \"you@example.com\"",
+    "result": "your commits link to your GitHub account",
+    "parts": [
+      [
+        "user.email",
+        "the email on commits"
+      ]
+    ],
+    "use": "a new computer",
     "explain": "Tells Git your email. Use the same email as your GitHub account so commits link to you.",
     "example": "The email on your GitHub account.",
+    "remember": "Same email as GitHub.",
     "mastered": false
   },
   {
     "id": "git-3",
     "category": "Setup",
+    "what": "git init",
     "syntax": "git init",
+    "result": "Initialized empty Git repository in .../.git/",
+    "parts": [
+      [
+        "init",
+        "start tracking this folder"
+      ]
+    ],
+    "use": "starting a project",
     "explain": "Turns the current folder into a Git project (a repository). Git starts watching its files.",
     "example": "Start tracking a brand new project.",
+    "remember": "init = begin.",
     "mastered": false
   },
   {
     "id": "git-4",
     "category": "Setup",
-    "syntax": "git clone <url>",
+    "what": "git clone",
+    "syntax": "git clone https://github.com/user/repo.git",
+    "result": "a new folder with the whole project and its history",
+    "parts": [
+      [
+        "clone",
+        "copy"
+      ],
+      [
+        "url",
+        "the GitHub address"
+      ]
+    ],
+    "use": "getting a project",
     "explain": "Downloads a whole project from GitHub, with all its history, into a new folder.",
     "example": "git clone https://github.com/user/repo.git",
+    "remember": "clone = a full copy.",
     "mastered": false
   },
   {
     "id": "git-5",
     "category": "Looking around",
+    "what": "git status",
     "syntax": "git status",
+    "result": "On branch main, then the changed and staged files",
+    "parts": [
+      [
+        "status",
+        "what's going on"
+      ]
+    ],
+    "use": "before every add and commit",
     "explain": "Shows which files changed, which are ready to commit, and which branch you are on. Run it often.",
     "example": "Check what changed before you commit.",
+    "remember": "status = \"where am I?\"",
     "mastered": false
   },
   {
     "id": "git-6",
     "category": "Looking around",
+    "what": "git diff",
     "syntax": "git diff",
+    "result": "the changed lines: - removed, + added",
+    "parts": [
+      [
+        "diff",
+        "differences not added yet"
+      ]
+    ],
+    "use": "checking your edits",
     "explain": "Shows exactly which lines changed that are not added yet.",
     "example": "Read your changes before saving them.",
+    "remember": "diff = what's different.",
     "mastered": false
   },
   {
     "id": "git-7",
     "category": "Looking around",
+    "what": "git diff --staged",
     "syntax": "git diff --staged",
+    "result": "the lines that will go into the next commit",
+    "parts": [
+      [
+        "--staged",
+        "only what you added"
+      ]
+    ],
+    "use": "a last look before commit",
     "explain": "Shows the changes you already added, which will go into the next commit.",
     "example": "Double-check before git commit.",
+    "remember": "staged = on the tray.",
     "mastered": false
   },
   {
     "id": "git-8",
     "category": "Looking around",
+    "what": "git log --oneline",
     "syntax": "git log --oneline",
+    "result": "a1b2c3d Add notes ...",
+    "parts": [
+      [
+        "--oneline",
+        "short id and message"
+      ]
+    ],
+    "use": "finding a commit",
     "explain": "Lists past commits, one per line: a short id and the message.",
     "example": "See the history of the project.",
+    "remember": "One line per save.",
     "mastered": false
   },
   {
     "id": "git-9",
     "category": "Looking around",
-    "syntax": "git show <commit>",
+    "what": "git show",
+    "syntax": "git show a1b2c3d",
+    "result": "what that commit changed",
+    "parts": [
+      [
+        "show",
+        "show one commit"
+      ],
+      [
+        "a1b2c3d",
+        "its short id"
+      ]
+    ],
+    "use": "looking at an old change",
     "explain": "Shows what one commit changed.",
     "example": "git show 1a2b3c4",
+    "remember": "show = show me.",
     "mastered": false
   },
   {
     "id": "git-10",
     "category": "Saving changes",
-    "syntax": "git add <file>",
+    "what": "git add a file",
+    "syntax": "git add index.html",
+    "result": "index.html is staged",
+    "parts": [
+      [
+        "add",
+        "put on the tray"
+      ],
+      [
+        "index.html",
+        "the file"
+      ]
+    ],
+    "use": "picking only some changes",
     "explain": "Puts one file in the \"ready to commit\" area (the staging area).",
     "example": "git add index.html",
+    "remember": "add = put it on the tray.",
     "mastered": false
   },
   {
     "id": "git-11",
     "category": "Saving changes",
+    "what": "git add .",
     "syntax": "git add .",
+    "result": "every change here and below is staged",
+    "parts": [
+      [
+        ".",
+        "this folder and everything in it"
+      ]
+    ],
+    "use": "adding everything",
     "explain": "Adds every changed file in this folder and below.",
     "example": "Add everything you worked on.",
+    "remember": ". = all of it.",
     "mastered": false
   },
   {
     "id": "git-12",
     "category": "Saving changes",
-    "syntax": "git commit -m \"message\"",
+    "what": "git commit -m",
+    "syntax": "git commit -m \"Add contact page\"",
+    "result": "a snapshot saved with your message",
+    "parts": [
+      [
+        "commit",
+        "save"
+      ],
+      [
+        "-m \"...\"",
+        "the message"
+      ]
+    ],
+    "use": "saving work",
     "explain": "Saves a snapshot of the added files, with a short message saying what you did.",
     "example": "git commit -m \"Add contact page\"",
+    "remember": "commit = seal the envelope.",
     "mastered": false
   },
   {
     "id": "git-13",
     "category": "Saving changes",
+    "what": "commit --amend",
     "syntax": "git commit --amend -m \"new message\"",
+    "result": "the last commit's message is replaced",
+    "parts": [
+      [
+        "--amend",
+        "change the last commit"
+      ],
+      [
+        "-m",
+        "the new message"
+      ]
+    ],
+    "use": "fixing a typo before you push",
     "explain": "Changes the message of your last commit. Only do this before you push.",
     "example": "Fix a typo in the last commit message.",
+    "remember": "amend = mend the last one.",
     "mastered": false
   },
   {
     "id": "git-14",
     "category": "GitHub",
+    "what": "git remote -v",
     "syntax": "git remote -v",
+    "result": "origin  https://github.com/... (fetch) and (push)",
+    "parts": [
+      [
+        "remote",
+        "linked copies"
+      ],
+      [
+        "-v",
+        "show the addresses"
+      ]
+    ],
+    "use": "checking where you push",
     "explain": "Shows which GitHub address this project is connected to.",
     "example": "Check where git push sends your work.",
+    "remember": "-v = verbose: show it all.",
     "mastered": false
   },
   {
     "id": "git-15",
     "category": "GitHub",
-    "syntax": "git remote add origin <url>",
+    "what": "git remote add origin",
+    "syntax": "git remote add origin https://github.com/user/repo.git",
+    "result": "the project is linked to GitHub",
+    "parts": [
+      [
+        "remote add",
+        "link a copy"
+      ],
+      [
+        "origin",
+        "its usual name"
+      ],
+      [
+        "url",
+        "the GitHub address"
+      ]
+    ],
+    "use": "a project made on your Mac",
     "explain": "Connects a local project to an empty GitHub repository. \"origin\" is the usual name for it.",
     "example": "git remote add origin https://github.com/user/repo.git",
+    "remember": "origin = where it came from.",
     "mastered": false
   },
   {
     "id": "git-16",
     "category": "GitHub",
+    "what": "git push",
     "syntax": "git push",
+    "result": "your new commits are on GitHub",
+    "parts": [
+      [
+        "push",
+        "send up"
+      ]
+    ],
+    "use": "sharing work",
     "explain": "Sends your new commits to GitHub.",
     "example": "Publish your work after committing.",
+    "remember": "push = send.",
     "mastered": false
   },
   {
     "id": "git-17",
     "category": "GitHub",
+    "what": "git push -u origin main",
     "syntax": "git push -u origin main",
+    "result": "main is on GitHub, and plain git push works from now on",
+    "parts": [
+      [
+        "-u",
+        "remember where it goes"
+      ],
+      [
+        "origin main",
+        "the remote and branch"
+      ]
+    ],
+    "use": "the first push",
     "explain": "The first push of a new branch: sends it and remembers where it goes, so next time plain git push works.",
     "example": "The first push of a new project.",
+    "remember": "-u = upstream: remember it.",
     "mastered": false
   },
   {
     "id": "git-18",
     "category": "GitHub",
+    "what": "git pull",
     "syntax": "git pull",
+    "result": "new commits from GitHub are in your branch",
+    "parts": [
+      [
+        "pull",
+        "fetch and merge"
+      ]
+    ],
+    "use": "before starting work",
     "explain": "Gets new commits from GitHub and adds them to your branch.",
     "example": "Get changes you made on another computer.",
+    "remember": "pull before you push.",
     "mastered": false
   },
   {
     "id": "git-19",
     "category": "GitHub",
+    "what": "git fetch",
     "syntax": "git fetch",
+    "result": "news downloaded; your files unchanged",
+    "parts": [
+      [
+        "fetch",
+        "look, don't touch"
+      ]
+    ],
+    "use": "seeing if anything changed",
     "explain": "Downloads news from GitHub but does not change your files yet.",
     "example": "See if anything new is there before pulling.",
+    "remember": "fetch = check the mailbox.",
     "mastered": false
   },
   {
     "id": "git-20",
     "category": "Branches",
+    "what": "git branch",
     "syntax": "git branch",
+    "result": "* main\n  new-idea",
+    "parts": [
+      [
+        "branch",
+        "list branches"
+      ],
+      [
+        "*",
+        "you are here"
+      ]
+    ],
+    "use": "which branch am I on",
     "explain": "Lists your branches. The * marks the one you are on.",
     "example": "Which branch am I on?",
+    "remember": "* = you are here.",
     "mastered": false
   },
   {
     "id": "git-21",
     "category": "Branches",
-    "syntax": "git switch -c <name>",
+    "what": "git switch -c",
+    "syntax": "git switch -c contact-page",
+    "result": "a new branch, and you are on it",
+    "parts": [
+      [
+        "-c",
+        "create"
+      ],
+      [
+        "name",
+        "the new branch"
+      ]
+    ],
+    "use": "starting a feature",
     "explain": "Makes a new branch and moves to it. Try ideas there without touching main.",
     "example": "git switch -c new-header",
+    "remember": "switch -c = make and move.",
     "mastered": false
   },
   {
     "id": "git-22",
     "category": "Branches",
-    "syntax": "git switch <name>",
+    "what": "git switch",
+    "syntax": "git switch main",
+    "result": "you are on main; your files match it",
+    "parts": [
+      [
+        "switch",
+        "move to a branch"
+      ]
+    ],
+    "use": "going between branches",
     "explain": "Moves to another branch. Your files change to match it.",
     "example": "git switch main",
+    "remember": "switch = change tracks.",
     "mastered": false
   },
   {
     "id": "git-23",
     "category": "Branches",
-    "syntax": "git merge <name>",
+    "what": "git merge",
+    "syntax": "git switch main\ngit merge contact-page",
+    "result": "contact-page's commits are now in main",
+    "parts": [
+      [
+        "merge name",
+        "bring that branch in here"
+      ]
+    ],
+    "use": "finishing a feature",
     "explain": "Brings the commits from another branch into the branch you are on.",
     "example": "On main: git merge new-header",
+    "remember": "merge = join the roads.",
     "mastered": false
   },
   {
     "id": "git-24",
     "category": "Branches",
-    "syntax": "git branch -d <name>",
+    "what": "git branch -d",
+    "syntax": "git branch -d contact-page",
+    "result": "the merged branch is deleted",
+    "parts": [
+      [
+        "-d",
+        "delete (only if merged)"
+      ]
+    ],
+    "use": "tidying branches",
     "explain": "Deletes a branch you already merged.",
     "example": "git branch -d new-header",
+    "remember": "-d = done with it.",
     "mastered": false
   },
   {
     "id": "git-25",
     "category": "Undoing",
-    "syntax": "git restore <file>",
+    "what": "git restore a file",
+    "syntax": "git restore index.html",
+    "result": "index.html is back to the last commit",
+    "parts": [
+      [
+        "restore",
+        "throw away edits"
+      ],
+      [
+        "file",
+        "which one"
+      ]
+    ],
+    "use": "undoing a mess",
     "explain": "Throws away the changes in a file that you have not added yet. They cannot come back.",
     "example": "git restore styles.css",
+    "remember": "No undo for restore.",
     "mastered": false
   },
   {
     "id": "git-26",
     "category": "Undoing",
-    "syntax": "git restore --staged <file>",
+    "what": "restore --staged",
+    "syntax": "git restore --staged index.html",
+    "result": "index.html is off the tray; the edits stay",
+    "parts": [
+      [
+        "--staged",
+        "only unstage"
+      ]
+    ],
+    "use": "added the wrong file",
     "explain": "Takes a file out of the \"ready to commit\" area. Your changes stay in the file.",
     "example": "Added the wrong file? Un-add it.",
+    "remember": "Off the tray, still on the desk.",
     "mastered": false
   },
   {
     "id": "git-27",
     "category": "Undoing",
-    "syntax": "git revert <commit>",
+    "what": "git revert",
+    "syntax": "git revert a1b2c3d",
+    "result": "a new commit that undoes a1b2c3d",
+    "parts": [
+      [
+        "revert",
+        "undo by adding a commit"
+      ],
+      [
+        "a1b2c3d",
+        "which one"
+      ]
+    ],
+    "use": "undoing something already pushed",
     "explain": "Makes a new commit that undoes an old one. Safe even after you pushed.",
     "example": "git revert 1a2b3c4",
+    "remember": "revert = an undo you can see.",
     "mastered": false
   },
   {
     "id": "git-28",
     "category": "Undoing",
+    "what": "stash and pop",
     "syntax": "git stash\ngit stash pop",
+    "result": "changes hidden, clean files; then back",
+    "parts": [
+      [
+        "stash",
+        "put away"
+      ],
+      [
+        "stash pop",
+        "bring back"
+      ]
+    ],
+    "use": "switching branches mid-work",
     "explain": "stash puts your unfinished changes away; stash pop brings them back.",
     "example": "Switch branches without committing half-done work.",
+    "remember": "stash = a drawer.",
     "mastered": false
   },
   {
     "id": "git-29",
     "category": "Ignoring files",
-    "syntax": ".gitignore",
+    "what": ".gitignore",
+    "syntax": "node_modules/\n.env\n*.log",
+    "result": "git never tracks those files",
+    "parts": [
+      [
+        "node_modules/",
+        "a folder"
+      ],
+      [
+        ".env",
+        "a secrets file"
+      ],
+      [
+        "*.log",
+        "every .log file"
+      ]
+    ],
+    "use": "keeping secrets and junk out",
     "explain": "A file listing things Git should never track, one per line.",
     "example": "node_modules/\n.DS_Store\n.env",
+    "remember": "gitignore = git, ignore these.",
     "mastered": false
   },
   {
     "id": "git-30",
     "category": "Everyday",
+    "what": "the everyday loop",
     "syntax": "git status\ngit add .\ngit commit -m \"message\"\ngit push",
+    "result": "your work is saved and on GitHub",
+    "parts": [
+      [
+        "status",
+        "check"
+      ],
+      [
+        "add .",
+        "pick"
+      ],
+      [
+        "commit -m",
+        "save"
+      ],
+      [
+        "push",
+        "send"
+      ]
+    ],
+    "use": "many times a day",
     "explain": "The everyday loop: check, add, save, send to GitHub.",
     "example": "After finishing a small piece of work.",
+    "remember": "Check, pick, save, send.",
     "mastered": false
   }
 ]

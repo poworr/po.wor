@@ -106,10 +106,32 @@ function closeTag(editor, event) {
   });
 }
 
-// Load Monaco from the server (server.js serves node_modules/monaco-editor at /vs),
-// once app.js and practice.js have loaded (they come after this file)
-window.addEventListener('DOMContentLoaded', () => {
-  require.config({ paths: { vs: '/vs' } });
+// Load Monaco (with Emmet) once app.js and practice.js have loaded (they come after this file).
+// On the Mac, server.js serves them from node_modules at /vs and /emmet. With no server
+// (the website), they come from a CDN, the same versions as package.json.
+// If they can't load, the plain boxes stay and still work.
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const VS = HAS_SERVER ? '/vs' : CDN + 'monaco-editor@0.58.0/min/vs';               // HAS_SERVER is in static.js
+const EMMET = HAS_SERVER ? '/emmet/emmet-monaco.min.js' : CDN + 'emmet-monaco-es@5.7.0/dist/emmet-monaco.min.js';
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await loadScript(EMMET);
+    await loadScript(VS + '/loader.js');
+  } catch (e) {
+    return;   // no editor: the plain boxes stay
+  }
+  require.config({ paths: { vs: VS } });
   require(['vs/editor/editor.main'], () => {
     emmetMonaco.emmetHTML(monaco, ['html']);   // Emmet in HTML…
     emmetMonaco.emmetCSS(monaco, ['css']);     // …and in CSS

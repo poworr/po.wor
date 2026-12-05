@@ -15,9 +15,9 @@
 // 答えを書く starts a note with its name and the question (> ...); a note with a question in it gets
 // an お手本を見る button under it, for the model answer.
 //
-// Study: "study" under the list shows the languages of the study app (study/data/*.json, life.html#note/study).
-// Pick one to review its cards, like "review cards": the syntax on the front, what it does on the back.
-// They're saved under 'cards' too, as 'study:python-core-1'. New cards come 20 at a time.
+// Study: "study" under the list (s) shows the study app's languages (study/data/*.json, life.html#note/study).
+// Click one to read it: "how it works" first (study/data/learn.json), then one section per topic,
+// each a table: the syntax, what it does, and where it's used in a real project. Click a row for its example.
 //
 // Writings: the write view is gone; each writing it saved ('write') became a note with the same id, once.
 // The old copy stays in 'write' (and in the backup file).
@@ -83,7 +83,8 @@ const isNote = (doc) => String(doc.date).startsWith('note:');
 let openId = '';       // the note on screen
 let reviewing = null;  // the cards being reviewed: { queue, showing }
 let practicing = false;   // japanese practice is on screen
-let studying = false;    // the list of study languages is on screen
+let studying = false;    // study is on screen (the languages, or one language)
+let studyLang = '';      // the language being read
 
 function noteIds() {
   return Object.keys(localStorage).filter((n) => n.startsWith('planner:note:')).map((n) => n.slice('planner:note:'.length));
@@ -129,7 +130,7 @@ function showPart(part) {
   $('note-model').hidden = true;
   $('note-how').hidden = part !== 'doc';
   $('note-japanese').classList.toggle('on', practicing);
-  $('note-study').classList.toggle('on', studying || Boolean(reviewing && reviewing.study));
+  $('note-study').classList.toggle('on', studying);
 }
 
 function openNote(id, writing) {
@@ -164,7 +165,7 @@ function stepNote(n) {
 $('note-new').addEventListener('click', newNote);
 $('note-review').addEventListener('click', startReview);
 $('note-japanese').addEventListener('click', openJapanese);
-$('note-study').addEventListener('click', openStudy);
+$('note-study').addEventListener('click', () => openStudy());
 
 // ===== Japanese practice (js/japanese.js) =====
 
@@ -232,7 +233,7 @@ window.showNotes = () => {
   if (document.activeElement === page && current && isNote(current)) return;   // never while you're typing
   moveWritings();
   if (location.hash === '#note/japanese') { drawList(); openJapanese(); return; }
-  if (location.hash === '#note/study') { drawList(); openStudy(); return; }
+  if (location.hash.startsWith('#note/study')) { drawList(); openStudy(location.hash.split('/')[2]); return; }
   const id = location.hash.startsWith('#note/') ? location.hash.slice('#note/'.length) : '';
   const pick = id || openId || sortedIds()[0];
   if (pick) openNote(pick);
@@ -583,19 +584,21 @@ document.addEventListener('keydown', (event) => {
   if ((practicing || studying) && event.key === 'Escape' && !event.target.matches('input, textarea')) {
     event.preventDefault();
     event.stopPropagation();
-    if (openId) openNote(openId);
+    if (studying && studyLang) openStudy();   // a language: back to the list of languages
+    else if (openId) openNote(openId);
     else { history.replaceState(null, '', '#note'); showNotes(); }   // no note open yet: the newest one
     return;
   }
 
-  // keys when you're not typing
+  // keys when you're not typing (not while reading study: enter opens a row there)
+  if (studying) return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, textarea, select')) return;
   if (event.key === 'Enter' && event.target.closest('button, a')) return;
   const keys = {
     n: newNote,
     r: startReview,
     p: openJapanese,
-    s: openStudy,
+    s: () => openStudy(),
     j: () => stepNote(1),
     k: () => stepNote(-1),
     ArrowDown: () => stepNote(1),
@@ -662,7 +665,6 @@ function startReview() {
   drawCard();
 }
 function stopReview() {
-  if (reviewing.study) { openStudy(); return; }
   showPart('doc');
   drawList();
   drawModel();
@@ -673,20 +675,14 @@ function drawCard() {
   const box = $('note-card');
   box.innerHTML = '';
   if (!card) {
-    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'esc  back to the ' + (reviewing.study ? 'languages' : 'note')));
+    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'esc  back to the note'));
     return;
   }
-  if (card.code) box.append(div('note-card-front note-syntax', card.front));   // study cards: the syntax as it is
-  else {
-    box.append(element('div', card.front));
-    box.firstChild.className = 'note-card-front';
-  }
+  box.append(element('div', card.front));
+  box.firstChild.className = 'note-card-front';
   if (reviewing.showing) {
-    if (card.code) box.append(div('note-card-back note-syntax', card.back));
-    else {
-      box.append(element('div', card.back));
-      box.lastChild.className = 'note-card-back';
-    }
+    box.append(element('div', card.back));
+    box.lastChild.className = 'note-card-back';
     box.append(div('note-muted', '1 again    2 hard    3 good    4 easy'));
   } else {
     box.append(div('note-muted', 'space  show the answer'));
@@ -707,12 +703,11 @@ function reviewKeys(event) {
 
 function rate(card, how) {
   const saved = loadCards();
-  const key = card.key || card.front;   // study cards: 'study:' + their id
-  const gap = saved[key]?.gap || 0;
+  const gap = saved[card.front]?.gap || 0;
   const next = [0, Math.max(1, Math.round(gap * 1.2)), gap ? Math.round(gap * 2.5) : 1, gap ? Math.round(gap * 4) : 4][how - 1];
   const due = new Date();
   due.setDate(due.getDate() + next);
-  saved[key] = { gap: next, due: due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0') };
+  saved[card.front] = { gap: next, due: due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0') };
   localStorage.setItem('cards', JSON.stringify(saved));
   stamp('cards');   // when it changed, so the newest wins when syncing (js/backup.js)
   autosave();
@@ -729,74 +724,141 @@ const STUDY = [
   ['c', 'C'], ['cpp', 'C++'], ['swift', 'Swift'], ['terminal', 'Mac Terminal'], ['homebrew', 'Homebrew'],
   ['git', 'Git'], ['hardware', 'Hardware'], ['arduino', 'Arduino'], ['shortcuts', 'Shortcuts']
 ];
-const NEW_AT_ONCE = 20;   // new cards in one round
-const studyCards = {};    // language → its cards, once loaded
+const START = ['programming', 'web', 'map', 'clean'];   // learn.json pages about programming itself
+const loaded = {};   // a file of study/data, once loaded
+const getData = (name) => loaded[name] || (loaded[name] = fetch('study/data/' + name + '.json').then((r) => r.json()));
 
-async function loadStudy(lang) {
-  if (!studyCards[lang]) {
-    const items = await fetch('study/data/' + lang + '.json').then((r) => r.json());
-    studyCards[lang] = items.map((c) => ({
-      key: 'study:' + c.id,
-      front: c.syntax,
-      back: c.what ? studyBack(c) : [c.explain, c.example, c.remember && 'remember: ' + c.remember].filter(Boolean).join('\n\n'),
-      code: true
-    }));
-  }
-  return studyCards[lang];
-}
+const cell = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || '' });
 
-// The back of a rewritten card: what it does, what you get, piece by piece, a use, and how to remember it
-function studyBack(c) {
-  const box = div('note-study-back');
-  const line = (label, text) => text && box.append(div('note-study-row', div('note-muted', label), div('', text)));
-  box.append(div('note-study-what', c.what));
-  line('you get', c.result);
-  if (c.parts && c.parts.length) {
-    box.append(div('note-muted note-study-head', 'piece by piece'));
-    for (const [piece, meaning] of c.parts) box.append(div('note-study-row', div('note-study-piece', piece), div('', meaning)));
-  }
-  line('used for', c.use);
-  line('remember', c.remember);
-  return box;
-}
-
-// The cards to ask now: the ones you've seen that are due, then up to 20 new ones
-function studyDue(cards) {
-  const saved = loadCards();
-  const due = cards.filter((c) => saved[c.key] && saved[c.key].due <= today());
-  const fresh = cards.filter((c) => !saved[c.key]);
-  return { due, fresh, queue: due.concat(fresh.slice(0, NEW_AT_ONCE)) };
-}
-
-function openStudy() {
+// The list of languages, or (lang given) one language to read
+function openStudy(lang) {
   page.blur();
   showPart('study');
-  history.replaceState(null, '', '#note/study');
   for (const li of $('note-list').children) li.classList.remove('on');
+  if (lang && (STUDY.some(([id]) => id === lang) || START.includes(lang))) { openLanguage(lang); return; }
+  studyLang = '';
+  history.replaceState(null, '', '#note/study');
   const box = $('note-study-list');
   box.innerHTML = '';
-  for (const [lang, name] of STUDY) {
-    const button = document.createElement('button');
-    button.textContent = name;
-    const count = document.createElement('span');
-    count.className = 'note-muted';
-    button.append(count);
-    button.addEventListener('click', () => startStudy(lang));
-    box.appendChild(button);
-    loadStudy(lang).then((cards) => {
-      const { due, fresh } = studyDue(cards);
-      count.textContent = cards.length + ' cards' + (due.length ? ' · ' + due.length + ' due' : '') + (fresh.length ? ' · ' + fresh.length + ' new' : '');
-    }).catch(() => { count.textContent = 'could not load'; });
+  box.append(cell('p', 'note-muted note-study-group', 'start here: how programming works'));
+  getData('learn').then((pages) => {
+    for (const id of START) {
+      const learn = pages.find((p) => p.id === id);
+      if (learn) start.append(studyButton(id, learn.title, ''));
+    }
+  });
+  const start = box.appendChild(div('note-study-langs'));
+  box.append(cell('p', 'note-muted note-study-group', 'languages'));
+  const langs = box.appendChild(div('note-study-langs'));
+  for (const [id, name] of STUDY) {
+    const button = langs.appendChild(studyButton(id, name, ''));
+    getData(id).then((cards) => { button.lastChild.textContent = cards.length + ' syntax'; }).catch(() => {});
   }
-  box.firstChild.focus();
+  langs.firstChild.focus();
+}
+function studyButton(id, name, count) {
+  const button = document.createElement('button');
+  button.append(cell('span', '', name), cell('span', 'note-muted', count));
+  button.addEventListener('click', () => openLanguage(id));
+  return button;
 }
 
-async function startStudy(lang) {
-  const cards = await loadStudy(lang);
-  document.activeElement.blur();   // so space shows the answer, not presses the button again
-  reviewing = { queue: studyDue(cards).queue, showing: false, study: lang };
-  showPart('review');
-  drawCard();
+// One language: its sections on top (how it works, then a topic each), one section on screen at a time
+async function openLanguage(lang, section) {
+  studyLang = lang;
+  history.replaceState(null, '', '#note/study/' + lang);
+  const name = (STUDY.find(([id]) => id === lang) || [lang, ''])[1];
+  const [pages, cards] = await Promise.all([getData('learn'), name ? getData(lang) : []]);
+  const learn = pages.find((p) => p.id === lang);
+  const topics = [...new Set(cards.map((c) => c.category || 'other'))];
+  const sections = (learn ? ['how it works'] : []).concat(topics);
+  section = section || sections[0];
+
+  const box = $('note-study-list');
+  box.innerHTML = '';
+  const top = box.appendChild(div('note-study-top'));
+  const back = top.appendChild(cell('button', '', '‹ languages'));
+  back.addEventListener('click', () => openStudy());
+  top.append(cell('h2', 'note-study-title', name || (learn && learn.title) || lang));
+  const search = top.appendChild(cell('input', 'note-study-search'));
+  search.placeholder = 'search';
+  search.hidden = !cards.length;
+
+  const tabs = box.appendChild(div('note-study-tabs'));
+  for (const s of sections) {
+    const tab = tabs.appendChild(cell('button', s === section ? 'on' : '', s));
+    tab.addEventListener('click', () => openLanguage(lang, s));
+  }
+  const body = box.appendChild(div('note-study-body'));
+  if (section === 'how it works') body.append(learnPage(learn));
+  else body.append(syntaxTable(cards.filter((c) => (c.category || 'other') === section)));
+
+  search.addEventListener('input', () => {   // search every topic of this language
+    const words = search.value.trim().toLowerCase();
+    tabs.hidden = Boolean(words);
+    body.replaceChildren(words
+      ? syntaxTable(cards.filter((c) => [c.what, c.syntax, c.explain, c.use, c.example, c.category].join(' ').toLowerCase().includes(words)))
+      : (section === 'how it works' ? learnPage(learn) : syntaxTable(cards.filter((c) => (c.category || 'other') === section))));
+  });
+  search.addEventListener('keydown', (event) => { if (event.key === 'Escape') search.blur(); });
+}
+
+// A Learn page: headings, paragraphs, code, and messy vs clean examples
+function learnPage(learn) {
+  const el = div('note-learn');
+  if (!learn) return el;
+  if (START.includes(learn.id)) el.append(cell('h3', '', learn.title));
+  for (const s of learn.sections) {
+    el.append(cell('h3', '', s.h));
+    for (const p of s.p || []) el.append(cell('p', '', p));
+    if (s.code) el.append(cell('pre', 'note-study-code', s.code));
+    if (s.bad) el.append(cell('p', 'note-muted', 'messy'), cell('pre', 'note-study-code', s.bad));
+    if (s.good) el.append(cell('p', 'note-muted', 'clean'), cell('pre', 'note-study-code', s.good));
+    if (s.why) el.append(cell('p', '', s.why));
+    if (s.img) el.append(Object.assign(document.createElement('img'), { src: 'study/public/' + s.img, alt: s.alt || '', className: 'note-learn-img' }));
+  }
+  return el;
+}
+
+// The table: syntax | what it does | in a real project. Click a row: its example, what you get, each piece.
+const PROJECT = /po\.wor|\.life|do\.wor|box\.html|habit|planner|note/i;
+function syntaxTable(cards) {
+  const table = cell('table', 'note-study-table');
+  if (!cards.length) { table.append(cell('caption', 'note-muted', 'nothing found')); return table; }
+  const head = table.createTHead().insertRow();
+  for (const h of ['syntax', 'what it does', 'in a real project']) head.append(cell('th', '', h));
+  const rows = table.createTBody();
+  for (const c of cards) {
+    // "filter: keep only some items" → filter | keep only some items. No name: its first pieces of syntax.
+    const named = c.what && c.what.includes(': ');
+    const name = named ? c.what.slice(0, c.what.indexOf(': '))
+      : c.parts && c.parts.length ? c.parts.slice(0, 3).map(([piece]) => piece).join('  ·  ') : c.syntax.split('\n')[0];
+    const meaning = named ? c.what.slice(c.what.indexOf(': ') + 2) : c.what || c.explain || '';
+    const real = c.example && PROJECT.test(c.example) ? c.example : (c.use || c.example || '');
+    const row = rows.insertRow();
+    row.className = 'note-study-row';
+    row.tabIndex = 0;
+    const first = named && c.parts && c.parts.length ? c.parts[0][0] : '';   // a real piece of code under the name
+    const syntax = cell('td', 'note-study-name', name);
+    if (first && first !== name) syntax.append(cell('code', 'note-study-piece', first));
+    row.append(syntax, cell('td', '', meaning), cell('td', 'note-muted', real));
+    const open = () => {
+      if (row.nextSibling && row.nextSibling.classList.contains('note-study-more')) { row.nextSibling.remove(); return; }
+      const more = cell('td');
+      more.colSpan = 3;
+      more.append(cell('pre', 'note-study-code', c.syntax));
+      if (c.result) more.append(div('note-study-pair', cell('span', 'note-muted', 'you get'), cell('span', '', c.result)));
+      for (const [piece, said] of c.parts || []) more.append(div('note-study-pair', cell('code', '', piece), cell('span', '', said)));
+      if (c.remember) more.append(div('note-study-pair', cell('span', 'note-muted', 'remember'), cell('span', '', c.remember)));
+      const tr = document.createElement('tr');
+      tr.className = 'note-study-more';
+      tr.append(more);
+      row.after(tr);
+    };
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); open(); } });
+  }
+  return table;
 }
 
 // ===== Hold control to see the keys (js/planner.js puts these on top of its own) =====
@@ -806,7 +868,7 @@ window.NOTE_KEYS =
   '\n⌘b or ⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
   '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice    s  study' +
   '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
-  '\nstudy:  pick a language (tab, enter) to review its cards, 20 new at a time    esc  back to the note' +
+  '\nstudy:  pick a language: how it works, then a table per topic (click a row for its example)    esc  back' +
   '\njapanese practice:  答えを書く  a note for your answer, with an お手本を見る button under it    esc  back to the note' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 

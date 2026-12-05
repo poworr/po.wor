@@ -20,7 +20,7 @@ const grid = $('habit-grid');
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june',
                 'july', 'august', 'september', 'october', 'november', 'december'];
 const LEAST = 1, MOST = 24;   // the sleep line goes from 1 to 24 hours
-const HOUR = 8;               // pixels for one hour on the sleep line (so it's 184 wide)
+let HOUR = 8;                 // pixels for one hour on the sleep line: at least 8, more to fill the page (see fitSleep)
 const LABELS = [1, 6, 12, 18, 24];   // the hours written above the sleep line
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];   // getDay(): 0 is Sunday
 const ICONS = ['🚶', '🏃', '🚴', '🏊', '🧘', '🏋️', '⚽', '🛌',
@@ -145,7 +145,19 @@ function drawMonth() {
   const average = nights.length ? (nights.reduce((a, b) => a + b, 0) / nights.length).toFixed(1) + ' h' : '';
   html += '<td></td><td class="sleep-average">' + (average && 'average ' + average) + '</td></tr>';
   grid.innerHTML = html;
+  fitSleep();
 }
+
+// The sleep line takes the space left next to the habits: one hour is that width / 23 (at least 8 px)
+function fitSleep() {
+  const room = $('habit-month-view').clientWidth;
+  if (!room) return;   // not on screen
+  const sleepWidth = (MOST - LEAST) * HOUR;
+  const best = Math.max(8, Math.floor((room - (grid.offsetWidth - sleepWidth) - 24) / (MOST - LEAST)));
+  grid.style.setProperty('--hour', best + 'px');
+  if (best !== HOUR) { HOUR = best; drawMonth(); }   // draw once more with the new width
+}
+addEventListener('resize', () => { if (range === 'month' && !$('habit-view').hidden) fitSleep(); });
 
 // One day's piece of the sleep line: a dot at the hours slept, and a line half way up to
 // yesterday's dot and half way down to tomorrow's, so the pieces join into one line

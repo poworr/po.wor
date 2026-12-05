@@ -20,7 +20,7 @@ try { current = localStorage.getItem('study-lang'); } catch (e) {}
 
 // ===== Start: load the data, then draw the page =====
 async function start() {
-  const response = await fetch('/api/syntax');
+  const response = await fetch('api/syntax');
   langs = await response.json();
   await Promise.all([lessonsReady, pagesReady]);   // in practice.js and learn.js
   if (!langs.some((l) => l.id === current)) current = null;   // a language that's gone: ask again
@@ -225,7 +225,7 @@ function makeCard(lang, item) {
 
 // Send one item to the server, which writes it into data/<lang>.json
 async function save(langId, item) {
-  const response = await fetch('/api/syntax/' + langId, {
+  const response = await fetch('api/syntax/' + langId, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(item)
@@ -358,7 +358,7 @@ $('run').addEventListener('click', runCode);
 
 // Send code to server.js: { output, ok }. ok is false when it stopped with an error.
 async function runOnServer(langId, code) {
-  const response = await fetch('/api/run', {
+  const response = await fetch('api/run', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang: langId === 'javascript' ? 'node' : langId, code: code })   // JavaScript lessons print with console.log, so Node.js runs them

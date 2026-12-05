@@ -2,16 +2,50 @@
   {
     "id": "swift-1",
     "category": "Core",
+    "what": "import: use Apple's code",
     "syntax": "import SwiftUI",
+    "result": "this file can use SwiftUI",
+    "parts": [
+      [
+        "import",
+        "bring in a framework"
+      ],
+      [
+        "SwiftUI",
+        "Apple's toolkit for screens"
+      ],
+      [
+        "Foundation",
+        "dates, text, files"
+      ]
+    ],
+    "use": "the top of every Swift file in do.wor",
     "explain": "Brings in code someone else wrote. SwiftUI is Apple's framework for drawing screens; Foundation has dates, text and files.",
     "example": "do.wor: DoWorApp.swift starts with import SwiftUI.",
-    "remember": "Import first, then use.",
+    "remember": "import = open the toolbox.",
     "mastered": false
   },
   {
     "id": "swift-2",
     "category": "Core",
+    "what": "@main: where the app starts",
     "syntax": "@main\nstruct DoWorApp: App {\n    var body: some Scene {\n        WindowGroup { RootView() }\n    }\n}",
+    "result": "the app opens a window showing RootView",
+    "parts": [
+      [
+        "@main",
+        "start here; only one in the app"
+      ],
+      [
+        "struct DoWorApp: App",
+        "the app itself"
+      ],
+      [
+        "WindowGroup { RootView() }",
+        "the window and the first screen"
+      ]
+    ],
+    "use": "every SwiftUI app",
     "explain": "@main marks where the program starts. Only one type in the app has it.",
     "example": "do.wor: DoWorApp.swift is the whole entry point, five lines.",
     "remember": "@main = the front door.",
@@ -20,277 +54,764 @@
   {
     "id": "swift-3",
     "category": "Variables",
-    "syntax": "let name = \"do.wor\"\nvar count = 0\ncount += 1",
+    "what": "let and var",
+    "syntax": "let name = \"do.wor\"\nvar count = 0\ncount += 1\nprint(name, count)",
+    "result": "do.wor 1",
+    "parts": [
+      [
+        "let",
+        "never changes"
+      ],
+      [
+        "var",
+        "can change"
+      ],
+      [
+        "count += 1",
+        "add 1"
+      ]
+    ],
+    "use": "every value in Swift",
     "explain": "let is a constant: once set it never changes. var can change. Use let unless you need var; Xcode warns you if a var never changes.",
     "example": "do.wor: let ink = Color.primary in BrainNoteViews.swift never changes, so it's a let.",
-    "remember": "let stays, var varies.",
+    "remember": "let = locked. var = variable.",
     "mastered": false
   },
   {
     "id": "swift-4",
     "category": "Types",
-    "syntax": "let days: Int = 14\nlet title: String = \"Inbox\"\nlet done: Bool = false\nlet mood: Double = 0.5",
+    "what": "types: Int, String, Bool, Double",
+    "syntax": "let days: Int = 14\nlet title: String = \"Inbox\"\nlet done: Bool = false\nlet mood: Double = 0.5\nprint(days, title, done, mood)",
+    "result": "14 Inbox false 0.5",
+    "parts": [
+      [
+        "Int",
+        "whole number"
+      ],
+      [
+        "String",
+        "text"
+      ],
+      [
+        "Bool",
+        "true or false"
+      ],
+      [
+        "Double",
+        "number with a point"
+      ],
+      [
+        ": Type",
+        "written after the name (often optional)"
+      ]
+    ],
+    "use": "knowing what a value is",
     "explain": "Every value has a type. Swift usually works it out (type inference), but you can write it after a colon.",
     "example": "do.wor: var reviewDays: Int? in Brain.swift.",
-    "remember": "name: Type, read as \"name is a Type\".",
+    "remember": "name: Type = value.",
     "mastered": false
   },
   {
     "id": "swift-5",
     "category": "Optionals",
-    "syntax": "var goal: Double?\ngoal = nil\ngoal = 30",
+    "what": "optional: a value or nil",
+    "syntax": "var goal: Double?\ngoal = nil\ngoal = 30\nprint(goal as Any)",
+    "result": "Optional(30.0)",
+    "parts": [
+      [
+        "Double?",
+        "a Double, or nil (nothing)"
+      ],
+      [
+        "goal = nil",
+        "empty"
+      ],
+      [
+        "goal = 30",
+        "has a value"
+      ]
+    ],
+    "use": "a goal that may not be set",
     "explain": "A ? after a type makes it optional: it holds a value or nil (nothing). Swift won't let you use it as a plain value until you unwrap it.",
     "example": "do.wor: var colorHex: UInt32? in Habit: nil means the default colour.",
-    "remember": "? = maybe empty.",
+    "remember": "? = maybe.",
     "mastered": false
   },
   {
     "id": "swift-6",
     "category": "Optionals",
+    "what": "if let: use it only if it's there",
     "syntax": "if let hint {\n    Text(hint)\n}",
+    "result": "shows the hint text only when there is one",
+    "parts": [
+      [
+        "if let hint",
+        "if hint isn't nil..."
+      ],
+      [
+        "inside",
+        "hint is a plain value"
+      ]
+    ],
+    "use": "showing optional text",
     "explain": "if let unwraps an optional: the block runs only when it has a value, and inside it the name is a plain value. if let hint is short for if let hint = hint.",
     "example": "do.wor: HomeView.swift shows the hint text only when there is one.",
-    "remember": "if let = if there's something, use it.",
+    "remember": "if let = open the box only if something's inside.",
     "mastered": false
   },
   {
     "id": "swift-7",
     "category": "Optionals",
+    "what": "guard let: unwrap or leave",
     "syntax": "guard let a = date(from: start) else { return nil }",
+    "result": "the function stops with nil if the date can't be read",
+    "parts": [
+      [
+        "guard let a = ...",
+        "unwrap it"
+      ],
+      [
+        "else { return nil }",
+        "or leave now"
+      ],
+      [
+        "after the guard",
+        "a is a plain value"
+      ]
+    ],
+    "use": "checking inputs at the top of a function",
     "explain": "guard let unwraps or leaves early. After the guard, a is a plain value for the rest of the function. Keeps the happy path unindented.",
     "example": "do.wor: DateKey.days(from:to:) in DateKey+Habit.swift.",
-    "remember": "guard = bouncer: no value, no entry.",
+    "remember": "guard = the bouncer at the door.",
     "mastered": false
   },
   {
     "id": "swift-8",
     "category": "Optionals",
+    "what": "??: a fallback for nil",
     "syntax": "let hex = habit.colorHex ?? 0x34C759",
+    "result": "hex is the habit's colour, or green if it has none",
+    "parts": [
+      [
+        "a ?? b",
+        "a, or b if a is nil"
+      ]
+    ],
+    "use": "default colours and names",
     "explain": "?? (nil-coalescing) gives the left side, or the right side if the left is nil.",
     "example": "do.wor: AppStore.swift uses ?? to fall back to a set built from the cards.",
-    "remember": "?? = or else.",
+    "remember": "?? = \"or else\".",
     "mastered": false
   },
   {
     "id": "swift-9",
     "category": "Optionals",
+    "what": "try?: an error becomes nil",
     "syntax": "try? await UIApplication.shared.setAlternateIconName(nil)",
+    "result": "the app icon is reset; if it fails, nothing happens",
+    "parts": [
+      [
+        "try",
+        "this can fail"
+      ],
+      [
+        "try?",
+        "if it fails, give nil and carry on"
+      ],
+      [
+        "await",
+        "wait for it"
+      ]
+    ],
+    "use": "small things that may fail",
     "explain": "try runs code that can throw an error. try? turns an error into nil instead of stopping the app.",
     "example": "do.wor: RootView.swift resets an old fixed app icon with try?.",
-    "remember": "try? = try, shrug if it fails.",
+    "remember": "try? = try, and don't make a fuss.",
     "mastered": false
   },
   {
     "id": "swift-10",
     "category": "Functions",
+    "what": "func with a default and no label",
     "syntax": "static func string(_ date: Date = Date()) -> String {\n    formatter.string(from: date)\n}",
+    "result": "a date as text, today by default",
+    "parts": [
+      [
+        "func string(_ date: Date = Date())",
+        "_ = no label; = Date() = today if not given"
+      ],
+      [
+        "-> String",
+        "gives back text"
+      ],
+      [
+        "one line",
+        "no return needed"
+      ]
+    ],
+    "use": "helpers like DateKey.string()",
     "explain": "func declares a function. _ means no label when calling. = Date() is a default value. -> String is what it gives back. One expression needs no return.",
     "example": "do.wor: DateKey.string() gives today as \"2026-11-30\".",
-    "remember": "func name(label inside: Type) -> Result.",
+    "remember": "_ = call it without a label.",
     "mastered": false
   },
   {
     "id": "swift-11",
     "category": "Functions",
+    "what": "two names per parameter",
     "syntax": "static func days(from start: String, to end: String) -> Int?\n\nDateKey.days(from: \"2026-11-01\", to: \"2026-11-30\")",
+    "result": "the days between two dates, or nil",
+    "parts": [
+      [
+        "from start",
+        "callers write from:, inside it's start"
+      ],
+      [
+        "-> Int?",
+        "a number, or nil"
+      ],
+      [
+        "days(from: ..., to: ...)",
+        "reads like a sentence"
+      ]
+    ],
+    "use": "clear calls",
     "explain": "Each parameter can have two names: the label callers write (from) and the name used inside (start). Calls read like a sentence.",
     "example": "do.wor: DateKey.days(from:to:) in DateKey+Habit.swift.",
-    "remember": "Outside label, inside name.",
+    "remember": "Outside name for the caller, inside name for you.",
     "mastered": false
   },
   {
     "id": "swift-12",
     "category": "Collections",
-    "syntax": "var tags: [String] = []\ntags.append(\"swift\")\ntags.count",
+    "what": "Array",
+    "syntax": "var tags: [String] = []\ntags.append(\"swift\")\nprint(tags.count)",
+    "result": "1",
+    "parts": [
+      [
+        "[String]",
+        "a list of text"
+      ],
+      [
+        "append",
+        "add to the end"
+      ],
+      [
+        "count",
+        "how many"
+      ]
+    ],
+    "use": "tags, lists of notes",
     "explain": "[Type] is an Array: an ordered list. append adds to the end, count says how many, tags[0] reads the first.",
     "example": "do.wor: @Published var habits: [Habit] in AppStore.swift.",
-    "remember": "[ ] around a type = a list of it.",
+    "remember": "[Type] = a list of Type.",
     "mastered": false
   },
   {
     "id": "swift-13",
     "category": "Collections",
-    "syntax": "var completedDates: Set<String> = []\ncompletedDates.insert(\"2026-11-30\")\ncompletedDates.contains(\"2026-11-30\")",
+    "what": "Set: unique, fast to check",
+    "syntax": "var completedDates: Set<String> = []\ncompletedDates.insert(\"2026-11-30\")\nprint(completedDates.contains(\"2026-11-30\"))",
+    "result": "true",
+    "parts": [
+      [
+        "Set<String>",
+        "unique text, no order"
+      ],
+      [
+        "insert",
+        "add"
+      ],
+      [
+        "contains",
+        "is it there? (fast)"
+      ]
+    ],
+    "use": "which days a habit was done",
     "explain": "A Set holds unique values with no order. Asking contains is very fast, so it's good for \"was this day done?\".",
     "example": "do.wor: Habit.completedDates is a Set of day keys.",
-    "remember": "Set = a bag with no duplicates.",
+    "remember": "Set = a guest list: in or not.",
     "mastered": false
   },
   {
     "id": "swift-14",
     "category": "Collections",
-    "syntax": "var amounts: [String: Double] = [:]\namounts[\"2026-11-30\"] = 2.5\namounts[\"2026-11-29\"]   // Double?",
+    "what": "Dictionary: look up by key",
+    "syntax": "var amounts: [String: Double] = [:]\namounts[\"2026-11-30\"] = 2.5\nprint(amounts[\"2026-11-30\"] as Any, amounts[\"2026-11-29\"] as Any)",
+    "result": "Optional(2.5) nil",
+    "parts": [
+      [
+        "[String: Double]",
+        "text keys, number values"
+      ],
+      [
+        "amounts[key] = 2.5",
+        "set one"
+      ],
+      [
+        "amounts[key]",
+        "an optional: the key may be missing"
+      ]
+    ],
+    "use": "amounts per day",
     "explain": "[Key: Value] is a Dictionary: look up a value by its key. Reading gives an optional, because the key may not be there. [:] is an empty one.",
     "example": "do.wor: Habit.amounts stores what was logged each day, by day key.",
-    "remember": "[key: value] = a labelled drawer.",
+    "remember": "Reading a dictionary gives an optional.",
     "mastered": false
   },
   {
     "id": "swift-15",
     "category": "Control flow",
+    "what": "switch on an enum",
     "syntax": "switch self {\ncase .inbox: return 3\ncase .archives: return nil\ndefault: return 14\n}",
+    "result": "the number of days for each section",
+    "parts": [
+      [
+        "case .inbox:",
+        "when it's inbox"
+      ],
+      [
+        "default:",
+        "every other case"
+      ],
+      [
+        "no break",
+        "Swift stops by itself"
+      ]
+    ],
+    "use": "settings per section",
     "explain": "switch picks the case that matches. Swift checks you covered every possibility; default catches the rest. No break needed.",
     "example": "do.wor: BrainSection.reviewDays in Brain.swift.",
-    "remember": "switch must cover everything.",
+    "remember": "Swift makes you cover every case.",
     "mastered": false
   },
   {
     "id": "swift-16",
     "category": "Control flow",
+    "what": "? : in Swift",
     "syntax": "appearance == \"light\" ? .light : .dark",
+    "result": ".light or .dark",
+    "parts": [
+      [
+        "condition ? a : b",
+        "a if true, b if false"
+      ]
+    ],
+    "use": "picking a colour scheme",
     "explain": "The ternary operator: condition ? valueIfTrue : valueIfFalse. A short if/else that gives a value.",
     "example": "do.wor: RootView.swift picks light, dark or the phone's setting.",
-    "remember": "? asks, : otherwise.",
+    "remember": "question ? yes : no.",
     "mastered": false
   },
   {
     "id": "swift-17",
     "category": "Control flow",
+    "what": "for in with where",
     "syntax": "for habit in habits where !habit.archived {\n    print(habit.name)\n}",
+    "result": "the names of the habits that aren't archived",
+    "parts": [
+      [
+        "for habit in habits",
+        "each habit"
+      ],
+      [
+        "where !habit.archived",
+        "skip the archived ones"
+      ]
+    ],
+    "use": "lists that hide some items",
     "explain": "for in loops over each item. where adds a condition, so archived habits are skipped.",
     "example": "do.wor: PlanModels.swift loops with for item in items where item.hasTime.",
-    "remember": "for each thing in the list.",
+    "remember": "where = only these.",
     "mastered": false
   },
   {
     "id": "swift-18",
     "category": "Types",
+    "what": "struct: your own type",
     "syntax": "struct Habit: Identifiable, Codable {\n    let id: UUID\n    var name: String\n}",
+    "result": "a Habit type with an id and a name",
+    "parts": [
+      [
+        "struct Habit",
+        "a new type"
+      ],
+      [
+        "Identifiable, Codable",
+        "promises it keeps"
+      ],
+      [
+        "let id",
+        "never changes"
+      ],
+      [
+        "var name",
+        "can change"
+      ]
+    ],
+    "use": "habits, notes, cards",
     "explain": "struct makes a new type: named data plus functions. Structs are values: assigning one copies it.",
     "example": "do.wor: Habit in DateKey+Habit.swift.",
-    "remember": "struct = a form with fields.",
+    "remember": "struct = a form with fields; copies on assign.",
     "mastered": false
   },
   {
     "id": "swift-19",
     "category": "Types",
+    "what": "enum with raw values",
     "syntax": "enum BrainSection: String, CaseIterable {\n    case inbox, projects, areas\n}\nBrainSection.allCases",
+    "result": "[inbox, projects, areas]",
+    "parts": [
+      [
+        "enum BrainSection",
+        "a fixed set of choices"
+      ],
+      [
+        ": String",
+        "each case has its name as text"
+      ],
+      [
+        "CaseIterable",
+        "gives allCases"
+      ]
+    ],
+    "use": "menus with fixed choices",
     "explain": "enum is a type with a fixed set of choices. : String gives each case a raw value (its name as text). CaseIterable adds allCases.",
     "example": "do.wor: BrainSection in Brain.swift.",
-    "remember": "enum = a menu: pick one.",
+    "remember": "enum = a multiple-choice question.",
     "mastered": false
   },
   {
     "id": "swift-20",
     "category": "Types",
+    "what": "computed property",
     "syntax": "var title: String {\n    switch self {\n    case .inbox: return \"Inbox\"\n    default: return \"Other\"\n    }\n}",
+    "result": "title is \"Inbox\" for .inbox, \"Other\" otherwise",
+    "parts": [
+      [
+        "var title: String { ... }",
+        "code that runs each time you read title"
+      ]
+    ],
+    "use": "labels worked out from data",
     "explain": "A computed property has no stored value; the code runs each time you read it.",
     "example": "do.wor: BrainSection.title and .symbol in Brain.swift.",
-    "remember": "Computed = worked out when asked.",
+    "remember": "Computed = worked out, not stored.",
     "mastered": false
   },
   {
     "id": "swift-21",
     "category": "Types",
+    "what": "class for shared data",
     "syntax": "final class AppStore: ObservableObject {\n    @Published private(set) var habits: [Habit] = []\n}",
+    "result": "one AppStore that every screen shares",
+    "parts": [
+      [
+        "class",
+        "shared: everyone points at the same one"
+      ],
+      [
+        "final",
+        "no subclasses"
+      ],
+      [
+        "ObservableObject",
+        "screens can watch it"
+      ],
+      [
+        "@Published",
+        "tell them when it changes"
+      ]
+    ],
+    "use": "the app's store of habits",
     "explain": "class is like struct but shared: every place holding it points at the same object. final stops subclassing. Use it for one thing many screens share.",
     "example": "do.wor: AppStore owns all saved data.",
-    "remember": "struct copies, class shares.",
+    "remember": "struct = a photocopy. class = the original, shared.",
     "mastered": false
   },
   {
     "id": "swift-22",
     "category": "Types",
+    "what": "extension: add to a type",
     "syntax": "extension Color {\n    static let page = Color(.systemBackground)\n}",
+    "result": "Color.page works everywhere",
+    "parts": [
+      [
+        "extension Color",
+        "add to Apple's Color"
+      ],
+      [
+        "static let page",
+        "a new colour on the type"
+      ]
+    ],
+    "use": "your own colours and helpers",
     "explain": "extension adds properties and functions to an existing type, even Apple's. After this, Color.page works everywhere.",
     "example": "do.wor: DefaultStyle.swift adds Color.page and Color.ink.",
-    "remember": "extension = add a room to a house.",
+    "remember": "extension = an add-on.",
     "mastered": false
   },
   {
     "id": "swift-23",
     "category": "Types",
+    "what": "protocols: promises a type keeps",
     "syntax": "struct Habit: Identifiable, Codable { ... }",
+    "result": "Habit has an id and can be saved as JSON",
+    "parts": [
+      [
+        "Identifiable",
+        "has an id"
+      ],
+      [
+        "Codable",
+        "can turn into JSON and back"
+      ],
+      [
+        "View",
+        "has a body"
+      ]
+    ],
+    "use": "what SwiftUI needs from your types",
     "explain": "Protocols are promises. Identifiable promises an id; Codable promises it can be saved and loaded as JSON; View promises a body.",
     "example": "do.wor: Habit, BrainNote and Exercise are all Identifiable and Codable.",
-    "remember": "After the colon: what it promises to do.",
+    "remember": "A protocol is a promise.",
     "mastered": false
   },
   {
     "id": "swift-24",
     "category": "Access",
+    "what": "private, private(set), static",
     "syntax": "private static let formatter = DateFormatter()\n@Published private(set) var habits: [Habit] = []",
+    "result": "formatter is hidden and shared; habits can be read but only changed inside",
+    "parts": [
+      [
+        "private",
+        "only inside this type"
+      ],
+      [
+        "private(set)",
+        "everyone reads, only I write"
+      ],
+      [
+        "static",
+        "one copy for the whole type"
+      ]
+    ],
+    "use": "protecting data",
     "explain": "private hides it outside this type. private(set) lets everyone read but only the type itself change it. static makes one shared copy on the type.",
     "example": "do.wor: DateKey.formatter is private static; AppStore.habits is private(set).",
-    "remember": "private = staff only.",
+    "remember": "private(set) = look, don't touch.",
     "mastered": false
   },
   {
     "id": "swift-25",
     "category": "Closures",
+    "what": "closures, $0 and key paths",
     "syntax": "notes.filter { $0.favourite }\ncards.map(\\.lastReviewedDay)",
+    "result": "the favourite notes; the cards' review days",
+    "parts": [
+      [
+        "{ $0.favourite }",
+        "$0 = the item being checked"
+      ],
+      [
+        "\\.lastReviewedDay",
+        "a key path: the same as { $0.lastReviewedDay }"
+      ]
+    ],
+    "use": "filtering and mapping lists",
     "explain": "A closure is a block of code you pass to a function. $0 is its first argument. \\.name is a key path: the same as { $0.name }.",
     "example": "do.wor: the Favourites page uses store.brainNotes.filter(\\.favourite) (BrainViews.swift).",
-    "remember": "{ $0 } = for each one, do this.",
+    "remember": "$0 = \"this one\".",
     "mastered": false
   },
   {
     "id": "swift-26",
     "category": "Closures",
+    "what": "trailing closure",
     "syntax": "WindowGroup {\n    RootView()\n}",
+    "result": "the window shows RootView",
+    "parts": [
+      [
+        "WindowGroup { ... }",
+        "the last argument is a closure, written after the name"
+      ]
+    ],
+    "use": "every SwiftUI layout",
     "explain": "When a closure is the last argument, write it after the parentheses (or drop them). That's a trailing closure, and it's why SwiftUI code nests with { }.",
     "example": "do.wor: every SwiftUI container: VStack { }, Button { } label: { }.",
-    "remember": "Last closure goes outside.",
+    "remember": "Last closure goes outside the ( ).",
     "mastered": false
   },
   {
     "id": "swift-27",
     "category": "Closures",
+    "what": "capture list",
     "syntax": "LookSync.watch { [store] in store.save() }",
+    "result": "the closure keeps its own reference to store",
+    "parts": [
+      [
+        "[store] in",
+        "take store along"
+      ],
+      [
+        "[weak self]",
+        "don't keep self alive"
+      ]
+    ],
+    "use": "callbacks",
     "explain": "[store] in is a capture list: the closure keeps its own reference to store. Write [weak self] when the closure mustn't keep an object alive.",
     "example": "do.wor: RootView.swift saves the store when the look changes.",
-    "remember": "[ ] in = what the closure takes with it.",
+    "remember": "Capture list = what goes in the closure's bag.",
     "mastered": false
   },
   {
     "id": "swift-28",
     "category": "Async",
+    "what": "Task and await",
     "syntax": "Task {\n    let data = try? await item.loadTransferable(type: Data.self)\n}",
+    "result": "the picture data loads without freezing the screen",
+    "parts": [
+      [
+        "Task { }",
+        "start async work"
+      ],
+      [
+        "await",
+        "wait here, the app keeps running"
+      ],
+      [
+        "try?",
+        "nil if it fails"
+      ]
+    ],
+    "use": "loading photos and files",
     "explain": "async functions do slow work (files, network). await waits for one without freezing the screen. Task starts async work from normal code.",
     "example": "do.wor: BrainEditor.swift loads picked photos with await.",
-    "remember": "await = wait here, but let the app keep moving.",
+    "remember": "Task = do this in the background.",
     "mastered": false
   },
   {
     "id": "swift-29",
     "category": "SwiftUI",
+    "what": "a SwiftUI view",
     "syntax": "struct RootView: View {\n    var body: some View {\n        Text(\"Hello\")\n    }\n}",
+    "result": "a screen that says Hello",
+    "parts": [
+      [
+        "struct RootView: View",
+        "a screen"
+      ],
+      [
+        "var body: some View",
+        "what to show"
+      ],
+      [
+        "Text(\"Hello\")",
+        "a label"
+      ]
+    ],
+    "use": "every screen in do.wor",
     "explain": "A SwiftUI screen is a struct that follows View. body describes what to show; SwiftUI redraws it when its data changes.",
     "example": "do.wor: every file in UI/ is made of these.",
-    "remember": "View = a description, not a drawing.",
+    "remember": "body = what you see.",
     "mastered": false
   },
   {
     "id": "swift-30",
     "category": "SwiftUI",
+    "what": "VStack: stack views",
     "syntax": "VStack(alignment: .leading, spacing: 4) {\n    Text(\"Brain\")\n    Text(\"12 notes\")\n}",
+    "result": "Brain, and under it 12 notes, lined up on the left",
+    "parts": [
+      [
+        "VStack",
+        "top to bottom (HStack = side by side)"
+      ],
+      [
+        "alignment: .leading",
+        "line up on the left"
+      ],
+      [
+        "spacing: 4",
+        "4 points apart"
+      ]
+    ],
+    "use": "layouts",
     "explain": "VStack stacks views top to bottom, HStack side by side, ZStack on top of each other. Spacer() pushes things apart.",
     "example": "do.wor: BrainHome in DefaultScreens.swift is built from VStacks and HStacks.",
-    "remember": "V = vertical, H = horizontal, Z = depth.",
+    "remember": "V = vertical, H = horizontal, Z = on top.",
     "mastered": false
   },
   {
     "id": "swift-31",
     "category": "SwiftUI",
+    "what": "modifiers",
     "syntax": "Text(\"More\")\n    .font(.system(size: 72, weight: .heavy))\n    .tracking(-3)\n    .padding(.top, -12)",
+    "result": "big heavy \"More\", letters closer, moved up",
+    "parts": [
+      [
+        ".font(...)",
+        "size 72, heavy"
+      ],
+      [
+        ".tracking(-3)",
+        "letters closer"
+      ],
+      [
+        ".padding(.top, -12)",
+        "move up 12"
+      ],
+      [
+        "order",
+        "each one wraps the last"
+      ]
+    ],
+    "use": "styling any view",
     "explain": "Modifiers (.font, .padding, .background...) each wrap the view in a changed copy. Order matters: padding then background is not the same as background then padding.",
     "example": "do.wor: the big More title in DefaultStyle.swift.",
-    "remember": "Each dot = one more wrapper.",
+    "remember": "Modifiers are layers of wrapping paper.",
     "mastered": false
   },
   {
     "id": "swift-32",
     "category": "SwiftUI",
+    "what": "ForEach",
     "syntax": "ForEach(grid.rows, id: \\.self) { row in\n    Text(row.name)\n}",
+    "result": "one Text per row",
+    "parts": [
+      [
+        "ForEach(items, id: \\.self)",
+        "one view per item"
+      ],
+      [
+        "id",
+        "how to tell them apart"
+      ]
+    ],
+    "use": "lists of habits or notes",
     "explain": "ForEach makes one view per item. id tells SwiftUI how to tell items apart, so it can animate changes.",
     "example": "do.wor: HomeView.swift draws one row per habit.",
-    "remember": "ForEach = a loop that makes views.",
+    "remember": "ForEach = a stamp for each item.",
     "mastered": false
   },
   {
     "id": "swift-33",
     "category": "SwiftUI",
+    "what": "@State",
     "syntax": "@State private var editing = false\n\nButton(\"Edit\") { editing = true }",
+    "result": "tapping Edit sets editing and redraws the view",
+    "parts": [
+      [
+        "@State private var editing",
+        "a value this view owns"
+      ],
+      [
+        "editing = true",
+        "the view redraws"
+      ]
+    ],
+    "use": "toggles, text fields",
     "explain": "@State is a value the view owns. Changing it redraws the view. Mark it private: only this view should change it.",
     "example": "do.wor: BrainSectionPage keeps newFolder, renaming and organising as @State.",
     "remember": "@State = the view's own memory.",
@@ -299,47 +820,124 @@
   {
     "id": "swift-34",
     "category": "SwiftUI",
+    "what": "@AppStorage",
     "syntax": "@AppStorage(\"appearance\") private var appearance = \"system\"",
+    "result": "appearance is kept after the app closes",
+    "parts": [
+      [
+        "@AppStorage(\"appearance\")",
+        "saved under this name"
+      ],
+      [
+        "= \"system\"",
+        "the starting value"
+      ]
+    ],
+    "use": "settings",
     "explain": "@AppStorage saves the value in the phone's settings, so it's still there after the app closes.",
     "example": "do.wor: Settings saves Light / Dark / Follow phone this way.",
-    "remember": "@AppStorage = @State that remembers.",
+    "remember": "AppStorage = saved in the phone's settings.",
     "mastered": false
   },
   {
     "id": "swift-35",
     "category": "SwiftUI",
+    "what": "@StateObject and @EnvironmentObject",
     "syntax": "@StateObject private var store = AppStore()\n.environmentObject(store)\n\n@EnvironmentObject private var store: AppStore",
+    "result": "every screen below can use the same store",
+    "parts": [
+      [
+        "@StateObject",
+        "make it once"
+      ],
+      [
+        ".environmentObject(store)",
+        "hand it down"
+      ],
+      [
+        "@EnvironmentObject",
+        "pick it up in a screen"
+      ]
+    ],
+    "use": "sharing the app's data",
     "explain": "@StateObject creates a shared object once. .environmentObject hands it down to every screen below; @EnvironmentObject picks it up there.",
     "example": "do.wor: RootView creates the AppStore; every screen reads it with @EnvironmentObject.",
-    "remember": "Create once, pass down, pick up.",
+    "remember": "Make once, hand down, pick up.",
     "mastered": false
   },
   {
     "id": "swift-36",
     "category": "SwiftUI",
+    "what": "$: a binding",
     "syntax": "Toggle(\"Title on new notes\", isOn: $brainTitleOnNew)",
+    "result": "the toggle turns brainTitleOnNew on and off",
+    "parts": [
+      [
+        "$brainTitleOnNew",
+        "a two-way link"
+      ],
+      [
+        "isOn:",
+        "the toggle reads and writes it"
+      ]
+    ],
+    "use": "switches and text fields",
     "explain": "$ before a @State or @AppStorage name gives a Binding: a two-way link, so the control can change the value.",
     "example": "do.wor: the Brain toggle in Settings.",
-    "remember": "$ = let the control write to it.",
+    "remember": "$ = a remote control for the value.",
     "mastered": false
   },
   {
     "id": "swift-37",
     "category": "SwiftUI",
+    "what": "#if: only in some builds",
     "syntax": "#if targetEnvironment(macCatalyst)\n    return widePage\n#endif",
+    "result": "the wide page only in the Mac app",
+    "parts": [
+      [
+        "#if targetEnvironment(macCatalyst)",
+        "only when building for Mac"
+      ],
+      [
+        "#endif",
+        "end"
+      ]
+    ],
+    "use": "Mac-only layouts",
     "explain": "#if is checked when the app is built, not when it runs. Code inside only exists in the Mac build.",
     "example": "do.wor: LookSync.swift and the Mac layouts.",
-    "remember": "#if = a different build, not a different run.",
+    "remember": "#if is decided when building, not running.",
     "mastered": false
   },
   {
     "id": "swift-38",
     "category": "App icon",
+    "what": "icon.json: how the app icon is stacked",
     "syntax": "{\n  \"fill\" : { \"automatic-gradient\" : \"extended-gray:0.18000,1.00000\" },\n  \"groups\" : [ { \"layers\" : [ {\n    \"glass\" : true,\n    \"image-name\" : \"P.png\",\n    \"position\" : { \"scale\" : 0.8 }\n  } ] } ],\n  \"supported-platforms\" : { \"squares\" : [ \"macOS\" ] }\n}",
+    "result": "a grey gradient background with P on top as glass, at 80% size",
+    "parts": [
+      [
+        "fill",
+        "the background"
+      ],
+      [
+        "layers",
+        "pictures on top"
+      ],
+      [
+        "\"glass\": true",
+        "Liquid Glass look"
+      ],
+      [
+        "scale 0.8",
+        "80% size"
+      ]
+    ],
+    "use": "the do.wor and po.wor icons",
     "explain": "Icon Composer (Apple's icon app) saves an .icon folder with the pictures and an icon.json that says how to stack them. fill is the background (here a dark grey gradient: gray 0.18, fully opaque). Each layer names a picture; \"glass\": true gives it the Liquid Glass look, and position.scale sizes it (0.8 = 80%). supported-platforms says where it is used.",
     "example": "po.wor Mac app (app/po.wor.icon/icon.json): the white P on glass over a dark gradient; actool turns it into the app icon.",
     "builtFrom": "JSON: objects { } with \"key\" : value, and lists [ ]",
-    "remember": "fill = the background, layers = the pictures on top, glass: true = Liquid Glass.",
+    "remember": "fill below, layers on top.",
     "mastered": false
   }
 ]

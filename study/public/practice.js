@@ -20,7 +20,7 @@ let lessons = [];
 let lessonId = null;      // the lesson that is open
 const drafts = {};        // what you typed in each lesson, so switching doesn't lose it
 
-const lessonsReady = fetch('/api/lessons').then((r) => r.json()).then((data) => { lessons = data; });   // app.js waits for it
+const lessonsReady = fetch('api/lessons').then((r) => r.json()).then((data) => { lessons = data; });   // app.js waits for it
 
 // Lessons you solved, remembered in this browser.
 // If storage is blocked (a private window), the ✓ marks just aren't kept: nothing else breaks.
@@ -136,6 +136,7 @@ function fillLearn(lesson) {
       if (item.result) {
         const result = document.createElement('p');
         result.className = 'muted';
+        result.style.whiteSpace = 'pre-line';   // keep line breaks in results that print several lines
         result.textContent = '→ ' + item.result;
         box.append(result);
       }

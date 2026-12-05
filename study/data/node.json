@@ -2,408 +2,1179 @@
   {
     "id": "node-core-1",
     "category": "Core",
+    "what": "Node: JavaScript outside the browser",
     "syntax": "console.log(\"Node is JavaScript\");\nconsole.log(typeof process, typeof window);",
+    "result": "Node is JavaScript\nobject undefined",
+    "parts": [
+      [
+        "console.log",
+        "the same as in the browser"
+      ],
+      [
+        "process",
+        "Node's object about the running program: it exists"
+      ],
+      [
+        "window",
+        "the browser's window: not in Node, so undefined"
+      ]
+    ],
+    "use": "scripts, servers and tools on your computer",
     "explain": "Node is the same JavaScript language running on your computer instead of in a browser. Values, variables, functions and objects are all the same; there is no window or document, but there is process.",
     "example": "study/server.js runs in Node.",
-    "remember": "Same language, different room: no page, but files and the computer.",
+    "remember": "Same language, different home: no window, but files and servers.",
     "mastered": false
   },
   {
     "id": "node-core-2",
     "category": "Core",
+    "what": "require: load a module",
     "syntax": "const fs = require(\"fs\");\nconst path = require(\"path\");\nconsole.log(typeof fs.readFileSync, path.join(\"data\", \"html.json\"));",
+    "result": "function data/html.json",
+    "parts": [
+      [
+        "require(\"fs\")",
+        "the file tools"
+      ],
+      [
+        "require(\"path\")",
+        "the path tools"
+      ],
+      [
+        "path.join(\"data\", \"html.json\")",
+        "glue folder and file with the right slash"
+      ]
+    ],
+    "use": "every Node program",
     "explain": "Modules: require(\"name\") gives you an object full of functions. Everything Node can do comes from modules.",
     "example": "study/server.js: require(\"express\")",
-    "remember": "require = \"give me that toolbox\".",
+    "remember": "require = take a toolbox off the shelf.",
     "mastered": false
   },
   {
     "id": "node-core-3",
     "category": "Core",
+    "what": "callbacks: Node calls you back later",
     "syntax": "setTimeout(() => console.log(\"later\"), 0);\nconsole.log(\"now\");",
+    "result": "now\nlater",
+    "parts": [
+      [
+        "setTimeout(fn, 0)",
+        "run fn as soon as the current code is finished"
+      ],
+      [
+        "console.log(\"now\")",
+        "runs first: Node doesn't wait"
+      ]
+    ],
+    "use": "reading files and answering web requests without freezing",
     "explain": "Callbacks and the event loop: you pass a function, and Node calls it later when the work is done. Your other code keeps running meanwhile.",
     "example": "server.js: app.get(path, function (req, res) {…})",
-    "remember": "Don't wait: leave a function to be called back.",
+    "remember": "Leave your number; Node calls back when it's ready.",
     "mastered": false
   },
   {
     "id": "node-core-4",
     "category": "Core: built from it",
+    "what": "write, read and delete a file",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"note.txt\", \"hi\");\nconsole.log(fs.readFileSync(\"note.txt\", \"utf8\"));\nfs.unlinkSync(\"note.txt\");",
+    "result": "hi",
+    "parts": [
+      [
+        "writeFileSync(\"note.txt\", \"hi\")",
+        "make the file"
+      ],
+      [
+        "readFileSync(..., \"utf8\")",
+        "read it as text"
+      ],
+      [
+        "unlinkSync",
+        "delete it"
+      ]
+    ],
+    "use": "saving data to disk",
     "explain": "Reading a file is just a method call on the fs module object.",
     "example": "study/server.js reads data/*.json.",
-    "remember": "module . method ( arguments )",
     "builtFrom": "require + method call + string arguments",
+    "remember": "Sync = wait until it's done.",
     "mastered": false
   },
   {
     "id": "node-core-5",
     "category": "Core: built from it",
+    "what": "an Express route",
     "syntax": "app.get(\"/api/lessons\", function (req, res) {\n  res.json([]);\n});",
+    "result": "visiting /api/lessons answers with []",
+    "parts": [
+      [
+        "app.get(\"/api/lessons\", ...)",
+        "when someone asks for this address"
+      ],
+      [
+        "(req, res)",
+        "the request in, the response out"
+      ],
+      [
+        "res.json([])",
+        "answer with JSON"
+      ]
+    ],
+    "use": "the study app's server",
     "explain": "An Express route is a method call with a string and a callback function. Express calls your function for each request.",
     "example": "study/server.js",
-    "remember": "Same as addEventListener: \"when this URL, do this\".",
     "builtFrom": "object . method ( string , function )",
+    "remember": "A route = an address + what to answer.",
     "mastered": false
   },
   {
     "id": "seed-28",
     "category": "Modules",
+    "what": "path.join",
     "syntax": "const path = require(\"path\");\nconsole.log(path.join(\"folder\", \"file.txt\"));",
+    "result": "folder/file.txt",
+    "parts": [
+      [
+        "path.join(a, b)",
+        "join with the right slash for this computer"
+      ]
+    ],
+    "use": "building file paths",
     "explain": "require loads a module. path builds file paths that work on every computer.",
     "example": "Finding the data folder next to server.js.",
+    "remember": "join = glue paths safely.",
     "mastered": false
   },
   {
     "id": "seed-29",
     "category": "Files",
+    "what": "writeFileSync and readFileSync",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"note.txt\", \"hello\");\nconsole.log(fs.readFileSync(\"note.txt\", \"utf8\"));",
+    "result": "hello",
+    "parts": [
+      [
+        "writeFileSync",
+        "save text to a file"
+      ],
+      [
+        "readFileSync(..., \"utf8\")",
+        "read it back as text"
+      ]
+    ],
+    "use": "small saves and reads",
     "explain": "fs reads and writes files. Sync versions wait until the file is done.",
     "example": "This app saves your notes to /data this way.",
+    "remember": "\"utf8\" = give me text, not bytes.",
     "mastered": false
   },
   {
     "id": "seed-30",
     "category": "Async files",
+    "what": "fs/promises with await",
     "syntax": "const fs = require(\"fs/promises\");\n\nasync function main() {\n  await fs.writeFile(\"a.txt\", \"hi\");\n  console.log(await fs.readFile(\"a.txt\", \"utf8\"));\n}\nmain();",
+    "result": "hi",
+    "parts": [
+      [
+        "require(\"fs/promises\")",
+        "the version that returns Promises"
+      ],
+      [
+        "await fs.writeFile",
+        "wait for it without blocking"
+      ],
+      [
+        "main()",
+        "run the async function"
+      ]
+    ],
+    "use": "servers that shouldn't freeze",
     "explain": "The promise version of fs, used with async and await so other work can go on meanwhile.",
     "example": "A server that reads files without blocking other visitors.",
+    "remember": "promises + await = wait politely.",
     "mastered": false
   },
   {
     "id": "seed-31",
     "category": "JSON",
+    "what": "JSON.parse and stringify",
     "syntax": "const data = JSON.parse('{\"likes\": 3}');\ndata.likes++;\nconsole.log(JSON.stringify(data));",
+    "result": "{\"likes\":4}",
+    "parts": [
+      [
+        "JSON.parse(text)",
+        "text → object"
+      ],
+      [
+        "data.likes++",
+        "change it"
+      ],
+      [
+        "JSON.stringify(data)",
+        "object → text"
+      ]
+    ],
+    "use": "reading and writing .json files",
     "explain": "JSON.parse turns text into an object. JSON.stringify turns it back into text.",
     "example": "Reading and saving a JSON settings file.",
+    "remember": "parse = unpack. stringify = pack.",
     "mastered": false
   },
   {
     "id": "seed-32",
     "category": "Process",
+    "what": "process: about the running program",
     "syntax": "console.log(process.version);\nconsole.log(process.argv);\nconsole.log(process.env.HOME);",
+    "result": "the Node version, the command words, your home folder",
+    "parts": [
+      [
+        "process.version",
+        "which Node"
+      ],
+      [
+        "process.argv",
+        "the words typed to run it"
+      ],
+      [
+        "process.env.HOME",
+        "an environment variable"
+      ]
+    ],
+    "use": "reading settings from the terminal",
     "explain": "process tells you about the running program: the Node version, the command-line words, and environment variables.",
     "example": "Reading a secret API key from an environment variable.",
+    "remember": "process = the program looking in a mirror.",
     "mastered": false
   },
   {
     "id": "seed-33",
     "category": "Server",
+    "what": "a tiny Express server",
     "syntax": "const express = require(\"express\");\nconst app = express();\n\napp.get(\"/\", (req, res) => res.send(\"Hello\"));\napp.listen(3000);",
+    "result": "http://localhost:3000 answers Hello",
+    "parts": [
+      [
+        "require(\"express\")",
+        "the web server library (npm install express)"
+      ],
+      [
+        "app.get(\"/\", ...)",
+        "answer the home address"
+      ],
+      [
+        "app.listen(3000)",
+        "start on port 3000"
+      ]
+    ],
+    "use": "the study app",
     "explain": "Express makes a web server. app.get answers a page request. It needs npm install express, so read it rather than run it here.",
     "example": "This is how study/server.js starts.",
+    "remember": "get = answer, listen = open the door.",
     "mastered": false
   },
   {
     "id": "seed-34",
     "category": "npm",
+    "what": "npm: start, install, run",
     "syntax": "npm init -y\nnpm install express\nnpm start",
+    "result": "a package.json, express installed, then the start script runs",
+    "parts": [
+      [
+        "npm init -y",
+        "make package.json"
+      ],
+      [
+        "npm install express",
+        "add a package"
+      ],
+      [
+        "npm start",
+        "run the \"start\" script"
+      ]
+    ],
+    "use": "every Node project",
     "explain": "Terminal commands: create package.json, install a package, run the start script.",
     "example": "Setting up any new Node project.",
+    "remember": "init = start, install = add, start = go.",
     "mastered": false
   },
   {
     "id": "node-1",
     "category": "Modules",
+    "what": "module.exports and require",
     "syntax": "// greet.js\nmodule.exports = function greet(name) { return \"Hi \" + name; };\n// app.js\nconst greet = require(\"./greet\");",
+    "result": "app.js can call greet",
+    "parts": [
+      [
+        "module.exports = ...",
+        "what this file shares"
+      ],
+      [
+        "require(\"./greet\")",
+        "load it; ./ = this folder"
+      ]
+    ],
+    "use": "splitting code into files",
     "explain": "module.exports shares something from a file; require loads it.",
     "example": "Splitting a server into files.",
+    "remember": "exports = what I lend. require = borrow it.",
     "mastered": false
   },
   {
     "id": "node-2",
     "category": "Modules",
+    "what": "import and export",
     "syntax": "// in package.json: \"type\": \"module\"\nimport fs from \"node:fs\";\nexport const answer = 42;",
+    "result": "other files can import answer",
+    "parts": [
+      [
+        "\"type\": \"module\"",
+        "turn on the new style"
+      ],
+      [
+        "import fs from \"node:fs\"",
+        "load a module"
+      ],
+      [
+        "export const",
+        "share it"
+      ]
+    ],
+    "use": "modern Node projects",
     "explain": "The newer import/export style. Turn it on with \"type\": \"module\".",
     "example": "Modern Node projects.",
+    "remember": "import/export = the new require.",
     "mastered": false
   },
   {
     "id": "node-3",
     "category": "Files",
+    "what": "write a file, read it back",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"hello.txt\", \"Hello!\\n\");\nconsole.log(fs.readFileSync(\"hello.txt\", \"utf8\"));",
+    "result": "Hello!",
+    "parts": [
+      [
+        "writeFileSync",
+        "replace or make the file"
+      ],
+      [
+        "\"utf8\"",
+        "read it as text"
+      ]
+    ],
+    "use": "saving notes",
     "explain": "Write a file, then read it back as text (\"utf8\").",
     "example": "Saving notes or settings.",
+    "remember": "Write, then read.",
     "mastered": false
   },
   {
     "id": "node-4",
     "category": "Files",
+    "what": "add to the end of a file",
     "syntax": "const fs = require(\"fs\");\nfs.appendFileSync(\"log.txt\", \"one more line\\n\");\nconsole.log(fs.existsSync(\"log.txt\"));",
+    "result": "true",
+    "parts": [
+      [
+        "appendFileSync",
+        "add without wiping"
+      ],
+      [
+        "existsSync",
+        "is the file there?"
+      ]
+    ],
+    "use": "log files",
     "explain": "appendFileSync adds to the end. existsSync checks if a file is there.",
     "example": "Writing a log.",
+    "remember": "append = add to the end.",
     "mastered": false
   },
   {
     "id": "node-5",
     "category": "Files",
+    "what": "make folders, list a folder",
     "syntax": "const fs = require(\"fs\");\nfs.mkdirSync(\"out/images\", { recursive: true });\nconsole.log(fs.readdirSync(\".\"));",
+    "result": "the names of the files and folders here",
+    "parts": [
+      [
+        "mkdirSync(..., { recursive: true })",
+        "make it and any missing parents"
+      ],
+      [
+        "readdirSync(\".\")",
+        "list this folder"
+      ]
+    ],
+    "use": "making output folders",
     "explain": "mkdirSync makes folders (recursive makes the parents too). readdirSync lists a folder.",
     "example": "Making an output folder.",
+    "remember": "recursive = make the whole path.",
     "mastered": false
   },
   {
     "id": "node-6",
     "category": "Files",
+    "what": "rename and delete",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"old.txt\", \"x\");\nfs.renameSync(\"old.txt\", \"new.txt\");\nfs.unlinkSync(\"new.txt\");\nconsole.log(\"renamed and deleted\");",
+    "result": "renamed and deleted",
+    "parts": [
+      [
+        "renameSync(old, new)",
+        "rename or move"
+      ],
+      [
+        "unlinkSync",
+        "delete"
+      ]
+    ],
+    "use": "tidying files",
     "explain": "renameSync renames or moves a file. unlinkSync deletes it.",
     "example": "Cleaning up temporary files.",
+    "remember": "unlink = delete.",
     "mastered": false
   },
   {
     "id": "node-7",
     "category": "Paths",
+    "what": "parts of a path",
     "syntax": "const path = require(\"path\");\nconsole.log(path.basename(\"/a/b/photo.jpg\"), path.extname(\"photo.jpg\"), path.dirname(\"/a/b/photo.jpg\"));",
+    "result": "photo.jpg .jpg /a/b",
+    "parts": [
+      [
+        "basename",
+        "the file name"
+      ],
+      [
+        "extname",
+        "the ending"
+      ],
+      [
+        "dirname",
+        "the folder"
+      ]
+    ],
+    "use": "working with file names",
     "explain": "Get the file name, the extension, and the folder from a path.",
     "example": "Sorting files by type.",
+    "remember": "base = name, ext = ending, dir = folder.",
     "mastered": false
   },
   {
     "id": "node-8",
     "category": "Paths",
+    "what": "__dirname and __filename",
     "syntax": "console.log(__dirname);\nconsole.log(__filename);",
+    "result": "this file's folder, then this file's path",
+    "parts": [
+      [
+        "__dirname",
+        "the folder this file is in"
+      ],
+      [
+        "__filename",
+        "this file itself"
+      ]
+    ],
+    "use": "finding files next to your script",
     "explain": "__dirname is the folder of this file, __filename is the file itself.",
     "example": "Finding files next to your script.",
+    "remember": "dir = folder.",
     "mastered": false
   },
   {
     "id": "node-9",
     "category": "Process",
+    "what": "the words typed after node file.js",
     "syntax": "console.log(process.argv.slice(2));",
+    "result": "a list of the extra words, like [ 'Ada' ]",
+    "parts": [
+      [
+        "process.argv",
+        "[node, file, ...your words]"
+      ],
+      [
+        "slice(2)",
+        "skip the first two"
+      ]
+    ],
+    "use": "command-line tools",
     "explain": "process.argv holds the words typed after \"node file.js\". slice(2) skips node and the file name.",
     "example": "A command-line tool: node app.js hello.",
+    "remember": "slice(2) = just your words.",
     "mastered": false
   },
   {
     "id": "node-10",
     "category": "Process",
+    "what": "environment variables with a default",
     "syntax": "const port = process.env.PORT || 3000;\nconsole.log(\"port\", port);",
+    "result": "port 3000",
+    "parts": [
+      [
+        "process.env.PORT",
+        "a setting from outside the program"
+      ],
+      [
+        "|| 3000",
+        "use 3000 if it's not set"
+      ]
+    ],
+    "use": "servers that run anywhere",
     "explain": "process.env holds environment variables. || gives a default.",
     "example": "Secret keys and settings that change per computer.",
+    "remember": "env = settings from the outside.",
     "mastered": false
   },
   {
     "id": "node-11",
     "category": "Process",
+    "what": "stop with an error",
     "syntax": "if (process.argv.length < 3) {\n  console.error(\"Usage: node app.js <name>\");\n  process.exit(1);\n}",
+    "result": "Usage: node app.js <name> (when no name is given)",
+    "parts": [
+      [
+        "console.error",
+        "print to the error stream"
+      ],
+      [
+        "process.exit(1)",
+        "stop; 1 = \"failed\""
+      ]
+    ],
+    "use": "tools that need an input",
     "explain": "console.error prints to the error stream. process.exit(1) stops with a \"failed\" code.",
     "example": "Stopping when the user forgot something.",
+    "remember": "exit(0) = fine, exit(1) = failed.",
     "mastered": false
   },
   {
     "id": "node-12",
     "category": "OS",
+    "what": "os: about the computer",
     "syntax": "const os = require(\"os\");\nconsole.log(os.platform(), os.homedir(), os.cpus().length);",
+    "result": "darwin, your home folder, how many cores",
+    "parts": [
+      [
+        "os.platform()",
+        "darwin = Mac"
+      ],
+      [
+        "os.homedir()",
+        "your home folder"
+      ],
+      [
+        "os.cpus().length",
+        "CPU cores"
+      ]
+    ],
+    "use": "tools that behave per computer",
     "explain": "os tells you about the computer: system, home folder, number of CPU cores.",
     "example": "Scripts that work on Mac and Windows.",
+    "remember": "os = the computer's ID card.",
     "mastered": false
   },
   {
     "id": "node-13",
     "category": "HTTP",
+    "what": "a web server with no library",
     "syntax": "const http = require(\"http\");\nhttp.createServer((req, res) => {\n  res.writeHead(200, { \"Content-Type\": \"text/plain\" });\n  res.end(\"Hello from Node\");\n}).listen(3000);",
+    "result": "http://localhost:3000 shows Hello from Node",
+    "parts": [
+      [
+        "http.createServer(fn)",
+        "fn runs for every request"
+      ],
+      [
+        "writeHead(200, ...)",
+        "200 = OK, plus the type"
+      ],
+      [
+        "res.end(...)",
+        "send it"
+      ],
+      [
+        "listen(3000)",
+        "open port 3000"
+      ]
+    ],
+    "use": "seeing what Express does for you",
     "explain": "A web server without any library. Every request runs the function.",
     "example": "Understanding how Express works inside.",
+    "remember": "createServer = one function answers everything.",
     "mastered": false
   },
   {
     "id": "node-14",
     "category": "URL",
+    "what": "URL: split a web address",
     "syntax": "const url = new URL(\"https://example.com/search?q=cats&page=2\");\nconsole.log(url.hostname, url.searchParams.get(\"q\"));",
+    "result": "example.com cats",
+    "parts": [
+      [
+        "new URL(...)",
+        "break it into parts"
+      ],
+      [
+        "hostname",
+        "the site"
+      ],
+      [
+        "searchParams.get(\"q\")",
+        "the value after q="
+      ]
+    ],
+    "use": "reading search addresses",
     "explain": "URL splits a web address into parts.",
     "example": "Reading values from a link.",
+    "remember": "URL = an address, labelled.",
     "mastered": false
   },
   {
     "id": "node-15",
     "category": "Events",
+    "what": "EventEmitter: on and emit",
     "syntax": "const EventEmitter = require(\"events\");\nconst bus = new EventEmitter();\nbus.on(\"hello\", (name) => console.log(\"hello\", name));\nbus.emit(\"hello\", \"Ada\");",
+    "result": "hello Ada",
+    "parts": [
+      [
+        "bus.on(\"hello\", fn)",
+        "listen"
+      ],
+      [
+        "bus.emit(\"hello\", \"Ada\")",
+        "shout, with a value"
+      ]
+    ],
+    "use": "parts of a program talking",
     "explain": "on listens for an event, emit sends one.",
     "example": "Letting parts of an app talk to each other.",
+    "remember": "on = listen. emit = shout.",
     "mastered": false
   },
   {
     "id": "node-16",
     "category": "Async",
+    "what": "await a timer",
     "syntax": "const { setTimeout: wait } = require(\"timers/promises\");\n(async () => {\n  await wait(300);\n  console.log(\"waited\");\n})();",
+    "result": "waited",
+    "parts": [
+      [
+        "timers/promises",
+        "setTimeout that returns a Promise"
+      ],
+      [
+        "await wait(300)",
+        "pause 0.3 seconds"
+      ]
+    ],
+    "use": "waiting between steps",
     "explain": "await pauses an async function until the Promise is done.",
     "example": "Waiting between retries.",
+    "remember": "await = pause here until done.",
     "mastered": false
   },
   {
     "id": "node-17",
     "category": "Async",
+    "what": "Promise.all: wait for many",
     "syntax": "async function main() {\n  const results = await Promise.all([Promise.resolve(1), Promise.resolve(2)]);\n  console.log(results);\n}\nmain();",
+    "result": "[ 1, 2 ]",
+    "parts": [
+      [
+        "Promise.all([...])",
+        "start them all, wait for all"
+      ],
+      [
+        "results",
+        "their answers, in order"
+      ]
+    ],
+    "use": "loading several files at once",
     "explain": "Promise.all waits for many things at once.",
     "example": "Loading several files at the same time.",
+    "remember": "all = wait for the whole team.",
     "mastered": false
   },
   {
     "id": "node-18",
     "category": "Async",
+    "what": "catch errors with await",
     "syntax": "const fs = require(\"fs/promises\");\nasync function main() {\n  try {\n    await fs.readFile(\"missing.txt\", \"utf8\");\n  } catch (err) {\n    console.log(\"error code:\", err.code);\n  }\n}\nmain();",
+    "result": "error code: ENOENT",
+    "parts": [
+      [
+        "try / catch",
+        "catch the error"
+      ],
+      [
+        "err.code",
+        "ENOENT = no such file"
+      ]
+    ],
+    "use": "files that might be missing",
     "explain": "With await, use try/catch for errors. ENOENT means \"file not found\".",
     "example": "Handling a missing settings file.",
+    "remember": "ENOENT = Error, NO ENTry.",
     "mastered": false
   },
   {
     "id": "node-19",
     "category": "JSON",
+    "what": "save and load JSON",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"data.json\", JSON.stringify({ count: 1 }, null, 2));\nconst data = JSON.parse(fs.readFileSync(\"data.json\", \"utf8\"));\nconsole.log(data.count);",
+    "result": "1",
+    "parts": [
+      [
+        "JSON.stringify(data, null, 2)",
+        "neat text"
+      ],
+      [
+        "JSON.parse(readFileSync(...))",
+        "back to data"
+      ]
+    ],
+    "use": "the study app's data files",
     "explain": "Save data as a JSON file and load it back. null, 2 makes it neat.",
     "example": "A tiny database in a file.",
+    "remember": "Save as text, load as data.",
     "mastered": false
   },
   {
     "id": "node-20",
     "category": "Fetch",
+    "what": "fetch in Node",
     "syntax": "(async () => {\n  const res = await fetch(\"https://api.github.com\");\n  console.log(res.status);\n})();",
+    "result": "200 (when online)",
+    "parts": [
+      [
+        "fetch(url)",
+        "download"
+      ],
+      [
+        "res.status",
+        "200 = OK"
+      ]
+    ],
+    "use": "calling web APIs from a script",
     "explain": "fetch is built into Node 18+. It downloads from a URL.",
     "example": "Calling an API.",
+    "remember": "Same fetch as the browser.",
     "mastered": false
   },
   {
     "id": "node-21",
     "category": "Input",
+    "what": "ask a question in the terminal",
     "syntax": "const readline = require(\"readline/promises\");\n(async () => {\n  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });\n  const name = await rl.question(\"Name? \");\n  console.log(\"Hi \" + name);\n  rl.close();\n})();",
+    "result": "Name? then Hi and what you typed",
+    "parts": [
+      [
+        "createInterface(...)",
+        "connect to the keyboard and screen"
+      ],
+      [
+        "await rl.question(\"Name? \")",
+        "ask and wait"
+      ],
+      [
+        "rl.close()",
+        "done"
+      ]
+    ],
+    "use": "small interactive tools",
     "explain": "readline asks a question in the terminal and waits for an answer.",
     "example": "Interactive command-line tools.",
+    "remember": "question = ask and wait.",
     "mastered": false
   },
   {
     "id": "node-22",
     "category": "Child process",
+    "what": "run a terminal command",
     "syntax": "const { execSync } = require(\"child_process\");\nconsole.log(execSync(\"echo hi from the shell\").toString());",
+    "result": "hi from the shell",
+    "parts": [
+      [
+        "execSync(\"...\")",
+        "run it, wait"
+      ],
+      [
+        ".toString()",
+        "what it printed, as text"
+      ]
+    ],
+    "use": "scripts that call git or other tools",
     "explain": "execSync runs a terminal command and gives back what it printed.",
     "example": "Build scripts.",
+    "remember": "exec = execute a shell command.",
     "mastered": false
   },
   {
     "id": "node-23",
     "category": "Buffer",
+    "what": "Buffer: raw bytes",
     "syntax": "const buf = Buffer.from(\"hi\");\nconsole.log(buf, buf.toString(\"base64\"));",
+    "result": "<Buffer 68 69> aGk=",
+    "parts": [
+      [
+        "Buffer.from(\"hi\")",
+        "the bytes of \"hi\""
+      ],
+      [
+        "toString(\"base64\")",
+        "as base64 text"
+      ]
+    ],
+    "use": "images, files, network data",
     "explain": "A Buffer is raw bytes. It can turn text into base64 and back.",
     "example": "Images and binary files.",
+    "remember": "Buffer = a box of bytes.",
     "mastered": false
   },
   {
     "id": "node-24",
     "category": "Crypto",
+    "what": "random ids and hashes",
     "syntax": "const crypto = require(\"crypto\");\nconsole.log(crypto.randomUUID());\nconsole.log(crypto.createHash(\"sha256\").update(\"hello\").digest(\"hex\"));",
+    "result": "a random id, then a 64-character hash of \"hello\"",
+    "parts": [
+      [
+        "randomUUID()",
+        "a unique id"
+      ],
+      [
+        "createHash(\"sha256\")",
+        "a fingerprint maker"
+      ],
+      [
+        ".update(\"hello\").digest(\"hex\")",
+        "fingerprint \"hello\", as hex"
+      ]
+    ],
+    "use": "ids, checking files are unchanged",
     "explain": "Make unique ids and hashes.",
     "example": "Ids for new records; checking a file didn't change.",
+    "remember": "Same input, same hash.",
     "mastered": false
   },
   {
     "id": "node-25",
     "category": "Streams",
+    "what": "stream a file in pieces",
     "syntax": "const fs = require(\"fs\");\nfs.writeFileSync(\"big.txt\", \"line\\n\".repeat(3));\nfs.createReadStream(\"big.txt\", \"utf8\").on(\"data\", (chunk) => console.log(chunk.length));",
+    "result": "15",
+    "parts": [
+      [
+        "createReadStream",
+        "read bit by bit"
+      ],
+      [
+        "\"data\"",
+        "each piece as it arrives"
+      ]
+    ],
+    "use": "huge files",
     "explain": "A stream reads a file piece by piece, so huge files don't fill memory.",
     "example": "Reading a big log file.",
+    "remember": "Stream = sip, don't gulp.",
     "mastered": false
   },
   {
     "id": "node-26",
     "category": "Testing",
+    "what": "assert: check a value",
     "syntax": "const assert = require(\"assert\");\nassert.strictEqual(1 + 1, 2);\nconsole.log(\"test passed\");",
+    "result": "test passed",
+    "parts": [
+      [
+        "assert.strictEqual(a, b)",
+        "stop with an error unless a === b"
+      ]
+    ],
+    "use": "quick tests",
     "explain": "assert stops with an error if something is not what you expect.",
     "example": "Small tests.",
+    "remember": "assert = \"this must be true\".",
     "mastered": false
   },
   {
     "id": "node-27",
     "category": "Testing",
+    "what": "the built-in test runner",
     "syntax": "// math.test.js   run: node --test\nconst test = require(\"node:test\");\nconst assert = require(\"assert\");\ntest(\"adds\", () => assert.strictEqual(1 + 2, 3));",
+    "result": "node --test shows \"adds\" passed",
+    "parts": [
+      [
+        "test(\"adds\", fn)",
+        "a named test"
+      ],
+      [
+        "node --test",
+        "run every test file"
+      ]
+    ],
+    "use": "testing your functions",
     "explain": "Node has a built-in test runner.",
     "example": "Testing without installing anything.",
+    "remember": "test = name + check.",
     "mastered": false
   },
   {
     "id": "node-28",
     "category": "npm",
+    "what": "install and remove packages",
     "syntax": "npm install express\nnpm install --save-dev nodemon\nnpm uninstall express",
+    "result": "express added, nodemon added as a dev tool, express removed",
+    "parts": [
+      [
+        "npm install",
+        "add a package"
+      ],
+      [
+        "--save-dev",
+        "only needed while building"
+      ],
+      [
+        "npm uninstall",
+        "remove it"
+      ]
+    ],
+    "use": "managing a project's packages",
     "explain": "install adds a package (saved in package.json). --save-dev is for tools you only need while building.",
     "example": "Adding libraries to a project.",
+    "remember": "dev = for you, not for users.",
     "mastered": false
   },
   {
     "id": "node-29",
     "category": "npm",
+    "what": "npm run, npx, list, outdated",
     "syntax": "npm run start\nnpx create-vite my-app\nnpm list\nnpm outdated",
+    "result": "runs start, makes a Vite app, lists packages, shows old ones",
+    "parts": [
+      [
+        "npm run start",
+        "run a script"
+      ],
+      [
+        "npx",
+        "run a tool without installing it"
+      ],
+      [
+        "npm list",
+        "what's installed"
+      ],
+      [
+        "npm outdated",
+        "what has updates"
+      ]
+    ],
+    "use": "daily npm",
     "explain": "npm run runs a script from package.json. npx runs a tool without installing it.",
     "example": "Starting projects and checking versions.",
+    "remember": "npx = borrow, don't buy.",
     "mastered": false
   },
   {
     "id": "node-30",
     "category": "npm",
+    "what": "scripts in package.json",
     "syntax": "{\n  \"scripts\": {\n    \"start\": \"node server.js\",\n    \"dev\": \"node --watch server.js\"\n  }\n}",
+    "result": "npm start runs node server.js; npm run dev restarts on changes",
+    "parts": [
+      [
+        "\"scripts\"",
+        "short names for commands"
+      ],
+      [
+        "--watch",
+        "restart when a file changes"
+      ]
+    ],
+    "use": "the study app's npm start",
     "explain": "scripts in package.json are short names for commands. --watch restarts when files change.",
     "example": "npm run dev while coding.",
+    "remember": "scripts = speed-dial for commands.",
     "mastered": false
   },
   {
     "id": "node-31",
     "category": "Express",
+    "what": "a route with a :name",
     "syntax": "const express = require(\"express\");\nconst app = express();\napp.get(\"/hello/:name\", (req, res) => res.send(\"Hi \" + req.params.name));\napp.listen(3000);",
+    "result": "/hello/Ada answers Hi Ada",
+    "parts": [
+      [
+        ":name",
+        "this part of the address"
+      ],
+      [
+        "req.params.name",
+        "its value"
+      ]
+    ],
+    "use": "profile pages",
     "explain": ":name in a route becomes req.params.name.",
     "example": "Pages like /users/42.",
+    "remember": ": = a blank in the address.",
     "mastered": false
   },
   {
     "id": "node-32",
     "category": "Express",
+    "what": "query strings in Express",
     "syntax": "app.get(\"/search\", (req, res) => {\n  res.json({ q: req.query.q });\n});",
+    "result": "/search?q=cats answers {\"q\":\"cats\"}",
+    "parts": [
+      [
+        "req.query.q",
+        "the value after ?q="
+      ],
+      [
+        "res.json",
+        "answer with JSON"
+      ]
+    ],
+    "use": "search APIs",
     "explain": "req.query holds the ?key=value parts. res.json sends JSON.",
     "example": "A search API.",
+    "remember": "query = after the ?.",
     "mastered": false
   },
   {
     "id": "node-33",
     "category": "Express",
+    "what": "read JSON that was sent",
     "syntax": "app.use(express.json());\napp.post(\"/notes\", (req, res) => {\n  res.status(201).json(req.body);\n});",
+    "result": "the note you sent comes back with status 201",
+    "parts": [
+      [
+        "express.json()",
+        "read JSON bodies"
+      ],
+      [
+        "req.body",
+        "what was sent"
+      ],
+      [
+        "status(201)",
+        "201 = created"
+      ]
+    ],
+    "use": "saving cards in the study app",
     "explain": "express.json() reads JSON sent to you into req.body. status sets the result code.",
     "example": "Saving data sent from a form.",
+    "remember": "body = the letter inside the envelope.",
     "mastered": false
   },
   {
     "id": "node-34",
     "category": "Express",
+    "what": "serve a folder of files",
     "syntax": "app.use(express.static(\"public\"));",
+    "result": "every file in public/ can be opened in the browser",
+    "parts": [
+      [
+        "express.static(\"public\")",
+        "hand out files from public/"
+      ]
+    ],
+    "use": "the study app's HTML, CSS and JS",
     "explain": "Serves every file in the public folder (HTML, CSS, images).",
     "example": "Hosting a website with Express.",
+    "remember": "static = files as they are.",
     "mastered": false
   },
   {
     "id": "node-35",
     "category": "Express",
+    "what": "middleware: runs before routes",
     "syntax": "app.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});",
+    "result": "each request prints like GET /",
+    "parts": [
+      [
+        "app.use(fn)",
+        "run for every request"
+      ],
+      [
+        "next()",
+        "go on to the next one"
+      ]
+    ],
+    "use": "logging, checking logins",
     "explain": "Middleware runs before your routes. next() passes to the next one.",
     "example": "Logging every request; checking logins.",
+    "remember": "Middleware = a checkpoint on the way in.",
     "mastered": false
   },
   {
     "id": "node-36",
     "category": "Express",
+    "what": "a 404 for everything else",
     "syntax": "app.use((req, res) => res.status(404).send(\"Not found\"));",
+    "result": "unknown addresses answer Not found",
+    "parts": [
+      [
+        "app.use with no path, last",
+        "catches whatever nothing else answered"
+      ],
+      [
+        "status(404)",
+        "not found"
+      ]
+    ],
+    "use": "friendly missing pages",
     "explain": "A last app.use with no path catches anything nothing else answered.",
     "example": "A custom 404 page.",
+    "remember": "Last in line catches the rest.",
     "mastered": false
   },
   {
     "id": "node-37",
     "category": "Timers",
+    "what": "setInterval and clearInterval",
     "syntax": "let n = 0;\nconst id = setInterval(() => {\n  n++;\n  console.log(\"tick\", n);\n  if (n === 3) clearInterval(id);\n}, 200);",
+    "result": "tick 1\ntick 2\ntick 3",
+    "parts": [
+      [
+        "setInterval(fn, 200)",
+        "every 0.2 seconds"
+      ],
+      [
+        "clearInterval(id)",
+        "stop after 3"
+      ]
+    ],
+    "use": "polling, timers",
     "explain": "setInterval repeats; clearInterval stops it.",
     "example": "Polling for updates.",
+    "remember": "Interval = a ticking clock.",
     "mastered": false
   },
   {
     "id": "node-38",
     "category": "Running",
+    "what": "running Node",
     "syntax": "node app.js\nnode --watch app.js\nnode -e \"console.log(1 + 1)\"",
+    "result": "runs app.js; reruns on changes; prints 2",
+    "parts": [
+      [
+        "node app.js",
+        "run a file"
+      ],
+      [
+        "--watch",
+        "rerun when you save"
+      ],
+      [
+        "-e \"...\"",
+        "run one line"
+      ]
+    ],
+    "use": "trying things quickly",
     "explain": "Run a file, run and restart on changes, or run one line.",
     "example": "Everyday Node commands.",
+    "remember": "-e = evaluate this.",
     "mastered": false
   }
 ]

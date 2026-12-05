@@ -2,410 +2,1231 @@
   {
     "id": "cpp-core-1",
     "category": "Core",
+    "what": "C++ printing with cout",
     "syntax": "#include <iostream>\n\nint main() {\n    int age = 20;\n    std::cout << \"age \" << age << \"\\n\";\n    return 0;\n}",
+    "result": "age 20",
+    "parts": [
+      [
+        "#include <iostream>",
+        "bring in cout"
+      ],
+      [
+        "std::cout",
+        "the screen"
+      ],
+      [
+        "<<",
+        "send this to it, piece after piece"
+      ],
+      [
+        "\"\\n\"",
+        "a new line"
+      ]
+    ],
+    "use": "every C++ program",
     "explain": "C++ starts from C: types, statements with ;, blocks { } and functions are the same. It adds new tools on top.",
     "example": "Every C++ program.",
-    "remember": "C++ = C plus more (++ means \"one more\").",
+    "remember": "cout << = pour it onto the screen.",
     "mastered": false
   },
   {
     "id": "cpp-core-2",
     "category": "Core",
+    "what": "std:: and std::string",
     "syntax": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Po\";\n    std::cout << name.size() << \"\\n\";\n    return 0;\n}",
+    "result": "2",
+    "parts": [
+      [
+        "std::string",
+        "string from the std (standard) library"
+      ],
+      [
+        "::",
+        "\"inside\""
+      ],
+      [
+        "name.size()",
+        "how many letters"
+      ]
+    ],
+    "use": "text in C++",
     "explain": "Namespaces and ::  std::string means \"string from the std library\". :: reads as \"inside\".",
     "example": "std::cout, std::vector",
-    "remember": ":: = \"the one that lives in\".",
+    "remember": ":: = \"the one inside\".",
     "mastered": false
   },
   {
     "id": "cpp-core-3",
     "category": "Core",
+    "what": "class with data and a method",
     "syntax": "#include <iostream>\n\nclass Dog {\npublic:\n    std::string name;\n    void speak() { std::cout << name << \" says woof\\n\"; }\n};\n\nint main() {\n    Dog d{\"Rex\"};\n    d.speak();\n    return 0;\n}",
+    "result": "Rex says woof",
+    "parts": [
+      [
+        "class Dog",
+        "a new type"
+      ],
+      [
+        "public:",
+        "usable from outside"
+      ],
+      [
+        "void speak()",
+        "a function inside the class"
+      ],
+      [
+        "Dog d{\"Rex\"}",
+        "make one"
+      ],
+      [
+        "d.speak()",
+        "call its method"
+      ]
+    ],
+    "use": "game characters, shapes, accounts",
     "explain": "Classes: a type with data and functions (methods) together. Use a dot to reach them.",
     "example": "Your own kinds of objects.",
-    "remember": "class = struct + functions.",
+    "remember": "class = cookie cutter; d = one cookie.",
     "mastered": false
   },
   {
     "id": "cpp-core-4",
     "category": "Core",
+    "what": "reference: another name for a variable",
     "syntax": "#include <iostream>\n\nvoid addOne(int &n) { n = n + 1; }\n\nint main() {\n    int x = 1;\n    addOne(x);\n    std::cout << x << \"\\n\";\n    return 0;\n}",
+    "result": "2",
+    "parts": [
+      [
+        "int &n",
+        "n is another name for whatever you pass"
+      ],
+      [
+        "n = n + 1",
+        "changes the original"
+      ],
+      [
+        "addOne(x)",
+        "x itself goes up"
+      ]
+    ],
+    "use": "functions that change their input",
     "explain": "References: int &n is another name for the same variable, so the function can change it. Like a pointer without the *.",
     "example": "Passing big things without copying.",
-    "remember": "& in a type = \"the same one, not a copy\".",
+    "remember": "& in the ( ) = \"the real one, not a copy\".",
     "mastered": false
   },
   {
     "id": "cpp-core-5",
     "category": "Core",
+    "what": "template: one function, many types",
     "syntax": "#include <iostream>\n\ntemplate <typename T>\nT biggest(T a, T b) { return a > b ? a : b; }\n\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5) << \"\\n\";\n    return 0;\n}",
+    "result": "7 2.5",
+    "parts": [
+      [
+        "template <typename T>",
+        "T is a type left blank"
+      ],
+      [
+        "T biggest(T a, T b)",
+        "works for any T"
+      ],
+      [
+        "biggest(3, 7)",
+        "T becomes int"
+      ],
+      [
+        "biggest(2.5, 1.5)",
+        "T becomes double"
+      ]
+    ],
+    "use": "max, swap, containers",
     "explain": "Templates: <T> is a type left blank, filled in when you use it. One function for many types.",
     "example": "std::vector<int> is a template.",
-    "remember": "<T> = \"any type goes here\".",
+    "remember": "T = a blank filled in later.",
     "mastered": false
   },
   {
     "id": "cpp-core-6",
     "category": "Core: built from it",
+    "what": "std::vector: a list that grows",
     "syntax": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {1, 2, 3};\n    v.push_back(4);\n    for (int n : v) std::cout << n << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}",
+    "result": "1 2 3 4",
+    "parts": [
+      [
+        "std::vector<int>",
+        "a growing list of ints"
+      ],
+      [
+        "push_back(4)",
+        "add to the end"
+      ],
+      [
+        "for (int n : v)",
+        "each item"
+      ]
+    ],
+    "use": "any list in C++",
     "explain": "std::vector<int> is a namespace (std::), a template (<int>) and a class with methods (.push_back) all at once.",
     "example": "Growing lists.",
-    "remember": "Read it piece by piece: where :: what <type> . do",
     "builtFrom": "namespace + template + class + method",
+    "remember": "vector = an array that grows.",
     "mastered": false
   },
   {
     "id": "cpp-core-7",
     "category": "Core: built from it",
-    "syntax": "std::cout << \"a\" << 1 << \"\\n\";",
+    "what": "<< chains",
+    "syntax": "#include <iostream>\n\nint main() {\n    std::cout << \"a\" << 1 << \"\\n\";\n    return 0;\n}",
+    "result": "a1",
+    "parts": [
+      [
+        "<< \"a\"",
+        "then"
+      ],
+      [
+        "<< 1",
+        "then"
+      ],
+      [
+        "<< \"\\n\"",
+        "then a new line"
+      ]
+    ],
+    "use": "printing several values",
     "explain": "cout << is an operator that a class defines. << sends each value into the output stream, one after another.",
     "example": "Printing in C++.",
-    "remember": "Arrows point where the data flows: into cout.",
     "builtFrom": "object + operator + chaining",
+    "remember": "Each << adds one more piece.",
     "mastered": false
   },
   {
     "id": "seed-52",
     "category": "Program shape",
+    "what": "Hello, C++!",
     "syntax": "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\" << std::endl;\n    return 0;\n}",
+    "result": "Hello, C++!",
+    "parts": [
+      [
+        "std::cout",
+        "print"
+      ],
+      [
+        "std::endl",
+        "end the line"
+      ]
+    ],
+    "use": "the first program",
     "explain": "std::cout prints. << sends values to it. std::endl ends the line.",
     "example": "The start of every C++ program.",
+    "remember": "endl = end line.",
     "mastered": false
   },
   {
     "id": "seed-53",
     "category": "std::string",
+    "what": "string: += and size()",
     "syntax": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Ada\";\n    name += \" Lovelace\";\n    std::cout << name << \" (\" << name.size() << \")\" << std::endl;\n    return 0;\n}",
+    "result": "Ada Lovelace (12)",
+    "parts": [
+      [
+        "+=",
+        "add text to the end"
+      ],
+      [
+        "size()",
+        "how many characters"
+      ]
+    ],
+    "use": "building names and messages",
     "explain": "std::string is text that grows by itself. += adds to it, size() counts letters.",
     "example": "Building messages and file names.",
+    "remember": "std::string grows by itself.",
     "mastered": false
   },
   {
     "id": "seed-54",
     "category": "std::vector",
+    "what": "vector with push_back",
     "syntax": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {1, 2, 3};\n    nums.push_back(4);\n    for (int n : nums) {\n        std::cout << n << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}",
+    "result": "1 2 3 4",
+    "parts": [
+      [
+        "{1, 2, 3}",
+        "starting items"
+      ],
+      [
+        "push_back(4)",
+        "add one"
+      ],
+      [
+        "for (int n : nums)",
+        "go through them"
+      ]
+    ],
+    "use": "scores, lists",
     "explain": "std::vector is a list that grows. push_back adds to the end. for (int n : nums) goes through it.",
     "example": "A list of scores, players, or files.",
+    "remember": "push_back = put at the back.",
     "mastered": false
   },
   {
     "id": "seed-55",
     "category": "References",
+    "what": "int& changes the original",
     "syntax": "#include <iostream>\n\nvoid addOne(int& n) {\n    n++;\n}\n\nint main() {\n    int x = 5;\n    addOne(x);\n    std::cout << x << std::endl;\n    return 0;\n}",
+    "result": "6",
+    "parts": [
+      [
+        "int& n",
+        "a reference"
+      ],
+      [
+        "n++",
+        "x goes up too"
+      ]
+    ],
+    "use": "swap, update functions",
     "explain": "int& is a reference: another name for the same variable, so the function changes the original.",
     "example": "Updating a big object without copying it.",
+    "remember": "& = the same box, a new label.",
     "mastered": false
   },
   {
     "id": "seed-56",
     "category": "Classes",
+    "what": "public and private, and a constructor",
     "syntax": "#include <iostream>\n#include <string>\n\nclass Dog {\npublic:\n    Dog(std::string name) : name(name) {}\n    void speak() { std::cout << name << \" says woof\" << std::endl; }\nprivate:\n    std::string name;\n};\n\nint main() {\n    Dog rex(\"Rex\");\n    rex.speak();\n    return 0;\n}",
+    "result": "Rex says woof",
+    "parts": [
+      [
+        "Dog(std::string name) : name(name)",
+        "the constructor fills name"
+      ],
+      [
+        "public:",
+        "usable outside"
+      ],
+      [
+        "private:",
+        "only the class can touch it"
+      ]
+    ],
+    "use": "protecting an object's data",
     "explain": "A class bundles data and functions. public parts can be used outside; private parts cannot.",
     "example": "Game characters, bank accounts, shapes.",
+    "remember": "private = staff only.",
     "mastered": false
   },
   {
     "id": "seed-57",
     "category": "Templates",
+    "what": "template function",
     "syntax": "#include <iostream>\n\ntemplate <typename T>\nT biggest(T a, T b) {\n    return a > b ? a : b;\n}\n\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5) << std::endl;\n    return 0;\n}",
+    "result": "7 2.5",
+    "parts": [
+      [
+        "template <typename T>",
+        "a blank type"
+      ],
+      [
+        "a > b ? a : b",
+        "the bigger one"
+      ]
+    ],
+    "use": "one function for ints and doubles",
     "explain": "A template writes one function that works for many types (T).",
     "example": "Containers and helpers that work with any data, like std::vector itself.",
+    "remember": "Write once, use for any type.",
     "mastered": false
   },
   {
     "id": "seed-58",
     "category": "std::map",
+    "what": "std::map: sorted key → value",
     "syntax": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> ages;\n    ages[\"Ada\"] = 36;\n    ages[\"Lin\"] = 24;\n    for (const auto& pair : ages) {\n        std::cout << pair.first << \": \" << pair.second << std::endl;\n    }\n    return 0;\n}",
+    "result": "Ada: 36\nLin: 24",
+    "parts": [
+      [
+        "std::map<std::string, int>",
+        "names → numbers"
+      ],
+      [
+        "ages[\"Ada\"] = 36",
+        "set one"
+      ],
+      [
+        "pair.first, pair.second",
+        "the key and the value"
+      ],
+      [
+        "auto",
+        "let the compiler work out the type"
+      ]
+    ],
+    "use": "phone books, scores by name",
     "explain": "std::map stores values under keys, kept in sorted order. auto lets the compiler work out the type.",
     "example": "Counting words, or looking up a user by name.",
+    "remember": "map = a dictionary, kept in A-Z order.",
     "mastered": false
   },
   {
     "id": "cpp-1",
     "category": "Output",
+    "what": "cout and cerr",
     "syntax": "std::cout << \"Sum: \" << 2 + 3 << \"\\n\";\nstd::cerr << \"Something went wrong\\n\";",
+    "result": "Sum: 5 (and the error line on the error stream)",
+    "parts": [
+      [
+        "std::cout",
+        "normal output"
+      ],
+      [
+        "std::cerr",
+        "error output"
+      ],
+      [
+        "2 + 3",
+        "worked out first: 5"
+      ]
+    ],
+    "use": "separating errors from results",
     "explain": "cout prints, cerr prints errors. << sends each piece in order.",
     "example": "Printing results and errors.",
+    "remember": "cerr = c-error.",
     "mastered": false
   },
   {
     "id": "cpp-2",
     "category": "Input",
+    "what": "cin and getline: read input",
     "syntax": "int age;\nstd::cin >> age;\nstd::string line;\nstd::getline(std::cin, line);",
+    "result": "a number into age, then a whole line into line",
+    "parts": [
+      [
+        "std::cin >> age",
+        "read one word or number"
+      ],
+      [
+        "std::getline(std::cin, line)",
+        "read the whole line"
+      ]
+    ],
+    "use": "asking the user",
     "explain": "cin >> reads one word or number. getline reads the whole line.",
     "example": "Reading user input.",
+    "remember": ">> = pull in. getline = the whole line.",
     "mastered": false
   },
   {
     "id": "cpp-3",
     "category": "Basics",
+    "what": "using namespace std and auto",
     "syntax": "using namespace std;\nauto n = 42;\nauto name = string(\"Ada\");",
+    "result": "n is an int, name is a string",
+    "parts": [
+      [
+        "using namespace std;",
+        "write string, not std::string"
+      ],
+      [
+        "auto",
+        "the compiler picks the type"
+      ]
+    ],
+    "use": "shorter code (fine in small programs)",
     "explain": "using namespace std lets you skip std::. auto lets the compiler pick the type.",
     "example": "Shorter code in small programs.",
+    "remember": "auto = \"you figure it out\".",
     "mastered": false
   },
   {
     "id": "cpp-4",
     "category": "Loops",
+    "what": "range-for and counting for",
     "syntax": "std::vector<int> nums = {1, 2, 3};\nfor (int n : nums) std::cout << n << \" \";\nfor (int i = 0; i < 3; i++) std::cout << i;",
+    "result": "1 2 3 012",
+    "parts": [
+      [
+        "for (int n : nums)",
+        "each item"
+      ],
+      [
+        "for (int i = 0; i < 3; i++)",
+        "count 0 to 2"
+      ]
+    ],
+    "use": "going through lists",
     "explain": "Range-for goes through every item. The classic for counts.",
     "example": "Going through a list.",
+    "remember": ": = \"in\".",
     "mastered": false
   },
   {
     "id": "cpp-5",
     "category": "Loops",
+    "what": "const auto& in a loop",
     "syntax": "for (const auto& name : names) {\n    std::cout << name << \"\\n\";\n}",
+    "result": "each name on its own line",
+    "parts": [
+      [
+        "const",
+        "don't change it"
+      ],
+      [
+        "auto",
+        "whatever type it is"
+      ],
+      [
+        "&",
+        "no copy: look at the real one"
+      ]
+    ],
+    "use": "loops over big things like strings",
     "explain": "const auto& reads each item without copying it.",
     "example": "Fast loops over big strings or objects.",
+    "remember": "const auto& = look, don't copy, don't touch.",
     "mastered": false
   },
   {
     "id": "cpp-6",
     "category": "std::string",
+    "what": "size, substr, find",
     "syntax": "std::string s = \"hello world\";\nstd::cout << s.size() << \" \" << s.substr(0, 5) << \" \" << s.find(\"world\") << \"\\n\";",
+    "result": "11 hello 6",
+    "parts": [
+      [
+        "size()",
+        "how many characters"
+      ],
+      [
+        "substr(0, 5)",
+        "5 characters from position 0"
+      ],
+      [
+        "find(\"world\")",
+        "where it starts"
+      ]
+    ],
+    "use": "cutting and searching text",
     "explain": "size, substr(start, length), find (gives std::string::npos if not found).",
     "example": "Splitting and searching text.",
+    "remember": "substr(start, length).",
     "mastered": false
   },
   {
     "id": "cpp-7",
     "category": "std::string",
+    "what": "join text, text ↔ number",
     "syntax": "std::string a = \"Hi\";\na += \" there\";\nint n = std::stoi(\"42\");\nstd::string t = std::to_string(3.5);",
+    "result": "a is \"Hi there\", n is 42, t is \"3.500000\"",
+    "parts": [
+      [
+        "+=",
+        "join"
+      ],
+      [
+        "std::stoi(\"42\")",
+        "string to int"
+      ],
+      [
+        "std::to_string(3.5)",
+        "number to string"
+      ]
+    ],
+    "use": "reading numbers from text",
     "explain": "+= joins text. stoi turns text into int, to_string turns numbers into text.",
     "example": "Building messages with numbers.",
+    "remember": "stoi = string to int.",
     "mastered": false
   },
   {
     "id": "cpp-8",
     "category": "std::vector",
+    "what": "vector tools",
     "syntax": "std::vector<int> v;\nv.push_back(4);\nv.pop_back();\nv.insert(v.begin(), 9);\nstd::cout << v.size() << \" \" << v.at(0) << \" \" << v.empty();",
+    "result": "1 9 0",
+    "parts": [
+      [
+        "push_back / pop_back",
+        "add / remove at the end"
+      ],
+      [
+        "insert(v.begin(), 9)",
+        "add at the front"
+      ],
+      [
+        "at(0)",
+        "item 0, checked"
+      ],
+      [
+        "empty()",
+        "0 = not empty"
+      ]
+    ],
+    "use": "managing lists",
     "explain": "push_back adds to the end, pop_back removes, at() checks the index is safe.",
     "example": "Lists that grow and shrink.",
+    "remember": "at() = [] with a safety check.",
     "mastered": false
   },
   {
     "id": "cpp-9",
     "category": "Algorithms",
+    "what": "sort and reverse",
     "syntax": "#include <algorithm>\nstd::vector<int> v = {3, 1, 2};\nstd::sort(v.begin(), v.end());\nstd::reverse(v.begin(), v.end());",
+    "result": "v is sorted 1 2 3, then reversed 3 2 1",
+    "parts": [
+      [
+        "std::sort(v.begin(), v.end())",
+        "sort from start to end"
+      ],
+      [
+        "std::reverse",
+        "flip the order"
+      ]
+    ],
+    "use": "ordering scores",
     "explain": "sort and reverse work on a range: from begin() to end().",
     "example": "Sorting scores.",
+    "remember": "begin() to end() = the whole thing.",
     "mastered": false
   },
   {
     "id": "cpp-10",
     "category": "Algorithms",
+    "what": "find and max_element",
     "syntax": "auto it = std::find(v.begin(), v.end(), 2);\nif (it != v.end()) std::cout << \"found\\n\";\nint biggest = *std::max_element(v.begin(), v.end());",
+    "result": "found, and biggest is the largest value",
+    "parts": [
+      [
+        "std::find(...)",
+        "where it is"
+      ],
+      [
+        "!= v.end()",
+        "end() means not found"
+      ],
+      [
+        "*std::max_element(...)",
+        "the biggest value"
+      ]
+    ],
+    "use": "searching lists",
     "explain": "find gives an iterator; end() means \"not found\". max_element finds the biggest.",
     "example": "Searching lists.",
+    "remember": "end() = \"fell off the end\".",
     "mastered": false
   },
   {
     "id": "cpp-11",
     "category": "Algorithms",
+    "what": "accumulate: add them all",
     "syntax": "#include <numeric>\nint total = std::accumulate(v.begin(), v.end(), 0);",
+    "result": "total is the sum of v",
+    "parts": [
+      [
+        "std::accumulate(begin, end, 0)",
+        "add everything, starting from 0"
+      ]
+    ],
+    "use": "totals",
     "explain": "accumulate adds up everything, starting from 0.",
     "example": "Totals and sums.",
+    "remember": "accumulate = pile up.",
     "mastered": false
   },
   {
     "id": "cpp-12",
     "category": "Algorithms",
+    "what": "sort with your own rule",
     "syntax": "std::sort(people.begin(), people.end(), [](const Person& a, const Person& b) {\n    return a.age < b.age;\n});",
+    "result": "people sorted youngest first",
+    "parts": [
+      [
+        "[](const Person& a, const Person& b)",
+        "a lambda that compares two"
+      ],
+      [
+        "return a.age < b.age",
+        "a goes first if younger"
+      ]
+    ],
+    "use": "sorting by any field",
     "explain": "Give sort a lambda to choose how to compare.",
     "example": "Sorting by age, price, or name.",
+    "remember": "Return true if a goes first.",
     "mastered": false
   },
   {
     "id": "cpp-13",
     "category": "Lambdas",
+    "what": "lambda and capture",
     "syntax": "auto add = [](int a, int b) { return a + b; };\nint base = 10;\nauto addBase = [base](int x) { return x + base; };\nstd::cout << add(1, 2) << \" \" << addBase(5);",
+    "result": "3 15",
+    "parts": [
+      [
+        "[](int a, int b) { ... }",
+        "a function with no name"
+      ],
+      [
+        "[base]",
+        "let it use base from outside"
+      ]
+    ],
+    "use": "small helper functions",
     "explain": "[] is the capture list: which outside variables the lambda can use.",
     "example": "Small helper functions inside other functions.",
+    "remember": "[ ] = what it may bring from outside.",
     "mastered": false
   },
   {
     "id": "cpp-14",
     "category": "Containers",
+    "what": "std::array: fixed size",
     "syntax": "std::array<int, 3> a = {1, 2, 3};\nstd::cout << a.size();",
+    "result": "3",
+    "parts": [
+      [
+        "std::array<int, 3>",
+        "3 ints, always"
+      ],
+      [
+        "size()",
+        "it knows its size"
+      ]
+    ],
+    "use": "fixed lists like RGB",
     "explain": "std::array is a fixed-size array that knows its size.",
     "example": "Fixed lists like RGB colors.",
+    "remember": "array = fixed. vector = grows.",
     "mastered": false
   },
   {
     "id": "cpp-15",
     "category": "Containers",
+    "what": "map loops and count",
     "syntax": "std::map<std::string, int> ages = {{\"Ada\", 36}};\nfor (const auto& [name, age] : ages) std::cout << name << \" \" << age << \"\\n\";\nif (ages.count(\"Bo\") == 0) std::cout << \"no Bo\\n\";",
+    "result": "Ada 36\nno Bo",
+    "parts": [
+      [
+        "[name, age]",
+        "unpack each pair"
+      ],
+      [
+        "count(\"Bo\") == 0",
+        "Bo isn't in it"
+      ]
+    ],
+    "use": "checking a key exists",
     "explain": "[name, age] unpacks each pair. count says if a key exists.",
     "example": "Phone books, word counts.",
+    "remember": "count = 0 or 1.",
     "mastered": false
   },
   {
     "id": "cpp-16",
     "category": "Containers",
+    "what": "unordered_map: fast lookups",
     "syntax": "#include <unordered_map>\nstd::unordered_map<std::string, int> counts;\ncounts[\"apple\"]++;",
+    "result": "counts[\"apple\"] is 1",
+    "parts": [
+      [
+        "unordered_map",
+        "like map, faster, not sorted"
+      ],
+      [
+        "counts[\"apple\"]++",
+        "makes the key at 0, then adds 1"
+      ]
+    ],
+    "use": "counting words",
     "explain": "unordered_map is faster than map but not sorted. [] makes the key if missing.",
     "example": "Counting words.",
+    "remember": "unordered = fast, no order.",
     "mastered": false
   },
   {
     "id": "cpp-17",
     "category": "Containers",
+    "what": "set: unique and sorted",
     "syntax": "#include <set>\nstd::set<int> s = {3, 1, 3};\ns.insert(2);\nstd::cout << s.size();",
+    "result": "3",
+    "parts": [
+      [
+        "{3, 1, 3}",
+        "the second 3 is dropped"
+      ],
+      [
+        "insert(2)",
+        "add one"
+      ]
+    ],
+    "use": "unique visitors",
     "explain": "set keeps unique values, sorted.",
     "example": "Unique visitors.",
+    "remember": "set = no twins.",
     "mastered": false
   },
   {
     "id": "cpp-18",
     "category": "Containers",
+    "what": "pair: two values together",
     "syntax": "std::pair<std::string, int> p = {\"Ada\", 36};\nstd::cout << p.first << \" \" << p.second;",
+    "result": "Ada 36",
+    "parts": [
+      [
+        "std::pair<std::string, int>",
+        "a name and a number"
+      ],
+      [
+        "first, second",
+        "the two parts"
+      ]
+    ],
+    "use": "returning two values",
     "explain": "pair holds two values together.",
     "example": "Returning two things from a function.",
+    "remember": "first and second.",
     "mastered": false
   },
   {
     "id": "cpp-19",
     "category": "Classes",
+    "what": "initializer list and const method",
     "syntax": "class Point {\npublic:\n    Point(int x, int y) : x(x), y(y) {}\n    int getX() const { return x; }\nprivate:\n    int x, y;\n};",
+    "result": "Point(3, 4).getX() is 3",
+    "parts": [
+      [
+        ": x(x), y(y)",
+        "fill the members as the object is made"
+      ],
+      [
+        "getX() const",
+        "promises not to change the object"
+      ]
+    ],
+    "use": "well-built classes",
     "explain": ": x(x), y(y) is an initializer list. const after a method means it doesn't change the object.",
     "example": "Safe, simple classes.",
+    "remember": "const after ( ) = read-only method.",
     "mastered": false
   },
   {
     "id": "cpp-20",
     "category": "Classes",
+    "what": "struct for plain data",
     "syntax": "struct Person {\n    std::string name;\n    int age = 0;\n};\nPerson p{\"Ada\", 36};",
+    "result": "p.name is Ada, p.age is 36",
+    "parts": [
+      [
+        "struct",
+        "a class where everything is public"
+      ],
+      [
+        "int age = 0",
+        "a default"
+      ],
+      [
+        "Person p{\"Ada\", 36}",
+        "fill in order"
+      ]
+    ],
+    "use": "records like points and people",
     "explain": "A struct is a class where everything is public. Good for plain data.",
     "example": "Records.",
+    "remember": "struct = an open box of data.",
     "mastered": false
   },
   {
     "id": "cpp-21",
     "category": "Classes",
+    "what": "static member: shared by all",
     "syntax": "class Counter {\npublic:\n    static int total;\n    Counter() { total++; }\n};\nint Counter::total = 0;",
+    "result": "total counts every Counter made",
+    "parts": [
+      [
+        "static int total",
+        "one for the whole class"
+      ],
+      [
+        "int Counter::total = 0",
+        "make it once, outside"
+      ]
+    ],
+    "use": "counting objects",
     "explain": "static belongs to the class, shared by all objects.",
     "example": "Counting how many objects exist.",
+    "remember": "static = belongs to the class, not each object.",
     "mastered": false
   },
   {
     "id": "cpp-22",
     "category": "Inheritance",
+    "what": "virtual, = 0 and override",
     "syntax": "class Shape {\npublic:\n    virtual double area() const = 0;\n    virtual ~Shape() = default;\n};\nclass Square : public Shape {\npublic:\n    Square(double s) : s(s) {}\n    double area() const override { return s * s; }\nprivate:\n    double s;\n};",
+    "result": "Square(3).area() is 9",
+    "parts": [
+      [
+        "virtual ... = 0",
+        "children MUST write this"
+      ],
+      [
+        "override",
+        "checks it really replaces one"
+      ],
+      [
+        "virtual ~Shape()",
+        "clean up children properly"
+      ]
+    ],
+    "use": "shapes, animals: many kinds, one interface",
     "explain": "= 0 makes a pure virtual (must be written by children). override checks you really replace one.",
     "example": "Many shapes, one way to use them.",
+    "remember": "= 0 = \"you must fill this in\".",
     "mastered": false
   },
   {
     "id": "cpp-23",
     "category": "Destructors",
+    "what": "destructor: cleanup",
     "syntax": "class File {\npublic:\n    File() { std::cout << \"open\\n\"; }\n    ~File() { std::cout << \"close\\n\"; }\n};",
+    "result": "open, then close when it goes away",
+    "parts": [
+      [
+        "File()",
+        "runs when made"
+      ],
+      [
+        "~File()",
+        "runs when it goes away"
+      ]
+    ],
+    "use": "closing files automatically",
     "explain": "The destructor ~Name runs by itself when the object goes away.",
     "example": "Closing files and freeing memory automatically.",
+    "remember": "~ = the goodbye function.",
     "mastered": false
   },
   {
     "id": "cpp-24",
     "category": "Memory",
+    "what": "new and delete",
     "syntax": "int* p = new int(5);\ndelete p;\nint* arr = new int[10];\ndelete[] arr;",
+    "result": "memory made by hand and given back",
+    "parts": [
+      [
+        "new int(5)",
+        "make one int"
+      ],
+      [
+        "delete p",
+        "give it back"
+      ],
+      [
+        "new int[10] / delete[]",
+        "an array: use delete[]"
+      ]
+    ],
+    "use": "understanding memory (prefer smart pointers)",
     "explain": "new makes memory by hand, delete gives it back. Prefer smart pointers.",
     "example": "Old-style code you'll see in tutorials.",
+    "remember": "Every new needs a delete.",
     "mastered": false
   },
   {
     "id": "cpp-25",
     "category": "Memory",
+    "what": "smart pointers",
     "syntax": "#include <memory>\nauto p = std::make_unique<int>(5);\nauto shared = std::make_shared<std::string>(\"hi\");\nstd::cout << *p << \" \" << *shared;",
+    "result": "5 hi",
+    "parts": [
+      [
+        "make_unique<int>(5)",
+        "one owner; freed by itself"
+      ],
+      [
+        "make_shared",
+        "many owners; freed when the last one goes"
+      ],
+      [
+        "*p",
+        "the value"
+      ]
+    ],
+    "use": "memory without leaks",
     "explain": "Smart pointers free memory by themselves. unique_ptr has one owner, shared_ptr many.",
     "example": "Modern, leak-free C++.",
+    "remember": "Smart pointers clean up after themselves.",
     "mastered": false
   },
   {
     "id": "cpp-26",
     "category": "Templates",
+    "what": "class template",
     "syntax": "template <typename T>\nclass Box {\npublic:\n    Box(T v) : value(v) {}\n    T get() const { return value; }\nprivate:\n    T value;\n};\nBox<int> b(5);",
+    "result": "b.get() is 5",
+    "parts": [
+      [
+        "template <typename T> class Box",
+        "a box for any type"
+      ],
+      [
+        "Box<int> b(5)",
+        "a box of int"
+      ]
+    ],
+    "use": "containers",
     "explain": "A class template works for any type T.",
     "example": "Containers like vector are made this way.",
+    "remember": "Box<int> = a Box with T filled in as int.",
     "mastered": false
   },
   {
     "id": "cpp-27",
     "category": "Operators",
+    "what": "operator overloading",
     "syntax": "struct Vec {\n    int x, y;\n    Vec operator+(const Vec& o) const { return {x + o.x, y + o.y}; }\n};",
+    "result": "Vec{1,2} + Vec{3,4} is {4, 6}",
+    "parts": [
+      [
+        "operator+",
+        "what + means for Vec"
+      ],
+      [
+        "{x + o.x, y + o.y}",
+        "add each part"
+      ]
+    ],
+    "use": "maths types like vectors",
     "explain": "Operator overloading makes + work for your own types.",
     "example": "Math with points and vectors.",
+    "remember": "You decide what + means.",
     "mastered": false
   },
   {
     "id": "cpp-28",
     "category": "Errors",
+    "what": "throw and catch",
     "syntax": "try {\n    throw std::runtime_error(\"bad value\");\n} catch (const std::exception& e) {\n    std::cout << \"Error: \" << e.what() << \"\\n\";\n}",
+    "result": "Error: bad value",
+    "parts": [
+      [
+        "throw std::runtime_error(...)",
+        "raise an error"
+      ],
+      [
+        "catch (const std::exception& e)",
+        "catch it"
+      ],
+      [
+        "e.what()",
+        "the message"
+      ]
+    ],
+    "use": "bad input, missing files",
     "explain": "throw sends an error, catch handles it. what() gives the message.",
     "example": "Handling bad input or missing files.",
+    "remember": "throw = pull the alarm. catch = answer it.",
     "mastered": false
   },
   {
     "id": "cpp-29",
     "category": "Optional",
+    "what": "optional: maybe a value",
     "syntax": "#include <optional>\nstd::optional<int> findAge(bool known) {\n    if (known) return 36;\n    return std::nullopt;\n}\nauto age = findAge(false);\nstd::cout << age.value_or(0);",
+    "result": "0",
+    "parts": [
+      [
+        "std::optional<int>",
+        "an int, or nothing"
+      ],
+      [
+        "std::nullopt",
+        "nothing"
+      ],
+      [
+        "value_or(0)",
+        "the value, or 0"
+      ]
+    ],
+    "use": "lookups that can fail",
     "explain": "optional may or may not hold a value. value_or gives a fallback.",
     "example": "Searches that may find nothing.",
+    "remember": "optional = a box that may be empty.",
     "mastered": false
   },
   {
     "id": "cpp-30",
     "category": "enum class",
+    "what": "enum class",
     "syntax": "enum class Color { Red, Green };\nColor c = Color::Green;\nif (c == Color::Green) std::cout << \"go\\n\";",
+    "result": "go",
+    "parts": [
+      [
+        "enum class Color",
+        "names kept inside Color"
+      ],
+      [
+        "Color::Green",
+        "write the full name"
+      ]
+    ],
+    "use": "states and choices",
     "explain": "enum class keeps names inside the enum: Color::Red.",
     "example": "Game states, settings.",
+    "remember": "enum class = names with a surname.",
     "mastered": false
   },
   {
     "id": "cpp-31",
     "category": "Namespaces",
+    "what": "namespace",
     "syntax": "namespace game {\n    int score = 0;\n}\ngame::score = 10;",
+    "result": "game::score is 10",
+    "parts": [
+      [
+        "namespace game { }",
+        "a family of names"
+      ],
+      [
+        "game::score",
+        "the score inside game"
+      ]
+    ],
+    "use": "avoiding name clashes",
     "explain": "A namespace groups names so they don't clash with others.",
     "example": "Big projects and libraries.",
+    "remember": "namespace = a surname for your names.",
     "mastered": false
   },
   {
     "id": "cpp-32",
     "category": "References",
+    "what": "reference variable",
     "syntax": "int x = 5;\nint& ref = x;\nref = 10;\nstd::cout << x;",
+    "result": "10",
+    "parts": [
+      [
+        "int& ref = x",
+        "ref is x"
+      ],
+      [
+        "ref = 10",
+        "x is 10 now"
+      ]
+    ],
+    "use": "aliases in code",
     "explain": "A reference is another name for the same variable.",
     "example": "Changing a variable inside a function.",
+    "remember": "One box, two labels.",
     "mastered": false
   },
   {
     "id": "cpp-33",
     "category": "Files",
+    "what": "write and read a file",
     "syntax": "#include <fstream>\nstd::ofstream out(\"notes.txt\");\nout << \"hello\\n\";\nout.close();\nstd::ifstream in(\"notes.txt\");\nstd::string line;\nwhile (std::getline(in, line)) std::cout << line << \"\\n\";",
+    "result": "hello",
+    "parts": [
+      [
+        "std::ofstream out",
+        "output file"
+      ],
+      [
+        "out << \"hello\\n\"",
+        "write"
+      ],
+      [
+        "std::ifstream in",
+        "input file"
+      ],
+      [
+        "getline(in, line)",
+        "read line by line"
+      ]
+    ],
+    "use": "saving data",
     "explain": "ofstream writes a file, ifstream reads one.",
     "example": "Saving and loading data.",
+    "remember": "o = out (write), i = in (read).",
     "mastered": false
   },
   {
     "id": "cpp-34",
     "category": "Strings",
+    "what": "stringstream: read numbers from text",
     "syntax": "#include <sstream>\nstd::stringstream ss(\"10 20 30\");\nint n, total = 0;\nwhile (ss >> n) total += n;\nstd::cout << total;",
+    "result": "60",
+    "parts": [
+      [
+        "std::stringstream ss(\"10 20 30\")",
+        "treat the text like input"
+      ],
+      [
+        "ss >> n",
+        "take the next number"
+      ],
+      [
+        "while (...)",
+        "until there are none"
+      ]
+    ],
+    "use": "parsing a line of numbers",
     "explain": "stringstream reads numbers and words out of a string.",
     "example": "Parsing lines of a file.",
+    "remember": "stringstream = cin, but from a string.",
     "mastered": false
   },
   {
     "id": "cpp-35",
     "category": "Compile",
+    "what": "compile with g++",
     "syntax": "g++ -std=c++17 -Wall -o main main.cpp\n./main\ng++ -std=c++17 main.cpp utils.cpp -o app",
+    "result": "a program called main, then app from two files",
+    "parts": [
+      [
+        "-std=c++17",
+        "which C++ version"
+      ],
+      [
+        "-Wall",
+        "all warnings"
+      ],
+      [
+        "-o main",
+        "the program's name"
+      ],
+      [
+        "./main",
+        "run it"
+      ]
+    ],
+    "use": "building C++ programs",
     "explain": "-std=c++17 picks the C++ version, -Wall shows warnings.",
     "example": "Building in Terminal.",
+    "remember": "g++ builds, ./ runs.",
     "mastered": false
   },
   {
     "id": "cpp-36",
     "category": "Headers",
+    "what": "your own header with #pragma once",
     "syntax": "// point.h\n#pragma once\nclass Point { public: int x = 0; };\n// main.cpp\n#include \"point.h\"",
+    "result": "main.cpp can use Point",
+    "parts": [
+      [
+        "#pragma once",
+        "only read this file once"
+      ],
+      [
+        "#include \"point.h\"",
+        "\"\" = your own file"
+      ]
+    ],
+    "use": "splitting a program into files",
     "explain": "#pragma once stops a header being included twice. \"\" includes your own files.",
     "example": "Splitting classes into files.",
+    "remember": "<> = library, \"\" = yours.",
     "mastered": false
   }
 ]

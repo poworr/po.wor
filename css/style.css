@@ -995,14 +995,14 @@ footer > span {
   text-align: left;
   cursor: default;
 }
-.habit-grid .sleep {
-  width: 184px;
-  min-width: 184px;
+.habit-grid .sleep {   /* --hour: pixels for one hour, set by js/habit.js to fill the page */
+  width: calc(var(--hour, 8px) * 23);
+  min-width: calc(var(--hour, 8px) * 23);
   border: 0;
   border-bottom: 1px solid var(--line);
   border-right: 1px solid var(--line);
-  /* a line at 6, 12 and 18 hours: 40px in, then every 48px (6 hours of 8px) */
-  background: linear-gradient(to right, var(--line) 1px, transparent 1px) 40px 0 / 48px 100%;
+  /* a line at 6, 12 and 18 hours: 5 hours in, then every 6 hours */
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) calc(var(--hour, 8px) * 5) 0 / calc(var(--hour, 8px) * 6) 100%;
 }
 .habit-grid .sleep svg {
   display: block;
@@ -1426,43 +1426,6 @@ footer > span {
 .note-card-left {
   font-size: 12px;
 }
-.note-syntax {   /* study cards: the syntax as it is, in the code font */
-  font-family: Menlo, monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.note-card-front.note-syntax {
-  font-size: 16px;
-}
-.note-card-back.note-syntax {   /* what it does, the example, remember: easier to read on the left */
-  max-width: 560px;
-  margin: 0 auto 16px;
-  font-size: 14px;
-  text-align: left;
-}
-.note-study-back {   /* the back of a study card: what, you get, piece by piece, used for, remember */
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 16px;
-  white-space: normal;
-}
-.note-study-what,
-.note-study-head {   /* across both columns */
-  grid-column: 1 / -1;
-}
-.note-study-what {
-  margin-bottom: 8px;
-  font-weight: bold;
-}
-.note-study-head {
-  margin-top: 8px;
-}
-.note-study-row {   /* its two cells line up with every other row's */
-  display: contents;
-}
-.note-study-piece {   /* a piece of the syntax, as code */
-  white-space: pre-wrap;
-}
 #note-doc {   /* the note fills the page */
   min-height: calc(100vh - 220px);
 }
@@ -1545,12 +1508,18 @@ footer > span {
 .note-study[hidden] {
   display: none;
 }
-.note-study {   /* the languages of the study app */
-  display: grid;
-  gap: 6px;
-  padding: 24px 0;
+.note-study {   /* study: the languages, or one language to read */
+  padding: 8px 0 24px;
 }
-.planner .note-study button {
+.note-study-group {
+  margin: 16px 0 6px;
+  font-size: 12px;
+}
+.note-study-langs {
+  display: grid;
+  gap: 4px;
+}
+.planner .note-study-langs button {
   display: flex;
   justify-content: space-between;
   max-width: 460px;
@@ -1560,6 +1529,119 @@ footer > span {
 .planner .note-study button:hover,
 .planner .note-study button:focus-visible {
   text-decoration: underline;
+}
+.note-study-top {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.planner .note-study-top > button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-study-title {
+  margin: 0;
+  font-size: 20px;
+}
+.note-study-search {
+  margin-left: auto;
+  width: 18ch;
+  padding: 2px 6px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+}
+.note-study-tabs {   /* how it works, then one tab per topic */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 14px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.note-study-tabs[hidden] {   /* while you search */
+  display: none;
+}
+.planner .note-study-tabs button {
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-study-tabs button.on {
+  color: var(--text);
+  text-decoration: underline;
+}
+.note-study-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.note-study-table th {
+  padding: 6px 8px;
+  font-weight: normal;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--line-strong);
+}
+.note-study-table td {
+  padding: 7px 8px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.note-study-row {
+  cursor: pointer;
+}
+.note-study-row:hover,
+.note-study-row:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.note-study-name {   /* the syntax */
+  width: 28%;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.note-study-piece {   /* under the name: a real piece of it */
+  display: block;
+  margin-top: 2px;
+  font: inherit;
+  font-weight: normal;
+  color: var(--muted);
+}
+.note-study-more td {   /* a row opened: its example and each piece */
+  padding: 4px 8px 14px 24px;
+  background: var(--hover);
+}
+.note-study-code {
+  margin: 8px 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.note-study-pair {
+  display: grid;
+  grid-template-columns: minmax(90px, max-content) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 4px;
+}
+.note-study-pair > span {   /* a result that prints several lines keeps them */
+  white-space: pre-line;
+}
+.note-study-pair code {
+  font: inherit;
+}
+.note-learn {   /* how it works: a Learn page */
+  max-width: 720px;
+  line-height: 1.6;
+}
+.note-learn h3 {
+  margin: 20px 0 4px;
+  font-size: 15px;
+}
+.note-learn p {
+  margin: 4px 0;
+}
+.note-learn-img {
+  max-width: 100%;
 }
 @media (max-width: 700px) {   /* phones: the list goes on top */
   .note-layout {

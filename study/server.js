@@ -21,31 +21,16 @@ const app = express();
 const PORT = 3000;
 const DATA = path.join(__dirname, 'data');
 
-// The 11 sidebar entries. "id" is also the JSON file name in /data.
+// The languages, in data/langs.json. "id" is also the JSON file name in /data.
 // "runs" says where code runs: in the browser, on the server, or in the practice terminal.
 // Shortcuts are keys to remember, not code, so they don't run ("none").
-const LANGS = [
-  { id: 'html',       name: 'HTML',         runs: 'browser' },
-  { id: 'css',        name: 'CSS',          runs: 'browser' },
-  { id: 'javascript', name: 'JavaScript',   runs: 'browser' },
-  { id: 'node',       name: 'Node.js',      runs: 'server' },
-  { id: 'python',     name: 'Python',       runs: 'server' },
-  { id: 'c',          name: 'C',            runs: 'server' },
-  { id: 'cpp',        name: 'C++',          runs: 'server' },
-  { id: 'terminal',   name: 'Mac Terminal', runs: 'terminal' },
-  { id: 'homebrew',   name: 'Homebrew',     runs: 'terminal' },
-  { id: 'git',        name: 'Git',          runs: 'terminal' },
-  { id: 'hardware',   name: 'Hardware',     runs: 'server' },     // written in JavaScript, run by Node
-  { id: 'swift',      name: 'Swift',        runs: 'server' },     // the language do.wor is written in
-  { id: 'arduino',    name: 'Arduino',      runs: 'none' },       // runs on the board, so cards and pieces only
-  { id: 'shortcuts',  name: 'Shortcuts',    runs: 'none' }
-];
+const LANGS = JSON.parse(fs.readFileSync(path.join(DATA, 'langs.json'), 'utf8'));   // also read by static.js on the website
 
 app.use(express.json());                                    // read JSON sent by the page
 app.use(express.static(path.join(__dirname, 'public')));    // serve index.html, styles.css, app.js
 app.use('/vs', express.static(path.join(__dirname, 'node_modules/monaco-editor/min/vs')));   // the VS Code editor
 app.use('/emmet', express.static(path.join(__dirname, 'node_modules/emmet-monaco-es/dist')));   // Emmet for it
-app.get('/logo.png', function (req, res) {                  // reuse the site's logo
+app.get('/images/logo.png', function (req, res) {           // reuse the site's logo (the page asks for ../../images/logo.png)
   res.sendFile(path.join(__dirname, '..', 'images', 'logo.png'));
 });
 

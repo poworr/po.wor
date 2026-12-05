@@ -527,6 +527,7 @@ dialog::backdrop {
 }
 .card .result {
   color: var(--muted);
+  white-space: pre-line;   /* keep the line breaks in results that print several lines */
 }
 .parts {
   margin: 4px 0;

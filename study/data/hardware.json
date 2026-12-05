@@ -2,81 +2,169 @@
   {
     "id": "hardware-1",
     "category": "Bits",
-    "syntax": "(5).toString(2)   // '101'",
+    "what": "toString(2): a number in binary",
+    "syntax": "console.log((5).toString(2));",
+    "result": "101",
+    "parts": [
+      [
+        "(5)",
+        "the number"
+      ],
+      [
+        ".toString(2)",
+        "write it in base 2"
+      ]
+    ],
+    "use": "seeing how the chip stores a number",
     "explain": "toString(2) writes a number in base 2: only 1s and 0s, the way the chip stores it.",
     "example": "Hardware lesson 1: count in binary.",
     "builtFrom": "a method call on a number, with the base as the argument",
-    "remember": "The 2 is the base: 2 digits, 0 and 1.",
+    "remember": "2 = two digits: 0 and 1.",
     "mastered": false
   },
   {
     "id": "hardware-2",
     "category": "Bits",
-    "syntax": "parseInt('101', 2)   // 5",
+    "what": "parseInt(text, 2): binary back to a number",
+    "syntax": "console.log(parseInt('101', 2));",
+    "result": "5",
+    "parts": [
+      [
+        "'101'",
+        "text of 1s and 0s"
+      ],
+      [
+        "2",
+        "read it as base 2"
+      ]
+    ],
+    "use": "reading switches as a number",
     "explain": "parseInt with 2 reads text of 1s and 0s back into a normal number.",
     "example": "Reading a binary number someone wrote down.",
     "builtFrom": "a function call with two arguments: the text and the base",
-    "remember": "toString(2) goes number → bits, parseInt(…, 2) goes bits → number.",
+    "remember": "toString(2) goes out, parseInt(…, 2) comes back.",
     "mastered": false
   },
   {
     "id": "hardware-3",
     "category": "Bits",
-    "syntax": "'101'.padStart(4, '0')   // '0101'",
+    "what": "padStart: same width every time",
+    "syntax": "console.log('101'.padStart(4, '0'));",
+    "result": "0101",
+    "parts": [
+      [
+        "4",
+        "how long it should be"
+      ],
+      [
+        "'0'",
+        "what to fill the front with"
+      ]
+    ],
+    "use": "lining up 4-bit numbers in a table",
     "explain": "padStart adds 0s to the front until the text is 4 long, so every number shows the same number of bits.",
     "example": "Hardware lessons: printing bits in tidy columns.",
     "builtFrom": "a string method with a length and the text to fill with",
-    "remember": "Pad at the start, like the leading zeros on a car's mileage counter.",
+    "remember": "Pad the start like padding a shoe.",
     "mastered": false
   },
   {
     "id": "hardware-4",
     "category": "Gates",
-    "syntax": "a & b   // AND: 1 only if both are 1",
+    "what": "&: an AND gate",
+    "syntax": "console.log(0 & 0, 0 & 1, 1 & 0, 1 & 1);",
+    "result": "0 0 0 1",
+    "parts": [
+      [
+        "a & b",
+        "1 only if both are 1"
+      ]
+    ],
+    "use": "checking two inputs at once",
     "explain": "One & works on bits: it gives 1 only when both bits are 1. It is an AND gate written as code. (&& is for true/false, & is for bits.)",
     "example": "Hardware lesson 2: logic gates. The carry in an adder.",
     "builtFrom": "an operator between two numbers",
-    "remember": "One & for bits, two && for true/false.",
+    "remember": "& = both.",
     "mastered": false
   },
   {
     "id": "hardware-5",
     "category": "Gates",
-    "syntax": "a | b   // OR: 1 if either is 1",
+    "what": "|: an OR gate",
+    "syntax": "console.log(0 | 0, 0 | 1, 1 | 0, 1 | 1);",
+    "result": "0 1 1 1",
+    "parts": [
+      [
+        "a | b",
+        "1 if either is 1"
+      ]
+    ],
+    "use": "either switch turns it on",
     "explain": "One | gives 1 when at least one bit is 1: an OR gate.",
     "example": "Hardware lesson 2: logic gates.",
     "builtFrom": "an operator between two numbers",
-    "remember": "The | is a wall with a gap on either side: either way gets through.",
+    "remember": "| = either.",
     "mastered": false
   },
   {
     "id": "hardware-6",
     "category": "Gates",
-    "syntax": "a ^ b   // XOR: 1 if they are different",
+    "what": "^: an XOR gate",
+    "syntax": "console.log(0 ^ 0, 0 ^ 1, 1 ^ 0, 1 ^ 1);",
+    "result": "0 1 1 0",
+    "parts": [
+      [
+        "a ^ b",
+        "1 if they are different"
+      ]
+    ],
+    "use": "adding bits (the sum bit)",
     "explain": "^ is XOR (exclusive or): 1 when the two bits are different, 0 when they are the same. It is the sum bit when you add two bits.",
     "example": "Hardware lesson 3: a half adder.",
     "builtFrom": "an operator between two numbers",
-    "remember": "XOR asks \"are they different?\" 1 + 1 = 10 in binary, so the sum bit is 0.",
+    "remember": "XOR = the odd one out.",
     "mastered": false
   },
   {
     "id": "hardware-7",
     "category": "Gates",
-    "syntax": "1 - a   // NOT for one bit",
+    "what": "1 - a: NOT for one bit",
+    "syntax": "console.log(1 - 0, 1 - 1);",
+    "result": "1 0",
+    "parts": [
+      [
+        "1 - a",
+        "flips 0 and 1"
+      ]
+    ],
+    "use": "an inverter",
     "explain": "NOT turns 1 into 0 and 0 into 1. For a single bit, 1 - a does it simply.",
     "example": "Hardware lesson 2: logic gates.",
     "builtFrom": "subtraction",
-    "remember": "NOT flips: 1 - 1 = 0, 1 - 0 = 1.",
+    "remember": "NOT = the opposite.",
     "mastered": false
   },
   {
     "id": "hardware-8",
     "category": "Bits",
-    "syntax": "(n >> i) & 1   // bit number i of n",
+    "what": "(n >> i) & 1: read one bit",
+    "syntax": "const n = 5;   // 101\nconsole.log((n >> 2) & 1, (n >> 1) & 1, (n >> 0) & 1);",
+    "result": "1 0 1",
+    "parts": [
+      [
+        "n >> i",
+        "slide the bits right i places"
+      ],
+      [
+        "& 1",
+        "keep only the last bit"
+      ]
+    ],
+    "use": "lighting one LED per bit",
     "explain": ">> shifts the bits to the right by i places; & 1 then keeps only the last bit. Together they read one bit out of a number.",
     "example": "Hardware lesson 4: add two numbers with gates.",
     "builtFrom": "a shift operator, then & with 1",
-    "remember": "Shift it to the end, then look at the end.",
+    "remember": "Shift it down, then look at the end.",
     "mastered": false
   }
 ]
