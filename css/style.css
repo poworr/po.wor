@@ -1327,9 +1327,6 @@ footer > span {
 .note-list li.on {   /* the note on screen */
   color: var(--text);
 }
-.note-due {
-  margin: 2px 0 0;
-}
 .note-muted {
   color: var(--muted);
 }
@@ -1511,41 +1508,138 @@ footer > span {
 .note-study {   /* study: the languages, or one language to read */
   padding: 8px 0 24px;
 }
-.note-study-group {
-  margin: 16px 0 6px;
-  font-size: 12px;
-}
-.note-study-langs {
-  display: grid;
-  gap: 4px;
-}
-.planner .note-study-langs button {
-  display: flex;
-  justify-content: space-between;
-  max-width: 460px;
-  padding: 2px 0;
-  text-align: left;
-}
 .planner .note-study button:hover,
 .planner .note-study button:focus-visible {
   text-decoration: underline;
 }
-.planner .note-study-langs button {   /* the dictionary's languages: wider, room for "best for" */
-  max-width: 720px;
-  gap: 16px;
+.note-study-head {   /* a section's heading: languages, I want to make…, a group of syntax */
+  margin: 32px 0 10px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.note-study-cards {   /* the languages: three cards a row */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.planner .note-study-cards button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+.planner .note-study-cards button:hover,
+.planner .note-study-cards button:focus-visible {
+  text-decoration: none;
+  border-color: var(--text);
+}
+.note-study-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.note-study-card-name {
+  font-weight: bold;
 }
 .note-study-best {   /* under a language's name: what it is best for */
-  display: block;
   font-size: 12px;
+  line-height: 1.5;
 }
-.planner .note-study-use button {   /* I want to make…: the languages to use, main pick first */
-  display: block;
+.note-study-goal {   /* I want to make…: one line each */
+  border-bottom: 1px solid var(--line);
+}
+.note-study-goal-line {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+}
+.planner .note-study-goal-name {
+  flex: 1;
   padding: 0;
   text-align: left;
 }
+.planner .note-study-goal-name::after {
+  content: '  ›';
+  color: var(--muted);
+}
+.planner .note-study-goal.open .note-study-goal-name::after {
+  content: '  ⌄';
+}
+.note-study-goal-langs {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.planner .note-study-goal-langs button {
+  padding: 0;
+}
+.note-study-goal-more {
+  padding: 0 0 12px 16px;
+}
+.note-study-links {   /* start here: one line of links */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+.planner .note-study-links button {
+  padding: 0;
+}
+.note-study-page {   /* a language: the groups down the left, the syntax on the right */
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+}
+.note-study-side {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+.note-study-side[hidden] {   /* while you search */
+  display: none;
+}
+.planner .note-study-side button {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  color: var(--muted);
+}
+.planner .note-study-side .note-study-group-link {
+  padding-left: 12px;
+}
+.planner .note-study-side button.on {
+  color: var(--text);
+  font-weight: bold;
+}
+.note-study-tools {   /* open all / close all */
+  display: flex;
+  justify-content: flex-end;
+}
+.note-study-tools[hidden] {
+  display: none;
+}
+.planner .note-study-tools button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-study-main > .note-study-body > .note-study-head:first-child {
+  margin-top: 0;
+}
 .note-study-about {   /* a language: best for / pick it when / not for */
-  max-width: 720px;
-  margin-top: 10px;
+  max-width: 760px;
+  margin-top: 14px;
+  line-height: 1.6;
 }
 .note-study-about .note-study-pair {   /* the three labels in one column */
   grid-template-columns: 14ch minmax(0, 1fr);
@@ -1565,36 +1659,20 @@ footer > span {
 }
 .note-study-search {
   margin-left: auto;
-  width: 18ch;
-  padding: 2px 6px;
+  width: min(32ch, 45%);
+  padding: 5px 8px;
   font: inherit;
   color: inherit;
   background: none;
   border: 1px solid var(--line);
 }
-.note-study-tabs {   /* how it works, then one tab per topic */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  margin: 14px 0 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.note-study-tabs[hidden] {   /* while you search */
-  display: none;
-}
-.planner .note-study-tabs button {
-  padding: 0;
-  color: var(--muted);
-}
-.planner .note-study-tabs button.on {
-  color: var(--text);
-  text-decoration: underline;
-}
 .note-study-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;   /* the same columns in every table */
 }
+.note-study-table th:nth-child(1) { width: 30%; }
+.note-study-table th:nth-child(2) { width: 38%; }
 .note-study-table th {
   padding: 6px 8px;
   font-weight: normal;
@@ -1648,6 +1726,17 @@ footer > span {
 }
 .note-study-pair code {
   font: inherit;
+}
+@media (max-width: 700px) {   /* phone: one column, the groups above the syntax */
+  .note-study-cards { grid-template-columns: minmax(0, 1fr); }
+  .note-study-page { grid-template-columns: minmax(0, 1fr); }
+  .note-study-side { position: static; flex-direction: row; flex-wrap: wrap; gap: 0 12px; max-height: none; border-right: 0; }
+  .planner .note-study-side .note-study-group-link { padding-left: 0; }
+  .note-study-goal-line { flex-direction: column; gap: 4px; }
+  .note-study-top { flex-wrap: wrap; }
+  .planner .note-study-top > button { white-space: nowrap; }
+  .note-study-search { width: 100%; margin-left: 0; }
+  .note-study-about .note-study-pair { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }
 }
 .note-learn {   /* how it works: a Learn page */
   max-width: 720px;
