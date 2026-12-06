@@ -1530,6 +1530,26 @@ footer > span {
 .planner .note-study button:focus-visible {
   text-decoration: underline;
 }
+.planner .note-study-langs button {   /* the dictionary's languages: wider, room for "best for" */
+  max-width: 720px;
+  gap: 16px;
+}
+.note-study-best {   /* under a language's name: what it is best for */
+  display: block;
+  font-size: 12px;
+}
+.planner .note-study-use button {   /* I want to make…: the languages to use, main pick first */
+  display: block;
+  padding: 0;
+  text-align: left;
+}
+.note-study-about {   /* a language: best for / pick it when / not for */
+  max-width: 720px;
+  margin-top: 10px;
+}
+.note-study-about .note-study-pair {   /* the three labels in one column */
+  grid-template-columns: 14ch minmax(0, 1fr);
+}
 .note-study-top {
   display: flex;
   align-items: baseline;

@@ -2,7 +2,7 @@
   {
     "id": "git-core-1",
     "category": "Core",
-    "what": "the shape of a git command",
+    "what": "git <job>: the shape of a git command",
     "syntax": "git commit -m \"Add notes\"",
     "result": "git does the job the subcommand names",
     "parts": [
@@ -19,7 +19,7 @@
         "a flag and its value"
       ]
     ],
-    "use": "every git line",
+    "use": "reading any git line",
     "explain": "Git is one command with subcommands: git add, git commit, git push. After that, the usual flags and arguments.",
     "example": "git commit -m \"message\"",
     "remember": "git + job + details.",
@@ -28,7 +28,7 @@
   {
     "id": "git-core-2",
     "category": "Core",
-    "what": "the three places",
+    "what": "working folder, staging, history: the three places",
     "syntax": "working folder  →  git add  →  staging  →  git commit  →  history",
     "result": "a change moves from your files, to staging, to history",
     "parts": [
@@ -58,7 +58,7 @@
   {
     "id": "git-core-3",
     "category": "Core",
-    "what": "push and pull with a remote",
+    "what": "git push / pull origin main: sync with GitHub",
     "syntax": "git push origin main\ngit pull origin main",
     "result": "your commits go up to GitHub; new ones come down",
     "parts": [
@@ -79,7 +79,7 @@
         "bring down"
       ]
     ],
-    "use": "syncing with GitHub",
+    "use": "keeping your copy and GitHub the same",
     "explain": "Remotes: origin is the name of the copy on GitHub; main is the branch. push sends commits up, pull brings them down.",
     "example": "po.wor: pushing to GitHub Pages.",
     "remember": "push up, pull down.",
@@ -88,7 +88,7 @@
   {
     "id": "git-core-4",
     "category": "Core",
-    "what": "make and switch branches",
+    "what": "git switch -c: make and switch branches",
     "syntax": "git switch -c new-idea\ngit switch main",
     "result": "you are on new-idea; then back on main",
     "parts": [
@@ -101,7 +101,7 @@
         "go back"
       ]
     ],
-    "use": "trying ideas safely",
+    "use": "trying ideas without touching main",
     "explain": "A branch is a named line of commits. -c creates one.",
     "example": "Trying an idea without breaking main.",
     "remember": "-c = create.",
@@ -110,7 +110,7 @@
   {
     "id": "git-core-5",
     "category": "Core: built from it",
-    "what": "a commit message",
+    "what": "git commit -m: a commit message",
     "syntax": "git commit -m \"feat: add /t time stamp\"",
     "result": "a commit saved with that message",
     "parts": [
@@ -127,7 +127,7 @@
         "what you did"
       ]
     ],
-    "use": "every save",
+    "use": "saving a change with a note",
     "explain": "Subcommand (commit) + flag (-m) + argument (the message in quotes).",
     "example": "po.wor commits.",
     "builtFrom": "git + subcommand + flag + argument",
@@ -137,7 +137,7 @@
   {
     "id": "git-core-6",
     "category": "Core: built from it",
-    "what": "git log --oneline -5",
+    "what": "git log --oneline -5: the last 5 commits",
     "syntax": "git log --oneline -5",
     "result": "the last 5 commits, one line each",
     "parts": [
@@ -164,7 +164,7 @@
   {
     "id": "git-1",
     "category": "Setup",
-    "what": "set your name",
+    "what": "git config user.name: your name",
     "syntax": "git config --global user.name \"Your Name\"",
     "result": "every commit says it was made by you",
     "parts": [
@@ -181,7 +181,7 @@
         "your name"
       ]
     ],
-    "use": "a new computer",
+    "use": "setting up git on a new computer",
     "explain": "Tells Git your name. It goes on every commit you make. Do it once per computer.",
     "example": "git config --global user.name \"Po\"",
     "remember": "Once per computer.",
@@ -190,7 +190,7 @@
   {
     "id": "git-2",
     "category": "Setup",
-    "what": "set your email",
+    "what": "git config user.email: your email",
     "syntax": "git config --global user.email \"you@example.com\"",
     "result": "your commits link to your GitHub account",
     "parts": [
@@ -199,7 +199,7 @@
         "the email on commits"
       ]
     ],
-    "use": "a new computer",
+    "use": "linking commits to your GitHub account",
     "explain": "Tells Git your email. Use the same email as your GitHub account so commits link to you.",
     "example": "The email on your GitHub account.",
     "remember": "Same email as GitHub.",
@@ -208,7 +208,7 @@
   {
     "id": "git-3",
     "category": "Setup",
-    "what": "git init",
+    "what": "git init: start tracking a folder",
     "syntax": "git init",
     "result": "Initialized empty Git repository in .../.git/",
     "parts": [
@@ -217,7 +217,7 @@
         "start tracking this folder"
       ]
     ],
-    "use": "starting a project",
+    "use": "starting a new project",
     "explain": "Turns the current folder into a Git project (a repository). Git starts watching its files.",
     "example": "Start tracking a brand new project.",
     "remember": "init = begin.",
@@ -226,7 +226,7 @@
   {
     "id": "git-4",
     "category": "Setup",
-    "what": "git clone",
+    "what": "git clone: copy a project",
     "syntax": "git clone https://github.com/user/repo.git",
     "result": "a new folder with the whole project and its history",
     "parts": [
@@ -239,7 +239,7 @@
         "the GitHub address"
       ]
     ],
-    "use": "getting a project",
+    "use": "getting a project from GitHub",
     "explain": "Downloads a whole project from GitHub, with all its history, into a new folder.",
     "example": "git clone https://github.com/user/repo.git",
     "remember": "clone = a full copy.",
@@ -248,7 +248,7 @@
   {
     "id": "git-5",
     "category": "Looking around",
-    "what": "git status",
+    "what": "git status: what changed",
     "syntax": "git status",
     "result": "On branch main, then the changed and staged files",
     "parts": [
@@ -257,7 +257,7 @@
         "what's going on"
       ]
     ],
-    "use": "before every add and commit",
+    "use": "checking before every add and commit",
     "explain": "Shows which files changed, which are ready to commit, and which branch you are on. Run it often.",
     "example": "Check what changed before you commit.",
     "remember": "status = \"where am I?\"",
@@ -266,7 +266,7 @@
   {
     "id": "git-6",
     "category": "Looking around",
-    "what": "git diff",
+    "what": "git diff: changed lines",
     "syntax": "git diff",
     "result": "the changed lines: - removed, + added",
     "parts": [
@@ -284,7 +284,7 @@
   {
     "id": "git-7",
     "category": "Looking around",
-    "what": "git diff --staged",
+    "what": "git diff --staged: what will be committed",
     "syntax": "git diff --staged",
     "result": "the lines that will go into the next commit",
     "parts": [
@@ -293,7 +293,7 @@
         "only what you added"
       ]
     ],
-    "use": "a last look before commit",
+    "use": "a last look before committing",
     "explain": "Shows the changes you already added, which will go into the next commit.",
     "example": "Double-check before git commit.",
     "remember": "staged = on the tray.",
@@ -302,7 +302,7 @@
   {
     "id": "git-8",
     "category": "Looking around",
-    "what": "git log --oneline",
+    "what": "git log --oneline: short history",
     "syntax": "git log --oneline",
     "result": "a1b2c3d Add notes ...",
     "parts": [
@@ -320,7 +320,7 @@
   {
     "id": "git-9",
     "category": "Looking around",
-    "what": "git show",
+    "what": "git show: one commit's changes",
     "syntax": "git show a1b2c3d",
     "result": "what that commit changed",
     "parts": [
@@ -342,7 +342,7 @@
   {
     "id": "git-10",
     "category": "Saving changes",
-    "what": "git add a file",
+    "what": "git add file: stage one file",
     "syntax": "git add index.html",
     "result": "index.html is staged",
     "parts": [
@@ -355,7 +355,7 @@
         "the file"
       ]
     ],
-    "use": "picking only some changes",
+    "use": "committing only some changes",
     "explain": "Puts one file in the \"ready to commit\" area (the staging area).",
     "example": "git add index.html",
     "remember": "add = put it on the tray.",
@@ -364,7 +364,7 @@
   {
     "id": "git-11",
     "category": "Saving changes",
-    "what": "git add .",
+    "what": "git add .: stage everything",
     "syntax": "git add .",
     "result": "every change here and below is staged",
     "parts": [
@@ -373,7 +373,7 @@
         "this folder and everything in it"
       ]
     ],
-    "use": "adding everything",
+    "use": "committing all your changes",
     "explain": "Adds every changed file in this folder and below.",
     "example": "Add everything you worked on.",
     "remember": ". = all of it.",
@@ -382,7 +382,7 @@
   {
     "id": "git-12",
     "category": "Saving changes",
-    "what": "git commit -m",
+    "what": "git commit -m: save a snapshot",
     "syntax": "git commit -m \"Add contact page\"",
     "result": "a snapshot saved with your message",
     "parts": [
@@ -404,7 +404,7 @@
   {
     "id": "git-13",
     "category": "Saving changes",
-    "what": "commit --amend",
+    "what": "git commit --amend: change the last commit",
     "syntax": "git commit --amend -m \"new message\"",
     "result": "the last commit's message is replaced",
     "parts": [
@@ -417,7 +417,7 @@
         "the new message"
       ]
     ],
-    "use": "fixing a typo before you push",
+    "use": "fixing a message before you push",
     "explain": "Changes the message of your last commit. Only do this before you push.",
     "example": "Fix a typo in the last commit message.",
     "remember": "amend = mend the last one.",
@@ -426,7 +426,7 @@
   {
     "id": "git-14",
     "category": "GitHub",
-    "what": "git remote -v",
+    "what": "git remote -v: linked addresses",
     "syntax": "git remote -v",
     "result": "origin  https://github.com/... (fetch) and (push)",
     "parts": [
@@ -448,7 +448,7 @@
   {
     "id": "git-15",
     "category": "GitHub",
-    "what": "git remote add origin",
+    "what": "git remote add origin: link to GitHub",
     "syntax": "git remote add origin https://github.com/user/repo.git",
     "result": "the project is linked to GitHub",
     "parts": [
@@ -465,7 +465,7 @@
         "the GitHub address"
       ]
     ],
-    "use": "a project made on your Mac",
+    "use": "connecting a new project to GitHub",
     "explain": "Connects a local project to an empty GitHub repository. \"origin\" is the usual name for it.",
     "example": "git remote add origin https://github.com/user/repo.git",
     "remember": "origin = where it came from.",
@@ -474,7 +474,7 @@
   {
     "id": "git-16",
     "category": "GitHub",
-    "what": "git push",
+    "what": "git push: send commits",
     "syntax": "git push",
     "result": "your new commits are on GitHub",
     "parts": [
@@ -483,7 +483,7 @@
         "send up"
       ]
     ],
-    "use": "sharing work",
+    "use": "sharing your work",
     "explain": "Sends your new commits to GitHub.",
     "example": "Publish your work after committing.",
     "remember": "push = send.",
@@ -492,7 +492,7 @@
   {
     "id": "git-17",
     "category": "GitHub",
-    "what": "git push -u origin main",
+    "what": "git push -u origin main: the first push",
     "syntax": "git push -u origin main",
     "result": "main is on GitHub, and plain git push works from now on",
     "parts": [
@@ -505,7 +505,7 @@
         "the remote and branch"
       ]
     ],
-    "use": "the first push",
+    "use": "a new branch's first push",
     "explain": "The first push of a new branch: sends it and remembers where it goes, so next time plain git push works.",
     "example": "The first push of a new project.",
     "remember": "-u = upstream: remember it.",
@@ -514,7 +514,7 @@
   {
     "id": "git-18",
     "category": "GitHub",
-    "what": "git pull",
+    "what": "git pull: get new commits",
     "syntax": "git pull",
     "result": "new commits from GitHub are in your branch",
     "parts": [
@@ -532,7 +532,7 @@
   {
     "id": "git-19",
     "category": "GitHub",
-    "what": "git fetch",
+    "what": "git fetch: download, don't change",
     "syntax": "git fetch",
     "result": "news downloaded; your files unchanged",
     "parts": [
@@ -550,7 +550,7 @@
   {
     "id": "git-20",
     "category": "Branches",
-    "what": "git branch",
+    "what": "git branch: list branches",
     "syntax": "git branch",
     "result": "* main\n  new-idea",
     "parts": [
@@ -563,7 +563,7 @@
         "you are here"
       ]
     ],
-    "use": "which branch am I on",
+    "use": "seeing which branch you're on",
     "explain": "Lists your branches. The * marks the one you are on.",
     "example": "Which branch am I on?",
     "remember": "* = you are here.",
@@ -572,7 +572,7 @@
   {
     "id": "git-21",
     "category": "Branches",
-    "what": "git switch -c",
+    "what": "git switch -c: new branch",
     "syntax": "git switch -c contact-page",
     "result": "a new branch, and you are on it",
     "parts": [
@@ -594,7 +594,7 @@
   {
     "id": "git-22",
     "category": "Branches",
-    "what": "git switch",
+    "what": "git switch: change branch",
     "syntax": "git switch main",
     "result": "you are on main; your files match it",
     "parts": [
@@ -603,7 +603,7 @@
         "move to a branch"
       ]
     ],
-    "use": "going between branches",
+    "use": "moving between branches",
     "explain": "Moves to another branch. Your files change to match it.",
     "example": "git switch main",
     "remember": "switch = change tracks.",
@@ -612,7 +612,7 @@
   {
     "id": "git-23",
     "category": "Branches",
-    "what": "git merge",
+    "what": "git merge: bring a branch in",
     "syntax": "git switch main\ngit merge contact-page",
     "result": "contact-page's commits are now in main",
     "parts": [
@@ -630,7 +630,7 @@
   {
     "id": "git-24",
     "category": "Branches",
-    "what": "git branch -d",
+    "what": "git branch -d: delete a merged branch",
     "syntax": "git branch -d contact-page",
     "result": "the merged branch is deleted",
     "parts": [
@@ -648,7 +648,7 @@
   {
     "id": "git-25",
     "category": "Undoing",
-    "what": "git restore a file",
+    "what": "git restore: throw away edits",
     "syntax": "git restore index.html",
     "result": "index.html is back to the last commit",
     "parts": [
@@ -661,7 +661,7 @@
         "which one"
       ]
     ],
-    "use": "undoing a mess",
+    "use": "undoing changes to a file",
     "explain": "Throws away the changes in a file that you have not added yet. They cannot come back.",
     "example": "git restore styles.css",
     "remember": "No undo for restore.",
@@ -670,7 +670,7 @@
   {
     "id": "git-26",
     "category": "Undoing",
-    "what": "restore --staged",
+    "what": "git restore --staged: unstage",
     "syntax": "git restore --staged index.html",
     "result": "index.html is off the tray; the edits stay",
     "parts": [
@@ -679,7 +679,7 @@
         "only unstage"
       ]
     ],
-    "use": "added the wrong file",
+    "use": "taking back a file you added by mistake",
     "explain": "Takes a file out of the \"ready to commit\" area. Your changes stay in the file.",
     "example": "Added the wrong file? Un-add it.",
     "remember": "Off the tray, still on the desk.",
@@ -688,7 +688,7 @@
   {
     "id": "git-27",
     "category": "Undoing",
-    "what": "git revert",
+    "what": "git revert: undo with a new commit",
     "syntax": "git revert a1b2c3d",
     "result": "a new commit that undoes a1b2c3d",
     "parts": [
@@ -710,7 +710,7 @@
   {
     "id": "git-28",
     "category": "Undoing",
-    "what": "stash and pop",
+    "what": "git stash and stash pop: put away, bring back",
     "syntax": "git stash\ngit stash pop",
     "result": "changes hidden, clean files; then back",
     "parts": [
@@ -723,7 +723,7 @@
         "bring back"
       ]
     ],
-    "use": "switching branches mid-work",
+    "use": "pausing work to switch branches",
     "explain": "stash puts your unfinished changes away; stash pop brings them back.",
     "example": "Switch branches without committing half-done work.",
     "remember": "stash = a drawer.",
@@ -732,7 +732,7 @@
   {
     "id": "git-29",
     "category": "Ignoring files",
-    "what": ".gitignore",
+    "what": ".gitignore: files git skips",
     "syntax": "node_modules/\n.env\n*.log",
     "result": "git never tracks those files",
     "parts": [
@@ -749,7 +749,7 @@
         "every .log file"
       ]
     ],
-    "use": "keeping secrets and junk out",
+    "use": "keeping secrets and junk out of git",
     "explain": "A file listing things Git should never track, one per line.",
     "example": "node_modules/\n.DS_Store\n.env",
     "remember": "gitignore = git, ignore these.",
@@ -758,7 +758,7 @@
   {
     "id": "git-30",
     "category": "Everyday",
-    "what": "the everyday loop",
+    "what": "status, add, commit, push: the everyday loop",
     "syntax": "git status\ngit add .\ngit commit -m \"message\"\ngit push",
     "result": "your work is saved and on GitHub",
     "parts": [
@@ -779,7 +779,7 @@
         "send"
       ]
     ],
-    "use": "many times a day",
+    "use": "saving work many times a day",
     "explain": "The everyday loop: check, add, save, send to GitHub.",
     "example": "After finishing a small piece of work.",
     "remember": "Check, pick, save, send.",

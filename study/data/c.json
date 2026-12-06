@@ -27,7 +27,7 @@
         "main says \"finished fine\""
       ]
     ],
-    "use": "every variable in C",
+    "use": "telling C what each variable holds",
     "explain": "Types: every variable has a type written before its name (int, double, char). The type says how much memory it uses.",
     "example": "Every C program.",
     "remember": "Type first, then the name: int age.",
@@ -36,7 +36,7 @@
   {
     "id": "c-core-2",
     "category": "Core",
-    "what": "statements end in ;, blocks in { }",
+    "what": "; and { }: end a statement, group a block",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    int x = 1;\n    x = x + 1;\n    printf(\"%d\\n\", x);\n    return 0;\n}",
     "result": "2",
     "parts": [
@@ -57,7 +57,7 @@
         "where every C program starts"
       ]
     ],
-    "use": "every line of C",
+    "use": "writing any line of C",
     "explain": "Statements end in ; and blocks are { }. A program is statements inside functions; it starts at main.",
     "example": "Every C program.",
     "remember": "Every sentence ends in a ; full stop.",
@@ -66,7 +66,7 @@
   {
     "id": "c-core-3",
     "category": "Core",
-    "what": "a function with types",
+    "what": "int add(int a, int b): a function with types",
     "syntax": "#include <stdio.h>\n\nint square(int n) {\n    return n * n;\n}\n\nint main(void) {\n    printf(\"%d\\n\", square(4));\n    return 0;\n}",
     "result": "16",
     "parts": [
@@ -139,7 +139,7 @@
         "item i, counting from 0"
       ]
     ],
-    "use": "lists of scores, readings",
+    "use": "a fixed number of values of one type",
     "explain": "An array is many values of one type in a row; nums[i] is really *(nums + i), a pointer step.",
     "example": "Lists of numbers.",
     "builtFrom": "type + [ ] + pointer arithmetic + for",
@@ -166,7 +166,7 @@
         "read a part with a dot"
       ]
     ],
-    "use": "a point, a player, a date",
+    "use": "grouping related values: a point, a player, a date",
     "explain": "A struct groups variables of different types under one name. Read the parts with a dot.",
     "example": "A point, a person, a record.",
     "builtFrom": "types + block + dot",
@@ -193,7 +193,7 @@
         "3 bytes minus the \\0 = 2"
       ]
     ],
-    "use": "any text in C",
+    "use": "text in C",
     "explain": "A string in C is an array of char that ends with a hidden \\0.",
     "example": "All text in C.",
     "builtFrom": "char type + array",
@@ -203,7 +203,7 @@
   {
     "id": "seed-44",
     "category": "Program shape",
-    "what": "the smallest C program",
+    "what": "int main(void): the smallest C program",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    return 0;\n}",
     "result": "Hello, C!",
     "parts": [
@@ -224,7 +224,7 @@
         "finished fine"
       ]
     ],
-    "use": "the start of every C file",
+    "use": "starting every C file",
     "explain": "#include brings in a header file. Every C program starts in main. \\n is a new line.",
     "example": "The start of every C program.",
     "remember": "include, main, return 0.",
@@ -233,7 +233,7 @@
   {
     "id": "seed-45",
     "category": "Data types",
-    "what": "int, char and float with printf",
+    "what": "printf with %d, %c, %f: print values",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    int age = 30;\n    char grade = 'A';\n    float price = 9.99f;\n    printf(\"%d %c %.2f\\n\", age, grade, price);\n    return 0;\n}",
     "result": "30 A 9.99",
     "parts": [
@@ -254,7 +254,7 @@
         "filled in order"
       ]
     ],
-    "use": "printing values",
+    "use": "printing numbers and letters",
     "explain": "int for whole numbers, char for one character, float for decimals. printf fills %d %c %f in order.",
     "example": "Storing a score, a letter grade, and a price.",
     "remember": "Each % is a hole for one value, in order.",
@@ -263,7 +263,7 @@
   {
     "id": "seed-46",
     "category": "Loops",
-    "what": "for loop",
+    "what": "for loop: count with a variable",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    for (int i = 0; i < 3; i++) {\n        printf(\"%d\\n\", i);\n    }\n    return 0;\n}",
     "result": "0\n1\n2",
     "parts": [
@@ -280,7 +280,7 @@
         "add 1 each round"
       ]
     ],
-    "use": "counting, going through arrays",
+    "use": "counting and going through arrays",
     "explain": "Start at 0, keep going while i < 3, add 1 each time.",
     "example": "Going through every item in an array.",
     "remember": "start; keep going while; step.",
@@ -289,7 +289,7 @@
   {
     "id": "seed-47",
     "category": "Functions",
-    "what": "a function with two inputs",
+    "what": "int add(int a, int b): two inputs, one answer",
     "syntax": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b;\n}\n\nint main(void) {\n    printf(\"%d\\n\", add(2, 3));\n    return 0;\n}",
     "result": "5",
     "parts": [
@@ -311,7 +311,7 @@
   {
     "id": "seed-48",
     "category": "Pointers",
-    "what": "change a variable through a pointer",
+    "what": "*p = …: change through a pointer",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n    int *p = &x;\n    *p = 10;\n    printf(\"%d\\n\", x);\n    return 0;\n}",
     "result": "10",
     "parts": [
@@ -358,7 +358,7 @@
         "give it back"
       ]
     ],
-    "use": "lists whose size you only know while running",
+    "use": "memory whose size you only know while running",
     "explain": "malloc asks for memory; free gives it back. Every malloc needs a free.",
     "example": "Arrays whose size you only know while the program runs.",
     "remember": "Every malloc needs a free.",
@@ -367,7 +367,7 @@
   {
     "id": "seed-50",
     "category": "struct",
-    "what": "struct with a printf",
+    "what": "struct + printf: print a record",
     "syntax": "#include <stdio.h>\n\nstruct Point {\n    int x;\n    int y;\n};\n\nint main(void) {\n    struct Point p = {1, 2};\n    printf(\"%d, %d\\n\", p.x, p.y);\n    return 0;\n}",
     "result": "1, 2",
     "parts": [
@@ -380,7 +380,7 @@
         "its parts"
       ]
     ],
-    "use": "coordinates, records",
+    "use": "coordinates and records",
     "explain": "struct groups related values into one new type.",
     "example": "A point on screen, or a player with name and score.",
     "remember": "struct = several values travelling together.",
@@ -406,7 +406,7 @@
         "how to print a size"
       ]
     ],
-    "use": "checking input length",
+    "use": "checking how long text is",
     "explain": "A string is an array of chars. string.h has helpers like strlen.",
     "example": "Reading and printing names.",
     "remember": "strlen counts up to the \\0.",
@@ -415,7 +415,7 @@
   {
     "id": "c-1",
     "category": "Output",
-    "what": "printf placeholders",
+    "what": "printf placeholders: %d %f %s %c",
     "syntax": "#include <stdio.h>\n\nint main(void) {\n    printf(\"%d %f %.2f %c %s\\n\", 42, 3.5, 3.14159, 'A', \"hi\");\n    return 0;\n}",
     "result": "42 3.500000 3.14 A hi",
     "parts": [
@@ -462,7 +462,7 @@
         "the address to put it in"
       ]
     ],
-    "use": "asking the user for a number",
+    "use": "reading a number from the keyboard",
     "explain": "scanf reads typed input. & gives scanf the address to store it in.",
     "example": "Simple interactive programs.",
     "remember": "scanf needs & : \"put it HERE\".",
@@ -488,7 +488,7 @@
         "from the keyboard"
       ]
     ],
-    "use": "reading names and sentences",
+    "use": "reading a whole line of text safely",
     "explain": "fgets reads a whole line safely, never more than the size of the array.",
     "example": "Reading a name with spaces.",
     "remember": "fgets = get a line, with a size limit.",
@@ -497,7 +497,7 @@
   {
     "id": "c-4",
     "category": "Data types",
-    "what": "number and character types",
+    "what": "int, long, double, char: number and character types",
     "syntax": "int count = 10;\nfloat price = 9.99f;\ndouble big = 3.14159265;\nchar letter = 'A';",
     "result": "four variables of four types",
     "parts": [
@@ -518,7 +518,7 @@
         "one character"
       ]
     ],
-    "use": "choosing the right type",
+    "use": "choosing the right size of box",
     "explain": "int whole numbers, float/double decimals (double is more exact), char one character.",
     "example": "Choosing the right box for each value.",
     "remember": "double = double the precision.",
@@ -540,7 +540,7 @@
         "a yes/no value"
       ]
     ],
-    "use": "flags like \"finished?\"",
+    "use": "yes/no flags",
     "explain": "C has no true/false built in; stdbool.h adds bool, true, false.",
     "example": "Flags like \"game over\".",
     "remember": "stdbool = standard booleans.",
@@ -549,7 +549,7 @@
   {
     "id": "c-6",
     "category": "Constants",
-    "what": "#define and const",
+    "what": "#define and const: fixed values",
     "syntax": "#define MAX_USERS 100\nconst double PI = 3.14159;",
     "result": "MAX_USERS means 100 everywhere; PI can't be changed",
     "parts": [
@@ -571,7 +571,7 @@
   {
     "id": "c-7",
     "category": "Conditions",
-    "what": "if / else if / else",
+    "what": "if / else if / else: many choices",
     "syntax": "if (score >= 90) {\n    printf(\"A\\n\");\n} else if (score >= 70) {\n    printf(\"B\\n\");\n} else {\n    printf(\"C\\n\");\n}",
     "result": "B (when score is 75)",
     "parts": [
@@ -588,7 +588,7 @@
         "none matched"
       ]
     ],
-    "use": "grades, menus",
+    "use": "grades and menus",
     "explain": "Run different code for different cases.",
     "example": "Grades.",
     "remember": "The check goes in ( ), the code in { }.",
@@ -597,7 +597,7 @@
   {
     "id": "c-8",
     "category": "Conditions",
-    "what": "switch on a number",
+    "what": "switch: pick a case by number",
     "syntax": "switch (choice) {\n    case 1: printf(\"Start\\n\"); break;\n    case 2: printf(\"Quit\\n\"); break;\n    default: printf(\"Unknown\\n\");\n}",
     "result": "Start, Quit or Unknown, depending on choice",
     "parts": [
@@ -623,7 +623,7 @@
   {
     "id": "c-9",
     "category": "Conditions",
-    "what": "? : in one line",
+    "what": "ternary operator: a ? b : c in one line",
     "syntax": "int max = (a > b) ? a : b;",
     "result": "max is the bigger of a and b",
     "parts": [
@@ -640,7 +640,7 @@
         "if no"
       ]
     ],
-    "use": "picking one of two values",
+    "use": "picking one of two values in one line",
     "explain": "condition ? ifTrue : ifFalse in one line.",
     "example": "Picking the bigger number.",
     "remember": "question ? yes : no.",
@@ -649,7 +649,7 @@
   {
     "id": "c-10",
     "category": "Loops",
-    "what": "while loop",
+    "what": "while: repeat while true",
     "syntax": "int i = 0;\nwhile (i < 3) {\n    printf(\"%d\\n\", i);\n    i++;\n}",
     "result": "0\n1\n2",
     "parts": [
@@ -697,7 +697,7 @@
   {
     "id": "c-12",
     "category": "Loops",
-    "what": "continue and break",
+    "what": "continue and break: skip one, stop the loop",
     "syntax": "for (int i = 0; i < 10; i++) {\n    if (i == 2) continue;\n    if (i == 5) break;\n    printf(\"%d\\n\", i);\n}",
     "result": "0\n1\n3\n4",
     "parts": [
@@ -719,7 +719,7 @@
   {
     "id": "c-13",
     "category": "Arrays",
-    "what": "how many items in an array",
+    "what": "sizeof(arr) / sizeof(arr[0]): count an array",
     "syntax": "int nums[5] = {1, 2, 3, 4, 5};\nint size = sizeof nums / sizeof nums[0];\nfor (int i = 0; i < size; i++) printf(\"%d \", nums[i]);",
     "result": "1 2 3 4 5",
     "parts": [
@@ -758,7 +758,7 @@
         "row 1, column 2 (from 0)"
       ]
     ],
-    "use": "game boards, tables",
+    "use": "game boards and tables",
     "explain": "A 2D array is rows and columns. grid[row][column].",
     "example": "Game boards, tables.",
     "remember": "[row][column].",
@@ -767,7 +767,7 @@
   {
     "id": "c-15",
     "category": "Strings",
-    "what": "strcat, strlen, strcmp",
+    "what": "strcat, strlen, strcmp: join, measure, compare text",
     "syntax": "#include <string.h>\nchar a[20] = \"Hi\";\nstrcat(a, \" there\");\nprintf(\"%zu %d\\n\", strlen(a), strcmp(\"abc\", \"abc\"));",
     "result": "8 0",
     "parts": [
@@ -784,7 +784,7 @@
         "0 means equal"
       ]
     ],
-    "use": "joining and comparing text",
+    "use": "working with text",
     "explain": "Text is an array of char ending with '\\0'. strlen length, strcat join, strcmp gives 0 when equal.",
     "example": "Comparing passwords, building messages.",
     "remember": "strcmp gives 0 for \"same\".",
@@ -793,7 +793,7 @@
   {
     "id": "c-16",
     "category": "Strings",
-    "what": "strcpy and snprintf",
+    "what": "strcpy and snprintf: copy and build text",
     "syntax": "char copy[20];\nstrcpy(copy, \"hello\");\nsnprintf(copy, sizeof copy, \"n=%d\", 5);",
     "result": "copy holds \"n=5\"",
     "parts": [
@@ -828,7 +828,7 @@
         "ascii to float (a double)"
       ]
     ],
-    "use": "reading numbers from text",
+    "use": "turning text into numbers",
     "explain": "atoi turns text into int, atof into double.",
     "example": "Reading numbers from command-line arguments.",
     "remember": "a-to-i = ascii to int.",
@@ -854,7 +854,7 @@
         "keeps the promise"
       ]
     ],
-    "use": "putting main at the top",
+    "use": "calling a function written further down",
     "explain": "A prototype lets you use a function before its full code.",
     "example": "Putting main at the top of the file.",
     "remember": "A prototype is the table of contents.",
@@ -876,7 +876,7 @@
         "calls itself with a smaller n"
       ]
     ],
-    "use": "maths, trees, folders",
+    "use": "maths, trees and folders",
     "explain": "Recursion: a function that calls itself, with a case that stops it.",
     "example": "Tree and folder walking.",
     "remember": "Always smaller, always a stop.",
@@ -898,7 +898,7 @@
         "goes up every call"
       ]
     ],
-    "use": "counting how often a function runs",
+    "use": "a function that remembers between calls",
     "explain": "static keeps a local variable's value between calls.",
     "example": "Counting how many times a function ran.",
     "remember": "static = it stays.",
@@ -907,7 +907,7 @@
   {
     "id": "c-21",
     "category": "Pointers",
-    "what": "swap with pointers",
+    "what": "swap(int *a, int *b): swap with pointers",
     "syntax": "void swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\nswap(&x, &y);",
     "result": "x and y trade values",
     "parts": [
@@ -924,7 +924,7 @@
         "pass the addresses"
       ]
     ],
-    "use": "sorting, any function that changes inputs",
+    "use": "functions that change their inputs",
     "explain": "Pass addresses so a function can change the caller's variables.",
     "example": "Functions that need to return two things.",
     "remember": "Pass the address, and they can change it.",
@@ -933,7 +933,7 @@
   {
     "id": "c-22",
     "category": "Pointers",
-    "what": "pointer steps through an array",
+    "what": "p++: step a pointer through an array",
     "syntax": "int nums[3] = {10, 20, 30};\nint *p = nums;\nprintf(\"%d %d\\n\", *p, *(p + 2));",
     "result": "10 30",
     "parts": [
@@ -972,7 +972,7 @@
         "check before using"
       ]
     ],
-    "use": "avoiding crashes",
+    "use": "marking \"points at nothing\" to avoid crashes",
     "explain": "NULL means \"points to nothing\". Always check before using a pointer.",
     "example": "Avoiding crashes.",
     "remember": "Check for NULL before you follow it.",
@@ -981,7 +981,7 @@
   {
     "id": "c-24",
     "category": "Memory",
-    "what": "calloc, realloc and free",
+    "what": "calloc, realloc, free: memory that grows",
     "syntax": "int *nums = calloc(5, sizeof(int));\nnums = realloc(nums, 10 * sizeof(int));\nfree(nums);",
     "result": "room for 5 zeros, then for 10, then given back",
     "parts": [
@@ -1007,7 +1007,7 @@
   {
     "id": "c-25",
     "category": "struct",
-    "what": "typedef struct",
+    "what": "typedef struct: a short type name",
     "syntax": "typedef struct {\n    char name[20];\n    int age;\n} Person;\nPerson p = {\"Ada\", 36};\nprintf(\"%s\\n\", p.name);",
     "result": "Ada",
     "parts": [
@@ -1033,7 +1033,7 @@
   {
     "id": "c-26",
     "category": "struct",
-    "what": "-> through a pointer",
+    "what": "->: a field through a pointer",
     "syntax": "Person *ptr = &p;\nptr->age = 37;",
     "result": "p.age becomes 37",
     "parts": [
@@ -1050,7 +1050,7 @@
         "the same, longer"
       ]
     ],
-    "use": "functions that take a struct by pointer",
+    "use": "structs passed by pointer",
     "explain": "-> reaches a field through a pointer. Same as (*ptr).age.",
     "example": "Changing a record inside a function.",
     "remember": "-> = follow the arrow, then open the box.",
@@ -1072,7 +1072,7 @@
         "c is 1"
       ]
     ],
-    "use": "states like ON / OFF / ERROR",
+    "use": "names for states like ON / OFF / ERROR",
     "explain": "enum gives names to numbers (RED=0, GREEN=1, BLUE=2).",
     "example": "States like MENU, PLAYING, GAME_OVER.",
     "remember": "enum = numbered names.",
@@ -1081,7 +1081,7 @@
   {
     "id": "c-28",
     "category": "Files",
-    "what": "write a file",
+    "what": "fopen + fprintf: write a file",
     "syntax": "FILE *f = fopen(\"out.txt\", \"w\");\nif (f == NULL) return 1;\nfprintf(f, \"score: %d\\n\", 10);\nfclose(f);",
     "result": "out.txt holds \"score: 10\"",
     "parts": [
@@ -1102,7 +1102,7 @@
         "close it"
       ]
     ],
-    "use": "saving scores, logs",
+    "use": "saving scores and logs",
     "explain": "fopen opens a file (\"w\" write, \"r\" read, \"a\" append). Always fclose it.",
     "example": "Saving results.",
     "remember": "open, check, write, close.",
@@ -1111,7 +1111,7 @@
   {
     "id": "c-29",
     "category": "Files",
-    "what": "read a file line by line",
+    "what": "fgets from a file: read line by line",
     "syntax": "FILE *f = fopen(\"out.txt\", \"r\");\nchar line[100];\nwhile (fgets(line, sizeof line, f) != NULL) printf(\"%s\", line);\nfclose(f);",
     "result": "every line of out.txt",
     "parts": [
@@ -1154,7 +1154,7 @@
         "the program's own name"
       ]
     ],
-    "use": "tools like ./app file.txt",
+    "use": "command-line tools that take arguments",
     "explain": "argc is how many words were typed, argv holds them. argv[0] is the program.",
     "example": "./main hello world",
     "remember": "argc = count, argv = values.",
@@ -1180,7 +1180,7 @@
         "without it: 3"
       ]
     ],
-    "use": "averages, percentages",
+    "use": "averages and percentages without losing the decimals",
     "explain": "(double) changes a type. Without it, 7 / 2 is 3 (whole-number division).",
     "example": "Averages.",
     "remember": "int / int = int. Cast one first.",
@@ -1189,7 +1189,7 @@
   {
     "id": "c-32",
     "category": "Operators",
-    "what": "shortcut and bit operators",
+    "what": "+=, ++, &, %: shortcut and bit operators",
     "syntax": "int x = 6;\nx += 2;\nprintf(\"%d %d %d\\n\", x % 3, x & 1, x << 1);",
     "result": "2 0 16",
     "parts": [
@@ -1219,7 +1219,7 @@
   {
     "id": "c-33",
     "category": "Random",
-    "what": "random numbers",
+    "what": "rand and srand: random numbers",
     "syntax": "#include <stdlib.h>\n#include <time.h>\nsrand(time(NULL));\nint dice = rand() % 6 + 1;",
     "result": "dice is 1 to 6",
     "parts": [
@@ -1236,7 +1236,7 @@
         "1 to 6"
       ]
     ],
-    "use": "games",
+    "use": "games and dice",
     "explain": "srand seeds the generator with the time; rand() % 6 + 1 gives 1 to 6.",
     "example": "Dice games.",
     "remember": "srand once, rand many times.",
@@ -1258,7 +1258,7 @@
         "2 to the power of 10"
       ]
     ],
-    "use": "geometry, science",
+    "use": "geometry and science maths",
     "explain": "math.h has sqrt, pow, and more. Compile with -lm on Linux.",
     "example": "Distance between points.",
     "remember": "pow(a, b) = a × a × ... b times.",
@@ -1267,7 +1267,7 @@
   {
     "id": "c-35",
     "category": "Headers",
-    "what": "a header with a guard",
+    "what": "#ifndef guard: a header file",
     "syntax": "/* math_utils.h */\n#ifndef MATH_UTILS_H\n#define MATH_UTILS_H\nint add(int a, int b);\n#endif",
     "result": "other files can include it; it's only read once",
     "parts": [
@@ -1297,7 +1297,7 @@
   {
     "id": "c-36",
     "category": "Compile",
-    "what": "compile with gcc",
+    "what": "gcc -Wall -o: compile",
     "syntax": "gcc -Wall -o main main.c\n./main\ngcc -g main.c utils.c -o app",
     "result": "a program called main, then app from two files",
     "parts": [

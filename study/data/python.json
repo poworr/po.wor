@@ -27,7 +27,7 @@
         "show it; commas put spaces between"
       ]
     ],
-    "use": "every piece of data in a program",
+    "use": "knowing what kind of data you have",
     "explain": "Values: int, float, str, bool, None, list [ ] and dict { }. Everything is a value (an object).",
     "example": "Lists and dicts are what most programs store.",
     "remember": "int counts, float measures, str talks, bool answers yes/no.",
@@ -49,7 +49,7 @@
         "add 1 to count (same as count = count + 1)"
       ]
     ],
-    "use": "remembering a score, a name, a setting",
+    "use": "remembering any value",
     "explain": "Variables: a name = a value. No let or const; just =.",
     "example": "Every Python program.",
     "remember": "= means \"is now\", not \"equals\".",
@@ -79,7 +79,7 @@
         "the other path"
       ]
     ],
-    "use": "every if, for, def and class in Python",
+    "use": "showing which lines belong to an if, for, def or class",
     "explain": "Blocks: a line ending in : starts a block, and the indented lines under it are inside it. Indentation is the grammar (no { }).",
     "example": "if, for, while, def, class all use : + indent.",
     "remember": "The colon opens the door; the indent is the room.",
@@ -114,7 +114,7 @@
   {
     "id": "python-core-5",
     "category": "Core",
-    "what": "methods and functions",
+    "what": "word.upper() vs len(word): methods and functions",
     "syntax": "word = \"hello\"\nprint(word.upper(), word.count(\"l\"), len(word))",
     "result": "HELLO 2 5",
     "parts": [
@@ -131,7 +131,7 @@
         "a plain function: how long"
       ]
     ],
-    "use": "working with any text",
+    "use": "working with text and lists",
     "explain": "Everything is an object with methods you reach with a dot. Some tools are plain functions (len, print).",
     "example": "\"text\".split(), list.append()",
     "remember": "Dot = ask the thing. len() = ask Python about the thing.",
@@ -188,7 +188,7 @@
         "only the even ones"
       ]
     ],
-    "use": "quick lists of results",
+    "use": "making a new list in one line",
     "explain": "A list comprehension is a for loop and an if squeezed inside [ ].",
     "example": "Building a list in one line.",
     "builtFrom": "list + for + if + expression",
@@ -215,7 +215,7 @@
         "use it; it closes when the block ends"
       ]
     ],
-    "use": "reading and writing files",
+    "use": "opening files that close themselves",
     "explain": "with is a block that opens something and closes it for you at the end.",
     "example": "Reading and writing files.",
     "builtFrom": "block + function call + method",
@@ -247,7 +247,7 @@
   {
     "id": "seed-36",
     "category": "Indentation",
-    "what": "if / else with indentation",
+    "what": "if / else: do one thing or another",
     "syntax": "age = 20\nif age >= 18:\n    print(\"adult\")\nelse:\n    print(\"minor\")",
     "result": "adult",
     "parts": [
@@ -264,7 +264,7 @@
         "what runs if false"
       ]
     ],
-    "use": "showing different things to different users",
+    "use": "choosing what happens",
     "explain": "Python uses a colon and 4 spaces of indentation instead of { }.",
     "example": "Any decision in a program.",
     "remember": "if = a fork in the road.",
@@ -273,7 +273,7 @@
   {
     "id": "seed-37",
     "category": "Loops",
-    "what": "for with range",
+    "what": "for i in range(n): repeat n times",
     "syntax": "for i in range(3):\n    print(i)",
     "result": "0\n1\n2",
     "parts": [
@@ -295,7 +295,7 @@
   {
     "id": "seed-38",
     "category": "Functions",
-    "what": "def and return",
+    "what": "def and return: a function that gives back",
     "syntax": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
     "result": "5",
     "parts": [
@@ -308,7 +308,7 @@
         "send the answer back"
       ]
     ],
-    "use": "reusable steps",
+    "use": "reusable steps with a result",
     "explain": "def makes a function. return sends the result back.",
     "example": "Reusable steps, like cleaning a line of text.",
     "remember": "return = hand back the answer.",
@@ -338,7 +338,7 @@
         "how many"
       ]
     ],
-    "use": "a shopping list, a to-do list",
+    "use": "ordered lists you add to",
     "explain": "A list in [ ]. append adds to the end, [0] is the first item, len counts.",
     "example": "A shopping list or a list of file names.",
     "remember": "Lists count from 0.",
@@ -364,7 +364,7 @@
         "look up, or \"none\" if missing, without crashing"
       ]
     ],
-    "use": "a user's profile, settings",
+    "use": "looking values up by name",
     "explain": "Values stored under keys. get gives a default instead of crashing.",
     "example": "Settings, or one row of data.",
     "remember": "dict = a dictionary: look up a word, get its meaning.",
@@ -373,7 +373,7 @@
   {
     "id": "seed-41",
     "category": "Comprehensions",
-    "what": "comprehensions with and without if",
+    "what": "[x for x in …]: comprehensions with and without if",
     "syntax": "squares = [n * n for n in range(5)]\nevens = [n for n in range(10) if n % 2 == 0]\nprint(squares, evens)",
     "result": "[0, 1, 4, 9, 16] [0, 2, 4, 6, 8]",
     "parts": [
@@ -386,7 +386,7 @@
         "keep only the even ones"
       ]
     ],
-    "use": "building lists quickly",
+    "use": "building and filtering lists quickly",
     "explain": "Build a new list in one line, optionally keeping only some items.",
     "example": "Turning a list of prices into a list with tax.",
     "remember": "[what for each if keep].",
@@ -395,7 +395,7 @@
   {
     "id": "seed-42",
     "category": "Classes",
-    "what": "class with __init__ and a method",
+    "what": "__init__: a class's setup",
     "syntax": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f\"{self.name} says woof\"\n\nprint(Dog(\"Rex\").speak())",
     "result": "Rex says woof",
     "parts": [
@@ -412,7 +412,7 @@
         "its name in the text"
       ]
     ],
-    "use": "modelling things in a program",
+    "use": "giving each new object its starting values",
     "explain": "A class is a blueprint. __init__ runs when you make one; self is the object.",
     "example": "Modelling things in a game: players, enemies, items.",
     "remember": "self = me, this one.",
@@ -442,7 +442,7 @@
         "today"
       ]
     ],
-    "use": "dice, dates, maths, files",
+    "use": "using Python's built-in toolboxes",
     "explain": "import loads ready-made modules that come with Python.",
     "example": "Dice rolls, dates, reading files, web requests.",
     "remember": "import = take a tool out of the toolbox.",
@@ -451,7 +451,7 @@
   {
     "id": "python-1",
     "category": "Strings",
-    "what": "f-string with a sum inside",
+    "what": "f\"{a + b}\": a sum inside text",
     "syntax": "name = \"Ada\"\nage = 36\nprint(f\"{name} is {age}. Next year: {age + 1}\")",
     "result": "Ada is 36. Next year: 37",
     "parts": [
@@ -473,7 +473,7 @@
   {
     "id": "python-2",
     "category": "Strings",
-    "what": "format numbers in an f-string",
+    "what": "f\"{x:.2f}\": format numbers",
     "syntax": "price = 3.14159\nprint(f\"{price:.2f}\", f\"{42:>5}\", f\"{1000000:,}\")",
     "result": "3.14    42 1,000,000",
     "parts": [
@@ -490,7 +490,7 @@
         "commas between thousands"
       ]
     ],
-    "use": "prices, tables, big numbers",
+    "use": "prices, tables and big numbers",
     "explain": "After : you can format: 2 decimals, right-align in 5 spaces, commas.",
     "example": "Money and tables.",
     "remember": "After the colon: how it looks.",
@@ -512,7 +512,7 @@
         "text to a whole number"
       ]
     ],
-    "use": "small terminal programs",
+    "use": "small programs that ask questions in the terminal",
     "explain": "input() reads text typed by the user. int() turns it into a number.",
     "example": "Small interactive programs.",
     "remember": "input always gives text; int() makes it a number.",
@@ -521,7 +521,7 @@
   {
     "id": "python-4",
     "category": "Types",
-    "what": "convert between text and numbers",
+    "what": "int, str, float: convert values",
     "syntax": "print(int(\"5\") + 1, str(5) + \"!\", float(\"2.5\"))",
     "result": "6 5! 2.5",
     "parts": [
@@ -538,7 +538,7 @@
         "text → number with a point"
       ]
     ],
-    "use": "reading numbers from a file or a form",
+    "use": "text that should be a number, and back",
     "explain": "Convert between numbers and text. type() tells you what something is.",
     "example": "Reading numbers from a file.",
     "remember": "int, str, float = change its type.",
@@ -547,7 +547,7 @@
   {
     "id": "python-5",
     "category": "Conditions",
-    "what": "if / elif / else",
+    "what": "if / elif / else: many choices",
     "syntax": "score = 75\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")",
     "result": "B",
     "parts": [
@@ -564,7 +564,7 @@
         "when none matched"
       ]
     ],
-    "use": "grades, prices by size",
+    "use": "grades, sizes, levels",
     "explain": "elif checks the next condition when the first is false.",
     "example": "Grades and levels.",
     "remember": "elif = else if.",
@@ -573,7 +573,7 @@
   {
     "id": "python-6",
     "category": "Conditions",
-    "what": "chained comparisons and and/or/not",
+    "what": "and, or, not, 1 < x < 5: combine checks",
     "syntax": "x = 5\nprint(0 < x < 10, x == 5 and not x == 6)",
     "result": "True True",
     "parts": [
@@ -612,7 +612,7 @@
         "take 1 away, or it never ends"
       ]
     ],
-    "use": "countdowns, retrying",
+    "use": "repeating until something changes",
     "explain": "while repeats as long as the condition is true.",
     "example": "Countdowns, retry loops.",
     "remember": "while = \"as long as\".",
@@ -621,7 +621,7 @@
   {
     "id": "python-8",
     "category": "Loops",
-    "what": "continue and break",
+    "what": "continue and break: skip one, stop the loop",
     "syntax": "for n in range(10):\n    if n == 2:\n        continue\n    if n == 5:\n        break\n    print(n)",
     "result": "0\n1\n3\n4",
     "parts": [
@@ -634,7 +634,7 @@
         "stop the loop"
       ]
     ],
-    "use": "skipping blank lines, stopping at the first match",
+    "use": "skipping bad lines, stopping at a match",
     "explain": "continue skips to the next round, break stops the loop.",
     "example": "Stopping when you find what you need.",
     "remember": "continue = skip one. break = stop all.",
@@ -643,7 +643,7 @@
   {
     "id": "python-9",
     "category": "Loops",
-    "what": "range with a step",
+    "what": "range(start, stop, step): count in steps",
     "syntax": "for i in range(0, 10, 3):\n    print(i)",
     "result": "0\n3\n6\n9",
     "parts": [
@@ -696,7 +696,7 @@
         "unpack each pair"
       ]
     ],
-    "use": "matching names to scores",
+    "use": "walking two lists side by side",
     "explain": "zip walks through two lists side by side.",
     "example": "Pairing columns of data.",
     "remember": "zip = a zipper joining two sides.",
@@ -705,7 +705,7 @@
   {
     "id": "python-12",
     "category": "Lists",
-    "what": "change a list",
+    "what": "append, insert, remove, sort: change a list",
     "syntax": "nums = [3, 1, 2]\nnums.append(4)\nnums.insert(0, 9)\nnums.remove(1)\nlast = nums.pop()\nnums.sort()\nprint(nums, last, len(nums))",
     "result": "[2, 3, 9] 4 3",
     "parts": [
@@ -739,7 +739,7 @@
   {
     "id": "python-13",
     "category": "Lists",
-    "what": "pick and slice a list",
+    "what": "list[0], list[-1], list[1:3]: pick and slice",
     "syntax": "letters = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(letters[0], letters[-1], letters[1:3], letters[::-1])",
     "result": "a e ['b', 'c'] ['e', 'd', 'c', 'b', 'a']",
     "parts": [
@@ -760,7 +760,7 @@
         "all of it, backwards"
       ]
     ],
-    "use": "the first, the last, a page of results",
+    "use": "the first, the last, a page of items",
     "explain": "[i] picks one, [-1] is the last, [a:b] slices, [::-1] reverses.",
     "example": "Taking the first 10 results.",
     "remember": "-1 = from the end. [::-1] = reversed.",
@@ -769,7 +769,7 @@
   {
     "id": "python-14",
     "category": "Lists",
-    "what": "built-in helpers for lists",
+    "what": "len, sum, min, max, sorted: list helpers",
     "syntax": "print(len([1, 2]), sum([1, 2, 3]), min([4, 2]), max([4, 2]))\nprint(sorted([\"b\", \"a\"]), sorted([1, 3, 2], reverse=True))",
     "result": "2 6 2 4\n['a', 'b'] [3, 2, 1]",
     "parts": [
@@ -786,7 +786,7 @@
         "big to small"
       ]
     ],
-    "use": "totals, high scores",
+    "use": "totals, high scores, ordering",
     "explain": "Built-in helpers for lists. sorted makes a new sorted list.",
     "example": "Stats about scores.",
     "remember": "sorted() makes a new list; .sort() changes the old one.",
@@ -795,7 +795,7 @@
   {
     "id": "python-15",
     "category": "Lists",
-    "what": "any and all",
+    "what": "any and all: some or every",
     "syntax": "print(any(n > 2 for n in [1, 3]), all(n > 0 for n in [1, 3]))",
     "result": "True True",
     "parts": [
@@ -817,7 +817,7 @@
   {
     "id": "python-16",
     "category": "Tuples",
-    "what": "tuples and unpacking",
+    "what": "tuple: a fixed group, unpacked",
     "syntax": "point = (3, 4)\nx, y = point\na, b = 1, 2\na, b = b, a\nprint(x, y, a, b)",
     "result": "3 4 2 1",
     "parts": [
@@ -860,7 +860,7 @@
         "is it there?"
       ]
     ],
-    "use": "unique tags, visited pages",
+    "use": "unique items and fast \"is it in there?\"",
     "explain": "A set keeps only unique values. & is \"in both\", | is \"in either\".",
     "example": "Removing duplicates, finding shared friends.",
     "remember": "set = no twins allowed.",
@@ -895,7 +895,7 @@
   {
     "id": "python-19",
     "category": "Dictionaries",
-    "what": "dict comprehension",
+    "what": "dict comprehension: {k: v for …}",
     "syntax": "words = [\"hi\", \"hello\"]\nlengths = {w: len(w) for w in words}\nprint(lengths)",
     "result": "{'hi': 2, 'hello': 5}",
     "parts": [
@@ -913,7 +913,7 @@
   {
     "id": "python-20",
     "category": "Strings",
-    "what": "clean up and cut up text",
+    "what": "strip, split, replace, lower: clean up text",
     "syntax": "s = \"  Hello, World  \"\nprint(s.strip().lower())\nprint(\"a,b,c\".split(\",\"), \"-\".join([\"a\", \"b\"]))",
     "result": "hello, world\n['a', 'b', 'c'] a-b",
     "parts": [
@@ -934,7 +934,7 @@
         "glue a list with -"
       ]
     ],
-    "use": "reading lines from a file",
+    "use": "reading lines from files and forms",
     "explain": "Clean up, change case, replace, split into a list, join a list into text.",
     "example": "Cleaning data from a CSV file.",
     "remember": "split = cut up. join = glue together.",
@@ -943,7 +943,7 @@
   {
     "id": "python-21",
     "category": "Strings",
-    "what": "text helpers and slicing",
+    "what": "startswith, isdigit, s[::-1]: check and slice text",
     "syntax": "s = \"python\"\nprint(s.upper(), s.startswith(\"py\"), s.find(\"th\"), s.count(\"o\"), s[0:2])",
     "result": "PYTHON True 2 1 py",
     "parts": [
@@ -977,7 +977,7 @@
   {
     "id": "python-22",
     "category": "Functions",
-    "what": "default and named arguments",
+    "what": "default and keyword arguments: optional inputs",
     "syntax": "def greet(name, greeting=\"Hi\"):\n    return f\"{greeting}, {name}\"\nprint(greet(\"Ada\"), greet(\"Bo\", greeting=\"Hello\"))",
     "result": "Hi, Ada Hello, Bo",
     "parts": [
@@ -999,7 +999,7 @@
   {
     "id": "python-23",
     "category": "Functions",
-    "what": "*args and **kwargs",
+    "what": "*args and **kwargs: any number of inputs",
     "syntax": "def show(*args, **kwargs):\n    print(args, kwargs)\nshow(1, 2, color=\"red\")",
     "result": "(1, 2) {'color': 'red'}",
     "parts": [
@@ -1012,7 +1012,7 @@
         "extra name=value ones, in a dict"
       ]
     ],
-    "use": "functions that take any number of inputs",
+    "use": "flexible functions",
     "explain": "*args collects extra values into a tuple, **kwargs collects named ones into a dict.",
     "example": "Flexible helper functions.",
     "remember": "One * = a list of values. Two ** = a dict of names.",
@@ -1021,7 +1021,7 @@
   {
     "id": "python-24",
     "category": "Functions",
-    "what": "lambda and key=",
+    "what": "lambda and key=: a tiny function for sorting",
     "syntax": "square = lambda n: n * n\nprint(square(4))\nprint(sorted([\"kiwi\", \"fig\", \"apple\"], key=len))",
     "result": "16\n['fig', 'kiwi', 'apple']",
     "parts": [
@@ -1043,7 +1043,7 @@
   {
     "id": "python-25",
     "category": "Functions",
-    "what": "map and filter",
+    "what": "map and filter: apply and keep",
     "syntax": "print(list(map(str.upper, [\"a\", \"b\"])))\nprint(list(filter(lambda n: n > 1, [1, 2, 3])))",
     "result": "['A', 'B']\n[2, 3]",
     "parts": [
@@ -1060,7 +1060,7 @@
         "turn the result into a list"
       ]
     ],
-    "use": "the same as comprehensions, in another style",
+    "use": "the same as comprehensions, another style",
     "explain": "map changes every item, filter keeps some. Comprehensions often read better.",
     "example": "Quick data clean-up.",
     "remember": "map = change each. filter = keep some.",
@@ -1069,7 +1069,7 @@
   {
     "id": "python-26",
     "category": "Errors",
-    "what": "try / except / finally",
+    "what": "try / except / finally: handle errors",
     "syntax": "try:\n    n = int(\"abc\")\nexcept ValueError as e:\n    print(\"Not a number:\", e)\nfinally:\n    print(\"done\")",
     "result": "Not a number: invalid literal for int() with base 10: 'abc'\ndone",
     "parts": [
@@ -1086,7 +1086,7 @@
         "runs either way"
       ]
     ],
-    "use": "reading numbers someone typed",
+    "use": "input or files that might be wrong",
     "explain": "try runs code; except handles a kind of error; finally always runs.",
     "example": "Handling bad input.",
     "remember": "try = attempt. except = the safety net.",
@@ -1108,7 +1108,7 @@
         "fine, so it returns 7"
       ]
     ],
-    "use": "refusing bad input",
+    "use": "stopping on bad input",
     "explain": "raise stops the function with an error.",
     "example": "Rejecting invalid actions.",
     "remember": "raise = raise your hand: \"something's wrong\".",
@@ -1117,7 +1117,7 @@
   {
     "id": "python-28",
     "category": "Files",
-    "what": "write a file, then read it line by line",
+    "what": "open(\"w\") and for line in f: write and read files",
     "syntax": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"line 1\\nline 2\\n\")\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())",
     "result": "line 1\nline 2",
     "parts": [
@@ -1160,7 +1160,7 @@
         "the file → data"
       ]
     ],
-    "use": "saving settings, high scores",
+    "use": "saving data and loading it back",
     "explain": "json saves Python data to a file and loads it back.",
     "example": "Saving settings or game scores.",
     "remember": "dump = pour into the file. load = pour out.",
@@ -1190,7 +1190,7 @@
         "the ending: .txt"
       ]
     ],
-    "use": "scripts that work with files",
+    "use": "paths and files without string tricks",
     "explain": "pathlib makes working with files and folders easy.",
     "example": "Finding all .txt files in a folder.",
     "remember": "Path = a file's address, with tools on it.",
@@ -1208,7 +1208,7 @@
         "return the text print should show"
       ]
     ],
-    "use": "readable objects when debugging",
+    "use": "readable objects when printing",
     "explain": "__str__ decides what print() shows for your object.",
     "example": "Readable output for your own types.",
     "remember": "__str__ = the object's name tag.",
@@ -1217,7 +1217,7 @@
   {
     "id": "python-32",
     "category": "Classes",
-    "what": "inheritance",
+    "what": "class Child(Parent): inheritance",
     "syntax": "class Animal:\n    def speak(self):\n        return \"...\"\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\nprint(Cat().speak())",
     "result": "Meow",
     "parts": [
@@ -1256,7 +1256,7 @@
         "a field with a default"
       ]
     ],
-    "use": "simple records: points, cards, rows",
+    "use": "simple records with less typing",
     "explain": "@dataclass writes __init__, printing and == for you.",
     "example": "Simple data records.",
     "remember": "dataclass = a form with labelled boxes.",
@@ -1278,7 +1278,7 @@
         "collect them all"
       ]
     ],
-    "use": "reading huge files without loading all of it",
+    "use": "huge data, one piece at a time",
     "explain": "yield gives values one at a time instead of building a whole list.",
     "example": "Reading huge files line by line.",
     "remember": "yield = a vending machine: one at a time.",
@@ -1304,7 +1304,7 @@
         "wrap hello with shout"
       ]
     ],
-    "use": "Flask routes, timing, logging",
+    "use": "adding behaviour around functions: routes, timing, logging",
     "explain": "A decorator wraps a function to add behavior. @name applies it.",
     "example": "Timing functions, checking logins (Flask uses these).",
     "remember": "@ = put the function in a gift wrap.",
@@ -1313,7 +1313,7 @@
   {
     "id": "python-36",
     "category": "Type hints",
-    "what": "type hints",
+    "what": "type hints: say what types go in and out (a: int -> int)",
     "syntax": "def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))",
     "result": "5",
     "parts": [
@@ -1339,7 +1339,7 @@
   {
     "id": "python-37",
     "category": "Main",
-    "what": "if __name__ == \"__main__\":",
+    "what": "if __name__ == \"__main__\": run only as a script",
     "syntax": "def main():\n    print(\"running\")\n\nif __name__ == \"__main__\":\n    main()",
     "result": "running",
     "parts": [
@@ -1361,7 +1361,7 @@
   {
     "id": "python-38",
     "category": "Modules",
-    "what": "from ... import",
+    "what": "from math import sqrt: import just one part",
     "syntax": "from math import sqrt, pi\nprint(sqrt(16), round(pi, 2))",
     "result": "4.0 3.14",
     "parts": [
@@ -1404,7 +1404,7 @@
         "mix the list itself"
       ]
     ],
-    "use": "games, quizzes",
+    "use": "games, quizzes and samples",
     "explain": "choice picks one, randint picks a whole number, shuffle mixes a list.",
     "example": "Games.",
     "remember": "choice = pick. shuffle = mix.",
@@ -1426,7 +1426,7 @@
         "the top 2"
       ]
     ],
-    "use": "word counts, votes",
+    "use": "counting words, votes or anything",
     "explain": "Counter counts how many times each thing appears.",
     "example": "Most common words in a text.",
     "remember": "Counter = tally marks.",
@@ -1448,7 +1448,7 @@
         "check for it with is, not =="
       ]
     ],
-    "use": "a result that isn't ready",
+    "use": "\"nothing yet\" values",
     "explain": "None means \"no value\". Check it with is None.",
     "example": "Functions that may find nothing.",
     "remember": "None = an empty box.",
@@ -1457,7 +1457,7 @@
   {
     "id": "python-42",
     "category": "Setup",
-    "what": "venv and pip",
+    "what": "venv and pip: a project's own packages",
     "syntax": "python3 -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt",
     "result": "a separate box of packages for this project",
     "parts": [
@@ -1487,7 +1487,7 @@
   {
     "id": "python-43",
     "category": "Files",
-    "what": "Path with /",
+    "what": "Path / \"folder\": join paths",
     "syntax": "from pathlib import Path\nICLOUD = Path.home() / \"Library\" / \"Mobile Documents\"\nprint(ICLOUD / \"po.wor\" / \"notes.json\")\nprint(str(ICLOUD))",
     "result": "/Users/you/Library/Mobile Documents/po.wor/notes.json (and the same as text)",
     "parts": [
@@ -1504,7 +1504,7 @@
         "turn it into text"
       ]
     ],
-    "use": "finding the iCloud folder",
+    "use": "building file paths that work on every Mac",
     "explain": "Path.home() is your home folder (/Users/you). With Path, / joins folder names, like the slashes in a real path, and it puts the right separator in for you. A Path is not text: str(path) turns it into text when something needs a plain string.",
     "example": "po.wor Mac app (app/powor.py): ICLOUD = Path.home() / \"Library\" / \"Mobile Documents\" / \"com~apple~CloudDocs\" is your iCloud Drive.",
     "builtFrom": "a Path, then / and a string, again and again; str( ) around it",
@@ -1514,7 +1514,7 @@
   {
     "id": "python-44",
     "category": "Files",
-    "what": "the folder this file is in",
+    "what": "Path(__file__).parent: this file's folder",
     "syntax": "from pathlib import Path\nHERE = Path(__file__).resolve().parent\nprint(HERE)          # the folder this .py file is in\nprint(HERE.parent)   # one folder up",
     "result": "the folder of the .py file, then the one above",
     "parts": [
@@ -1545,7 +1545,7 @@
   {
     "id": "python-45",
     "category": "Basics",
-    "what": "CAPITALS for constants",
+    "what": "MAX_TRIES: CAPITALS for constants",
     "syntax": "MAX_TRIES = 3\nSAVE_FILE = \"notes.json\"\nfor n in range(MAX_TRIES):\n    print(\"try\", n + 1, \"saving\", SAVE_FILE)",
     "result": "try 1 saving notes.json\ntry 2 saving notes.json\ntry 3 saving notes.json",
     "parts": [
@@ -1568,7 +1568,7 @@
   {
     "id": "python-46",
     "category": "Classes",
-    "what": "docstrings",
+    "what": "\"\"\"docstring\"\"\": built-in explanations",
     "syntax": "class Notebook:\n    \"\"\"Keeps the notes for the page.\"\"\"\n\n    def __init__(self):\n        self.notes = []\n\n    def add(self, text):\n        \"\"\"Add one note.\"\"\"\n        self.notes.append(text)\n\nbook = Notebook()\nbook.add(\"call mum\")\nprint(book.notes, Notebook.__doc__)",
     "result": "['call mum'] Keeps the notes for the page.",
     "parts": [
@@ -1595,7 +1595,7 @@
   {
     "id": "python-47",
     "category": "Functions",
-    "what": "early return",
+    "what": "early return: leave as soon as you know",
     "syntax": "def load(name):\n    if name == \"notes\":\n        return \"call mum\"\n    return \"\"\n\nprint(repr(load(\"notes\")), repr(load(\"other\")))",
     "result": "'call mum' ''",
     "parts": [
@@ -1612,7 +1612,7 @@
         "shows the quotes, so \"\" is visible"
       ]
     ],
-    "use": "functions with a quick answer first",
+    "use": "functions with quick answers first",
     "explain": "return leaves the function right away with that value. So when the if is true the function is done, and the last return \"\" only runs when it wasn't. No else is needed. This is called an early return.",
     "example": "po.wor Mac app (app/powor.py): load(): if SAVE_FILE.exists(): return SAVE_FILE.read_text(encoding=\"utf-8\"), then return \"\" when there is no file yet.",
     "builtFrom": "an if with a return inside, then a return after it",
@@ -1635,7 +1635,7 @@
         "take it at the start, give it back at the end"
       ]
     ],
-    "use": "two threads writing one file",
+    "use": "one thread at a time on shared things",
     "explain": "A Lock lets only one part of the program in at a time; the others wait at the door. with lock: takes the lock at the start of the block and gives it back at the end, even if there is an error. It is the same with as with open: open, use, close for you.",
     "example": "po.wor Mac app (app/powor.py): save() starts with with self.lock:, so two saves at once never write the notebook file at the same time.",
     "builtFrom": "with something: then an indented block",
@@ -1645,7 +1645,7 @@
   {
     "id": "python-49",
     "category": "Functions",
-    "what": "keyword arguments",
+    "what": "mkdir(parents=True, exist_ok=True): keyword arguments",
     "syntax": "from pathlib import Path\nfolder = Path(\"demo\") / \"notes\"\nfolder.mkdir(parents=True, exist_ok=True)\nfolder.mkdir(parents=True, exist_ok=True)   # again: no error\nprint(folder.exists())",
     "result": "True",
     "parts": [
@@ -1685,7 +1685,7 @@
         "swap it in, in one step"
       ]
     ],
-    "use": "never leaving a half-written save",
+    "use": "saves that never end up half-written",
     "explain": "with_name gives a path in the same folder with a different file name. Writing into that temp file first and then replace() moves it onto the real one in a single step, so the real file is never half written, even if the app quits mid-save. encoding=\"utf-8\" makes accents, emoji and Thai/Japanese text safe.",
     "example": "po.wor Mac app (app/powor.py): save() writes .po.wor-autosave.tmp next to the notebook, then temp.replace(SAVE_FILE).",
     "builtFrom": "with_name, write_text, then replace, one after the other",
@@ -1695,7 +1695,7 @@
   {
     "id": "python-51",
     "category": "Functions",
-    "what": "a long call over many lines",
+    "what": "call over many lines: one setting per line",
     "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"planner.html\",\n    width=1100,\n    height=800,\n)",
     "result": "po.wor planner.html 1100 800 True",
     "parts": [
@@ -1722,7 +1722,7 @@
   {
     "id": "python-52",
     "category": "Basics",
-    "what": "# comments",
+    "what": "#: a comment",
     "syntax": "# a comment: Python skips everything after #\nname = \"po.wor\"   # a comment can go at the end of a line too\nprint(name)",
     "result": "po.wor",
     "parts": [
@@ -1762,7 +1762,7 @@
         "wait until it's ready"
       ]
     ],
-    "use": "the po.wor Mac app",
+    "use": "desktop apps with an HTML window",
     "explain": "pywebview opens a Mac window that shows a web page. js_api= hands it a Python object, and every method on it shows up in the page as window.pywebview.api.<name>. A call from JavaScript runs the Python method and gives back a Promise with what it returns. The page waits for the \"pywebviewready\" event before calling, because the bridge takes a moment to start.",
     "example": "po.wor Mac app (app/powor.py): js_api=Notebook(); js/backup.js calls await window.pywebview.api.save(backupData()) and .load().",
     "builtFrom": "a Python object passed as js_api=, called from JS through window.pywebview.api",
@@ -1772,7 +1772,7 @@
   {
     "id": "python-54",
     "category": "Apps",
-    "what": "setup.py for py2app",
+    "what": "setup.py: build settings for py2app",
     "syntax": "from setuptools import setup\n\nsetup(\n    name=\"po.wor\",\n    app=[\"powor.py\"],\n    options={\n        \"py2app\": {\n            \"alias\": True,\n            \"plist\": {\"CFBundleDisplayName\": \"po.wor\"},\n        }\n    },\n)",
     "result": "a recipe for building po.wor.app",
     "parts": [
@@ -1793,7 +1793,7 @@
         "link to your files, so changes need no rebuild"
       ]
     ],
-    "use": "building the Mac app",
+    "use": "turning a script into a Mac app",
     "explain": "setup.py describes how to build your program. setup() takes keyword arguments; app= is a list (square brackets) of the files to run, and options= is a dict inside a dict inside a dict: py2app's settings, then the app's Info.plist settings. Read it from the outside in.",
     "example": "po.wor Mac app (app/setup.py): \"alias\": True makes the app run powor.py from the folder, so edits need no rebuild.",
     "builtFrom": "a call with keyword arguments; the values are a list [ ] and nested dicts { }",
@@ -1803,7 +1803,7 @@
   {
     "id": "python-55",
     "category": "Setup",
-    "what": "python3 -m pip",
+    "what": "python3 -m pip: pip for this Python",
     "syntax": "python3 -m pip install pywebview\npython3 -m pip list",
     "result": "pywebview is installed for this python3, then the list",
     "parts": [
@@ -1847,7 +1847,7 @@
         "a rectangle"
       ]
     ],
-    "use": "drawing the app icon",
+    "use": "using the Mac's own drawing and app tools",
     "explain": "AppKit is the Mac's own toolkit for windows and drawing, written for Objective-C and Swift. The pyobjc package lets Python import it like any module, so Python can use the same drawing as real Mac apps. It only works on a Mac.",
     "example": "po.wor Mac app (app/icon.py): from AppKit import (NSImage, NSBitmapImageRep, NSGraphicsContext, NSColor, NSBezierPath, NSMakeRect, ...) to draw the app icon.",
     "builtFrom": "from a module import several names, in brackets so it can go over two lines",
@@ -1857,7 +1857,7 @@
   {
     "id": "python-57",
     "category": "Apps",
-    "what": "Objective-C names in Python",
+    "what": "NSColor.whiteColor(): Objective-C names in Python",
     "syntax": "NSColor.whiteColor().setFill()\nNSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(\n    NSMakeRect(100, 100, 824, 824), 185, 185).fill()",
     "result": "a white rounded square",
     "parts": [
@@ -1870,7 +1870,7 @@
         "three values, in order"
       ]
     ],
-    "use": "drawing the icon's rounded square",
+    "use": "calling Mac toolkit methods",
     "explain": "Objective-C names a method in pieces, one per value: bezierPathWithRoundedRect: xRadius: yRadius:. pyobjc glues the pieces together with _ in place of each :, then the values go in order. So three underscores = three values.",
     "example": "po.wor Mac app (app/icon.py): the white rounded square behind the P is NSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(NSMakeRect(edge, edge, TILE, TILE), ROUND, ROUND).fill().",
     "builtFrom": "Class.name_part_part_(value, value, value), then .fill() on the result",
@@ -1880,7 +1880,7 @@
   {
     "id": "python-58",
     "category": "Apps",
-    "what": "save the drawing as a PNG",
+    "what": "representationUsingType_properties_: save as PNG",
     "syntax": "png = canvas.representationUsingType_properties_(NSPNGFileType, {})\npng.writeToFile_atomically_(str(OUT), True)",
     "result": "the picture is saved to OUT as a .png",
     "parts": [
@@ -1893,7 +1893,7 @@
         "save it; True = temp file first, then swap"
       ]
     ],
-    "use": "saving the app icon",
+    "use": "saving pictures you drew",
     "explain": "representationUsingType_properties_ turns the picture you drew into PNG data ({} = no extra settings). writeToFile_atomically_ saves it; atomically=True writes a temp file first and swaps it in, like temp.replace() in pathlib, so you never get half a picture. It wants text, hence str(OUT).",
     "example": "po.wor Mac app (app/icon.py): canvas.representationUsingType_properties_(NSPNGFileType, {}).writeToFile_atomically_(str(OUT), True) saves build/icon-1024.png.",
     "builtFrom": "two pyobjc method calls chained with .",
@@ -1903,7 +1903,7 @@
   {
     "id": "python-59",
     "category": "Pictures",
-    "what": "pixels as a row of numbers",
+    "what": "bytearray: pixels as numbers",
     "syntax": "pixels = bytearray([0, 0, 0, 40,   0, 0, 0, 200])   # 2 pixels\nfor i in range(0, len(pixels), 4):\n    a = pixels[i + 3]\n    pixels[i:i + 4] = bytes((a, a, a, a))\nprint(list(pixels))",
     "result": "[40, 40, 40, 40, 200, 200, 200, 200]",
     "parts": [
@@ -1924,7 +1924,7 @@
         "replace all 4"
       ]
     ],
-    "use": "making an icon mask",
+    "use": "making images byte by byte",
     "explain": "A picture in memory is one long row of numbers: 4 per pixel (red, green, blue, see-through), each 0 to 255. range(0, n, 4) jumps to the start of each pixel, pixels[i + 3] is its see-through number, and pixels[i:i + 4] = bytes(...) swaps all 4 at once. Assigning to a slice replaces that part of the row.",
     "example": "po.wor Mac app (app/icon.py): pixels = canvas.bitmapData(), then every pixel becomes white with pixels[i:i + 4] = bytes((a, a, a, a)).",
     "builtFrom": "range with a step of 4, an index [i + 3], then a slice [i:i + 4] = bytes(( ... ))",
@@ -1934,7 +1934,7 @@
   {
     "id": "python-60",
     "category": "Numbers",
-    "what": "clamp a number into a range",
+    "what": "max(0, min(255, n)): clamp into a range",
     "syntax": "def clamp(n):\n    return max(0, min(255, n))\n\nprint(clamp(-40), clamp(100), clamp(300))   # 0 100 255",
     "result": "0 100 255",
     "parts": [
@@ -1947,7 +1947,7 @@
         "never below 0"
       ]
     ],
-    "use": "colour values, volumes",
+    "use": "colour values, volumes, limits",
     "explain": "min(255, n) never lets n go above 255, and max(0, ...) never lets it go below 0. Together they \"clamp\" the number into the range. Read it from the inside out: first the ceiling, then the floor.",
     "example": "po.wor Mac app (app/icon.py): a = max(0, min(255, (a - 128) * 2 + 128)) makes a soft edge sharp: the maths can go past 0 or 255, the clamp pulls it back.",
     "builtFrom": "max( floor, min( ceiling, value ) )",
@@ -1957,7 +1957,7 @@
   {
     "id": "python-61",
     "category": "Pictures",
-    "what": "smooth scaling",
+    "what": "setImageInterpolation_: smooth scaling",
     "syntax": "context = NSGraphicsContext.graphicsContextWithBitmapImageRep_(canvas)\ncontext.setImageInterpolation_(NSImageInterpolationHigh)",
     "result": "pictures drawn bigger look smooth, not blocky",
     "parts": [
@@ -1970,7 +1970,7 @@
         "invent the in-between pixels smoothly"
       ]
     ],
-    "use": "scaling the icon up",
+    "use": "resizing images cleanly",
     "explain": "When a small picture is drawn bigger, the Mac has to invent the pixels in between: that is interpolation. High makes it smooth instead of blocky. Set it on the drawing context before you draw.",
     "example": "po.wor Mac app (app/icon.py): context.setImageInterpolation_(NSImageInterpolationHigh) so the small logo blows up to 1024 × 1024 smoothly.",
     "builtFrom": "a pyobjc setter (set..._) with one constant",
@@ -1980,7 +1980,7 @@
   {
     "id": "python-62",
     "category": "Apps",
-    "what": "add files and a plist key to the app",
+    "what": "options={…}: extra files and plist keys",
     "syntax": "options={\n    \"py2app\": {\n        \"resources\": [\"build/icon/Assets.car\"],\n        \"plist\": {\"CFBundleIconName\": \"po.wor\"},\n    }\n}",
     "result": "Assets.car goes into the app, and macOS uses its po.wor icon",
     "parts": [
@@ -1997,7 +1997,7 @@
         "which icon to use"
       ]
     ],
-    "use": "the Liquid Glass app icon",
+    "use": "app icons and app settings",
     "explain": "resources is a list of files py2app copies into the app (into po.wor.app/Contents/Resources). The plist key CFBundleIconName tells macOS which icon inside Assets.car to use: the new Liquid Glass one. The older iconfile (.icns) stays for places that can't draw glass.",
     "example": "po.wor Mac app (app/setup.py): \"resources\": [\"build/icon/Assets.car\"] and \"CFBundleIconName\": \"po.wor\".",
     "builtFrom": "a list and a dict inside the py2app options dict",
@@ -2028,7 +2028,7 @@
         "visit it from Python, no server needed"
       ]
     ],
-    "use": "school projects, small websites",
+    "use": "small websites and APIs in Python",
     "explain": "A Flask app: Flask(__name__) makes the app. @app.route(\"/\") says which web address runs the function under it, and what the function returns is the page. app.test_client() lets you visit a page from Python, without starting a server.",
     "example": "Every Flask project starts like this: one app, then one route per page.",
     "builtFrom": "a class (Flask), a decorator (@), a def that returns text",
@@ -2038,7 +2038,7 @@
   {
     "id": "python-flask-2",
     "category": "Flask",
-    "what": "run the Flask server",
+    "what": "app.run(debug=True): start the server",
     "syntax": "# app.py, at the bottom:\nif __name__ == \"__main__\":\n    app.run(debug=True)\n\n# or in the terminal:\n# flask --app app run --debug",
     "result": "the site runs at http://127.0.0.1:5000",
     "parts": [
@@ -2061,7 +2061,7 @@
   {
     "id": "python-flask-3",
     "category": "Flask",
-    "what": "parts of the address as parameters",
+    "what": "<name> in a route: parts of the address",
     "syntax": "from flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/hello/<name>\")\ndef hello(name):\n    return f\"Hello, {name}!\"\n\n@app.route(\"/habit/<int:day>\")\ndef habit(day):\n    return f\"Day {day + 1}\"\n\nclient = app.test_client()\nprint(client.get(\"/hello/Ada\").text)\nprint(client.get(\"/habit/4\").text)",
     "result": "Hello, Ada!\nDay 5",
     "parts": [
@@ -2101,7 +2101,7 @@
         "what was typed in the habit field"
       ]
     ],
-    "use": "adding things with a form",
+    "use": "pages that receive form data",
     "explain": "methods=[\"GET\", \"POST\"] lets the page take a form. request.method says which one came in, and request.form[\"name\"] is what was typed in the form field with that name.",
     "example": "A sign-up or \"add item\" form that sends its data to your Flask app.",
     "builtFrom": "a list of methods, an if, a dict lookup on request.form",
@@ -2111,7 +2111,7 @@
   {
     "id": "python-flask-5",
     "category": "Flask",
-    "what": "the ?q= part of the address",
+    "what": "request.args: the ?q= part",
     "syntax": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route(\"/search\")\ndef search():\n    q = request.args.get(\"q\", \"\")\n    return f\"You searched for: {q}\"\n\nclient = app.test_client()\nprint(client.get(\"/search?q=cats\").text)\nprint(client.get(\"/search\").text)",
     "result": "You searched for: cats\nYou searched for: ",
     "parts": [
@@ -2124,7 +2124,7 @@
         "q, or \"\" if it's missing"
       ]
     ],
-    "use": "search pages",
+    "use": "search pages and filters",
     "explain": "request.args is the part of the address after ?, like ?q=cats. .get(\"q\", \"\") gives \"\" when it is not there, instead of crashing.",
     "example": "Search boxes, filters and page numbers: /search?q=cats&page=2.",
     "builtFrom": "a dict-like .get with a default, an f-string",
@@ -2134,7 +2134,7 @@
   {
     "id": "python-flask-6",
     "category": "Flask",
-    "what": "return JSON",
+    "what": "jsonify: send JSON",
     "syntax": "from flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/api/habits\")\ndef habits():\n    return {\"habits\": [\"walk\", \"read\"], \"count\": 2}\n\nresponse = app.test_client().get(\"/api/habits\")\nprint(response.status_code, response.content_type)\nprint(response.get_json())",
     "result": "200 application/json\n{'count': 2, 'habits': ['walk', 'read']}",
     "parts": [
@@ -2151,7 +2151,7 @@
         "read it back as data"
       ]
     ],
-    "use": "an API for your JavaScript to fetch",
+    "use": "APIs your JavaScript fetches",
     "explain": "Return a dict (or use jsonify) and Flask sends it as JSON, the format JavaScript's fetch reads with response.json(). Flask sorts the keys, so count prints before habits.",
     "example": "An API: your page's JavaScript fetches data from Flask and draws it.",
     "builtFrom": "a dict with a list inside, returned from a route",
@@ -2188,7 +2188,7 @@
   {
     "id": "python-flask-8",
     "category": "Flask",
-    "what": "redirect and status codes",
+    "what": "redirect and abort: send elsewhere, or an error code",
     "syntax": "from flask import Flask, redirect, url_for\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef home():\n    return \"Home\"\n\n@app.route(\"/old\")\ndef old():\n    return redirect(url_for(\"home\"))\n\n@app.route(\"/secret\")\ndef secret():\n    return \"Not found\", 404\n\nclient = app.test_client()\nr = client.get(\"/old\")\nprint(r.status_code, r.headers[\"Location\"])\nprint(client.get(\"/secret\").status_code)",
     "result": "302 /\n404",
     "parts": [
@@ -2205,7 +2205,7 @@
         "a page with a status code"
       ]
     ],
-    "use": "moved pages, missing pages",
+    "use": "moved pages and missing pages",
     "explain": "redirect sends the browser to another address. url_for(\"home\") builds the address of the function named home, so it stays right if you change the route. Return (text, 404) to send a status code with the page.",
     "example": "After a form is sent, redirect back to the list. A 404 page for things that don't exist.",
     "builtFrom": "imports, a tuple (text, number), the function name as text",
@@ -2228,7 +2228,7 @@
         "needed to sign it; keep it secret"
       ]
     ],
-    "use": "logins, carts, visit counters",
+    "use": "remembering a visitor between pages",
     "explain": "session remembers things for one visitor between pages (in a signed cookie). It needs app.secret_key. Use a long random key in a real app and keep it out of git.",
     "example": "Remembering who is logged in, or what is in a shopping cart.",
     "builtFrom": "a dict (session) with .get and a default",

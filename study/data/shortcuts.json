@@ -2,7 +2,7 @@
   {
     "id": "shortcuts-core-1",
     "category": "Core",
-    "what": "the shape of a shortcut",
+    "what": "modifiers + key: the shape of a shortcut",
     "syntax": "⌘ + S",
     "result": "hold the modifiers, then tap the key",
     "parts": [
@@ -24,7 +24,7 @@
   {
     "id": "shortcuts-core-2",
     "category": "Core",
-    "what": "what each modifier means",
+    "what": "⌘ ⇧ ⌥ ⌃: what each modifier means",
     "syntax": "⌘ = app commands\n⇧ = reverse / bigger\n⌥ = alternative\n⌃ = terminal / text",
     "result": "you can guess new shortcuts",
     "parts": [
@@ -45,7 +45,7 @@
         "terminal and text"
       ]
     ],
-    "use": "guessing a shortcut",
+    "use": "guessing shortcuts you haven't learned",
     "explain": "Each modifier has a job, so you can guess shortcuts: ⌘Z undo, ⇧⌘Z redo (reverse). ⌥ gives another version.",
     "example": "⌘Z / ⇧⌘Z",
     "remember": "⇧ makes it bigger or backwards: ⌘Z undo, ⇧⌘Z redo.",
@@ -54,7 +54,7 @@
   {
     "id": "shortcuts-core-3",
     "category": "Core",
-    "what": "⌘ + first letter",
+    "what": "⌘ + first letter: S save, O open, N new",
     "syntax": "⌘ + first letter",
     "result": "S saves, O opens, N new, W closes",
     "parts": [
@@ -67,7 +67,7 @@
         "first letter of the word"
       ]
     ],
-    "use": "every Mac app",
+    "use": "the main commands in every Mac app",
     "explain": "Most app commands use the first letter of the word: S save, O open, N new, W close window, Q quit, F find, P print.",
     "example": "Every Mac app.",
     "remember": "Say the word, press its first letter.",
@@ -76,7 +76,7 @@
   {
     "id": "shortcuts-core-4",
     "category": "Core: built from it",
-    "what": "⇧ makes it bigger",
+    "what": "⇧⌘P: ⇧ makes it bigger",
     "syntax": "⇧⌘P",
     "result": "the Command Palette opens",
     "parts": [
@@ -89,7 +89,7 @@
         "the bigger version"
       ]
     ],
-    "use": "finding any command",
+    "use": "finding the \"bigger\" version of a shortcut",
     "explain": "Shift adds to ⌘P (quick open) to make the command palette: \"the bigger version\".",
     "example": "VS Code.",
     "builtFrom": "⌘ + ⇧ + letter",
@@ -99,7 +99,7 @@
   {
     "id": "shortcuts-core-5",
     "category": "Core: built from it",
-    "what": "an Emmet line",
+    "what": "ul>li*3 + Tab: an Emmet line",
     "syntax": "ul>li*3  then Tab",
     "result": "<ul> with three <li> inside",
     "parts": [
@@ -126,7 +126,7 @@
   {
     "id": "shortcut-1",
     "category": "Key symbols",
-    "what": "the Mac key symbols",
+    "what": "⌘ ⇧ ⌥ ⌃: the Mac key symbols",
     "syntax": "⌘ Command   ⇧ Shift   ⌥ Option   ⌃ Control",
     "result": "you can read every shortcut",
     "parts": [
@@ -147,7 +147,7 @@
         "Control"
       ]
     ],
-    "use": "reading menus",
+    "use": "reading shortcuts in menus",
     "explain": "The symbols Mac uses for keys. Every shortcut here uses them.",
     "example": "⌘⇧P means Command + Shift + P.",
     "remember": "⌘ clover, ⇧ arrow up, ⌥ a switch track, ⌃ a hat.",
@@ -165,7 +165,7 @@
         "Quick Open"
       ]
     ],
-    "use": "opening files fast",
+    "use": "opening any file by name",
     "explain": "Quick Open: type part of a file name and jump to it.",
     "example": "Open styles.css without using the mouse.",
     "remember": "P = pick a file.",
@@ -183,7 +183,7 @@
         "Command Palette"
       ]
     ],
-    "use": "when you forget a shortcut",
+    "use": "running any command when you forget its shortcut",
     "explain": "Command Palette: search for any VS Code command by name.",
     "example": "Type \"format\" to find Format Document.",
     "remember": "P + ⇧ = every command.",
@@ -219,7 +219,7 @@
         "Explorer"
       ]
     ],
-    "use": "finding a file by eye",
+    "use": "browsing the project's files",
     "explain": "Opens the Explorer (the list of files).",
     "example": "Find a file in the project.",
     "remember": "E = Explorer.",
@@ -237,7 +237,7 @@
         "save"
       ]
     ],
-    "use": "all the time",
+    "use": "saving often",
     "explain": "Saves the file.",
     "example": "Save before running your code.",
     "remember": "S = save.",
@@ -255,7 +255,7 @@
         "close tab"
       ]
     ],
-    "use": "tidying tabs",
+    "use": "closing tabs you're done with",
     "explain": "Closes the open tab.",
     "example": "Close files you are done with.",
     "remember": "W = window away.",
@@ -273,7 +273,7 @@
         "next tab"
       ]
     ],
-    "use": "going between files",
+    "use": "switching between open files",
     "explain": "Switches between your open tabs.",
     "example": "Jump back to the file you were just in.",
     "remember": "Tab = tabs.",
@@ -291,7 +291,7 @@
         "split editor"
       ]
     ],
-    "use": "HTML next to CSS",
+    "use": "two files side by side, like HTML and CSS",
     "explain": "Splits the editor, so you see two files side by side.",
     "example": "HTML on the left, CSS on the right.",
     "remember": "\\ looks like a divider.",
@@ -309,7 +309,7 @@
         "terminal"
       ]
     ],
-    "use": "running commands",
+    "use": "running commands without leaving the editor",
     "explain": "Opens or hides the terminal inside VS Code.",
     "example": "Run python3 main.py without leaving VS Code.",
     "remember": "` sits by the terminal's prompt.",
@@ -327,7 +327,7 @@
         "settings"
       ]
     ],
-    "use": "changing font size",
+    "use": "changing editor settings",
     "explain": "Opens Settings.",
     "example": "Turn on Format On Save.",
     "remember": ", = settings in every Mac app.",
@@ -345,7 +345,7 @@
         "go to line"
       ]
     ],
-    "use": "line numbers from errors",
+    "use": "jumping to a line number from an error",
     "explain": "Go to a line number.",
     "example": "An error says line 42: jump there.",
     "remember": "G = go.",
@@ -363,7 +363,7 @@
         "go to symbol"
       ]
     ],
-    "use": "long files",
+    "use": "jumping to a function in a long file",
     "explain": "Go to a function or heading in this file by name.",
     "example": "Jump to function render.",
     "remember": "O = outline.",
@@ -381,7 +381,7 @@
         "go to definition"
       ]
     ],
-    "use": "finding a function",
+    "use": "finding where something is defined",
     "explain": "Go to where a function or variable is defined.",
     "example": "Click a function name, press F12.",
     "remember": "F12 = find it.",
@@ -399,7 +399,7 @@
         "go back"
       ]
     ],
-    "use": "after F12",
+    "use": "going back after jumping",
     "explain": "Go back to where you were before.",
     "example": "After F12, come back.",
     "remember": "- = back.",
@@ -417,7 +417,7 @@
         "comment"
       ]
     ],
-    "use": "turning code off for a test",
+    "use": "turning lines off for a test",
     "explain": "Comments out the line (or the selected lines). Press again to undo it.",
     "example": "Turn off some code for a moment.",
     "remember": "/ as in //.",
@@ -435,7 +435,7 @@
         "move line"
       ]
     ],
-    "use": "reordering code",
+    "use": "reordering lines",
     "explain": "Moves the line up or down.",
     "example": "Reorder lines without cut and paste.",
     "remember": "Arrow = which way.",
@@ -453,7 +453,7 @@
         "copy line down"
       ]
     ],
-    "use": "similar lines",
+    "use": "making a similar line quickly",
     "explain": "Copies the line below itself.",
     "example": "Make a second similar line quickly.",
     "remember": "Add ⇧ to moving = copying.",
@@ -471,7 +471,7 @@
         "delete line"
       ]
     ],
-    "use": "removing lines",
+    "use": "removing a whole line",
     "explain": "Deletes the whole line.",
     "example": "Remove a line in one step.",
     "remember": "K = kill the line.",
@@ -489,7 +489,7 @@
         "cut line"
       ]
     ],
-    "use": "moving a line elsewhere",
+    "use": "moving a whole line elsewhere",
     "explain": "With nothing selected, cuts the whole line.",
     "example": "Move a line somewhere else.",
     "remember": "Nothing selected = the whole line.",
@@ -507,7 +507,7 @@
         "new line below"
       ]
     ],
-    "use": "mid-line",
+    "use": "a new line without going to the end first",
     "explain": "Starts a new line below (or above), even with the cursor in the middle of a line.",
     "example": "Add a line without going to the end first.",
     "remember": "↩ = new line.",
@@ -543,7 +543,7 @@
         "format"
       ]
     ],
-    "use": "tidying a file",
+    "use": "tidying a whole file",
     "explain": "Formats the whole file: fixes spaces and indentation.",
     "example": "Tidy messy HTML.",
     "remember": "F = format.",
@@ -561,7 +561,7 @@
         "suggestions"
       ]
     ],
-    "use": "forgot a name",
+    "use": "remembering names you forgot",
     "explain": "Shows suggestions for what you can type here.",
     "example": "See what methods a list has.",
     "remember": "Space = show me space for ideas.",
@@ -579,7 +579,7 @@
         "Quick Fix"
       ]
     ],
-    "use": "errors",
+    "use": "fixing the error under the cursor",
     "explain": "Quick Fix: shows fixes for the problem under the cursor.",
     "example": "A red squiggle: let VS Code fix it.",
     "remember": ". = a dot on the problem.",
@@ -597,7 +597,7 @@
         "rename"
       ]
     ],
-    "use": "better names",
+    "use": "renaming something everywhere at once",
     "explain": "Renames a variable or function everywhere it is used.",
     "example": "Rename x to total.",
     "remember": "F2 = fix the name too.",
@@ -615,7 +615,7 @@
         "word wrap"
       ]
     ],
-    "use": "long text",
+    "use": "reading long lines without scrolling sideways",
     "explain": "Turns word wrap on or off, so long lines fit the screen.",
     "example": "Read a long paragraph in HTML.",
     "remember": "Z = zigzag lines.",
@@ -633,7 +633,7 @@
         "next same word"
       ]
     ],
-    "use": "renaming in a few places",
+    "use": "changing a word in a few places",
     "explain": "Selects the word, then the next same word each time you press it. Type to change them all.",
     "example": "Rename three \"box\" classes at once.",
     "remember": "D = duplicate the selection.",
@@ -651,7 +651,7 @@
         "all same words"
       ]
     ],
-    "use": "changing all at once",
+    "use": "changing a word everywhere in a file",
     "explain": "Selects every same word in the file.",
     "example": "Change every \"color\" to \"colour\".",
     "remember": "L = all (like ⇧ = more).",
@@ -669,7 +669,7 @@
         "more cursors"
       ]
     ],
-    "use": "typing in many places",
+    "use": "typing in many places at once",
     "explain": "Adds another cursor where you click. Type in many places at once.",
     "example": "Add the same class to three lines.",
     "remember": "⌥ = another one.",
@@ -687,7 +687,7 @@
         "cursor below"
       ]
     ],
-    "use": "editing a column",
+    "use": "editing a column of lines",
     "explain": "Adds a cursor on the line below (or above).",
     "example": "Type at the start of five lines at once.",
     "remember": "Arrow = which way to add.",
@@ -705,7 +705,7 @@
         "select line"
       ]
     ],
-    "use": "copying a line",
+    "use": "selecting whole lines",
     "explain": "Selects the whole line. Press again for the next line.",
     "example": "Select lines to move or delete.",
     "remember": "L = line.",
@@ -723,7 +723,7 @@
         "grow selection"
       ]
     ],
-    "use": "selecting a block",
+    "use": "selecting a word, then the block around it",
     "explain": "Grows the selection: word, then the string, then the whole block.",
     "example": "Select everything inside a tag.",
     "remember": "→ = grow.",
@@ -741,7 +741,7 @@
         "find"
       ]
     ],
-    "use": "finding text",
+    "use": "finding text in a file",
     "explain": "Finds text in this file.",
     "example": "Find where you wrote \"header\".",
     "remember": "F = find.",
@@ -759,7 +759,7 @@
         "replace"
       ]
     ],
-    "use": "renaming text",
+    "use": "replacing text in a file",
     "explain": "Finds and replaces in this file.",
     "example": "Change every \"red\" to \"blue\".",
     "remember": "⌥ = find, the other way: replace.",
@@ -777,7 +777,7 @@
         "find in all files"
       ]
     ],
-    "use": "where is this used",
+    "use": "finding where something is used in a project",
     "explain": "Searches in every file of the project.",
     "example": "Where else did I use this class?",
     "remember": "⇧ = bigger: every file.",
@@ -786,7 +786,7 @@
   {
     "id": "shortcut-37",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "! + Tab",
+    "what": "!: the whole HTML starting page",
     "syntax": "!",
     "result": "a whole HTML starting page",
     "parts": [
@@ -804,7 +804,7 @@
   {
     "id": "shortcut-38",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "div.box",
+    "what": "div.box: a tag with a class",
     "syntax": "div.box",
     "result": "<div class=\"box\"></div>",
     "parts": [
@@ -822,7 +822,7 @@
   {
     "id": "shortcut-39",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "section#about",
+    "what": "section#about: a tag with an id",
     "syntax": "section#about",
     "result": "<section id=\"about\"></section>",
     "parts": [
@@ -840,7 +840,7 @@
   {
     "id": "shortcut-40",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "ul>li*3",
+    "what": "ul>li*3: inside and repeat",
     "syntax": "ul>li*3",
     "result": "<ul> with three <li>",
     "parts": [
@@ -858,7 +858,7 @@
   {
     "id": "shortcut-41",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "h1+p",
+    "what": "h1+p: side by side",
     "syntax": "h1+p",
     "result": "<h1></h1><p></p>",
     "parts": [
@@ -867,7 +867,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "siblings",
+    "use": "tags next to each other",
     "explain": "+ puts tags next to each other.",
     "example": "header+main+footer",
     "remember": "+ = next to.",
@@ -876,7 +876,7 @@
   {
     "id": "shortcut-42",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "li.item$*3",
+    "what": "li.item$*3: numbered classes",
     "syntax": "li.item$*3",
     "result": "item1, item2, item3",
     "parts": [
@@ -885,7 +885,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "numbered classes",
+    "use": "numbered items",
     "explain": "$ becomes a number: item1, item2, item3.",
     "example": "img.photo$*4",
     "remember": "$ = the number.",
@@ -894,7 +894,7 @@
   {
     "id": "shortcut-43",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "p{Hello}",
+    "what": "p{Hello}: text inside",
     "syntax": "p{Hello}",
     "result": "<p>Hello</p>",
     "parts": [
@@ -903,7 +903,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "text inside",
+    "use": "tags with their text",
     "explain": "{ } puts text inside the tag.",
     "example": "a{Home}*3",
     "remember": "{ } = the filling.",
@@ -912,7 +912,7 @@
   {
     "id": "shortcut-44",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "a[href=about.html]",
+    "what": "a[href=…]: attributes",
     "syntax": "a[href=about.html]",
     "result": "<a href=\"about.html\"></a>",
     "parts": [
@@ -921,7 +921,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "attributes",
+    "use": "links and attributes",
     "explain": "[ ] sets attributes.",
     "example": "img[src=logo.png alt=Logo]",
     "remember": "[ ] = attributes, like CSS.",
@@ -930,7 +930,7 @@
   {
     "id": "shortcut-45",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "lorem",
+    "what": "lorem: placeholder text",
     "syntax": "lorem   lorem10",
     "result": "placeholder text (lorem10 = 10 words)",
     "parts": [
@@ -948,7 +948,7 @@
   {
     "id": "shortcut-46",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "link:css",
+    "what": "link:css: a stylesheet link",
     "syntax": "link:css",
     "result": "<link rel=\"stylesheet\" href=\"style.css\">",
     "parts": [
@@ -957,7 +957,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "linking CSS",
+    "use": "linking a CSS file",
     "explain": "Makes <link rel=\"stylesheet\" href=\"style.css\">.",
     "example": "Inside <head>.",
     "remember": "link:css = link the CSS.",
@@ -966,7 +966,7 @@
   {
     "id": "shortcut-47",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "script:src",
+    "what": "script:src: a script tag",
     "syntax": "script:src",
     "result": "<script src=\"\"></script>",
     "parts": [
@@ -975,7 +975,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "linking JS",
+    "use": "linking a JS file",
     "explain": "Makes <script src=\"\"></script>.",
     "example": "Load your app.js.",
     "remember": "script:src = script with a source.",
@@ -984,7 +984,7 @@
   {
     "id": "shortcut-48",
     "category": "VS Code tricks: HTML (Emmet)",
-    "what": "(header>nav)+main+footer",
+    "what": "(header>nav)+main+footer: groups",
     "syntax": "(header>nav)+main+footer",
     "result": "header with nav, then main, then footer",
     "parts": [
@@ -1002,7 +1002,7 @@
   {
     "id": "shortcut-49",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "m10, p10-20",
+    "what": "m10, p10-20: margin and padding",
     "syntax": "m10   p10-20",
     "result": "margin: 10px; padding: 10px 20px;",
     "parts": [
@@ -1011,7 +1011,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "fast CSS",
+    "use": "fast spacing",
     "explain": "In a .css file: margin: 10px;  and  padding: 10px 20px;",
     "example": "mt20 → margin-top: 20px;",
     "remember": "m margin, p padding.",
@@ -1020,7 +1020,7 @@
   {
     "id": "shortcut-50",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "w100p, h50",
+    "what": "w100p, h50: width and height",
     "syntax": "w100p   h50",
     "result": "width: 100%; height: 50px;",
     "parts": [
@@ -1029,7 +1029,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "sizes",
+    "use": "fast sizes",
     "explain": "width: 100%;  and  height: 50px;  (p means percent).",
     "example": "w50p → width: 50%;",
     "remember": "p = percent.",
@@ -1038,7 +1038,7 @@
   {
     "id": "shortcut-51",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "df, jcc, aic",
+    "what": "df, jcc, aic: flex centring",
     "syntax": "df   jcc   aic",
     "result": "display: flex; justify-content: center; align-items: center;",
     "parts": [
@@ -1047,7 +1047,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "centring",
+    "use": "centring with flex",
     "explain": "display: flex;  justify-content: center;  align-items: center;",
     "example": "Center something in three short words.",
     "remember": "First letters of each word.",
@@ -1056,7 +1056,7 @@
   {
     "id": "shortcut-52",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "dg",
+    "what": "dg: display grid",
     "syntax": "dg",
     "result": "display: grid;",
     "parts": [
@@ -1065,7 +1065,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "grids",
+    "use": "starting a grid",
     "explain": "display: grid;",
     "example": "Start a grid layout.",
     "remember": "d g = display grid.",
@@ -1074,7 +1074,7 @@
   {
     "id": "shortcut-53",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "fz16, fw700",
+    "what": "fz16, fw700: font size and weight",
     "syntax": "fz16   fw700",
     "result": "font-size: 16px; font-weight: 700;",
     "parts": [
@@ -1083,7 +1083,7 @@
         "type it, then press Tab"
       ]
     ],
-    "use": "text",
+    "use": "text styles",
     "explain": "font-size: 16px;  and  font-weight: 700;",
     "example": "Text styles quickly.",
     "remember": "fz = font size, fw = font weight.",
@@ -1092,7 +1092,7 @@
   {
     "id": "shortcut-54",
     "category": "VS Code tricks: CSS (Emmet)",
-    "what": "bgc, c",
+    "what": "bgc, c: background and text colour",
     "syntax": "bgc   c",
     "result": "background-color: #fff; color: #000;",
     "parts": [
@@ -1110,7 +1110,7 @@
   {
     "id": "shortcut-55",
     "category": "VS Code tricks: JavaScript snippets",
-    "what": "log",
+    "what": "log: console.log()",
     "syntax": "log",
     "result": "console.log();",
     "parts": [
@@ -1128,7 +1128,7 @@
   {
     "id": "shortcut-56",
     "category": "VS Code tricks: JavaScript snippets",
-    "what": "for, forof",
+    "what": "for, forof: loop snippets",
     "syntax": "for   forof",
     "result": "a counting loop; for (const item of list)",
     "parts": [
@@ -1137,7 +1137,7 @@
         "type it, then pick it from the list"
       ]
     ],
-    "use": "loops",
+    "use": "loops with the brackets ready",
     "explain": "for makes a counting loop; forof makes for (const item of list).",
     "example": "Loop over an array.",
     "remember": "Type the word, pick it.",
@@ -1146,7 +1146,7 @@
   {
     "id": "shortcut-57",
     "category": "VS Code tricks: JavaScript snippets",
-    "what": "if, ifelse",
+    "what": "if, ifelse: condition snippets",
     "syntax": "if   ifelse",
     "result": "an if block, brackets ready",
     "parts": [
@@ -1155,7 +1155,7 @@
         "type it, then pick it from the list"
       ]
     ],
-    "use": "conditions",
+    "use": "conditions with the brackets ready",
     "explain": "Makes an if (or if...else) block with the brackets ready.",
     "example": "Check a condition.",
     "remember": "Type the word, pick it.",
@@ -1164,7 +1164,7 @@
   {
     "id": "shortcut-58",
     "category": "VS Code tricks: JavaScript snippets",
-    "what": "function",
+    "what": "function: a function snippet",
     "syntax": "function",
     "result": "function name() { }",
     "parts": [
@@ -1182,7 +1182,7 @@
   {
     "id": "shortcut-59",
     "category": "VS Code tricks: JavaScript snippets",
-    "what": "trycatch",
+    "what": "trycatch: a try/catch snippet",
     "syntax": "trycatch",
     "result": "try { } catch (error) { }",
     "parts": [
@@ -1191,7 +1191,7 @@
         "type it, then pick it from the list"
       ]
     ],
-    "use": "risky code",
+    "use": "code that might fail",
     "explain": "Makes a try { } catch (error) { } block.",
     "example": "Code that might fail.",
     "remember": "Type the word, pick it.",
@@ -1200,7 +1200,7 @@
   {
     "id": "shortcut-60",
     "category": "VS Code tricks: Snippets",
-    "what": "Tab in a snippet",
+    "what": "Tab: next blank in a snippet",
     "syntax": "Tab",
     "result": "the cursor jumps to the next blank",
     "parts": [
@@ -1218,7 +1218,7 @@
   {
     "id": "shortcut-61",
     "category": "VS Code tricks: Snippets",
-    "what": "Configure Snippets",
+    "what": "Configure Snippets: your own snippets",
     "syntax": "Snippets: Configure Snippets",
     "result": "your own snippets for any language",
     "parts": [
@@ -1245,7 +1245,7 @@
         "run Python line"
       ]
     ],
-    "use": "trying Python bits",
+    "use": "trying Python lines quickly",
     "explain": "With the Python extension: runs the selected line(s) in a Python terminal.",
     "example": "Test one line without running the whole file.",
     "remember": "⇧↩ = run it.",
@@ -1263,7 +1263,7 @@
         "Spotlight"
       ]
     ],
-    "use": "opening apps",
+    "use": "opening apps and files by name",
     "explain": "Spotlight: open any app or file by typing its name.",
     "example": "⌘Space, type \"term\", Enter: Terminal.",
     "remember": "Space = search everything.",
@@ -1281,7 +1281,7 @@
         "switch apps"
       ]
     ],
-    "use": "between editor and browser",
+    "use": "switching between apps",
     "explain": "Switches between open apps.",
     "example": "VS Code ↔ Chrome.",
     "remember": "Tab = next.",
@@ -1299,7 +1299,7 @@
         "switch windows"
       ]
     ],
-    "use": "two VS Code windows",
+    "use": "switching between windows of one app",
     "explain": "Switches between windows of the same app.",
     "example": "Two VS Code windows.",
     "remember": "` = the key above Tab: same app.",
@@ -1317,7 +1317,7 @@
         "quit"
       ]
     ],
-    "use": "closing apps",
+    "use": "closing an app fully",
     "explain": "Quits the app.",
     "example": "Close an app completely.",
     "remember": "Q = quit.",
@@ -1326,7 +1326,7 @@
   {
     "id": "shortcut-67",
     "category": "Mac",
-    "what": "⌘⇧4, ⌘⇧5",
+    "what": "⌘⇧4 and ⌘⇧5: screenshots",
     "syntax": "⌘⇧4   ⌘⇧5",
     "result": "a screenshot of an area; the screenshot tool",
     "parts": [
@@ -1335,7 +1335,7 @@
         "a screenshot of an area; the screenshot tool"
       ]
     ],
-    "use": "showing a bug",
+    "use": "showing a bug or saving what you see",
     "explain": "Screenshot of an area; ⌘⇧5 opens the screenshot and recording tool.",
     "example": "Share an error message.",
     "remember": "4 = area, 5 = tool.",
@@ -1353,7 +1353,7 @@
         "hidden files"
       ]
     ],
-    "use": "seeing dot files",
+    "use": "seeing dot files in Finder",
     "explain": "In Finder: shows or hides hidden files (like .gitignore).",
     "example": "See your .env or .zshrc.",
     "remember": ". = dot files.",
@@ -1362,7 +1362,7 @@
   {
     "id": "shortcut-69",
     "category": "Mac: Typing anywhere",
-    "what": "⌘← ⌘→",
+    "what": "⌘← ⌘→: start or end of the line",
     "syntax": "⌘←   ⌘→",
     "result": "start or end of the line",
     "parts": [
@@ -1371,7 +1371,7 @@
         "start or end of the line"
       ]
     ],
-    "use": "any text box",
+    "use": "moving fast in any text box",
     "explain": "Jumps to the start or end of the line.",
     "example": "Fix the start of a long line.",
     "remember": "⌘ = all the way.",
@@ -1380,7 +1380,7 @@
   {
     "id": "shortcut-70",
     "category": "Mac: Typing anywhere",
-    "what": "⌥← ⌥→",
+    "what": "⌥← ⌥→: one word left or right",
     "syntax": "⌥←   ⌥→",
     "result": "one word left or right",
     "parts": [
@@ -1389,7 +1389,7 @@
         "one word left or right"
       ]
     ],
-    "use": "any text box",
+    "use": "moving by words in any text box",
     "explain": "Jumps one word left or right.",
     "example": "Move fast through a sentence.",
     "remember": "⌥ = a word.",
@@ -1398,7 +1398,7 @@
   {
     "id": "shortcut-71",
     "category": "Mac: Typing anywhere",
-    "what": "⌥⌫, ⌘⌫",
+    "what": "⌥⌫ and ⌘⌫: delete a word or the line",
     "syntax": "⌥⌫   ⌘⌫",
     "result": "delete a word; delete to the line start",
     "parts": [
@@ -1407,7 +1407,7 @@
         "delete a word; delete to the line start"
       ]
     ],
-    "use": "fixing typing",
+    "use": "fixing typing fast",
     "explain": "Deletes the word before the cursor; ⌘⌫ deletes to the start of the line.",
     "example": "Erase quickly.",
     "remember": "⌥ word, ⌘ line.",
@@ -1425,7 +1425,7 @@
         "stop"
       ]
     ],
-    "use": "stopping a server",
+    "use": "stopping a running program",
     "explain": "Stops the program that is running.",
     "example": "Stop npm start.",
     "remember": "C = cancel.",
@@ -1443,7 +1443,7 @@
         "complete"
       ]
     ],
-    "use": "long folder names",
+    "use": "finishing long file and folder names",
     "explain": "Completes a file or folder name. Press twice to see the choices.",
     "example": "cd Desk + Tab → cd Desktop/",
     "remember": "Tab = finish it.",
@@ -1479,7 +1479,7 @@
         "search history"
       ]
     ],
-    "use": "long commands",
+    "use": "finding a long command you typed before",
     "explain": "Searches your old commands. Type part of one, press Enter.",
     "example": "Find that long git command again.",
     "remember": "R = recall.",
@@ -1488,7 +1488,7 @@
   {
     "id": "shortcut-76",
     "category": "Terminal",
-    "what": "⌃A, ⌃E",
+    "what": "⌃A and ⌃E: start or end of the command",
     "syntax": "⌃A   ⌃E",
     "result": "start or end of the command",
     "parts": [
@@ -1515,7 +1515,7 @@
         "clear the line"
       ]
     ],
-    "use": "starting over",
+    "use": "starting a command over",
     "explain": "Deletes the whole command you are typing.",
     "example": "Start over.",
     "remember": "U = undo the line.",
@@ -1533,7 +1533,7 @@
         "clear screen"
       ]
     ],
-    "use": "a fresh start",
+    "use": "a clean terminal screen",
     "explain": "In Terminal.app: clears the screen.",
     "example": "A clean screen before a new task.",
     "remember": "K = klean (clean).",
@@ -1551,7 +1551,7 @@
         "DevTools"
       ]
     ],
-    "use": "fixing websites",
+    "use": "seeing a page's HTML, CSS and errors",
     "explain": "Opens DevTools: see the HTML, CSS and errors of a page.",
     "example": "Find out why your page looks wrong.",
     "remember": "I = inspect.",
@@ -1569,7 +1569,7 @@
         "Console"
       ]
     ],
-    "use": "debugging JS",
+    "use": "seeing console.log output and errors",
     "explain": "Opens the Console: see console.log output and errors.",
     "example": "Test your JavaScript.",
     "remember": "J = JavaScript.",
@@ -1587,7 +1587,7 @@
         "pick an element"
       ]
     ],
-    "use": "finding a CSS rule",
+    "use": "finding the CSS of one part of a page",
     "explain": "Click any part of the page to see its HTML and CSS.",
     "example": "Which CSS makes this button blue?",
     "remember": "C = choose.",
@@ -1596,7 +1596,7 @@
   {
     "id": "shortcut-82",
     "category": "Chrome",
-    "what": "⌘R, ⌘⇧R",
+    "what": "⌘R and ⌘⇧R: reload, reload fresh",
     "syntax": "⌘R   ⌘⇧R",
     "result": "reload; reload fresh (no old copy)",
     "parts": [
@@ -1605,7 +1605,7 @@
         "reload; reload fresh (no old copy)"
       ]
     ],
-    "use": "seeing your CSS change",
+    "use": "seeing your changes",
     "explain": "Reloads the page; ⌘⇧R reloads without the old saved copy.",
     "example": "Your CSS change does not show: ⌘⇧R.",
     "remember": "R = reload, ⇧ = harder.",
@@ -1623,7 +1623,7 @@
         "address bar"
       ]
     ],
-    "use": "typing a URL",
+    "use": "typing a new address",
     "explain": "Jumps to the address bar.",
     "example": "Type localhost:3000.",
     "remember": "L = location.",
@@ -1641,7 +1641,7 @@
         "reopen tab"
       ]
     ],
-    "use": "closed by mistake",
+    "use": "getting back a tab you closed by mistake",
     "explain": "Reopens the tab you just closed.",
     "example": "Closed it by mistake.",
     "remember": "T = tab, ⇧ = backwards.",

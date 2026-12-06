@@ -15,7 +15,7 @@
         "write it in base 2"
       ]
     ],
-    "use": "seeing how the chip stores a number",
+    "use": "seeing a number the way the chip stores it",
     "explain": "toString(2) writes a number in base 2: only 1s and 0s, the way the chip stores it.",
     "example": "Hardware lesson 1: count in binary.",
     "builtFrom": "a method call on a number, with the base as the argument",
@@ -38,7 +38,7 @@
         "read it as base 2"
       ]
     ],
-    "use": "reading switches as a number",
+    "use": "turning a row of switches into a number",
     "explain": "parseInt with 2 reads text of 1s and 0s back into a normal number.",
     "example": "Reading a binary number someone wrote down.",
     "builtFrom": "a function call with two arguments: the text and the base",
@@ -61,7 +61,7 @@
         "what to fill the front with"
       ]
     ],
-    "use": "lining up 4-bit numbers in a table",
+    "use": "lining up binary numbers to the same width",
     "explain": "padStart adds 0s to the front until the text is 4 long, so every number shows the same number of bits.",
     "example": "Hardware lessons: printing bits in tidy columns.",
     "builtFrom": "a string method with a length and the text to fill with",
@@ -80,7 +80,7 @@
         "1 only if both are 1"
       ]
     ],
-    "use": "checking two inputs at once",
+    "use": "\"both must be on\" logic",
     "explain": "One & works on bits: it gives 1 only when both bits are 1. It is an AND gate written as code. (&& is for true/false, & is for bits.)",
     "example": "Hardware lesson 2: logic gates. The carry in an adder.",
     "builtFrom": "an operator between two numbers",
@@ -99,7 +99,7 @@
         "1 if either is 1"
       ]
     ],
-    "use": "either switch turns it on",
+    "use": "\"either one turns it on\" logic",
     "explain": "One | gives 1 when at least one bit is 1: an OR gate.",
     "example": "Hardware lesson 2: logic gates.",
     "builtFrom": "an operator between two numbers",
@@ -118,7 +118,7 @@
         "1 if they are different"
       ]
     ],
-    "use": "adding bits (the sum bit)",
+    "use": "\"only if different\" logic, like the sum bit in adding",
     "explain": "^ is XOR (exclusive or): 1 when the two bits are different, 0 when they are the same. It is the sum bit when you add two bits.",
     "example": "Hardware lesson 3: a half adder.",
     "builtFrom": "an operator between two numbers",
@@ -137,7 +137,7 @@
         "flips 0 and 1"
       ]
     ],
-    "use": "an inverter",
+    "use": "flipping one bit",
     "explain": "NOT turns 1 into 0 and 0 into 1. For a single bit, 1 - a does it simply.",
     "example": "Hardware lesson 2: logic gates.",
     "builtFrom": "subtraction",
@@ -160,7 +160,7 @@
         "keep only the last bit"
       ]
     ],
-    "use": "lighting one LED per bit",
+    "use": "reading one bit of a number, like one LED of a row",
     "explain": ">> shifts the bits to the right by i places; & 1 then keeps only the last bit. Together they read one bit out of a number.",
     "example": "Hardware lesson 4: add two numbers with gates.",
     "builtFrom": "a shift operator, then & with 1",

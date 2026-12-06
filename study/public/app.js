@@ -167,7 +167,7 @@ function makeCard(lang, item) {
   card.querySelector('.result').textContent = item.result ? '→ ' + item.result : '';
   card.querySelector('.result').hidden = !item.result;
   card.querySelector('.parts').replaceWith(partsList(item));
-  card.querySelector('.use').textContent = item.use ? 'Used for: ' + item.use : '';
+  card.querySelector('.use').textContent = item.use ? 'Best for: ' + item.use : '';
   card.querySelector('.use').hidden = !item.use;
   card.querySelector('.explain').textContent = item.explain;
   card.querySelector('.explain').hidden = plain;

@@ -730,7 +730,7 @@ const getData = (name) => loaded[name] || (loaded[name] = fetch('study/data/' + 
 
 const cell = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || '' });
 
-// The list of languages, or (lang given) one language to read
+// The dictionary: search every language, "I want to make…", then the languages. lang given: one language to read.
 function openStudy(lang) {
   page.blur();
   showPart('study');
@@ -740,20 +740,48 @@ function openStudy(lang) {
   history.replaceState(null, '', '#note/study');
   const box = $('note-study-list');
   box.innerHTML = '';
-  box.append(cell('p', 'note-muted note-study-group', 'start here: how programming works'));
+  const top = box.appendChild(div('note-study-top'));
+  top.append(cell('h2', 'note-study-title', 'dictionary'));
+  const search = top.appendChild(cell('input', 'note-study-search'));
+  search.placeholder = 'search every language';
+  const body = box.appendChild(div('note-study-body'));
+  const home = body.appendChild(div());
+
+  const guide = home.appendChild(div());
+  getData('guide').then((goals) => guide.append(guideTable(goals))).catch(() => {});
+  home.append(cell('p', 'note-muted note-study-group', 'start here: how programming works'));
+  const start = home.appendChild(div('note-study-langs'));
   getData('learn').then((pages) => {
     for (const id of START) {
       const learn = pages.find((p) => p.id === id);
       if (learn) start.append(studyButton(id, learn.title, ''));
     }
   });
-  const start = box.appendChild(div('note-study-langs'));
-  box.append(cell('p', 'note-muted note-study-group', 'languages'));
-  const langs = box.appendChild(div('note-study-langs'));
+  home.append(cell('p', 'note-muted note-study-group', 'languages'));
+  const langs = home.appendChild(div('note-study-langs'));
+  const buttons = {};
   for (const [id, name] of STUDY) {
-    const button = langs.appendChild(studyButton(id, name, ''));
-    getData(id).then((cards) => { button.lastChild.textContent = cards.length + ' syntax'; }).catch(() => {});
+    buttons[id] = langs.appendChild(studyButton(id, name, ''));
+    getData(id).then((cards) => { buttons[id].lastChild.textContent = cards.length + ' syntax'; }).catch(() => {});
   }
+  getData('langs').then((list) => {   // under each name: what it is best for
+    for (const l of list) if (buttons[l.id] && l.best) buttons[l.id].firstChild.append(cell('span', 'note-muted note-study-best', l.best));
+  }).catch(() => {});
+
+  search.addEventListener('input', async () => {   // every language at once, a table per language
+    const words = search.value.trim().toLowerCase();
+    if (!words) { body.replaceChildren(home); return; }
+    const decks = await Promise.all(STUDY.map(([id]) => getData(id).catch(() => [])));
+    if (search.value.trim().toLowerCase() !== words) return;   // typed on meanwhile
+    const found = div();
+    STUDY.forEach(([id, name], i) => {
+      const cards = decks[i].filter((c) => matches(c, words));
+      if (cards.length) found.append(cell('p', 'note-muted note-study-group', name + '  ·  ' + cards.length), syntaxTable(cards));
+    });
+    if (!found.children.length) found.append(cell('p', 'note-muted', 'nothing found'));
+    body.replaceChildren(found);
+  });
+  search.addEventListener('keydown', (event) => { if (event.key === 'Escape') search.blur(); });
   langs.firstChild.focus();
 }
 function studyButton(id, name, count) {
@@ -762,27 +790,56 @@ function studyButton(id, name, count) {
   button.addEventListener('click', () => openLanguage(id));
   return button;
 }
+const matches = (c, words) => [c.what, c.syntax, c.explain, c.use, c.example, c.category].join(' ').toLowerCase().includes(words);
 
-// One language: its sections on top (how it works, then a topic each), one section on screen at a time
+// I want to make… | use | why | best for. Each language opens its page.
+function guideTable(goals) {
+  const table = cell('table', 'note-study-table');
+  const head = table.createTHead().insertRow();
+  for (const h of ['I want to make…', 'use', 'why', 'best for']) head.append(cell('th', '', h));
+  const rows = table.createTBody();
+  for (const g of goals) {
+    const row = rows.insertRow();
+    const use = cell('td', 'note-study-use');
+    g.langs.forEach((id, i) => {
+      const button = use.appendChild(cell('button', i ? 'note-muted' : '', (STUDY.find(([s]) => s === id) || [id, id])[1]));
+      button.addEventListener('click', () => openLanguage(id));
+    });
+    row.append(cell('td', 'note-study-name', g.goal), use, cell('td', '', g.why), cell('td', 'note-muted', g.best));
+  }
+  return table;
+}
+
+// One language: what it is best for, then its sections (how it works, a topic each, A–Z), one on screen at a time
 async function openLanguage(lang, section) {
   studyLang = lang;
   history.replaceState(null, '', '#note/study/' + lang);
   const name = (STUDY.find(([id]) => id === lang) || [lang, ''])[1];
-  const [pages, cards] = await Promise.all([getData('learn'), name ? getData(lang) : []]);
+  const [pages, cards, langs] = await Promise.all([getData('learn'), name ? getData(lang) : [], getData('langs').catch(() => [])]);
   const learn = pages.find((p) => p.id === lang);
+  const about = langs.find((l) => l.id === lang) || {};
   const topics = [...new Set(cards.map((c) => c.category || 'other'))];
-  const sections = (learn ? ['how it works'] : []).concat(topics);
+  const sections = (learn ? ['how it works'] : []).concat(topics, cards.length ? ['A–Z'] : []);
   section = section || sections[0];
+  const sectionOf = (s) => s === 'how it works' ? learnPage(learn)
+    : s === 'A–Z' ? syntaxTable(cards.slice().sort((a, b) => headword(a).toLowerCase().localeCompare(headword(b).toLowerCase())))
+    : syntaxTable(cards.filter((c) => (c.category || 'other') === s));
 
   const box = $('note-study-list');
   box.innerHTML = '';
   const top = box.appendChild(div('note-study-top'));
-  const back = top.appendChild(cell('button', '', '‹ languages'));
+  const back = top.appendChild(cell('button', '', '‹ dictionary'));
   back.addEventListener('click', () => openStudy());
   top.append(cell('h2', 'note-study-title', name || (learn && learn.title) || lang));
   const search = top.appendChild(cell('input', 'note-study-search'));
   search.placeholder = 'search';
   search.hidden = !cards.length;
+  if (about.best || about.pick || about.not) {   // best for / pick it when / not for
+    const sum = box.appendChild(div('note-study-about'));
+    for (const [label, text] of [['best for', about.best], ['pick it when', about.pick], ['not for', about.not]]) {
+      if (text) sum.append(div('note-study-pair', cell('span', 'note-muted', label), cell('span', '', text.replace(new RegExp('^' + label + '\\s*', 'i'), ''))));
+    }
+  }
 
   const tabs = box.appendChild(div('note-study-tabs'));
   for (const s of sections) {
@@ -790,15 +847,12 @@ async function openLanguage(lang, section) {
     tab.addEventListener('click', () => openLanguage(lang, s));
   }
   const body = box.appendChild(div('note-study-body'));
-  if (section === 'how it works') body.append(learnPage(learn));
-  else body.append(syntaxTable(cards.filter((c) => (c.category || 'other') === section)));
+  body.append(sectionOf(section));
 
   search.addEventListener('input', () => {   // search every topic of this language
     const words = search.value.trim().toLowerCase();
     tabs.hidden = Boolean(words);
-    body.replaceChildren(words
-      ? syntaxTable(cards.filter((c) => [c.what, c.syntax, c.explain, c.use, c.example, c.category].join(' ').toLowerCase().includes(words)))
-      : (section === 'how it works' ? learnPage(learn) : syntaxTable(cards.filter((c) => (c.category || 'other') === section))));
+    body.replaceChildren(words ? syntaxTable(cards.filter((c) => matches(c, words))) : sectionOf(section));
   });
   search.addEventListener('keydown', (event) => { if (event.key === 'Escape') search.blur(); });
 }
@@ -820,28 +874,30 @@ function learnPage(learn) {
   return el;
 }
 
-// The table: syntax | what it does | in a real project. Click a row: its example, what you get, each piece.
-const PROJECT = /po\.wor|\.life|do\.wor|box\.html|habit|planner|note/i;
+// The headword: "filter: keep only some items" → filter. No name: its first pieces of syntax.
+function headword(c) {
+  if (c.what && c.what.includes(': ')) return c.what.slice(0, c.what.indexOf(': '));
+  return c.parts && c.parts.length ? c.parts.slice(0, 3).map(([piece]) => piece).join('  ·  ') : c.syntax.split('\n')[0];
+}
+
+// The table: syntax | what it does | best for. Click a row: its code, what you get, each piece, a real project.
 function syntaxTable(cards) {
   const table = cell('table', 'note-study-table');
   if (!cards.length) { table.append(cell('caption', 'note-muted', 'nothing found')); return table; }
   const head = table.createTHead().insertRow();
-  for (const h of ['syntax', 'what it does', 'in a real project']) head.append(cell('th', '', h));
+  for (const h of ['syntax', 'what it does', 'best for']) head.append(cell('th', '', h));
   const rows = table.createTBody();
   for (const c of cards) {
-    // "filter: keep only some items" → filter | keep only some items. No name: its first pieces of syntax.
     const named = c.what && c.what.includes(': ');
-    const name = named ? c.what.slice(0, c.what.indexOf(': '))
-      : c.parts && c.parts.length ? c.parts.slice(0, 3).map(([piece]) => piece).join('  ·  ') : c.syntax.split('\n')[0];
+    const name = headword(c);
     const meaning = named ? c.what.slice(c.what.indexOf(': ') + 2) : c.what || c.explain || '';
-    const real = c.example && PROJECT.test(c.example) ? c.example : (c.use || c.example || '');
     const row = rows.insertRow();
     row.className = 'note-study-row';
     row.tabIndex = 0;
     const first = named && c.parts && c.parts.length ? c.parts[0][0] : '';   // a real piece of code under the name
     const syntax = cell('td', 'note-study-name', name);
     if (first && first !== name) syntax.append(cell('code', 'note-study-piece', first));
-    row.append(syntax, cell('td', '', meaning), cell('td', 'note-muted', real));
+    row.append(syntax, cell('td', '', meaning), cell('td', 'note-muted', c.use || ''));
     const open = () => {
       if (row.nextSibling && row.nextSibling.classList.contains('note-study-more')) { row.nextSibling.remove(); return; }
       const more = cell('td');
@@ -849,6 +905,7 @@ function syntaxTable(cards) {
       more.append(cell('pre', 'note-study-code', c.syntax));
       if (c.result) more.append(div('note-study-pair', cell('span', 'note-muted', 'you get'), cell('span', '', c.result)));
       for (const [piece, said] of c.parts || []) more.append(div('note-study-pair', cell('code', '', piece), cell('span', '', said)));
+      if (c.example) more.append(div('note-study-pair', cell('span', 'note-muted', 'in a real project'), cell('span', '', c.example)));
       if (c.remember) more.append(div('note-study-pair', cell('span', 'note-muted', 'remember'), cell('span', '', c.remember)));
       const tr = document.createElement('tr');
       tr.className = 'note-study-more';
@@ -868,7 +925,7 @@ window.NOTE_KEYS =
   '\n⌘b or ⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
   '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write    r  review cards    p  japanese practice    s  study' +
   '\nreviewing:  space  show the answer    1 again  2 hard  3 good  4 easy    esc  stop' +
-  '\nstudy:  pick a language: how it works, then a table per topic (click a row for its example)    esc  back' +
+  '\nstudy (dictionary):  search every language, or "I want to make…" for which language    a language: best for, a table per topic, A–Z    click a row for its example    esc  back' +
   '\njapanese practice:  答えを書く  a note for your answer, with an お手本を見る button under it    esc  back to the note' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 

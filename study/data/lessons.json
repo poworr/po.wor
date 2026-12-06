@@ -5216,5 +5216,31 @@
         "Keeping a number inside a range is a min (the ceiling) inside a max (the floor)."
       ]
     }
+  },
+  {
+    "id": "javascript-43",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Load decks, then sort",
+    "task": "Load the html, swift and css decks all at once with Promise.all. swift is missing: make it an empty list with .catch(() => []) so the others still load. Put all the words in one list, print them A–Z with localeCompare, then print the list again to show its own order didn't change.",
+    "solution": "const files = { html: ['div', 'a'], css: ['grid', 'Color'] };\nconst getData = (id) => files[id] ? Promise.resolve(files[id]) : Promise.reject(new Error('missing ' + id));\n\nasync function main() {\n  const lists = await Promise.all(['html', 'swift', 'css'].map((id) => getData(id).catch(() => [])));\n  const words = lists.flat();\n  console.log(words.slice().sort((a, b) => a.localeCompare(b)).join(', '));\n  console.log(words.join(', '));\n}\nmain();",
+    "expected": "a, Color, div, grid\ndiv, a, grid, Color",
+    "remember": "Promise.all waits for all; .catch(() => []) makes a missing one empty; slice() before sort() keeps the original.",
+    "walkthrough": "getData gives a promise: the deck's words, or an error for swift.\nmap starts all three loads at once; .catch(() => []) turns swift's error into [].\nPromise.all waits for all three: [['div', 'a'], [], ['grid', 'Color']].\nflat() makes one list: div, a, grid, Color.\nslice() copies it, then sort with localeCompare puts it A–Z (Color sits with the c's, not first).\nwords itself is still in load order.",
+    "learn": [
+      "javascript-201",
+      "javascript-202"
+    ],
+    "useIt": "Your .life dictionary page loads every deck this way and lists the cards A–Z.",
+    "challenge": {
+      "task": "Search as you type. find() answers slower for shorter words, so \"c\" answers last. Add a stale-result guard after the await, so only the answer for what is in the box now (search) is printed.",
+      "setup": "let search = '';\nconst find = (words) => new Promise((done) => setTimeout(() => done(words.toUpperCase()), (4 - words.length) * 100));\n\nasync function onType(words) {\n  search = words;\n  const answer = await find(words);\n  console.log(answer);\n}\nonType('c');\nonType('ca');\nonType('cat');",
+      "solution": "let search = '';\nconst find = (words) => new Promise((done) => setTimeout(() => done(words.toUpperCase()), (4 - words.length) * 100));\n\nasync function onType(words) {\n  search = words;\n  const answer = await find(words);\n  if (search !== words) return;   // they typed more while we waited\n  console.log(answer);\n}\nonType('c');\nonType('ca');\nonType('cat');",
+      "expected": "CAT",
+      "hints": [
+        "Right after the await, the box (search) may already hold more letters than words.",
+        "if (search !== words) return; before console.log."
+      ]
+    }
   }
 ]
