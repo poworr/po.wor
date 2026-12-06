@@ -2992,6 +2992,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-225",
+    "category": "Objects and data",
+    "what": "?? vs ||: does 0 count?",
+    "syntax": "let target = 0;\nconsole.log(target || 5);\nconsole.log(target ?? 5);\nlet weekTarget = null;\nweekTarget = (weekTarget ?? 2) + 1;\nconsole.log(weekTarget);",
+    "result": "5\n0\n3",
+    "parts": [
+      [
+        "a || b",
+        "b whenever a is falsy: 0, \"\", null, undefined"
+      ],
+      [
+        "a ?? b",
+        "b only when a is null or undefined; 0 and \"\" are kept"
+      ]
+    ],
+    "use": "defaults for numbers where 0 is a real answer",
+    "explain": "",
+    "example": "the .life week view: weekTarget = (weekTarget ?? current) + n",
+    "builtFrom": "",
+    "remember": "|| says \"anything empty?\"; ?? says \"nothing at all?\"",
+    "mastered": false
+  },
+  {
     "id": "javascript-133",
     "category": "Objects and data",
     "what": "?.(): call only if it exists",
@@ -4049,6 +4072,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-222",
+    "category": "DOM",
+    "what": "getBoundingClientRect().width vs offsetWidth: exact or rounded",
+    "syntax": "document.body.innerHTML = '<div style=\"width:140.25px\">day</div>';\nconst day = document.querySelector(\"div\");\nconsole.log(day.offsetWidth, day.getBoundingClientRect().width);",
+    "result": "140 140.25",
+    "parts": [
+      [
+        "offsetWidth",
+        "a whole number of pixels (rounded)"
+      ],
+      [
+        "getBoundingClientRect().width",
+        "the exact width, with decimals"
+      ]
+    ],
+    "use": "working out how far to scroll past many columns",
+    "explain": "Rounding 0.25px is nothing once, but 50 columns later the scroll is 12px off. Measure with getBoundingClientRect when you multiply.",
+    "example": "the .life week view measures one day column to scroll by whole days",
+    "builtFrom": "",
+    "remember": "offset rounds off; the rect is exact.",
+    "mastered": false
+  },
+  {
     "id": "javascript-85",
     "category": "DOM",
     "what": "matchMedia: ask a CSS question",
@@ -4136,6 +4182,56 @@
     "example": "po.wor write page: opening a writing starts you at the top, not where the list was scrolled.",
     "builtFrom": "a method call on window with two numbers",
     "remember": "0, 0 = home.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-223",
+    "category": "DOM",
+    "what": "scrollLeft and scrollTo({ behavior }): scroll a box by code",
+    "syntax": "document.body.innerHTML = '<div style=\"width:100px;overflow-x:auto\"><div style=\"width:500px\">wide</div></div>';\nconst box = document.querySelector(\"div\");\nbox.scrollLeft = 120;\nconsole.log(box.scrollLeft);\nbox.scrollTo({ left: 0, behavior: \"smooth\" });",
+    "result": "120",
+    "parts": [
+      [
+        "el.scrollLeft = n",
+        "jump straight to n pixels from the left (read it to see where it is)"
+      ],
+      [
+        "el.scrollTo({ left, behavior: \"smooth\" })",
+        "glide there instead of jumping"
+      ],
+      [
+        "scrollTop / top",
+        "the same, up and down"
+      ]
+    ],
+    "use": "a Today button, or opening a scroller at the right item",
+    "explain": "",
+    "example": "the .life week view jumps to this week, then glides by whole days",
+    "builtFrom": "",
+    "remember": "Set scrollLeft to jump; scrollTo smooth to glide.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-226",
+    "category": "DOM",
+    "what": "infinite list: draw a window around the current item",
+    "syntax": "let center = 0;\nfunction windowAround(c, half = 3) {\n  const days = [];\n  for (let i = c - half; i <= c + half; i++) days.push(i);\n  return days;\n}\nconsole.log(windowAround(center).join(\" \"));\ncenter = 3;   // stopped near the end\nconsole.log(windowAround(center).join(\" \"));",
+    "result": "-3 -2 -1 0 1 2 3\n0 1 2 3 4 5 6",
+    "parts": [
+      [
+        "a window",
+        "only the items near the current one exist on the page"
+      ],
+      [
+        "redraw around it",
+        "when you stop near an end, draw a new window centred on where you are"
+      ]
+    ],
+    "use": "calendars and feeds that seem to go on forever",
+    "explain": "After redrawing, set scrollLeft so the same day stays under your finger.",
+    "example": "the .life week view draws days around the current week and redraws when you stop near an end",
+    "builtFrom": "",
+    "remember": "Don't draw forever: draw what's near, move the window.",
     "mastered": false
   },
   {
@@ -5305,6 +5401,33 @@
     "example": "po.wor: the \"moved to Fri\" note in the planner. Autosave: clearTimeout, then setTimeout(writeAutosave, 500), so it saves half a second after the last key (a \"debounce\").",
     "builtFrom": "variable + function call + arrow function",
     "remember": "Cancel the old alarm before setting a new one.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-224",
+    "category": "Async and timers",
+    "what": "stopped scrolling: wait until the events go quiet",
+    "syntax": "let t;\nfunction onScroll(pos) {\n  clearTimeout(t);\n  t = setTimeout(() => console.log(\"stopped at\", pos), 200);\n}\nonScroll(10); onScroll(60); onScroll(140);",
+    "result": "stopped at 140",
+    "parts": [
+      [
+        "clearTimeout(t)",
+        "cancel the last wait on every scroll event"
+      ],
+      [
+        "setTimeout(done, 200)",
+        "start a new one: it only fires after 200 ms of quiet"
+      ],
+      [
+        "box.addEventListener(\"scroll\", …)",
+        "where onScroll is called from in a page"
+      ]
+    ],
+    "use": "doing the work once when scrolling ends, not 60 times a second",
+    "explain": "",
+    "example": "the .life week view redraws its days once you stop swiping",
+    "builtFrom": "",
+    "remember": "Debounce = wait for the quiet.",
     "mastered": false
   },
   {

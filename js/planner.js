@@ -83,6 +83,7 @@ function render() {
   $('title').hidden = own;
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
+  else weekShown = false;
   if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
   if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
@@ -97,53 +98,99 @@ function renderDay() {
   makeDoc($('doc'), day, '• start writing…');
 }
 
-// Week: Monday to Sunday side by side. Every line shows, one line each (long ones end in …),
-// with the tasks and events on top.
+// Week: a long row of days to scroll through sideways (a trackpad swipe, or shift + scroll). It stops on a date:
+// the first column always starts on a day. 7 fit on screen; more load as you near either end.
+// The first day on screen is `day`, so < > and the arrow keys move one day, and t goes back to today.
+// Opening the week starts on the Monday. Narrow screens (phones): the 7 days from Monday in a list, as before.
+// Every line shows, one line each (long ones end in …), with the tasks and events on top.
 // Click a day (or anything in it) to open that day. Click a • or ○ to mark it done.
-function renderWeek() {
-  const monday = addDays(day, -((day.getDay() + 6) % 7));
-  const sunday = addDays(monday, 6);
-  $('title').textContent = format(monday, { day: 'numeric', month: 'short' }) + ' – ' +
-    format(sunday, { day: 'numeric', month: 'short', year: 'numeric' });
+const AROUND = 56;        // days drawn before and after the first one on screen
+let weekShown = false;    // the week was already on screen (so don't jump back to Monday)
+const narrow = () => matchMedia('(max-width: 700px)').matches;
+const dayWidth = () => $('week').firstChild.getBoundingClientRect().width;   // exact: a column can be 140.43px
 
+function renderWeek() {
+  if (!weekShown || narrow()) day = addDays(day, -((day.getDay() + 6) % 7));   // start on the Monday
+  weekShown = true;
   current = null;
   at = -1;
-  $('week').innerHTML = '';
-  for (let n = 0; n < 7; n++) {
-    const date = addDays(monday, n);
-    const heading = document.createElement('p');
-    heading.className = 'week-date';
-    heading.textContent = format(date, { weekday: 'short', day: 'numeric' });
-    heading.classList.toggle('today', keyOf(date) === keyOf(new Date()));   // today is bold
+  const week = $('week');
+  week.innerHTML = '';
+  const first = narrow() ? day : addDays(day, -AROUND);
+  const count = narrow() ? 7 : AROUND * 2 + 7;
+  for (let n = 0; n < count; n++) week.appendChild(weekColumn(addDays(first, n)));
+  weekTarget = null;
+  if (!narrow()) week.scrollLeft = AROUND * dayWidth();   // the first day on screen: day
+  weekTitle();
+}
 
-    const list = document.createElement('div');
-    list.className = 'week-list';
-    const lines = load(date).split('\n');
-    const isTask = (i) => /^[•×○⊗] /.test(lines[i].trim());   // a task or an event
-    const order = lines.map((line, i) => i)
-      .filter((i) => lines[i].trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(lines[i]))   // no empty lines or dividers
-      .sort((a, b) => isTask(b) - isTask(a));                                     // tasks and events first
-    order.forEach((i) => {
-      const line = lines[i];
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.append(show(line));
-      row.addEventListener('click', (event) => {
-        if (!event.target.classList.contains('bullet') || reading) return;
-        event.stopPropagation();   // just mark it done, stay on the week
-        lines[i] = markDone(line);
-        save(date, lines.join('\n'));
-        render();
-      });
-      list.appendChild(row);
+// The title: the days on screen
+function weekTitle() {
+  $('title').textContent = format(day, { day: 'numeric', month: 'short' }) + ' – ' +
+    format(addDays(day, 6), { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// Scrolling: the first day on screen becomes `day`. When it stops near an end, draw more days around it.
+let weekStop;
+let weekTarget = null;   // where < > is sliding to (a column number), until the scrolling stops
+$('week').addEventListener('scroll', () => {
+  const week = $('week');
+  if (narrow() || !week.firstChild) return;
+  const width = dayWidth();
+  const first = new Date(week.firstChild.dataset.date + 'T00:00');
+  day = addDays(first, Math.round(week.scrollLeft / width));
+  weekTitle();
+  clearTimeout(weekStop);
+  weekStop = setTimeout(() => {   // stopped scrolling
+    weekTarget = null;
+    const n = Math.round(week.scrollLeft / width);
+    if (n < 14 || n > week.children.length - 21) renderWeek();
+  }, 200);
+});
+
+// < > and the arrow keys on the week: slide one day (or more)
+function slideWeek(n) {
+  const week = $('week');
+  weekTarget = (weekTarget ?? Math.round(week.scrollLeft / dayWidth())) + n;   // presses in a row add up
+  const target = week.children[weekTarget];
+  if (target) week.scrollTo({ left: target.offsetLeft - week.firstChild.offsetLeft, behavior: 'smooth' });
+}
+
+function weekColumn(date) {
+  const heading = document.createElement('p');
+  heading.className = 'week-date';
+  heading.textContent = format(date, { weekday: 'short', day: 'numeric' });
+  heading.classList.toggle('today', keyOf(date) === keyOf(new Date()));   // today is bold
+  if (date.getDate() === 1) heading.textContent += ' ' + format(date, { month: 'short' });   // a new month: say which
+
+  const list = document.createElement('div');
+  list.className = 'week-list';
+  const lines = load(date).split('\n');
+  const isTask = (i) => /^[•×○⊗] /.test(lines[i].trim());   // a task or an event
+  const order = lines.map((line, i) => i)
+    .filter((i) => lines[i].trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(lines[i]))   // no empty lines or dividers
+    .sort((a, b) => isTask(b) - isTask(a));                                     // tasks and events first
+  order.forEach((i) => {
+    const line = lines[i];
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(show(line));
+    row.addEventListener('click', (event) => {
+      if (!event.target.classList.contains('bullet') || reading) return;
+      event.stopPropagation();   // just mark it done, stay on the week
+      lines[i] = markDone(line);
+      save(date, lines.join('\n'));
+      list.replaceWith(weekColumn(date).lastChild);   // redraw this day only, so the row doesn't move
     });
+    list.appendChild(row);
+  });
 
-    const column = document.createElement('div');   // one column per day
-    column.className = 'week-day';
-    column.append(heading, list);
-    column.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
-    $('week').appendChild(column);
-  }
+  const column = document.createElement('div');   // one column per day
+  column.className = 'week-day';
+  column.dataset.date = keyOf(date);
+  column.append(heading, list);
+  column.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
+  return column;
 }
 
 // Month: one box per day, Monday first, with the first lines of each day (tasks and events on top).
@@ -218,6 +265,7 @@ $('next').addEventListener('click', () => { step(1); });
 // < and >: a day, a week or a month back or forward
 function step(n) {
   if (view === 'month') day = new Date(day.getFullYear(), day.getMonth() + n, 1);
+  else if (view === 'week' && !narrow()) { slideWeek(n); return; }
   else day = addDays(day, view === 'week' ? 7 * n : n);
   render();
 }
