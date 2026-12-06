@@ -128,6 +128,56 @@
     "mastered": false
   },
   {
+    "id": "cpp-66",
+    "category": "Program shape and I/O",
+    "what": "\"\\x1b[32m\" and \"\\x1b[0m\": coloured text in the Terminal",
+    "syntax": "#include <iostream>\n\nint main() {\n    std::cout << \"\\x1b[32m^\\x1b[0m\";          // green\n    std::cout << \"\\x1b[31mo\\x1b[0m\\n\";      // red, then back to normal\n    return 0;\n}",
+    "result": "a green ^ and a red o (in a real Terminal)",
+    "parts": [
+      [
+        "\\x1b[31m … \\x1b[37m",
+        "red, green (32), yellow (33), blue (34), magenta (35), cyan (36), white (37)"
+      ],
+      [
+        "\\x1b[0m",
+        "back to normal: always reset"
+      ]
+    ],
+    "use": "tree lights, errors in red, highlights",
+    "explain": "Like \\x1b[H, the Terminal reads these instead of printing them, so the study app's output box can't show the colours.",
+    "example": "the Christmas tree full version",
+    "builtFrom": "",
+    "remember": "Colour on with 3x, off with 0.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-67",
+    "category": "Program shape and I/O",
+    "what": "std::flush: send the output out now",
+    "syntax": "#include <iostream>\n\nint main() {\n    std::cout << \"drawn\" << std::flush;   // shown now, even with no new line\n    std::cout << \"\\n\";\n    return 0;\n}",
+    "result": "drawn",
+    "parts": [
+      [
+        "std::flush",
+        "empty the output buffer to the screen now"
+      ],
+      [
+        "std::endl",
+        "a new line and a flush"
+      ],
+      [
+        "'\\n'",
+        "a new line only (faster)"
+      ]
+    ],
+    "use": "before a sleep in an animation, so the frame shows before the wait",
+    "explain": "cout saves text up and prints it in big pieces. When the output goes to a file or a pipe, it may wait a long time without a flush.",
+    "example": "every full Terminal-art version",
+    "builtFrom": "",
+    "remember": "Flush before you wait.",
+    "mastered": false
+  },
+  {
     "id": "cpp-2",
     "category": "Program shape and I/O",
     "what": "cin and getline: read input",
@@ -606,6 +656,29 @@
     "mastered": false
   },
   {
+    "id": "cpp-58",
+    "category": "Strings",
+    "what": "std::string(n, c): a row of the same letter",
+    "syntax": "#include <iostream>\n#include <string>\n\nint main() {\n    for (int row = 0; row < 3; row++) {\n        std::cout << std::string(2 - row, ' ') << std::string(2 * row + 1, '*') << \"\\n\";\n    }\n    return 0;\n}",
+    "result": "  *\n ***\n*****",
+    "parts": [
+      [
+        "std::string(n, c)",
+        "n copies of the char c"
+      ],
+      [
+        "std::string(4, ' ')",
+        "four spaces, to push a row to the middle"
+      ]
+    ],
+    "use": "indents, borders, empty grid rows, triangles",
+    "explain": "",
+    "example": "the Christmas tree lesson",
+    "builtFrom": "",
+    "remember": "How many, then which letter.",
+    "mastered": false
+  },
+  {
     "id": "cpp-7",
     "category": "Strings",
     "what": "+ and std::stoi / to_string: join text, text ↔ number",
@@ -814,6 +887,33 @@
     "example": "",
     "builtFrom": "",
     "remember": "Row first, then column.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-59",
+    "category": "Vectors and arrays",
+    "what": "std::vector<std::string> as a grid: draw first, print after",
+    "syntax": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> grid(3, std::string(8, '.'));\n    grid[1][2] = '#';                 // row 1, column 2\n    grid[2].replace(3, 4, \"o-o>\");   // copy a word into row 2 at column 3\n    for (const auto& row : grid) std::cout << row << \"\\n\";\n    return 0;\n}",
+    "result": "........\n..#.....\n...o-o>.",
+    "parts": [
+      [
+        "grid(3, std::string(8, '.'))",
+        "3 rows, each 8 dots"
+      ],
+      [
+        "grid[y][x] = c",
+        "change one spot: row first, then column"
+      ],
+      [
+        "row.replace(x, n, text)",
+        "write text over n letters starting at x"
+      ]
+    ],
+    "use": "Terminal art and games: build the whole picture, then print it in one go",
+    "explain": "Drawing into a grid lets things overlap and lets you put each object where you want, in any order.",
+    "example": "the City and car lesson",
+    "builtFrom": "",
+    "remember": "Paint on the canvas first, then hang it up.",
     "mastered": false
   },
   {
@@ -1261,6 +1361,164 @@
     "mastered": false
   },
   {
+    "id": "cpp-57",
+    "category": "Math, time and animation",
+    "what": "std::mt19937 gen(42): random numbers you can repeat",
+    "syntax": "#include <iostream>\n#include <random>\n\nint main() {\n    std::mt19937 gen(42);            // seed 42: the same numbers every run\n    for (int i = 0; i < 5; i++) std::cout << gen() % 10 << \" \";\n    std::cout << \"\\n\";\n    std::mt19937 fresh(std::random_device{}());   // a new seed every run\n    return 0;\n}",
+    "result": "2 7 6 4 6",
+    "parts": [
+      [
+        "std::mt19937 gen(seed)",
+        "a random number generator from <random>"
+      ],
+      [
+        "gen()",
+        "the next big random number"
+      ],
+      [
+        "gen() % n",
+        "squeeze it into 0 to n - 1"
+      ],
+      [
+        "std::random_device{}()",
+        "a truly random seed, for different numbers each run"
+      ]
+    ],
+    "use": "twinkling lights, dice, shuffles, games; a fixed seed for tests",
+    "explain": "mt19937 gives the same numbers on every computer for the same seed. std::uniform_int_distribution(1, 6)(gen) is fairer than %, but its numbers can differ between compilers.",
+    "example": "the Christmas tree lesson",
+    "builtFrom": "",
+    "remember": "Same seed, same numbers: plant 42, grow the same tree.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-60",
+    "category": "Math, time and animation",
+    "what": "(x + i) % W: wrap round to the other side",
+    "syntax": "#include <iostream>\n\nint main() {\n    const int W = 10;\n    for (int x : {3, 9, 12, 25}) std::cout << x % W << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}",
+    "result": "3 9 2 5",
+    "parts": [
+      [
+        "x % W",
+        "the remainder after dividing by W: always 0 to W - 1 for x >= 0"
+      ],
+      [
+        "(x + i) % W",
+        "each letter of an object wraps on its own"
+      ]
+    ],
+    "use": "a car that leaves on the right and comes back on the left, looping animations",
+    "explain": "For negative x, % gives a negative answer in C++, so use ((x % W) + W) % W when moving left.",
+    "example": "the City and car lesson",
+    "builtFrom": "",
+    "remember": "Past the edge? % sends you back to the start.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-61",
+    "category": "Math, time and animation",
+    "what": "phase: the same wave, a little later",
+    "syntax": "#include <iostream>\n#include <cmath>\n\nint main() {\n    for (int frame = 0; frame < 4; frame++) {\n        for (int r = 0; r < 3; r++) std::cout << std::lround(std::sin(frame + r * 0.8) * 2) << \" \";\n        std::cout << \"\\n\";\n    }\n    return 0;\n}",
+    "result": "0 1 2\n2 2 1\n2 1 -1\n0 -1 -2",
+    "parts": [
+      [
+        "std::sin(frame)",
+        "one part moving up and down"
+      ],
+      [
+        "+ r * 0.8",
+        "each part starts a bit later: its phase"
+      ],
+      [
+        "+ PI",
+        "half a wave later: up when the other is down"
+      ]
+    ],
+    "use": "tentacles, flags, crowds and anything that should ripple instead of moving all at once",
+    "explain": "",
+    "example": "the Jellyfish lesson",
+    "builtFrom": "",
+    "remember": "Same beat, different start: that makes a ripple.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-62",
+    "category": "Math, time and animation",
+    "what": "std::lround: round a double to a whole number",
+    "syntax": "#include <iostream>\n#include <cmath>\n\nint main() {\n    std::cout << std::lround(2.5) << \" \" << std::lround(2.4) << \" \" << std::lround(-1.6) << \" \" << (int)2.9 << \"\\n\";\n    return 0;\n}",
+    "result": "3 2 -2 2",
+    "parts": [
+      [
+        "std::lround(x)",
+        "the nearest whole number, as a long (halves go away from 0)"
+      ],
+      [
+        "(int)x",
+        "just cuts the decimals off"
+      ]
+    ],
+    "use": "turning maths results into grid positions",
+    "explain": "std::round gives a double (2.0); std::lround gives a whole number you can use as an index.",
+    "example": "the Jellyfish and Spinning cube lessons",
+    "builtFrom": "",
+    "remember": "lround = long round: ready to use as a position.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-64",
+    "category": "Math, time and animation",
+    "what": "rotate and project: turn 3D into a flat picture",
+    "syntax": "#include <iostream>\n#include <cmath>\n\nint main() {\n    double x = 1, z = 1, a = 3.14159265 / 2;   // turn a quarter round\n    double rx = x * std::cos(a) + z * std::sin(a);\n    double rz = -x * std::sin(a) + z * std::cos(a);\n    std::cout << std::lround(rx) << \" \" << std::lround(rz) << \"\\n\";\n    double depth = rz + 4;\n    std::cout << std::lround(12 + rx * 20 / depth) << \"\\n\";   // where it lands on screen\n    return 0;\n}",
+    "result": "1 -1\n19",
+    "parts": [
+      [
+        "x cos a + z sin a",
+        "the new x after turning round the Y axis"
+      ],
+      [
+        "-x sin a + z cos a",
+        "the new z (how far away)"
+      ],
+      [
+        "x * scale / depth",
+        "perspective: far things move to the middle and shrink"
+      ]
+    ],
+    "use": "spinning cubes, 3D games, star fields",
+    "explain": "In a Terminal letters are about twice as tall as wide, so scale x twice as much as y.",
+    "example": "the Spinning cube lesson",
+    "builtFrom": "",
+    "remember": "Turn it with sin and cos, then divide by distance.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-65",
+    "category": "Math, time and animation",
+    "what": "draw a line: step from one point to the other",
+    "syntax": "#include <iostream>\n#include <string>\n#include <vector>\n#include <cmath>\n#include <algorithm>\n\nint main() {\n    std::vector<std::string> grid(4, std::string(9, ' '));\n    int x0 = 0, y0 = 0, x1 = 8, y1 = 3;\n    int steps = std::max(std::abs(x1 - x0), std::abs(y1 - y0));\n    for (int s = 0; s <= steps; s++) {\n        int x = std::lround(x0 + (x1 - x0) * (double)s / steps);\n        int y = std::lround(y0 + (y1 - y0) * (double)s / steps);\n        grid[y][x] = '.';\n    }\n    for (const auto& row : grid) std::cout << row << \"\\n\";\n    return 0;\n}",
+    "result": "..\n  ..\n    ...\n       ..",
+    "parts": [
+      [
+        "steps",
+        "the longer of the two distances, so no gaps"
+      ],
+      [
+        "s / steps",
+        "how far along, from 0 to 1"
+      ],
+      [
+        "(double)",
+        "so the division keeps its decimals"
+      ]
+    ],
+    "use": "edges of shapes, lasers, graphs in a Terminal",
+    "explain": "",
+    "example": "the Spinning cube challenge",
+    "builtFrom": "",
+    "remember": "Take as many steps as the longest side.",
+    "mastered": false
+  },
+  {
     "id": "cpp-core-3",
     "category": "Classes and inheritance",
     "what": "class: data and methods together",
@@ -1366,6 +1624,33 @@
     "explain": "A struct is a class where everything is public. Good for plain data.",
     "example": "Records.",
     "remember": "struct = an open box of data.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-63",
+    "category": "Classes and inheritance",
+    "what": "struct Point3 and return { … }: a small bundle of numbers",
+    "syntax": "#include <iostream>\n\nstruct Point3 { double x, y, z; };\n\nPoint3 shift(Point3 p) {\n    return { p.x + 1, p.y, p.z };   // build the answer in place\n}\n\nint main() {\n    Point3 p = { 1, 2, 3 };\n    Point3 q = shift(p);\n    std::cout << q.x << \" \" << q.y << \" \" << q.z << \"\\n\";\n    return 0;\n}",
+    "result": "2 2 3",
+    "parts": [
+      [
+        "struct Point3 { double x, y, z; };",
+        "three numbers that travel together"
+      ],
+      [
+        "{ 1, 2, 3 }",
+        "fill them in order"
+      ],
+      [
+        "return { … };",
+        "make and return a new one in one step"
+      ]
+    ],
+    "use": "3D points, colours, sizes: anything with a few numbers",
+    "explain": "",
+    "example": "the Spinning cube lesson",
+    "builtFrom": "",
+    "remember": "A struct is a labelled box of values.",
     "mastered": false
   },
   {

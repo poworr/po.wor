@@ -93,6 +93,11 @@ function renderLessons() {
   $('lesson-example-task').textContent = lesson.task;
   $('lesson-example-code').textContent = lesson.solution;
   $('lesson-walkthrough').textContent = lesson.walkthrough || '';
+  $('lesson-full').hidden = !lesson.full;   // a bigger version to run in a real Terminal (Terminal-art lessons)
+  if (lesson.full) {
+    $('lesson-full-how').textContent = 'Save this as ' + lesson.full.file + ', then run: ' + lesson.full.command + '  (Ctrl+C stops it)';
+    $('lesson-full-code').textContent = lesson.full.code;
+  }
   $('lesson-turn-title').textContent = (lesson.learn ? '2' : '1') + '. Your turn';
   $('lesson-explain-title').textContent = (lesson.learn ? '3' : '2') + '. Where you\'ll use it';
   $('lesson-task').textContent = t.task;
