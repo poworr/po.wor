@@ -1154,6 +1154,46 @@
     }
   },
   {
+    "id": "css-15",
+    "lang": "css",
+    "level": "Advanced",
+    "title": "A row you can swipe",
+    "task": "The preview has a .row with the boxes 1, 2 and 3. Make it a row you can swipe that shows 2 boxes at a time and stops on each box: make .row a grid that adds columns (grid-auto-flow: column) each 50% wide (grid-auto-columns), let it scroll sideways (overflow-x: auto), snap (scroll-snap-type: x mandatory) and keep end swipes inside it (overscroll-behavior-x: contain). Give .row div scroll-snap-align: start.",
+    "solution": ".row {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 50%;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n  overscroll-behavior-x: contain;\n}\n.row div {\n  scroll-snap-align: start;\n}",
+    "mustInclude": [
+      "display: grid",
+      "grid-auto-flow: column",
+      "grid-auto-columns: 50%",
+      "overflow-x: auto",
+      "scroll-snap-type: x mandatory",
+      "overscroll-behavior-x: contain",
+      "scroll-snap-align: start"
+    ],
+    "remember": "The box snaps (scroll-snap-type), each item says where (scroll-snap-align).",
+    "walkthrough": "display: grid with grid-auto-flow: column means every box makes a new column instead of a new row, so they all line up in one row however many there are.\ngrid-auto-columns: 50% makes each of those columns half the width of .row, so 2 fit and the 3rd hangs off the right.\noverflow-x: auto lets you scroll sideways to see it.\nscroll-snap-type: x mandatory goes on the scroller: when you let go it must settle on a snap point. scroll-snap-align: start goes on each box: its left edge is the snap point.\noverscroll-behavior-x: contain stops a swipe at the end from turning into the browser's back gesture.\nIn .life the week view does the same with calc(100% / 7), so 7 days fit.\nCommon mistake: putting scroll-snap-align on .row. It belongs on the children; the parent gets scroll-snap-type.",
+    "shortcut": "dg + Tab,  ovx + Tab",
+    "learn": [
+      "css-112",
+      "css-70",
+      "css-113"
+    ],
+    "useIt": "Week strips, photo carousels and rows of cards on phones.",
+    "challenge": {
+      "task": "Keep the swipe but hide the scrollbar: give .row scrollbar-width: none, and .row::-webkit-scrollbar display: none.",
+      "setup": "",
+      "solution": ".row { scrollbar-width: none; }\n.row::-webkit-scrollbar { display: none; }",
+      "mustInclude": [
+        "scrollbar-width:none",
+        "::-webkit-scrollbar",
+        "display:none"
+      ],
+      "hints": [
+        "Firefox and new Chrome read scrollbar-width.",
+        "Safari needs the ::-webkit-scrollbar pseudo-element."
+      ]
+    }
+  },
+  {
     "id": "javascript-core-1",
     "lang": "javascript",
     "level": "Core",

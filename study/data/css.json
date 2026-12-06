@@ -1449,6 +1449,29 @@
     "mastered": false
   },
   {
+    "id": "css-113",
+    "category": "Box model and sizing",
+    "what": "overscroll-behavior-x:contain: a swipe at the end stays in the box",
+    "syntax": "#week {\n  overflow-x: auto;\n  overscroll-behavior-x: contain;\n}",
+    "result": "swiping past the last day doesn't make the browser go back a page",
+    "parts": [
+      [
+        "overscroll-behavior-x",
+        "what happens when sideways scrolling hits the end"
+      ],
+      [
+        "contain",
+        "keep it inside this box: no back-swipe, no scrolling the page"
+      ]
+    ],
+    "use": "sideways scrollers on Macs and phones, where an edge swipe means \"back\"",
+    "explain": "",
+    "example": "the .life week view",
+    "builtFrom": "",
+    "remember": "contain = the swipe is contained in the box.",
+    "mastered": false
+  },
+  {
     "id": "css-72",
     "category": "Box model and sizing",
     "what": "scroll-padding: room inside a scrolling box",
@@ -1906,6 +1929,33 @@
     "example": "Habit page year view: a square per day, like the GitHub contributions grid.",
     "builtFrom": "display: grid, repeat()",
     "remember": "auto-flow: column = write down, not across.",
+    "mastered": false
+  },
+  {
+    "id": "css-112",
+    "category": "Grid",
+    "what": "grid-auto-columns:calc(100% / 7): a sideways grid with 7 on screen",
+    "syntax": "#week {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: calc(100% / 7);\n  overflow-x: auto;\n}",
+    "result": "every new day becomes another column, each 1/7 of the width: 7 fit, the rest scroll sideways",
+    "parts": [
+      [
+        "grid-auto-flow: column",
+        "new items make new columns, not new rows"
+      ],
+      [
+        "grid-auto-columns: calc(100% / 7)",
+        "each made column is a seventh of the box"
+      ],
+      [
+        "overflow-x: auto",
+        "scroll to the ones that don't fit"
+      ]
+    ],
+    "use": "week strips, carousels, rows of cards",
+    "explain": "",
+    "example": "the .life week view scrolls sideways through days, 7 at a time",
+    "builtFrom": "",
+    "remember": "100% / n = n on screen, however many there are.",
     "mastered": false
   },
   {
