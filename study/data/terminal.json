@@ -1,7 +1,7 @@
 [
   {
     "id": "terminal-core-1",
-    "category": "Core",
+    "category": "Basics",
     "what": "command -flags arguments: the shape of a command",
     "syntax": "ls -l Desktop",
     "result": "the command runs, changed by the flags, on the arguments",
@@ -27,7 +27,7 @@
   },
   {
     "id": "terminal-core-2",
-    "category": "Core",
+    "category": "Basics",
     "what": "-l and --all: short and long flags",
     "syntax": "ls -l -a\nls -la\nls --all",
     "result": "all three list every file, hidden ones too (the first two also show details)",
@@ -53,7 +53,7 @@
   },
   {
     "id": "terminal-core-3",
-    "category": "Core",
+    "category": "Basics",
     "what": "~ . .. /: paths",
     "syntax": "cd ~/Desktop/po.wor\ncd ..\ncd ./study",
     "result": "you move into po.wor, then up one, then into study",
@@ -82,34 +82,638 @@
     "mastered": false
   },
   {
-    "id": "terminal-core-4",
-    "category": "Core",
-    "what": "> >> and |: write, add, pass on",
-    "syntax": "echo \"hi\" > note.txt\necho \"more\" >> note.txt\ncat note.txt | wc -l",
-    "result": "2",
+    "id": "terminal-20",
+    "category": "Basics",
+    "what": "man and --help: the manual",
+    "syntax": "man ls\nls --help",
+    "result": "the manual for ls (q quits)",
     "parts": [
       [
-        ">",
-        "write into a file (replace)"
+        "man",
+        "the manual"
       ],
       [
-        ">>",
-        "add to the end"
-      ],
-      [
-        "|",
-        "pass output to the next command"
+        "--help",
+        "a short help"
       ]
     ],
-    "use": "saving and chaining output",
-    "explain": "Plumbing: > sends output into a file (replace), >> adds to it, | sends one command's output into the next.",
-    "example": "Counting lines, saving logs.",
-    "remember": "> overwrites, >> appends, | pipes.",
+    "use": "learning a command",
+    "explain": "man shows the manual for a command (q quits).",
+    "example": "Learning what flags a command has.",
+    "remember": "man = manual.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-21",
+    "category": "Basics",
+    "what": "history and clear: past commands, clean screen",
+    "syntax": "history\nclear",
+    "result": "the commands you typed; then an empty screen",
+    "parts": [
+      [
+        "history",
+        "past commands"
+      ],
+      [
+        "clear",
+        "wipe the screen"
+      ],
+      [
+        "↑",
+        "the last command"
+      ]
+    ],
+    "use": "repeating commands",
+    "explain": "history lists commands you typed. clear wipes the screen. ↑ brings back the last command.",
+    "example": "Re-running something from earlier.",
+    "remember": "↑ = again.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-31",
+    "category": "Basics",
+    "what": "Ctrl+C, Ctrl+R, Tab: terminal keys",
+    "syntax": "Ctrl+C    stop the running command\nCtrl+A    jump to the start of the line\nCtrl+E    jump to the end of the line\nCtrl+R    search your history\nTab       finish a file name for you",
+    "result": "less typing",
+    "parts": [
+      [
+        "Ctrl+C",
+        "stop"
+      ],
+      [
+        "Ctrl+A / E",
+        "line start / end"
+      ],
+      [
+        "Ctrl+R",
+        "search history"
+      ],
+      [
+        "Tab",
+        "finish the name"
+      ]
+    ],
+    "use": "working faster in the terminal",
+    "explain": "Keyboard shortcuts that save a lot of typing.",
+    "example": "Every day in the terminal.",
+    "remember": "C = cancel, A = start (first letter), E = end.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-54",
+    "category": "Basics",
+    "what": "!! and !$: reuse the last command",
+    "syntax": "mkdir photos\ncd !$\nsudo !!",
+    "result": "cd photos runs; sudo runs the last command again",
+    "parts": [
+      [
+        "!!",
+        "the whole last command"
+      ],
+      [
+        "!$",
+        "the last word of it"
+      ]
+    ],
+    "use": "forgot sudo, or the folder you just made",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Bang bang = again.",
+    "mastered": false
+  },
+  {
+    "id": "seed-59",
+    "category": "Moving around",
+    "what": "pwd: where am I",
+    "syntax": "pwd",
+    "result": "/Users/you/Desktop",
+    "parts": [
+      [
+        "pwd",
+        "print working directory"
+      ]
+    ],
+    "use": "checking which folder you are in",
+    "explain": "Print working directory: shows which folder you are in.",
+    "example": "Checking where you are before running a command.",
+    "remember": "pwd = present working directory.",
+    "mastered": false
+  },
+  {
+    "id": "seed-60",
+    "category": "Moving around",
+    "what": "ls -la: list everything",
+    "syntax": "ls -la",
+    "result": "every file with size and date, hidden ones too",
+    "parts": [
+      [
+        "ls",
+        "list"
+      ],
+      [
+        "-l",
+        "long: details"
+      ],
+      [
+        "-a",
+        "all: show .hidden files"
+      ]
+    ],
+    "use": "seeing every file, hidden ones too",
+    "explain": "Lists files. -l shows details, -a includes hidden files (names starting with a dot).",
+    "example": "Seeing everything in a project folder, including .gitignore.",
+    "remember": "la = list all.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-1",
+    "category": "Moving around",
+    "what": "ls -l: list with details",
+    "syntax": "ls\nls -l\nls Desktop",
+    "result": "the files here, then with details, then the files in Desktop",
+    "parts": [
+      [
+        "ls",
+        "list here"
+      ],
+      [
+        "-l",
+        "details"
+      ],
+      [
+        "Desktop",
+        "look inside this folder"
+      ]
+    ],
+    "use": "seeing what's in a folder",
+    "explain": "ls lists files. -l shows details. Add a folder name to look inside it.",
+    "example": "Seeing what's in a folder.",
+    "remember": "ls = list stuff.",
+    "mastered": false
+  },
+  {
+    "id": "seed-61",
+    "category": "Moving around",
+    "what": "cd: change folder",
+    "syntax": "cd ~/Desktop\ncd ..",
+    "result": "you are in Desktop, then in your home folder",
+    "parts": [
+      [
+        "cd ~/Desktop",
+        "go to Desktop"
+      ],
+      [
+        "cd ..",
+        "go up one"
+      ]
+    ],
+    "use": "moving between folders",
+    "explain": "cd changes folder. ~ is your home folder, .. goes up one level. Try it in the practice terminal.",
+    "example": "Moving into your project before running npm start.",
+    "remember": "cd = change directory.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-2",
+    "category": "Moving around",
+    "what": "cd .. ~ -: up, home, back",
+    "syntax": "cd ..\ncd ~\ncd -",
+    "result": "up one, then home, then back where you were",
+    "parts": [
+      [
+        "..",
+        "up"
+      ],
+      [
+        "~",
+        "home"
+      ],
+      [
+        "-",
+        "back to the last folder"
+      ]
+    ],
+    "use": "jumping between folders",
+    "explain": ".. goes up one folder, ~ goes home, - goes back to where you just were.",
+    "example": "Moving around quickly.",
+    "remember": "cd - = the back button.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-3",
+    "category": "Moving around",
+    "what": "~/Desktop/project: a full path",
+    "syntax": "cd ~/Desktop/my-project",
+    "result": "you are in my-project on the Desktop",
+    "parts": [
+      [
+        "~",
+        "home"
+      ],
+      [
+        "/Desktop/my-project",
+        "folders inside, one by one"
+      ]
+    ],
+    "use": "going straight to a folder",
+    "explain": "Paths: ~ is your home folder, / separates folders.",
+    "example": "Jumping straight into a project.",
+    "remember": "Read a path left to right, like an address.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-4",
+    "category": "Moving around",
+    "what": "open: open in a Mac app",
+    "syntax": "open .\nopen notes.txt\nopen -a \"Visual Studio Code\" .",
+    "result": "Finder shows this folder; notes.txt opens; VS Code opens this folder",
+    "parts": [
+      [
+        "open .",
+        "this folder in Finder"
+      ],
+      [
+        "open file",
+        "in its usual app"
+      ],
+      [
+        "-a \"App\"",
+        "in this app"
+      ]
+    ],
+    "use": "opening Finder or an app from the terminal",
+    "explain": "open opens a folder in Finder or a file in its app. -a picks the app.",
+    "example": "Opening a project in VS Code.",
+    "remember": "open = double-click from the terminal.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-53",
+    "category": "Moving around",
+    "what": "wildcards: * ? and {a,b}",
+    "syntax": "touch a1.txt a2.txt b1.md\nls *.txt\nls ?1.*\necho file.{js,css}",
+    "result": "a1.txt\na2.txt\na1.txt\nb1.md\nfile.js file.css",
+    "parts": [
+      [
+        "*",
+        "any letters"
+      ],
+      [
+        "?",
+        "exactly one letter"
+      ],
+      [
+        "{a,b}",
+        "each choice in turn"
+      ]
+    ],
+    "use": "working on many files at once",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "* is greedy, ? takes one.",
+    "mastered": false
+  },
+  {
+    "id": "seed-62",
+    "category": "Files and folders",
+    "what": "mkdir and touch: new folder, new file",
+    "syntax": "mkdir my-project\ntouch my-project/notes.txt",
+    "result": "a folder my-project with an empty notes.txt inside",
+    "parts": [
+      [
+        "mkdir",
+        "make a folder"
+      ],
+      [
+        "touch",
+        "make an empty file"
+      ]
+    ],
+    "use": "starting a project",
+    "explain": "mkdir makes a folder. touch makes an empty file.",
+    "example": "Starting a new project folder.",
+    "remember": "mkdir = make directory; touch = tap a file into being.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-5",
+    "category": "Files and folders",
+    "what": "touch a b: several empty files",
+    "syntax": "touch index.html style.css",
+    "result": "index.html and style.css, both empty",
+    "parts": [
+      [
+        "touch",
+        "make empty files"
+      ],
+      [
+        "a b",
+        "one or more names"
+      ]
+    ],
+    "use": "starting a website's files",
+    "explain": "touch makes empty files (or updates the time on existing ones).",
+    "example": "Starting a new website.",
+    "remember": "touch = tap them into being.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-6",
+    "category": "Files and folders",
+    "what": "mkdir -p: deep folders in one go",
+    "syntax": "mkdir -p projects/site/images",
+    "result": "projects, site and images, nested",
+    "parts": [
+      [
+        "-p",
+        "make the parents too, no error if they exist"
+      ]
+    ],
+    "use": "making nested folders",
+    "explain": "-p makes all the folders in the path, even if the parents don't exist yet.",
+    "example": "Making nested folders in one go.",
+    "remember": "-p = make the whole path.",
+    "mastered": false
+  },
+  {
+    "id": "seed-63",
+    "category": "Files and folders",
+    "what": "cp and mv: copy and move",
+    "syntax": "cp notes.txt backup.txt\nmv backup.txt old-notes.txt",
+    "result": "notes.txt is copied, then the copy is renamed old-notes.txt",
+    "parts": [
+      [
+        "cp a b",
+        "copy a to b"
+      ],
+      [
+        "mv a b",
+        "move or rename a to b"
+      ]
+    ],
+    "use": "backups and renaming",
+    "explain": "cp copies a file. mv moves or renames it.",
+    "example": "Making a backup before editing.",
+    "remember": "cp = copy, mv = move.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-11",
+    "category": "Files and folders",
+    "what": "mv: rename or move",
+    "syntax": "mv draft.txt final.txt\nmv final.txt Documents/",
+    "result": "draft.txt becomes final.txt, then goes into Documents",
+    "parts": [
+      [
+        "mv old new",
+        "rename"
+      ],
+      [
+        "mv file folder/",
+        "move into the folder"
+      ]
+    ],
+    "use": "renaming and moving files",
+    "explain": "mv renames a file, or moves it into a folder.",
+    "example": "Organizing files.",
+    "remember": "mv = move; a new name is a move too.",
+    "mastered": false
+  },
+  {
+    "id": "seed-64",
+    "category": "Files and folders",
+    "what": "rm: delete a file",
+    "syntax": "rm old-notes.txt",
+    "result": "old-notes.txt is gone, not in the Trash",
+    "parts": [
+      [
+        "rm",
+        "remove, right away"
+      ]
+    ],
+    "use": "deleting files (no Trash, no undo)",
+    "explain": "Deletes a file right away. It does not go to the Trash, so double-check first.",
+    "example": "Cleaning up files you are sure you no longer need.",
+    "remember": "rm has no undo.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-12",
+    "category": "Files and folders",
+    "what": "-r: the whole folder",
+    "syntax": "cp -r site site-backup\nrm -r old-folder",
+    "result": "site is copied to site-backup; old-folder is deleted",
+    "parts": [
+      [
+        "cp -r",
+        "copy a folder and everything in it"
+      ],
+      [
+        "rm -r",
+        "delete a folder and everything in it"
+      ]
+    ],
+    "use": "copying or deleting whole folders",
+    "explain": "-r means \"the folder and everything in it\". Be careful: rm does not use the Trash.",
+    "example": "Backing up and deleting folders.",
+    "remember": "-r = recursive: all the way down.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-13",
+    "category": "Files and folders",
+    "what": "ln -s: a shortcut",
+    "syntax": "ln -s ~/Documents/notes.txt notes-link.txt",
+    "result": "notes-link.txt points at the real notes.txt",
+    "parts": [
+      [
+        "ln -s target link",
+        "make link point to target"
+      ]
+    ],
+    "use": "one file reachable from two places",
+    "explain": "ln -s makes a shortcut (symbolic link) to a file.",
+    "example": "Using one file from two places.",
+    "remember": "ln -s = a signpost, not a copy.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-51",
+    "category": "Files and folders",
+    "what": "zip, unzip and tar: pack folders",
+    "syntax": "zip -r site.zip site/\nunzip site.zip\ntar -czf backup.tar.gz notes/\ntar -xzf backup.tar.gz",
+    "result": "site.zip and backup.tar.gz made, then unpacked",
+    "parts": [
+      [
+        "zip -r",
+        "zip a whole folder"
+      ],
+      [
+        "tar -czf",
+        "create, gzip, to this file"
+      ],
+      [
+        "tar -xzf",
+        "extract"
+      ]
+    ],
+    "use": "sending a folder or keeping a backup",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "tar: c = create, x = extract, z = zip it, f = file name next.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-7",
+    "category": "Reading and editing files",
+    "what": "cat and less: print, or page through",
+    "syntax": "cat notes.txt\nless big-log.txt",
+    "result": "the whole file printed; the big log page by page",
+    "parts": [
+      [
+        "cat",
+        "print it all"
+      ],
+      [
+        "less",
+        "page by page, q quits"
+      ]
+    ],
+    "use": "reading files",
+    "explain": "cat prints a whole file. less shows it page by page (q quits).",
+    "example": "Reading files.",
+    "remember": "Short file: cat. Long file: less.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-8",
+    "category": "Reading and editing files",
+    "what": "head, tail, tail -f: start, end, follow",
+    "syntax": "head -n 5 notes.txt\ntail -n 5 notes.txt\ntail -f server.log",
+    "result": "the first 5 lines, the last 5, then new log lines as they come",
+    "parts": [
+      [
+        "head -n 5",
+        "first 5"
+      ],
+      [
+        "tail -n 5",
+        "last 5"
+      ],
+      [
+        "tail -f",
+        "follow: keep watching"
+      ]
+    ],
+    "use": "watching logs",
+    "explain": "head shows the start, tail the end. tail -f keeps showing new lines as they're added.",
+    "example": "Watching a log while a server runs.",
+    "remember": "head = top, tail = bottom, -f = follow.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-9",
+    "category": "Reading and editing files",
+    "what": "wc -l: count lines",
+    "syntax": "wc -l notes.txt",
+    "result": "12 notes.txt",
+    "parts": [
+      [
+        "wc",
+        "word count"
+      ],
+      [
+        "-l",
+        "lines only"
+      ]
+    ],
+    "use": "counting lines in a file",
+    "explain": "wc counts. -l counts lines.",
+    "example": "How long is this file?",
+    "remember": "wc -l = how many lines.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-14",
+    "category": "Reading and editing files",
+    "what": "nano: edit in the terminal",
+    "syntax": "nano notes.txt",
+    "result": "notes.txt opens in a simple editor",
+    "parts": [
+      [
+        "Ctrl+O",
+        "save"
+      ],
+      [
+        "Ctrl+X",
+        "quit"
+      ]
+    ],
+    "use": "quick edits without leaving the terminal",
+    "explain": "nano is a simple text editor inside the terminal. Ctrl+O saves, Ctrl+X quits.",
+    "example": "Editing a config file.",
+    "remember": "O = output (save), X = exit.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-58",
+    "category": "Reading and editing files",
+    "what": "diff: what changed between two files",
+    "syntax": "printf \"a\\nb\\n\" > 1.txt\nprintf \"a\\nc\\n\" > 2.txt\ndiff 1.txt 2.txt",
+    "result": "2c2\n< b\n---\n> c",
+    "parts": [
+      [
+        "diff a b",
+        "lines to change to turn a into b"
+      ],
+      [
+        "<  >",
+        "from the first file / from the second"
+      ],
+      [
+        "diff -u",
+        "the git-style view"
+      ]
+    ],
+    "use": "comparing two versions of a file",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "< left file, > right file.",
+    "mastered": false
+  },
+  {
+    "id": "seed-66",
+    "category": "Searching",
+    "what": "grep -rn \"TODO\": find work left to do",
+    "syntax": "grep -rn \"TODO\" .",
+    "result": "every TODO line in every file here, with its line number",
+    "parts": [
+      [
+        "-r",
+        "into subfolders"
+      ],
+      [
+        "-n",
+        "line numbers"
+      ],
+      [
+        ".",
+        "start here"
+      ]
+    ],
+    "use": "finding notes and leftovers in code",
+    "explain": "Searches for text in every file under this folder. -r goes into subfolders, -n shows line numbers.",
+    "example": "Finding every TODO note in your code.",
+    "remember": "grep the TODOs before you ship.",
     "mastered": false
   },
   {
     "id": "terminal-core-5",
-    "category": "Core: built from it",
+    "category": "Searching",
     "what": "grep -rn: search the files",
     "syntax": "grep -rn \"remember\" study/data",
     "result": "every line with \"remember\", with its file and line number",
@@ -140,559 +744,6 @@
     "example": "Finding text in a project.",
     "builtFrom": "command + joined flags + 2 arguments",
     "remember": "grep = get the lines that match.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-core-6",
-    "category": "Core: built from it",
-    "what": "pipeline: small commands joined with |",
-    "syntax": "cat notes.txt | sort | uniq | head -5",
-    "result": "the first 5 unique lines, sorted",
-    "parts": [
-      [
-        "cat",
-        "read the file"
-      ],
-      [
-        "sort",
-        "put lines in order"
-      ],
-      [
-        "uniq",
-        "drop repeats next to each other"
-      ],
-      [
-        "head -5",
-        "keep the first 5"
-      ]
-    ],
-    "use": "cleaning up lists in one line",
-    "explain": "A pipeline: four small commands joined with |. Each does one job on the last one's output.",
-    "example": "Quick data tidying.",
-    "builtFrom": "commands + pipes",
-    "remember": "A pipe line is a factory line.",
-    "mastered": false
-  },
-  {
-    "id": "seed-59",
-    "category": "Navigation",
-    "what": "pwd: where am I",
-    "syntax": "pwd",
-    "result": "/Users/you/Desktop",
-    "parts": [
-      [
-        "pwd",
-        "print working directory"
-      ]
-    ],
-    "use": "checking which folder you are in",
-    "explain": "Print working directory: shows which folder you are in.",
-    "example": "Checking where you are before running a command.",
-    "remember": "pwd = present working directory.",
-    "mastered": false
-  },
-  {
-    "id": "seed-60",
-    "category": "Navigation",
-    "what": "ls -la: list everything",
-    "syntax": "ls -la",
-    "result": "every file with size and date, hidden ones too",
-    "parts": [
-      [
-        "ls",
-        "list"
-      ],
-      [
-        "-l",
-        "long: details"
-      ],
-      [
-        "-a",
-        "all: show .hidden files"
-      ]
-    ],
-    "use": "seeing every file, hidden ones too",
-    "explain": "Lists files. -l shows details, -a includes hidden files (names starting with a dot).",
-    "example": "Seeing everything in a project folder, including .gitignore.",
-    "remember": "la = list all.",
-    "mastered": false
-  },
-  {
-    "id": "seed-61",
-    "category": "Navigation",
-    "what": "cd: change folder",
-    "syntax": "cd ~/Desktop\ncd ..",
-    "result": "you are in Desktop, then in your home folder",
-    "parts": [
-      [
-        "cd ~/Desktop",
-        "go to Desktop"
-      ],
-      [
-        "cd ..",
-        "go up one"
-      ]
-    ],
-    "use": "moving between folders",
-    "explain": "cd changes folder. ~ is your home folder, .. goes up one level. Try it in the practice terminal.",
-    "example": "Moving into your project before running npm start.",
-    "remember": "cd = change directory.",
-    "mastered": false
-  },
-  {
-    "id": "seed-62",
-    "category": "Files",
-    "what": "mkdir and touch: new folder, new file",
-    "syntax": "mkdir my-project\ntouch my-project/notes.txt",
-    "result": "a folder my-project with an empty notes.txt inside",
-    "parts": [
-      [
-        "mkdir",
-        "make a folder"
-      ],
-      [
-        "touch",
-        "make an empty file"
-      ]
-    ],
-    "use": "starting a project",
-    "explain": "mkdir makes a folder. touch makes an empty file.",
-    "example": "Starting a new project folder.",
-    "remember": "mkdir = make directory; touch = tap a file into being.",
-    "mastered": false
-  },
-  {
-    "id": "seed-63",
-    "category": "Files",
-    "what": "cp and mv: copy and move",
-    "syntax": "cp notes.txt backup.txt\nmv backup.txt old-notes.txt",
-    "result": "notes.txt is copied, then the copy is renamed old-notes.txt",
-    "parts": [
-      [
-        "cp a b",
-        "copy a to b"
-      ],
-      [
-        "mv a b",
-        "move or rename a to b"
-      ]
-    ],
-    "use": "backups and renaming",
-    "explain": "cp copies a file. mv moves or renames it.",
-    "example": "Making a backup before editing.",
-    "remember": "cp = copy, mv = move.",
-    "mastered": false
-  },
-  {
-    "id": "seed-64",
-    "category": "Files",
-    "what": "rm: delete a file",
-    "syntax": "rm old-notes.txt",
-    "result": "old-notes.txt is gone, not in the Trash",
-    "parts": [
-      [
-        "rm",
-        "remove, right away"
-      ]
-    ],
-    "use": "deleting files (no Trash, no undo)",
-    "explain": "Deletes a file right away. It does not go to the Trash, so double-check first.",
-    "example": "Cleaning up files you are sure you no longer need.",
-    "remember": "rm has no undo.",
-    "mastered": false
-  },
-  {
-    "id": "seed-65",
-    "category": "Permissions",
-    "what": "chmod +x: make it runnable",
-    "syntax": "chmod +x run.sh",
-    "result": "you can now run ./run.sh",
-    "parts": [
-      [
-        "chmod",
-        "change who can do what"
-      ],
-      [
-        "+x",
-        "add \"execute\""
-      ]
-    ],
-    "use": "making your own scripts runnable",
-    "explain": "Makes a file executable, so you can run it with ./run.sh.",
-    "example": "Running your own shell scripts.",
-    "remember": "+x = add the run switch.",
-    "mastered": false
-  },
-  {
-    "id": "seed-66",
-    "category": "Searching",
-    "what": "grep -rn \"TODO\": find work left to do",
-    "syntax": "grep -rn \"TODO\" .",
-    "result": "every TODO line in every file here, with its line number",
-    "parts": [
-      [
-        "-r",
-        "into subfolders"
-      ],
-      [
-        "-n",
-        "line numbers"
-      ],
-      [
-        ".",
-        "start here"
-      ]
-    ],
-    "use": "finding notes and leftovers in code",
-    "explain": "Searches for text in every file under this folder. -r goes into subfolders, -n shows line numbers.",
-    "example": "Finding every TODO note in your code.",
-    "remember": "grep the TODOs before you ship.",
-    "mastered": false
-  },
-  {
-    "id": "seed-67",
-    "category": "Git",
-    "what": "git status / add / commit / push: the save loop",
-    "syntax": "git status\ngit add .\ngit commit -m \"Add notes\"\ngit push",
-    "result": "your changes are saved and uploaded to GitHub",
-    "parts": [
-      [
-        "status",
-        "what changed"
-      ],
-      [
-        "add .",
-        "pick everything"
-      ],
-      [
-        "commit -m",
-        "save with a message"
-      ],
-      [
-        "push",
-        "upload"
-      ]
-    ],
-    "use": "every time you finish a change",
-    "explain": "See what changed, stage it, save a commit with a message, and upload it.",
-    "example": "Saving and publishing your website changes.",
-    "remember": "Look, pick, save, send.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-1",
-    "category": "Navigation",
-    "what": "ls -l: list with details",
-    "syntax": "ls\nls -l\nls Desktop",
-    "result": "the files here, then with details, then the files in Desktop",
-    "parts": [
-      [
-        "ls",
-        "list here"
-      ],
-      [
-        "-l",
-        "details"
-      ],
-      [
-        "Desktop",
-        "look inside this folder"
-      ]
-    ],
-    "use": "seeing what's in a folder",
-    "explain": "ls lists files. -l shows details. Add a folder name to look inside it.",
-    "example": "Seeing what's in a folder.",
-    "remember": "ls = list stuff.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-2",
-    "category": "Navigation",
-    "what": "cd .. ~ -: up, home, back",
-    "syntax": "cd ..\ncd ~\ncd -",
-    "result": "up one, then home, then back where you were",
-    "parts": [
-      [
-        "..",
-        "up"
-      ],
-      [
-        "~",
-        "home"
-      ],
-      [
-        "-",
-        "back to the last folder"
-      ]
-    ],
-    "use": "jumping between folders",
-    "explain": ".. goes up one folder, ~ goes home, - goes back to where you just were.",
-    "example": "Moving around quickly.",
-    "remember": "cd - = the back button.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-3",
-    "category": "Navigation",
-    "what": "~/Desktop/project: a full path",
-    "syntax": "cd ~/Desktop/my-project",
-    "result": "you are in my-project on the Desktop",
-    "parts": [
-      [
-        "~",
-        "home"
-      ],
-      [
-        "/Desktop/my-project",
-        "folders inside, one by one"
-      ]
-    ],
-    "use": "going straight to a folder",
-    "explain": "Paths: ~ is your home folder, / separates folders.",
-    "example": "Jumping straight into a project.",
-    "remember": "Read a path left to right, like an address.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-4",
-    "category": "Navigation",
-    "what": "open: open in a Mac app",
-    "syntax": "open .\nopen notes.txt\nopen -a \"Visual Studio Code\" .",
-    "result": "Finder shows this folder; notes.txt opens; VS Code opens this folder",
-    "parts": [
-      [
-        "open .",
-        "this folder in Finder"
-      ],
-      [
-        "open file",
-        "in its usual app"
-      ],
-      [
-        "-a \"App\"",
-        "in this app"
-      ]
-    ],
-    "use": "opening Finder or an app from the terminal",
-    "explain": "open opens a folder in Finder or a file in its app. -a picks the app.",
-    "example": "Opening a project in VS Code.",
-    "remember": "open = double-click from the terminal.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-5",
-    "category": "Files",
-    "what": "touch a b: several empty files",
-    "syntax": "touch index.html style.css",
-    "result": "index.html and style.css, both empty",
-    "parts": [
-      [
-        "touch",
-        "make empty files"
-      ],
-      [
-        "a b",
-        "one or more names"
-      ]
-    ],
-    "use": "starting a website's files",
-    "explain": "touch makes empty files (or updates the time on existing ones).",
-    "example": "Starting a new website.",
-    "remember": "touch = tap them into being.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-6",
-    "category": "Files",
-    "what": "mkdir -p: deep folders in one go",
-    "syntax": "mkdir -p projects/site/images",
-    "result": "projects, site and images, nested",
-    "parts": [
-      [
-        "-p",
-        "make the parents too, no error if they exist"
-      ]
-    ],
-    "use": "making nested folders",
-    "explain": "-p makes all the folders in the path, even if the parents don't exist yet.",
-    "example": "Making nested folders in one go.",
-    "remember": "-p = make the whole path.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-7",
-    "category": "Files",
-    "what": "cat and less: print, or page through",
-    "syntax": "cat notes.txt\nless big-log.txt",
-    "result": "the whole file printed; the big log page by page",
-    "parts": [
-      [
-        "cat",
-        "print it all"
-      ],
-      [
-        "less",
-        "page by page, q quits"
-      ]
-    ],
-    "use": "reading files",
-    "explain": "cat prints a whole file. less shows it page by page (q quits).",
-    "example": "Reading files.",
-    "remember": "Short file: cat. Long file: less.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-8",
-    "category": "Files",
-    "what": "head, tail, tail -f: start, end, follow",
-    "syntax": "head -n 5 notes.txt\ntail -n 5 notes.txt\ntail -f server.log",
-    "result": "the first 5 lines, the last 5, then new log lines as they come",
-    "parts": [
-      [
-        "head -n 5",
-        "first 5"
-      ],
-      [
-        "tail -n 5",
-        "last 5"
-      ],
-      [
-        "tail -f",
-        "follow: keep watching"
-      ]
-    ],
-    "use": "watching logs",
-    "explain": "head shows the start, tail the end. tail -f keeps showing new lines as they're added.",
-    "example": "Watching a log while a server runs.",
-    "remember": "head = top, tail = bottom, -f = follow.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-9",
-    "category": "Files",
-    "what": "wc -l: count lines",
-    "syntax": "wc -l notes.txt",
-    "result": "12 notes.txt",
-    "parts": [
-      [
-        "wc",
-        "word count"
-      ],
-      [
-        "-l",
-        "lines only"
-      ]
-    ],
-    "use": "counting lines in a file",
-    "explain": "wc counts. -l counts lines.",
-    "example": "How long is this file?",
-    "remember": "wc -l = how many lines.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-10",
-    "category": "Files",
-    "what": "> and >>: write and add to a file",
-    "syntax": "echo \"hello\" > notes.txt\necho \"more\" >> notes.txt",
-    "result": "notes.txt holds hello, then more",
-    "parts": [
-      [
-        ">",
-        "replace the file"
-      ],
-      [
-        ">>",
-        "add to the end"
-      ]
-    ],
-    "use": "writing logs and notes",
-    "explain": "> writes into a file (replacing it). >> adds to the end.",
-    "example": "Quick notes from the terminal.",
-    "remember": "One arrow wipes, two arrows add.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-11",
-    "category": "Files",
-    "what": "mv: rename or move",
-    "syntax": "mv draft.txt final.txt\nmv final.txt Documents/",
-    "result": "draft.txt becomes final.txt, then goes into Documents",
-    "parts": [
-      [
-        "mv old new",
-        "rename"
-      ],
-      [
-        "mv file folder/",
-        "move into the folder"
-      ]
-    ],
-    "use": "renaming and moving files",
-    "explain": "mv renames a file, or moves it into a folder.",
-    "example": "Organizing files.",
-    "remember": "mv = move; a new name is a move too.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-12",
-    "category": "Files",
-    "what": "-r: the whole folder",
-    "syntax": "cp -r site site-backup\nrm -r old-folder",
-    "result": "site is copied to site-backup; old-folder is deleted",
-    "parts": [
-      [
-        "cp -r",
-        "copy a folder and everything in it"
-      ],
-      [
-        "rm -r",
-        "delete a folder and everything in it"
-      ]
-    ],
-    "use": "copying or deleting whole folders",
-    "explain": "-r means \"the folder and everything in it\". Be careful: rm does not use the Trash.",
-    "example": "Backing up and deleting folders.",
-    "remember": "-r = recursive: all the way down.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-13",
-    "category": "Files",
-    "what": "ln -s: a shortcut",
-    "syntax": "ln -s ~/Documents/notes.txt notes-link.txt",
-    "result": "notes-link.txt points at the real notes.txt",
-    "parts": [
-      [
-        "ln -s target link",
-        "make link point to target"
-      ]
-    ],
-    "use": "one file reachable from two places",
-    "explain": "ln -s makes a shortcut (symbolic link) to a file.",
-    "example": "Using one file from two places.",
-    "remember": "ln -s = a signpost, not a copy.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-14",
-    "category": "Files",
-    "what": "nano: edit in the terminal",
-    "syntax": "nano notes.txt",
-    "result": "notes.txt opens in a simple editor",
-    "parts": [
-      [
-        "Ctrl+O",
-        "save"
-      ],
-      [
-        "Ctrl+X",
-        "quit"
-      ]
-    ],
-    "use": "quick edits without leaving the terminal",
-    "explain": "nano is a simple text editor inside the terminal. Ctrl+O saves, Ctrl+X quits.",
-    "example": "Editing a config file.",
-    "remember": "O = output (save), X = exit.",
     "mastered": false
   },
   {
@@ -740,8 +791,56 @@
     "mastered": false
   },
   {
+    "id": "terminal-core-4",
+    "category": "Pipes and redirects",
+    "what": "> >> and |: write, add, pass on",
+    "syntax": "echo \"hi\" > note.txt\necho \"more\" >> note.txt\ncat note.txt | wc -l",
+    "result": "2",
+    "parts": [
+      [
+        ">",
+        "write into a file (replace)"
+      ],
+      [
+        ">>",
+        "add to the end"
+      ],
+      [
+        "|",
+        "pass output to the next command"
+      ]
+    ],
+    "use": "saving and chaining output",
+    "explain": "Plumbing: > sends output into a file (replace), >> adds to it, | sends one command's output into the next.",
+    "example": "Counting lines, saving logs.",
+    "remember": "> overwrites, >> appends, | pipes.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-10",
+    "category": "Pipes and redirects",
+    "what": "> and >>: write and add to a file",
+    "syntax": "echo \"hello\" > notes.txt\necho \"more\" >> notes.txt",
+    "result": "notes.txt holds hello, then more",
+    "parts": [
+      [
+        ">",
+        "replace the file"
+      ],
+      [
+        ">>",
+        "add to the end"
+      ]
+    ],
+    "use": "writing logs and notes",
+    "explain": "> writes into a file (replacing it). >> adds to the end.",
+    "example": "Quick notes from the terminal.",
+    "remember": "One arrow wipes, two arrows add.",
+    "mastered": false
+  },
+  {
     "id": "terminal-17",
-    "category": "Pipes",
+    "category": "Pipes and redirects",
     "what": "|: the pipe",
     "syntax": "ls | wc -l\ncat names.txt | sort | uniq\nhistory | grep git",
     "result": "the number of files; unique sorted names; the git commands you typed",
@@ -758,8 +857,135 @@
     "mastered": false
   },
   {
+    "id": "terminal-core-6",
+    "category": "Pipes and redirects",
+    "what": "pipeline: small commands joined with |",
+    "syntax": "cat notes.txt | sort | uniq | head -5",
+    "result": "the first 5 unique lines, sorted",
+    "parts": [
+      [
+        "cat",
+        "read the file"
+      ],
+      [
+        "sort",
+        "put lines in order"
+      ],
+      [
+        "uniq",
+        "drop repeats next to each other"
+      ],
+      [
+        "head -5",
+        "keep the first 5"
+      ]
+    ],
+    "use": "cleaning up lists in one line",
+    "explain": "A pipeline: four small commands joined with |. Each does one job on the last one's output.",
+    "example": "Quick data tidying.",
+    "builtFrom": "commands + pipes",
+    "remember": "A pipe line is a factory line.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-47",
+    "category": "Pipes and redirects",
+    "what": "sort and uniq: put in order, count repeats",
+    "syntax": "printf \"b\\na\\nb\\n\" | sort | uniq -c",
+    "result": "   1 a\n   2 b",
+    "parts": [
+      [
+        "sort",
+        "lines in order (-n numbers, -r reverse)"
+      ],
+      [
+        "uniq -c",
+        "join repeated neighbours and count them"
+      ],
+      [
+        "sort first",
+        "uniq only joins lines that sit next to each other"
+      ]
+    ],
+    "use": "the most common words, errors or visitors",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "sort | uniq -c | sort -rn = a top list.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-48",
+    "category": "Pipes and redirects",
+    "what": "cut and tr: pick columns, swap letters",
+    "syntax": "echo \"ada,36,uk\" | cut -d, -f1,3\necho \"hello\" | tr a-z A-Z",
+    "result": "ada,uk\nHELLO",
+    "parts": [
+      [
+        "cut -d, -f1,3",
+        "split at commas, keep fields 1 and 3"
+      ],
+      [
+        "tr a-z A-Z",
+        "translate each letter to another"
+      ]
+    ],
+    "use": "pulling a column out of a CSV, changing case",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "cut = scissors for columns; tr = translate letters.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-49",
+    "category": "Pipes and redirects",
+    "what": "sed: find and replace in text",
+    "syntax": "echo \"I like tea\" | sed \"s/tea/coffee/\"\nsed -i \"\" \"s/old/new/g\" notes.txt",
+    "result": "I like coffee",
+    "parts": [
+      [
+        "s/find/replace/",
+        "swap the first match on each line"
+      ],
+      [
+        "g",
+        "every match, not just the first"
+      ],
+      [
+        "-i \"\"",
+        "change the file itself (the \"\" is for macOS)"
+      ]
+    ],
+    "use": "renaming a word in many files",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "s/ / / = swap this for that.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-50",
+    "category": "Pipes and redirects",
+    "what": "xargs: turn lines into arguments",
+    "syntax": "printf \"a.txt\\nb.txt\\n\" | xargs touch\nls *.txt",
+    "result": "a.txt\nb.txt",
+    "parts": [
+      [
+        "xargs cmd",
+        "run cmd with every line it reads added at the end"
+      ]
+    ],
+    "use": "doing something to every file find or grep listed",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "xargs = \"and do this to each of those\".",
+    "mastered": false
+  },
+  {
     "id": "terminal-18",
-    "category": "Pipes",
+    "category": "Pipes and redirects",
     "what": "&&: only if it worked",
     "syntax": "npm test && git push",
     "result": "push runs only if the tests pass",
@@ -776,8 +1002,58 @@
     "mastered": false
   },
   {
+    "id": "terminal-41",
+    "category": "Pipes and redirects",
+    "what": "|| and { }: or else, grouped",
+    "syntax": "ls missing-folder || { echo \"that failed\"; exit 1; }",
+    "result": "the error, then \"that failed\", then the script stops",
+    "parts": [
+      [
+        "a || b",
+        "b only if a failed"
+      ],
+      [
+        "{ ...; }",
+        "group commands"
+      ],
+      [
+        "exit 1",
+        "stop with an error"
+      ]
+    ],
+    "use": "clear error messages in scripts",
+    "explain": "|| means \"only if the one before failed\": the opposite of &&. { ...; } groups several commands into one, with a ; after each. exit 1 ends the script and tells whoever ran it that it failed (0 means OK).",
+    "example": "po.wor Mac app (app/build.sh): python3 setup.py py2app ... || { echo \"py2app failed, see app/build/py2app.log\"; exit 1; }",
+    "builtFrom": "a command, ||, then { commands; } in braces",
+    "remember": "|| = or else.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-40",
+    "category": "Pipes and redirects",
+    "what": "/dev/null and 2>&1: hide output, catch errors",
+    "syntax": "ls > /dev/null\nls missing-folder > log.txt 2>&1\ncat log.txt",
+    "result": "ls: missing-folder: No such file or directory",
+    "parts": [
+      [
+        "> /dev/null",
+        "throw output away"
+      ],
+      [
+        "2>&1",
+        "send errors where the output goes"
+      ]
+    ],
+    "use": "quiet scripts and saved errors",
+    "explain": "> sends the output into a file. /dev/null is a bin that throws everything away, so > /dev/null means \"be quiet\". Errors go to a second stream (2); 2>&1 sends them to the same place as normal output (1), so the log file catches both.",
+    "example": "po.wor Mac app (app/build.sh): sips ... > /dev/null hides the noise; python3 setup.py py2app > build/py2app.log 2>&1 keeps everything in a log.",
+    "builtFrom": "a command, then > and a place; 2>&1 at the end",
+    "remember": "2 = errors, 1 = output.",
+    "mastered": false
+  },
+  {
     "id": "terminal-19",
-    "category": "Info",
+    "category": "Info, processes and network",
     "what": "whoami, date, which: who, when, where",
     "syntax": "whoami\ndate\nwhich python3",
     "result": "your user name, the time, the path to python3",
@@ -802,56 +1078,8 @@
     "mastered": false
   },
   {
-    "id": "terminal-20",
-    "category": "Info",
-    "what": "man and --help: the manual",
-    "syntax": "man ls\nls --help",
-    "result": "the manual for ls (q quits)",
-    "parts": [
-      [
-        "man",
-        "the manual"
-      ],
-      [
-        "--help",
-        "a short help"
-      ]
-    ],
-    "use": "learning a command",
-    "explain": "man shows the manual for a command (q quits).",
-    "example": "Learning what flags a command has.",
-    "remember": "man = manual.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-21",
-    "category": "Info",
-    "what": "history and clear: past commands, clean screen",
-    "syntax": "history\nclear",
-    "result": "the commands you typed; then an empty screen",
-    "parts": [
-      [
-        "history",
-        "past commands"
-      ],
-      [
-        "clear",
-        "wipe the screen"
-      ],
-      [
-        "↑",
-        "the last command"
-      ]
-    ],
-    "use": "repeating commands",
-    "explain": "history lists commands you typed. clear wipes the screen. ↑ brings back the last command.",
-    "example": "Re-running something from earlier.",
-    "remember": "↑ = again.",
-    "mastered": false
-  },
-  {
     "id": "terminal-22",
-    "category": "Info",
+    "category": "Info, processes and network",
     "what": "du and df: disk used, disk free",
     "syntax": "du -sh *\ndf -h",
     "result": "the size of each thing here; the free disk space",
@@ -873,7 +1101,7 @@
   },
   {
     "id": "terminal-23",
-    "category": "Processes",
+    "category": "Info, processes and network",
     "what": "ps, kill, top: see and stop programs",
     "syntax": "ps aux | grep node\nkill 12345\ntop",
     "result": "the node programs; then 12345 stops; then live CPU use",
@@ -898,8 +1126,35 @@
     "mastered": false
   },
   {
+    "id": "terminal-59",
+    "category": "Info, processes and network",
+    "what": "& jobs and fg: run in the background",
+    "syntax": "sleep 100 &\njobs\nfg",
+    "result": "[1] running sleep 100; fg brings it back to the front",
+    "parts": [
+      [
+        "cmd &",
+        "start it and give the prompt back"
+      ],
+      [
+        "jobs",
+        "list them"
+      ],
+      [
+        "fg / Ctrl+Z then bg",
+        "front again / pause and send to the back"
+      ]
+    ],
+    "use": "a server running while you type other commands",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "& = \"and keep going\".",
+    "mastered": false
+  },
+  {
     "id": "terminal-24",
-    "category": "Processes",
+    "category": "Info, processes and network",
     "what": "lsof -i: who uses this port",
     "syntax": "lsof -i :3000",
     "result": "the program on port 3000, with its PID",
@@ -921,7 +1176,7 @@
   },
   {
     "id": "terminal-25",
-    "category": "Network",
+    "category": "Info, processes and network",
     "what": "curl and ping: fetch a URL, check a site",
     "syntax": "curl https://api.github.com\ncurl -O https://example.com/file.zip\nping -c 3 google.com",
     "result": "GitHub's JSON; file.zip saved; 3 answers from google.com",
@@ -946,8 +1201,53 @@
     "mastered": false
   },
   {
+    "id": "terminal-52",
+    "category": "Info, processes and network",
+    "what": "ssh and scp: use and copy to another computer",
+    "syntax": "ssh po@192.168.1.20\nscp photo.jpg po@192.168.1.20:~/Pictures/",
+    "result": "a shell on the other computer; the photo copied there",
+    "parts": [
+      [
+        "ssh user@host",
+        "log in to a terminal there"
+      ],
+      [
+        "scp file user@host:path",
+        "copy a file there (swap them to copy back)"
+      ]
+    ],
+    "use": "servers, a Raspberry Pi, another Mac",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "ssh = secure shell; scp = secure copy.",
+    "mastered": false
+  },
+  {
+    "id": "seed-65",
+    "category": "Permissions and shell setup",
+    "what": "chmod +x: make it runnable",
+    "syntax": "chmod +x run.sh",
+    "result": "you can now run ./run.sh",
+    "parts": [
+      [
+        "chmod",
+        "change who can do what"
+      ],
+      [
+        "+x",
+        "add \"execute\""
+      ]
+    ],
+    "use": "making your own scripts runnable",
+    "explain": "Makes a file executable, so you can run it with ./run.sh.",
+    "example": "Running your own shell scripts.",
+    "remember": "+x = add the run switch.",
+    "mastered": false
+  },
+  {
     "id": "terminal-26",
-    "category": "Permissions",
+    "category": "Permissions and shell setup",
     "what": "chmod 755: set permissions by number",
     "syntax": "chmod 755 deploy.sh\nls -l deploy.sh",
     "result": "-rwxr-xr-x  deploy.sh",
@@ -973,7 +1273,7 @@
   },
   {
     "id": "terminal-27",
-    "category": "Permissions",
+    "category": "Permissions and shell setup",
     "what": "sudo: as the admin",
     "syntax": "sudo some-command",
     "result": "asks for your password, then runs it as the admin",
@@ -990,8 +1290,35 @@
     "mastered": false
   },
   {
+    "id": "terminal-46",
+    "category": "Permissions and shell setup",
+    "what": "variables and export: save a value in the shell",
+    "syntax": "NAME=\"Po\"\necho \"hi $NAME\"\nexport EDITOR=nano",
+    "result": "hi Po",
+    "parts": [
+      [
+        "NAME=\"Po\"",
+        "no spaces around ="
+      ],
+      [
+        "$NAME",
+        "use the value"
+      ],
+      [
+        "export",
+        "pass it on to programs you start"
+      ]
+    ],
+    "use": "settings, paths and API keys for one session",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Set without $, read with $.",
+    "mastered": false
+  },
+  {
     "id": "terminal-28",
-    "category": "Shell",
+    "category": "Permissions and shell setup",
     "what": "PATH: where commands are found",
     "syntax": "export PATH=\"$HOME/bin:$PATH\"\necho $PATH",
     "result": "the folders the terminal searches, with ~/bin first",
@@ -1017,7 +1344,7 @@
   },
   {
     "id": "terminal-29",
-    "category": "Shell",
+    "category": "Permissions and shell setup",
     "what": "alias and source: shortcuts, reload settings",
     "syntax": "alias ll=\"ls -la\"\nsource ~/.zshrc",
     "result": "ll now runs ls -la",
@@ -1043,7 +1370,7 @@
   },
   {
     "id": "terminal-30",
-    "category": "Shell",
+    "category": "Scripts",
     "what": "./run.sh: run a script",
     "syntax": "./run.sh\nbash run.sh",
     "result": "run.sh runs, both ways",
@@ -1064,33 +1391,183 @@
     "mastered": false
   },
   {
-    "id": "terminal-31",
-    "category": "Shortcuts",
-    "what": "Ctrl+C, Ctrl+R, Tab: terminal keys",
-    "syntax": "Ctrl+C    stop the running command\nCtrl+A    jump to the start of the line\nCtrl+E    jump to the end of the line\nCtrl+R    search your history\nTab       finish a file name for you",
-    "result": "less typing",
+    "id": "terminal-37",
+    "category": "Scripts",
+    "what": "#!/bin/sh and set -e: script start, stop on error",
+    "syntax": "#!/bin/sh\nset -e\necho \"step 1\"\nfalse            # a command that fails\necho \"never shown\"",
+    "result": "step 1 (then it stops)",
     "parts": [
       [
-        "Ctrl+C",
-        "stop"
+        "#!/bin/sh",
+        "which program runs this file"
       ],
       [
-        "Ctrl+A / E",
-        "line start / end"
+        "set -e",
+        "stop at the first error"
       ],
       [
-        "Ctrl+R",
-        "search history"
-      ],
-      [
-        "Tab",
-        "finish the name"
+        "false",
+        "a command that fails"
       ]
     ],
-    "use": "working faster in the terminal",
-    "explain": "Keyboard shortcuts that save a lot of typing.",
-    "example": "Every day in the terminal.",
-    "remember": "C = cancel, A = start (first letter), E = end.",
+    "use": "the top of every script",
+    "explain": "#! on the first line (the shebang) says which program runs this file: /bin/sh, the shell. set -e makes the script stop at the first command that fails, instead of carrying on and making a mess.",
+    "example": "po.wor Mac app (app/build.sh): #!/bin/sh then set -e   # stop at the first error.",
+    "builtFrom": "#! and a path on line 1; set and a flag",
+    "remember": "set -e = stop on error.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-38",
+    "category": "Scripts",
+    "what": "cd \"$(dirname \"$0\")\": go to the script's folder",
+    "syntax": "cd \"$(dirname \"$0\")\"\npwd",
+    "result": "the folder the script is in",
+    "parts": [
+      [
+        "$0",
+        "the script's path"
+      ],
+      [
+        "dirname",
+        "cut off the file name"
+      ],
+      [
+        "$( )",
+        "run it and use the output"
+      ]
+    ],
+    "use": "scripts that work from anywhere",
+    "explain": "$0 is the path of the script itself. dirname cuts off the file name, leaving its folder. $( ) runs a command and puts its output in that spot. So this goes into the script's own folder, wherever you ran it from. The quotes keep folder names with spaces in one piece.",
+    "example": "po.wor Mac app (app/build.sh): cd \"$(dirname \"$0\")\" works inside app/, so sh app/build.sh works from the po.wor folder.",
+    "builtFrom": "cd, then $( ) around dirname \"$0\", all in quotes",
+    "remember": "$0 = me.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-56",
+    "category": "Scripts",
+    "what": "if [ ]: tests in a script",
+    "syntax": "if [ -f notes.txt ]; then\n  echo \"found\"\nelif [ -d notes ]; then\n  echo \"a folder\"\nelse\n  echo \"missing\"\nfi",
+    "result": "missing",
+    "parts": [
+      [
+        "[ -f x ]",
+        "x is a file (-d folder, -z empty text)"
+      ],
+      [
+        "then … fi",
+        "the block; fi is if backwards"
+      ],
+      [
+        "spaces",
+        "need spaces inside [ ]"
+      ]
+    ],
+    "use": "scripts that check before they act",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "if ends with fi, case ends with esac.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-57",
+    "category": "Scripts",
+    "what": "read: ask a question in a script",
+    "syntax": "echo \"Name?\"\nread name\necho \"hi $name\"",
+    "result": "Name?\n(you type Po)\nhi Po",
+    "parts": [
+      [
+        "read name",
+        "wait for a line and keep it in $name"
+      ]
+    ],
+    "use": "setup scripts that need an answer",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "read = the script listens.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-39",
+    "category": "Scripts",
+    "what": "for … do … done and $(( )): loop and maths",
+    "syntax": "for size in 16 32 128; do\n  double=$((size * 2))\n  echo \"$size and $double\"\ndone",
+    "result": "16 and 32\n32 and 64\n128 and 256",
+    "parts": [
+      [
+        "for size in 16 32 128",
+        "once for each word"
+      ],
+      [
+        "$((size * 2))",
+        "do the maths"
+      ],
+      [
+        "do ... done",
+        "the loop body"
+      ]
+    ],
+    "use": "repeating a step for several values",
+    "explain": "for name in a list; do ... done runs the lines in between once for each word, with $size set to that word. $(( )) does maths in the shell. No spaces around = when you set a name.",
+    "example": "po.wor Mac app (app/build.sh): for size in 16 32 128 256; do makes each icon size and its @2x size with $((size * 2)).",
+    "builtFrom": "for, a name, in, a list; do, lines, done",
+    "remember": "for ... do ... done.",
+    "mastered": false
+  },
+  {
+    "id": "terminal-45",
+    "category": "Scripts",
+    "what": "\\ at the end: the line goes on",
+    "syntax": "echo one two \\\n  three four",
+    "result": "one two three four",
+    "parts": [
+      [
+        "\\",
+        "the line goes on"
+      ],
+      [
+        "indent",
+        "only for looks"
+      ]
+    ],
+    "use": "long commands",
+    "explain": "A \\ at the very end of a line means \"the command goes on, on the next line\". The shell joins them into one line before running it. Nothing may come after the \\, not even a space, or it stops working.",
+    "example": "po.wor Mac app (app/build.sh): the long xcrun actool command is split over three lines with \\ at the end of each.",
+    "builtFrom": "a \\ as the last character of the line",
+    "remember": "\\ = \"to be continued\".",
+    "mastered": false
+  },
+  {
+    "id": "seed-67",
+    "category": "Git",
+    "what": "git status / add / commit / push: the save loop",
+    "syntax": "git status\ngit add .\ngit commit -m \"Add notes\"\ngit push",
+    "result": "your changes are saved and uploaded to GitHub",
+    "parts": [
+      [
+        "status",
+        "what changed"
+      ],
+      [
+        "add .",
+        "pick everything"
+      ],
+      [
+        "commit -m",
+        "save with a message"
+      ],
+      [
+        "push",
+        "upload"
+      ]
+    ],
+    "use": "every time you finish a change",
+    "explain": "See what changed, stage it, save a commit with a message, and upload it.",
+    "example": "Saving and publishing your website changes.",
+    "remember": "Look, pick, save, send.",
     "mastered": false
   },
   {
@@ -1220,134 +1697,26 @@
     "mastered": false
   },
   {
-    "id": "terminal-37",
-    "category": "Scripts",
-    "what": "#!/bin/sh and set -e: script start, stop on error",
-    "syntax": "#!/bin/sh\nset -e\necho \"step 1\"\nfalse            # a command that fails\necho \"never shown\"",
-    "result": "step 1 (then it stops)",
+    "id": "terminal-55",
+    "category": "macOS",
+    "what": "pbcopy and pbpaste: the Mac clipboard",
+    "syntax": "cat notes.txt | pbcopy\npbpaste > copy.txt",
+    "result": "notes.txt is on the clipboard; then it is saved into copy.txt",
     "parts": [
       [
-        "#!/bin/sh",
-        "which program runs this file"
+        "pbcopy",
+        "whatever goes in is copied"
       ],
       [
-        "set -e",
-        "stop at the first error"
-      ],
-      [
-        "false",
-        "a command that fails"
+        "pbpaste",
+        "prints what is copied"
       ]
     ],
-    "use": "the top of every script",
-    "explain": "#! on the first line (the shebang) says which program runs this file: /bin/sh, the shell. set -e makes the script stop at the first command that fails, instead of carrying on and making a mess.",
-    "example": "po.wor Mac app (app/build.sh): #!/bin/sh then set -e   # stop at the first error.",
-    "builtFrom": "#! and a path on line 1; set and a flag",
-    "remember": "set -e = stop on error.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-38",
-    "category": "Scripts",
-    "what": "cd \"$(dirname \"$0\")\": go to the script's folder",
-    "syntax": "cd \"$(dirname \"$0\")\"\npwd",
-    "result": "the folder the script is in",
-    "parts": [
-      [
-        "$0",
-        "the script's path"
-      ],
-      [
-        "dirname",
-        "cut off the file name"
-      ],
-      [
-        "$( )",
-        "run it and use the output"
-      ]
-    ],
-    "use": "scripts that work from anywhere",
-    "explain": "$0 is the path of the script itself. dirname cuts off the file name, leaving its folder. $( ) runs a command and puts its output in that spot. So this goes into the script's own folder, wherever you ran it from. The quotes keep folder names with spaces in one piece.",
-    "example": "po.wor Mac app (app/build.sh): cd \"$(dirname \"$0\")\" works inside app/, so sh app/build.sh works from the po.wor folder.",
-    "builtFrom": "cd, then $( ) around dirname \"$0\", all in quotes",
-    "remember": "$0 = me.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-39",
-    "category": "Scripts",
-    "what": "for … do … done and $(( )): loop and maths",
-    "syntax": "for size in 16 32 128; do\n  double=$((size * 2))\n  echo \"$size and $double\"\ndone",
-    "result": "16 and 32\n32 and 64\n128 and 256",
-    "parts": [
-      [
-        "for size in 16 32 128",
-        "once for each word"
-      ],
-      [
-        "$((size * 2))",
-        "do the maths"
-      ],
-      [
-        "do ... done",
-        "the loop body"
-      ]
-    ],
-    "use": "repeating a step for several values",
-    "explain": "for name in a list; do ... done runs the lines in between once for each word, with $size set to that word. $(( )) does maths in the shell. No spaces around = when you set a name.",
-    "example": "po.wor Mac app (app/build.sh): for size in 16 32 128 256; do makes each icon size and its @2x size with $((size * 2)).",
-    "builtFrom": "for, a name, in, a list; do, lines, done",
-    "remember": "for ... do ... done.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-40",
-    "category": "Pipes",
-    "what": "/dev/null and 2>&1: hide output, catch errors",
-    "syntax": "ls > /dev/null\nls missing-folder > log.txt 2>&1\ncat log.txt",
-    "result": "ls: missing-folder: No such file or directory",
-    "parts": [
-      [
-        "> /dev/null",
-        "throw output away"
-      ],
-      [
-        "2>&1",
-        "send errors where the output goes"
-      ]
-    ],
-    "use": "quiet scripts and saved errors",
-    "explain": "> sends the output into a file. /dev/null is a bin that throws everything away, so > /dev/null means \"be quiet\". Errors go to a second stream (2); 2>&1 sends them to the same place as normal output (1), so the log file catches both.",
-    "example": "po.wor Mac app (app/build.sh): sips ... > /dev/null hides the noise; python3 setup.py py2app > build/py2app.log 2>&1 keeps everything in a log.",
-    "builtFrom": "a command, then > and a place; 2>&1 at the end",
-    "remember": "2 = errors, 1 = output.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-41",
-    "category": "Pipes",
-    "what": "|| and { }: or else, grouped",
-    "syntax": "ls missing-folder || { echo \"that failed\"; exit 1; }",
-    "result": "the error, then \"that failed\", then the script stops",
-    "parts": [
-      [
-        "a || b",
-        "b only if a failed"
-      ],
-      [
-        "{ ...; }",
-        "group commands"
-      ],
-      [
-        "exit 1",
-        "stop with an error"
-      ]
-    ],
-    "use": "clear error messages in scripts",
-    "explain": "|| means \"only if the one before failed\": the opposite of &&. { ...; } groups several commands into one, with a ; after each. exit 1 ends the script and tells whoever ran it that it failed (0 means OK).",
-    "example": "po.wor Mac app (app/build.sh): python3 setup.py py2app ... || { echo \"py2app failed, see app/build/py2app.log\"; exit 1; }",
-    "builtFrom": "a command, ||, then { commands; } in braces",
-    "remember": "|| = or else.",
+    "use": "copying long output or a file's text",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "pb = pasteboard, the Mac's name for the clipboard.",
     "mastered": false
   },
   {
@@ -1433,29 +1802,6 @@
     "example": "po.wor Mac app (app/build.sh): compiles po.wor.icon into build/icon/Assets.car and po.wor.icns.",
     "builtFrom": "xcrun, the tool, the input, then --name value pairs",
     "remember": "actool = asset compiler tool.",
-    "mastered": false
-  },
-  {
-    "id": "terminal-45",
-    "category": "Scripts",
-    "what": "\\ at the end: the line goes on",
-    "syntax": "echo one two \\\n  three four",
-    "result": "one two three four",
-    "parts": [
-      [
-        "\\",
-        "the line goes on"
-      ],
-      [
-        "indent",
-        "only for looks"
-      ]
-    ],
-    "use": "long commands",
-    "explain": "A \\ at the very end of a line means \"the command goes on, on the next line\". The shell joins them into one line before running it. Nothing may come after the \\, not even a space, or it stops working.",
-    "example": "po.wor Mac app (app/build.sh): the long xcrun actool command is split over three lines with \\ at the end of each.",
-    "builtFrom": "a \\ as the last character of the line",
-    "remember": "\\ = \"to be continued\".",
     "mastered": false
   }
 ]

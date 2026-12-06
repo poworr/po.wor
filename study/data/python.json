@@ -1,7 +1,7 @@
 [
   {
     "id": "python-core-1",
-    "category": "Core",
+    "category": "Basics",
     "what": "values: the kinds of things Python works with",
     "syntax": "print(42, 3.5, \"hi\", True)",
     "result": "42 3.5 hi True",
@@ -35,7 +35,7 @@
   },
   {
     "id": "python-core-2",
-    "category": "Core",
+    "category": "Basics",
     "what": "variables: a name for a value",
     "syntax": "name = \"Po\"\ncount = 0\ncount += 1\nprint(name, count)",
     "result": "Po 1",
@@ -56,170 +56,72 @@
     "mastered": false
   },
   {
-    "id": "python-core-3",
-    "category": "Core",
-    "what": "indentation: the : and 4 spaces",
-    "syntax": "for n in [1, 2, 3]:\n    if n % 2 == 1:\n        print(n, \"odd\")\n    else:\n        print(n, \"even\")",
-    "result": "1 odd\n2 even\n3 odd",
+    "id": "python-45",
+    "category": "Basics",
+    "what": "MAX_TRIES: CAPITALS for constants",
+    "syntax": "MAX_TRIES = 3\nSAVE_FILE = \"notes.json\"\nfor n in range(MAX_TRIES):\n    print(\"try\", n + 1, \"saving\", SAVE_FILE)",
+    "result": "try 1 saving notes.json\ntry 2 saving notes.json\ntry 3 saving notes.json",
     "parts": [
       [
-        "for n in [1, 2, 3]:",
-        "the : starts a block"
+        "MAX_TRIES = 3",
+        "set once at the top"
       ],
       [
-        "4 spaces in",
-        "these lines are inside the block"
-      ],
-      [
-        "n % 2 == 1",
-        "\"is there 1 left after dividing by 2?\" (% = the remainder)"
-      ],
-      [
-        "else:",
-        "the other path"
+        "CAPITALS",
+        "a promise: the code won't change it"
       ]
     ],
-    "use": "showing which lines belong to an if, for, def or class",
-    "explain": "Blocks: a line ending in : starts a block, and the indented lines under it are inside it. Indentation is the grammar (no { }).",
-    "example": "if, for, while, def, class all use : + indent.",
-    "remember": "The colon opens the door; the indent is the room.",
+    "use": "settings at the top of a script",
+    "explain": "A name in CAPITALS is a constant: a value set once at the top that the code never changes. Python doesn't stop you changing it; the capitals are a promise to the reader. Putting them at the top means one place to edit.",
+    "example": "po.wor Mac app (app/powor.py): ICLOUD, SAVE_FILE, SITE and STORAGE are set at the top, under \"Where things are\".",
+    "builtFrom": "a normal name = value, written in CAPITALS",
+    "remember": "CAPITALS = don't touch.",
     "mastered": false
   },
   {
-    "id": "python-core-4",
-    "category": "Core",
-    "what": "def: make a function",
-    "syntax": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
-    "result": "5",
+    "id": "python-52",
+    "category": "Basics",
+    "what": "#: a comment",
+    "syntax": "# a comment: Python skips everything after #\nname = \"po.wor\"   # a comment can go at the end of a line too\nprint(name)",
+    "result": "po.wor",
     "parts": [
       [
-        "def add(a, b):",
-        "a function called add that takes two values"
+        "#",
+        "Python ignores the rest of the line"
       ],
       [
-        "return a + b",
-        "send the answer back"
-      ],
-      [
-        "add(2, 3)",
-        "run it with 2 and 3"
+        "\"...\" or '...'",
+        "both are text"
       ]
     ],
-    "use": "any job you do more than once",
-    "explain": "Functions: def name(parameters): then an indented block; return sends a value back.",
-    "example": "Reusable steps.",
-    "remember": "def = define. A recipe: ingredients in, dish out.",
+    "use": "explaining why, not what",
+    "explain": "# starts a comment: a note for people that Python ignores until the end of the line. Text values go in quotes; \"double\" and 'single' both work, and po.wor uses double. Explain why in comments, not what: the code already says what.",
+    "example": "po.wor Mac app (app/powor.py): import threading   # a lock, so two saves never write the file at the same time.",
+    "builtFrom": "# then any words",
+    "remember": "# = a note in the margin.",
     "mastered": false
   },
   {
-    "id": "python-core-5",
-    "category": "Core",
-    "what": "word.upper() vs len(word): methods and functions",
-    "syntax": "word = \"hello\"\nprint(word.upper(), word.count(\"l\"), len(word))",
-    "result": "HELLO 2 5",
+    "id": "python-63",
+    "category": "Basics",
+    "what": "print sep and end: control spaces and new lines",
+    "syntax": "print(\"a\", \"b\", \"c\", sep=\"-\")\nprint(\"no new line\", end=\" \")\nprint(\"…same line\")",
+    "result": "a-b-c\nno new line …same line",
     "parts": [
       [
-        "word.upper()",
-        "a method: the dot reaches into the text"
+        "sep=\"-\"",
+        "what goes between the values (a space by default)"
       ],
       [
-        "word.count(\"l\")",
-        "how many l's"
-      ],
-      [
-        "len(word)",
-        "a plain function: how long"
+        "end=\" \"",
+        "what goes at the end (a new line by default)"
       ]
     ],
-    "use": "working with text and lists",
-    "explain": "Everything is an object with methods you reach with a dot. Some tools are plain functions (len, print).",
-    "example": "\"text\".split(), list.append()",
-    "remember": "Dot = ask the thing. len() = ask Python about the thing.",
-    "mastered": false
-  },
-  {
-    "id": "python-core-6",
-    "category": "Core: built from it",
-    "what": "class: a blueprint for objects",
-    "syntax": "class Dog:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return self.name + \" says woof\"\n\nprint(Dog(\"Rex\").speak())",
-    "result": "Rex says woof",
-    "parts": [
-      [
-        "class Dog:",
-        "the blueprint"
-      ],
-      [
-        "__init__(self, name)",
-        "runs when you make a Dog"
-      ],
-      [
-        "self.name = name",
-        "the dog keeps its name"
-      ],
-      [
-        "Dog(\"Rex\").speak()",
-        "make one and call its method"
-      ]
-    ],
-    "use": "many things of the same kind: users, cards, tasks",
-    "explain": "A class is a block of functions (methods). self is the object itself.",
-    "example": "Making your own kinds of objects.",
-    "builtFrom": "block (: + indent) + def + dot",
-    "remember": "class = cookie cutter. Dog(\"Rex\") = one cookie. self = this cookie.",
-    "mastered": false
-  },
-  {
-    "id": "python-core-7",
-    "category": "Core: built from it",
-    "what": "list comprehension: a loop in one line",
-    "syntax": "print([n * 2 for n in range(5) if n % 2 == 0])",
-    "result": "[0, 4, 8]",
-    "parts": [
-      [
-        "n * 2",
-        "what to put in the list"
-      ],
-      [
-        "for n in range(5)",
-        "n goes 0 to 4"
-      ],
-      [
-        "if n % 2 == 0",
-        "only the even ones"
-      ]
-    ],
-    "use": "making a new list in one line",
-    "explain": "A list comprehension is a for loop and an if squeezed inside [ ].",
-    "example": "Building a list in one line.",
-    "builtFrom": "list + for + if + expression",
-    "remember": "[what for each if keep].",
-    "mastered": false
-  },
-  {
-    "id": "python-core-8",
-    "category": "Core: built from it",
-    "what": "with: open, use, close for you",
-    "syntax": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"hi\")\nprint(open(\"note.txt\").read())",
-    "result": "hi",
-    "parts": [
-      [
-        "open(\"note.txt\", \"w\")",
-        "open for writing"
-      ],
-      [
-        "as f",
-        "call the open file f"
-      ],
-      [
-        "the indented block",
-        "use it; it closes when the block ends"
-      ]
-    ],
-    "use": "opening files that close themselves",
-    "explain": "with is a block that opens something and closes it for you at the end.",
-    "example": "Reading and writing files.",
-    "builtFrom": "block + function call + method",
-    "remember": "with = borrow it, and it goes back by itself.",
+    "use": "printing lists on one line or building a line bit by bit",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "sep sits between, end sits at the end.",
     "mastered": false
   },
   {
@@ -245,207 +147,157 @@
     "mastered": false
   },
   {
-    "id": "seed-36",
-    "category": "Indentation",
-    "what": "if / else: do one thing or another",
-    "syntax": "age = 20\nif age >= 18:\n    print(\"adult\")\nelse:\n    print(\"minor\")",
-    "result": "adult",
+    "id": "python-3",
+    "category": "Basics",
+    "what": "input: ask the person",
+    "syntax": "name = input(\"Your name: \")\nage = int(input(\"Your age: \"))\nprint(name, age)",
+    "result": "what they typed, then their age as a number",
     "parts": [
       [
-        "if age >= 18:",
-        "the check, then a colon"
+        "input(\"Your name: \")",
+        "show the question, wait for typing"
       ],
       [
-        "4 spaces",
-        "what runs if true"
-      ],
-      [
-        "else:",
-        "what runs if false"
+        "int(...)",
+        "text to a whole number"
       ]
     ],
-    "use": "choosing what happens",
-    "explain": "Python uses a colon and 4 spaces of indentation instead of { }.",
-    "example": "Any decision in a program.",
-    "remember": "if = a fork in the road.",
+    "use": "small programs that ask questions in the terminal",
+    "explain": "input() reads text typed by the user. int() turns it into a number.",
+    "example": "Small interactive programs.",
+    "remember": "input always gives text; int() makes it a number.",
     "mastered": false
   },
   {
-    "id": "seed-37",
-    "category": "Loops",
-    "what": "for i in range(n): repeat n times",
-    "syntax": "for i in range(3):\n    print(i)",
-    "result": "0\n1\n2",
+    "id": "python-4",
+    "category": "Basics",
+    "what": "int, str, float: convert values",
+    "syntax": "print(int(\"5\") + 1, str(5) + \"!\", float(\"2.5\"))",
+    "result": "6 5! 2.5",
     "parts": [
       [
-        "range(3)",
-        "0, 1, 2 (stops before 3)"
+        "int(\"5\")",
+        "text → whole number"
       ],
       [
-        "for i in ...:",
-        "i is each number in turn"
+        "str(5)",
+        "number → text"
+      ],
+      [
+        "float(\"2.5\")",
+        "text → number with a point"
       ]
     ],
-    "use": "doing something a set number of times",
-    "explain": "range(3) gives 0, 1, 2. The loop body is indented.",
-    "example": "Repeating a task a set number of times.",
-    "remember": "range(3) = three numbers, starting at 0.",
+    "use": "text that should be a number, and back",
+    "explain": "Convert between numbers and text. type() tells you what something is.",
+    "example": "Reading numbers from a file.",
+    "remember": "int, str, float = change its type.",
     "mastered": false
   },
   {
-    "id": "seed-38",
-    "category": "Functions",
-    "what": "def and return: a function that gives back",
-    "syntax": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
-    "result": "5",
+    "id": "python-41",
+    "category": "Basics",
+    "what": "None: no value yet",
+    "syntax": "result = None\nif result is None:\n    print(\"nothing yet\")",
+    "result": "nothing yet",
     "parts": [
       [
-        "def add(a, b):",
-        "make a function"
+        "None",
+        "\"nothing\""
       ],
       [
-        "return",
-        "send the answer back"
+        "is None",
+        "check for it with is, not =="
       ]
     ],
-    "use": "reusable steps with a result",
-    "explain": "def makes a function. return sends the result back.",
-    "example": "Reusable steps, like cleaning a line of text.",
-    "remember": "return = hand back the answer.",
+    "use": "\"nothing yet\" values",
+    "explain": "None means \"no value\". Check it with is None.",
+    "example": "Functions that may find nothing.",
+    "remember": "None = an empty box.",
     "mastered": false
   },
   {
-    "id": "seed-39",
-    "category": "Lists",
-    "what": "list: append, [0], len",
-    "syntax": "fruits = [\"apple\", \"banana\"]\nfruits.append(\"cherry\")\nprint(fruits[0], len(fruits))",
-    "result": "apple 3",
+    "id": "python-64",
+    "category": "Basics",
+    "what": "// % ** abs round: number maths",
+    "syntax": "print(7 / 2, 7 // 2, 7 % 2)\nprint(2 ** 10, abs(-5), round(3.14159, 2))",
+    "result": "3.5 3 1\n1024 5 3.14",
     "parts": [
       [
-        "[\"apple\", \"banana\"]",
-        "a list in [ ]"
+        "/",
+        "divide (always a float)"
       ],
       [
-        "append(\"cherry\")",
-        "add to the end"
+        "//",
+        "divide and drop the decimals"
       ],
       [
-        "fruits[0]",
-        "the first item (counting from 0)"
+        "%",
+        "the remainder"
       ],
       [
-        "len(fruits)",
-        "how many"
+        "**",
+        "to the power of"
+      ],
+      [
+        "abs / round",
+        "distance from 0 / round to n places"
       ]
     ],
-    "use": "ordered lists you add to",
-    "explain": "A list in [ ]. append adds to the end, [0] is the first item, len counts.",
-    "example": "A shopping list or a list of file names.",
-    "remember": "Lists count from 0.",
+    "use": "minutes and seconds, even or odd, scores",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "One slash shares fairly, two slashes keep only whole pieces.",
     "mastered": false
   },
   {
-    "id": "seed-40",
-    "category": "Dictionaries",
-    "what": "dict: values by name",
-    "syntax": "user = {\"name\": \"Ada\", \"age\": 36}\nprint(user[\"name\"])\nprint(user.get(\"email\", \"none\"))",
-    "result": "Ada\nnone",
+    "id": "python-66",
+    "category": "Basics",
+    "what": "isinstance: check a value's type",
+    "syntax": "print(isinstance(5, int), isinstance(\"5\", int), isinstance(2.0, (int, float)))",
+    "result": "True False True",
     "parts": [
       [
-        "{\"name\": \"Ada\"}",
-        "key: value pairs"
+        "isinstance(x, int)",
+        "is x an int?"
       ],
       [
-        "user[\"name\"]",
-        "look up by key"
-      ],
-      [
-        "get(\"email\", \"none\")",
-        "look up, or \"none\" if missing, without crashing"
+        "(int, float)",
+        "any of these types"
       ]
     ],
-    "use": "looking values up by name",
-    "explain": "Values stored under keys. get gives a default instead of crashing.",
-    "example": "Settings, or one row of data.",
-    "remember": "dict = a dictionary: look up a word, get its meaning.",
+    "use": "functions that accept more than one kind of value",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "is x an instance of this type?",
     "mastered": false
   },
   {
-    "id": "seed-41",
-    "category": "Comprehensions",
-    "what": "[x for x in …]: comprehensions with and without if",
-    "syntax": "squares = [n * n for n in range(5)]\nevens = [n for n in range(10) if n % 2 == 0]\nprint(squares, evens)",
-    "result": "[0, 1, 4, 9, 16] [0, 2, 4, 6, 8]",
+    "id": "python-core-5",
+    "category": "Strings",
+    "what": "word.upper() vs len(word): methods and functions",
+    "syntax": "word = \"hello\"\nprint(word.upper(), word.count(\"l\"), len(word))",
+    "result": "HELLO 2 5",
     "parts": [
       [
-        "n * n for n in range(5)",
-        "square each"
+        "word.upper()",
+        "a method: the dot reaches into the text"
       ],
       [
-        "if n % 2 == 0",
-        "keep only the even ones"
+        "word.count(\"l\")",
+        "how many l's"
+      ],
+      [
+        "len(word)",
+        "a plain function: how long"
       ]
     ],
-    "use": "building and filtering lists quickly",
-    "explain": "Build a new list in one line, optionally keeping only some items.",
-    "example": "Turning a list of prices into a list with tax.",
-    "remember": "[what for each if keep].",
-    "mastered": false
-  },
-  {
-    "id": "seed-42",
-    "category": "Classes",
-    "what": "__init__: a class's setup",
-    "syntax": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f\"{self.name} says woof\"\n\nprint(Dog(\"Rex\").speak())",
-    "result": "Rex says woof",
-    "parts": [
-      [
-        "__init__",
-        "sets up a new object"
-      ],
-      [
-        "self",
-        "the object itself"
-      ],
-      [
-        "f\"{self.name} ...\"",
-        "its name in the text"
-      ]
-    ],
-    "use": "giving each new object its starting values",
-    "explain": "A class is a blueprint. __init__ runs when you make one; self is the object.",
-    "example": "Modelling things in a game: players, enemies, items.",
-    "remember": "self = me, this one.",
-    "mastered": false
-  },
-  {
-    "id": "seed-43",
-    "category": "Import",
-    "what": "import: use code that comes with Python",
-    "syntax": "import random\nfrom datetime import date\n\nprint(random.randint(1, 6))\nprint(date.today())",
-    "result": "a number from 1 to 6, then today's date",
-    "parts": [
-      [
-        "import random",
-        "load the random module"
-      ],
-      [
-        "from datetime import date",
-        "take just date from datetime"
-      ],
-      [
-        "random.randint(1, 6)",
-        "a dice roll"
-      ],
-      [
-        "date.today()",
-        "today"
-      ]
-    ],
-    "use": "using Python's built-in toolboxes",
-    "explain": "import loads ready-made modules that come with Python.",
-    "example": "Dice rolls, dates, reading files, web requests.",
-    "remember": "import = take a tool out of the toolbox.",
+    "use": "working with text and lists",
+    "explain": "Everything is an object with methods you reach with a dot. Some tools are plain functions (len, print).",
+    "example": "\"text\".split(), list.append()",
+    "remember": "Dot = ask the thing. len() = ask Python about the thing.",
     "mastered": false
   },
   {
@@ -497,417 +349,30 @@
     "mastered": false
   },
   {
-    "id": "python-3",
-    "category": "Input",
-    "what": "input: ask the person",
-    "syntax": "name = input(\"Your name: \")\nage = int(input(\"Your age: \"))\nprint(name, age)",
-    "result": "what they typed, then their age as a number",
+    "id": "python-79",
+    "category": "Strings",
+    "what": "f-string widths: line up text and numbers",
+    "syntax": "for name, n in [(\"tea\", 3), (\"cake\", 12)]:\n    print(f\"{name:<6}|{n:>4}|\")\nprint(f\"{1234567:,}\")",
+    "result": "tea   |   3|\ncake  |  12|\n1,234,567",
     "parts": [
       [
-        "input(\"Your name: \")",
-        "show the question, wait for typing"
+        ":<6",
+        "left, 6 wide"
       ],
       [
-        "int(...)",
-        "text to a whole number"
+        ":>4",
+        "right, 4 wide"
+      ],
+      [
+        ":,",
+        "commas between thousands"
       ]
     ],
-    "use": "small programs that ask questions in the terminal",
-    "explain": "input() reads text typed by the user. int() turns it into a number.",
-    "example": "Small interactive programs.",
-    "remember": "input always gives text; int() makes it a number.",
-    "mastered": false
-  },
-  {
-    "id": "python-4",
-    "category": "Types",
-    "what": "int, str, float: convert values",
-    "syntax": "print(int(\"5\") + 1, str(5) + \"!\", float(\"2.5\"))",
-    "result": "6 5! 2.5",
-    "parts": [
-      [
-        "int(\"5\")",
-        "text → whole number"
-      ],
-      [
-        "str(5)",
-        "number → text"
-      ],
-      [
-        "float(\"2.5\")",
-        "text → number with a point"
-      ]
-    ],
-    "use": "text that should be a number, and back",
-    "explain": "Convert between numbers and text. type() tells you what something is.",
-    "example": "Reading numbers from a file.",
-    "remember": "int, str, float = change its type.",
-    "mastered": false
-  },
-  {
-    "id": "python-5",
-    "category": "Conditions",
-    "what": "if / elif / else: many choices",
-    "syntax": "score = 75\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")",
-    "result": "B",
-    "parts": [
-      [
-        "if score >= 90:",
-        "first check"
-      ],
-      [
-        "elif score >= 70:",
-        "only checked when the first was False"
-      ],
-      [
-        "else:",
-        "when none matched"
-      ]
-    ],
-    "use": "grades, sizes, levels",
-    "explain": "elif checks the next condition when the first is false.",
-    "example": "Grades and levels.",
-    "remember": "elif = else if.",
-    "mastered": false
-  },
-  {
-    "id": "python-6",
-    "category": "Conditions",
-    "what": "and, or, not, 1 < x < 5: combine checks",
-    "syntax": "x = 5\nprint(0 < x < 10, x == 5 and not x == 6)",
-    "result": "True True",
-    "parts": [
-      [
-        "0 < x < 10",
-        "is x between 0 and 10?"
-      ],
-      [
-        "and",
-        "both must be True"
-      ],
-      [
-        "not",
-        "flip True ↔ False"
-      ]
-    ],
-    "use": "checking that a value is in range",
-    "explain": "Python can chain comparisons. and, or, not combine conditions.",
-    "example": "Checking a number is in range.",
-    "remember": "Python reads 0 < x < 10 like maths.",
-    "mastered": false
-  },
-  {
-    "id": "python-7",
-    "category": "Loops",
-    "what": "while: repeat while true",
-    "syntax": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")",
-    "result": "3\n2\n1\nGo!",
-    "parts": [
-      [
-        "while n > 0:",
-        "repeat while n is above 0"
-      ],
-      [
-        "n -= 1",
-        "take 1 away, or it never ends"
-      ]
-    ],
-    "use": "repeating until something changes",
-    "explain": "while repeats as long as the condition is true.",
-    "example": "Countdowns, retry loops.",
-    "remember": "while = \"as long as\".",
-    "mastered": false
-  },
-  {
-    "id": "python-8",
-    "category": "Loops",
-    "what": "continue and break: skip one, stop the loop",
-    "syntax": "for n in range(10):\n    if n == 2:\n        continue\n    if n == 5:\n        break\n    print(n)",
-    "result": "0\n1\n3\n4",
-    "parts": [
-      [
-        "continue",
-        "skip the rest of this round"
-      ],
-      [
-        "break",
-        "stop the loop"
-      ]
-    ],
-    "use": "skipping bad lines, stopping at a match",
-    "explain": "continue skips to the next round, break stops the loop.",
-    "example": "Stopping when you find what you need.",
-    "remember": "continue = skip one. break = stop all.",
-    "mastered": false
-  },
-  {
-    "id": "python-9",
-    "category": "Loops",
-    "what": "range(start, stop, step): count in steps",
-    "syntax": "for i in range(0, 10, 3):\n    print(i)",
-    "result": "0\n3\n6\n9",
-    "parts": [
-      [
-        "range(0, 10, 3)",
-        "start 0, stop before 10, step 3"
-      ]
-    ],
-    "use": "every 3rd item, counting by 5s",
-    "explain": "range(start, stop, step). Stop is not included.",
-    "example": "Every 3rd item.",
-    "remember": "range(start, stop, step). Stop is not included.",
-    "mastered": false
-  },
-  {
-    "id": "python-10",
-    "category": "Loops",
-    "what": "enumerate: number and item together",
-    "syntax": "for i, fruit in enumerate([\"apple\", \"kiwi\"], start=1):\n    print(i, fruit)",
-    "result": "1 apple\n2 kiwi",
-    "parts": [
-      [
-        "enumerate(list, start=1)",
-        "gives (number, item) pairs, counting from 1"
-      ],
-      [
-        "i, fruit",
-        "unpack each pair"
-      ]
-    ],
-    "use": "numbered lists",
-    "explain": "enumerate gives the position and the item together.",
-    "example": "Numbered lists.",
-    "remember": "enumerate = count while you go.",
-    "mastered": false
-  },
-  {
-    "id": "python-11",
-    "category": "Loops",
-    "what": "zip: two lists side by side",
-    "syntax": "names = [\"Ada\", \"Bo\"]\nages = [36, 25]\nfor name, age in zip(names, ages):\n    print(name, age)",
-    "result": "Ada 36\nBo 25",
-    "parts": [
-      [
-        "zip(names, ages)",
-        "pairs: first with first, second with second"
-      ],
-      [
-        "name, age",
-        "unpack each pair"
-      ]
-    ],
-    "use": "walking two lists side by side",
-    "explain": "zip walks through two lists side by side.",
-    "example": "Pairing columns of data.",
-    "remember": "zip = a zipper joining two sides.",
-    "mastered": false
-  },
-  {
-    "id": "python-12",
-    "category": "Lists",
-    "what": "append, insert, remove, sort: change a list",
-    "syntax": "nums = [3, 1, 2]\nnums.append(4)\nnums.insert(0, 9)\nnums.remove(1)\nlast = nums.pop()\nnums.sort()\nprint(nums, last, len(nums))",
-    "result": "[2, 3, 9] 4 3",
-    "parts": [
-      [
-        "append(4)",
-        "add to the end"
-      ],
-      [
-        "insert(0, 9)",
-        "add at position 0"
-      ],
-      [
-        "remove(1)",
-        "remove the value 1"
-      ],
-      [
-        "pop()",
-        "take off the last, give it back"
-      ],
-      [
-        "sort()",
-        "sort the list itself"
-      ]
-    ],
-    "use": "managing a to-do list",
-    "explain": "Add, insert, remove, pop and sort change the list itself.",
-    "example": "A to-do list.",
-    "remember": "These change the list itself.",
-    "mastered": false
-  },
-  {
-    "id": "python-13",
-    "category": "Lists",
-    "what": "list[0], list[-1], list[1:3]: pick and slice",
-    "syntax": "letters = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(letters[0], letters[-1], letters[1:3], letters[::-1])",
-    "result": "a e ['b', 'c'] ['e', 'd', 'c', 'b', 'a']",
-    "parts": [
-      [
-        "letters[0]",
-        "the first"
-      ],
-      [
-        "letters[-1]",
-        "the last"
-      ],
-      [
-        "letters[1:3]",
-        "items 1 and 2 (stop before 3)"
-      ],
-      [
-        "letters[::-1]",
-        "all of it, backwards"
-      ]
-    ],
-    "use": "the first, the last, a page of items",
-    "explain": "[i] picks one, [-1] is the last, [a:b] slices, [::-1] reverses.",
-    "example": "Taking the first 10 results.",
-    "remember": "-1 = from the end. [::-1] = reversed.",
-    "mastered": false
-  },
-  {
-    "id": "python-14",
-    "category": "Lists",
-    "what": "len, sum, min, max, sorted: list helpers",
-    "syntax": "print(len([1, 2]), sum([1, 2, 3]), min([4, 2]), max([4, 2]))\nprint(sorted([\"b\", \"a\"]), sorted([1, 3, 2], reverse=True))",
-    "result": "2 6 2 4\n['a', 'b'] [3, 2, 1]",
-    "parts": [
-      [
-        "len, sum, min, max",
-        "how many, total, smallest, biggest"
-      ],
-      [
-        "sorted(...)",
-        "a NEW sorted list"
-      ],
-      [
-        "reverse=True",
-        "big to small"
-      ]
-    ],
-    "use": "totals, high scores, ordering",
-    "explain": "Built-in helpers for lists. sorted makes a new sorted list.",
-    "example": "Stats about scores.",
-    "remember": "sorted() makes a new list; .sort() changes the old one.",
-    "mastered": false
-  },
-  {
-    "id": "python-15",
-    "category": "Lists",
-    "what": "any and all: some or every",
-    "syntax": "print(any(n > 2 for n in [1, 3]), all(n > 0 for n in [1, 3]))",
-    "result": "True True",
-    "parts": [
-      [
-        "any(...)",
-        "is at least one True?"
-      ],
-      [
-        "all(...)",
-        "are all True?"
-      ]
-    ],
-    "use": "checking a whole list at once",
-    "explain": "any: at least one is true. all: every one is true.",
-    "example": "Checking if any task is late.",
-    "remember": "any = anyone? all = everyone?",
-    "mastered": false
-  },
-  {
-    "id": "python-16",
-    "category": "Tuples",
-    "what": "tuple: a fixed group, unpacked",
-    "syntax": "point = (3, 4)\nx, y = point\na, b = 1, 2\na, b = b, a\nprint(x, y, a, b)",
-    "result": "3 4 2 1",
-    "parts": [
-      [
-        "(3, 4)",
-        "a tuple: a list that can't change"
-      ],
-      [
-        "x, y = point",
-        "unpack into two names"
-      ],
-      [
-        "a, b = b, a",
-        "swap in one line"
-      ]
-    ],
-    "use": "returning two values from a function",
-    "explain": "A tuple is a list that can't change. Unpacking assigns several variables at once.",
-    "example": "Coordinates, swapping two values.",
-    "remember": "Unpack = one name per item.",
-    "mastered": false
-  },
-  {
-    "id": "python-17",
-    "category": "Sets",
-    "what": "set: no repeats",
-    "syntax": "tags = {\"a\", \"b\", \"a\"}\ntags.add(\"c\")\nprint(sorted(tags), \"a\" in tags)",
-    "result": "['a', 'b', 'c'] True",
-    "parts": [
-      [
-        "{\"a\", \"b\", \"a\"}",
-        "repeats are dropped"
-      ],
-      [
-        "add(\"c\")",
-        "add one"
-      ],
-      [
-        "\"a\" in tags",
-        "is it there?"
-      ]
-    ],
-    "use": "unique items and fast \"is it in there?\"",
-    "explain": "A set keeps only unique values. & is \"in both\", | is \"in either\".",
-    "example": "Removing duplicates, finding shared friends.",
-    "remember": "set = no twins allowed.",
-    "mastered": false
-  },
-  {
-    "id": "python-18",
-    "category": "Dictionaries",
-    "what": "dict: get, set, items",
-    "syntax": "user = {\"name\": \"Ada\"}\nprint(user.get(\"age\", 0))\nuser[\"age\"] = 36\nfor key, value in user.items():\n    print(key, value)",
-    "result": "0\nname Ada\nage 36",
-    "parts": [
-      [
-        "get(\"age\", 0)",
-        "the value, or 0 if missing"
-      ],
-      [
-        "user[\"age\"] = 36",
-        "add or change a key"
-      ],
-      [
-        "items()",
-        "(key, value) pairs to loop over"
-      ]
-    ],
-    "use": "settings and profiles",
-    "explain": "get returns a default instead of crashing. items() gives key-value pairs.",
-    "example": "Reading settings safely.",
-    "remember": "get = ask politely; [] = demand (crashes if missing).",
-    "mastered": false
-  },
-  {
-    "id": "python-19",
-    "category": "Dictionaries",
-    "what": "dict comprehension: {k: v for …}",
-    "syntax": "words = [\"hi\", \"hello\"]\nlengths = {w: len(w) for w in words}\nprint(lengths)",
-    "result": "{'hi': 2, 'hello': 5}",
-    "parts": [
-      [
-        "{w: len(w) for w in words}",
-        "key: value, for each word"
-      ]
-    ],
-    "use": "quick lookups built from a list",
-    "explain": "A dict comprehension builds a dictionary in one line.",
-    "example": "Building a lookup table.",
-    "remember": "{key: value for each}.",
+    "use": "neat tables in the terminal",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "< points left, > points right.",
     "mastered": false
   },
   {
@@ -972,6 +437,806 @@
     "explain": "Text has many helpers. Text can be sliced like a list.",
     "example": "Checking file names.",
     "remember": "Text slices like a list.",
+    "mastered": false
+  },
+  {
+    "id": "python-core-3",
+    "category": "Conditions",
+    "what": "indentation: the : and 4 spaces",
+    "syntax": "for n in [1, 2, 3]:\n    if n % 2 == 1:\n        print(n, \"odd\")\n    else:\n        print(n, \"even\")",
+    "result": "1 odd\n2 even\n3 odd",
+    "parts": [
+      [
+        "for n in [1, 2, 3]:",
+        "the : starts a block"
+      ],
+      [
+        "4 spaces in",
+        "these lines are inside the block"
+      ],
+      [
+        "n % 2 == 1",
+        "\"is there 1 left after dividing by 2?\" (% = the remainder)"
+      ],
+      [
+        "else:",
+        "the other path"
+      ]
+    ],
+    "use": "showing which lines belong to an if, for, def or class",
+    "explain": "Blocks: a line ending in : starts a block, and the indented lines under it are inside it. Indentation is the grammar (no { }).",
+    "example": "if, for, while, def, class all use : + indent.",
+    "remember": "The colon opens the door; the indent is the room.",
+    "mastered": false
+  },
+  {
+    "id": "seed-36",
+    "category": "Conditions",
+    "what": "if / else: do one thing or another",
+    "syntax": "age = 20\nif age >= 18:\n    print(\"adult\")\nelse:\n    print(\"minor\")",
+    "result": "adult",
+    "parts": [
+      [
+        "if age >= 18:",
+        "the check, then a colon"
+      ],
+      [
+        "4 spaces",
+        "what runs if true"
+      ],
+      [
+        "else:",
+        "what runs if false"
+      ]
+    ],
+    "use": "choosing what happens",
+    "explain": "Python uses a colon and 4 spaces of indentation instead of { }.",
+    "example": "Any decision in a program.",
+    "remember": "if = a fork in the road.",
+    "mastered": false
+  },
+  {
+    "id": "python-5",
+    "category": "Conditions",
+    "what": "if / elif / else: many choices",
+    "syntax": "score = 75\nif score >= 90:\n    print(\"A\")\nelif score >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")",
+    "result": "B",
+    "parts": [
+      [
+        "if score >= 90:",
+        "first check"
+      ],
+      [
+        "elif score >= 70:",
+        "only checked when the first was False"
+      ],
+      [
+        "else:",
+        "when none matched"
+      ]
+    ],
+    "use": "grades, sizes, levels",
+    "explain": "elif checks the next condition when the first is false.",
+    "example": "Grades and levels.",
+    "remember": "elif = else if.",
+    "mastered": false
+  },
+  {
+    "id": "python-6",
+    "category": "Conditions",
+    "what": "and, or, not, 1 < x < 5: combine checks",
+    "syntax": "x = 5\nprint(0 < x < 10, x == 5 and not x == 6)",
+    "result": "True True",
+    "parts": [
+      [
+        "0 < x < 10",
+        "is x between 0 and 10?"
+      ],
+      [
+        "and",
+        "both must be True"
+      ],
+      [
+        "not",
+        "flip True ↔ False"
+      ]
+    ],
+    "use": "checking that a value is in range",
+    "explain": "Python can chain comparisons. and, or, not combine conditions.",
+    "example": "Checking a number is in range.",
+    "remember": "Python reads 0 < x < 10 like maths.",
+    "mastered": false
+  },
+  {
+    "id": "python-65",
+    "category": "Conditions",
+    "what": "in and not in: is it inside?",
+    "syntax": "print(\"a\" in \"cat\", 3 in [1, 2], \"k\" not in {\"k\": 1})",
+    "result": "True False False",
+    "parts": [
+      [
+        "x in y",
+        "True if y holds x"
+      ],
+      [
+        "not in",
+        "the opposite"
+      ],
+      [
+        "in a dict",
+        "checks the keys"
+      ]
+    ],
+    "use": "checking answers, words and keys",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Read it out loud: \"is a in cat?\"",
+    "mastered": false
+  },
+  {
+    "id": "python-67",
+    "category": "Conditions",
+    "what": "match and case: pick a branch by value",
+    "syntax": "cmd = \"stop\"\nmatch cmd:\n    case \"go\":\n        print(\"going\")\n    case \"stop\" | \"halt\":\n        print(\"stopping\")\n    case _:\n        print(\"unknown\")",
+    "result": "stopping",
+    "parts": [
+      [
+        "match x:",
+        "look at x"
+      ],
+      [
+        "case \"a\" | \"b\":",
+        "either value"
+      ],
+      [
+        "case _:",
+        "anything else"
+      ]
+    ],
+    "use": "menus and commands with many choices",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "_ is the \"anything else\" box.",
+    "mastered": false
+  },
+  {
+    "id": "python-68",
+    "category": "Conditions",
+    "what": "pass and del: do nothing, delete",
+    "syntax": "def later():\n    pass\nnums = [1, 2, 3]\ndel nums[0]\nprint(nums, later())",
+    "result": "[2, 3] None",
+    "parts": [
+      [
+        "pass",
+        "an empty block that Python accepts"
+      ],
+      [
+        "del x[i]",
+        "remove an item, a key or a name"
+      ]
+    ],
+    "use": "placeholders while you build, removing items by position",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "pass = \"nothing yet\"; del = delete.",
+    "mastered": false
+  },
+  {
+    "id": "seed-37",
+    "category": "Loops",
+    "what": "for i in range(n): repeat n times",
+    "syntax": "for i in range(3):\n    print(i)",
+    "result": "0\n1\n2",
+    "parts": [
+      [
+        "range(3)",
+        "0, 1, 2 (stops before 3)"
+      ],
+      [
+        "for i in ...:",
+        "i is each number in turn"
+      ]
+    ],
+    "use": "doing something a set number of times",
+    "explain": "range(3) gives 0, 1, 2. The loop body is indented.",
+    "example": "Repeating a task a set number of times.",
+    "remember": "range(3) = three numbers, starting at 0.",
+    "mastered": false
+  },
+  {
+    "id": "python-9",
+    "category": "Loops",
+    "what": "range(start, stop, step): count in steps",
+    "syntax": "for i in range(0, 10, 3):\n    print(i)",
+    "result": "0\n3\n6\n9",
+    "parts": [
+      [
+        "range(0, 10, 3)",
+        "start 0, stop before 10, step 3"
+      ]
+    ],
+    "use": "every 3rd item, counting by 5s",
+    "explain": "range(start, stop, step). Stop is not included.",
+    "example": "Every 3rd item.",
+    "remember": "range(start, stop, step). Stop is not included.",
+    "mastered": false
+  },
+  {
+    "id": "python-7",
+    "category": "Loops",
+    "what": "while: repeat while true",
+    "syntax": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")",
+    "result": "3\n2\n1\nGo!",
+    "parts": [
+      [
+        "while n > 0:",
+        "repeat while n is above 0"
+      ],
+      [
+        "n -= 1",
+        "take 1 away, or it never ends"
+      ]
+    ],
+    "use": "repeating until something changes",
+    "explain": "while repeats as long as the condition is true.",
+    "example": "Countdowns, retry loops.",
+    "remember": "while = \"as long as\".",
+    "mastered": false
+  },
+  {
+    "id": "python-8",
+    "category": "Loops",
+    "what": "continue and break: skip one, stop the loop",
+    "syntax": "for n in range(10):\n    if n == 2:\n        continue\n    if n == 5:\n        break\n    print(n)",
+    "result": "0\n1\n3\n4",
+    "parts": [
+      [
+        "continue",
+        "skip the rest of this round"
+      ],
+      [
+        "break",
+        "stop the loop"
+      ]
+    ],
+    "use": "skipping bad lines, stopping at a match",
+    "explain": "continue skips to the next round, break stops the loop.",
+    "example": "Stopping when you find what you need.",
+    "remember": "continue = skip one. break = stop all.",
+    "mastered": false
+  },
+  {
+    "id": "python-10",
+    "category": "Loops",
+    "what": "enumerate: number and item together",
+    "syntax": "for i, fruit in enumerate([\"apple\", \"kiwi\"], start=1):\n    print(i, fruit)",
+    "result": "1 apple\n2 kiwi",
+    "parts": [
+      [
+        "enumerate(list, start=1)",
+        "gives (number, item) pairs, counting from 1"
+      ],
+      [
+        "i, fruit",
+        "unpack each pair"
+      ]
+    ],
+    "use": "numbered lists",
+    "explain": "enumerate gives the position and the item together.",
+    "example": "Numbered lists.",
+    "remember": "enumerate = count while you go.",
+    "mastered": false
+  },
+  {
+    "id": "python-11",
+    "category": "Loops",
+    "what": "zip: two lists side by side",
+    "syntax": "names = [\"Ada\", \"Bo\"]\nages = [36, 25]\nfor name, age in zip(names, ages):\n    print(name, age)",
+    "result": "Ada 36\nBo 25",
+    "parts": [
+      [
+        "zip(names, ages)",
+        "pairs: first with first, second with second"
+      ],
+      [
+        "name, age",
+        "unpack each pair"
+      ]
+    ],
+    "use": "walking two lists side by side",
+    "explain": "zip walks through two lists side by side.",
+    "example": "Pairing columns of data.",
+    "remember": "zip = a zipper joining two sides.",
+    "mastered": false
+  },
+  {
+    "id": "seed-39",
+    "category": "Lists, tuples and sets",
+    "what": "list: append, [0], len",
+    "syntax": "fruits = [\"apple\", \"banana\"]\nfruits.append(\"cherry\")\nprint(fruits[0], len(fruits))",
+    "result": "apple 3",
+    "parts": [
+      [
+        "[\"apple\", \"banana\"]",
+        "a list in [ ]"
+      ],
+      [
+        "append(\"cherry\")",
+        "add to the end"
+      ],
+      [
+        "fruits[0]",
+        "the first item (counting from 0)"
+      ],
+      [
+        "len(fruits)",
+        "how many"
+      ]
+    ],
+    "use": "ordered lists you add to",
+    "explain": "A list in [ ]. append adds to the end, [0] is the first item, len counts.",
+    "example": "A shopping list or a list of file names.",
+    "remember": "Lists count from 0.",
+    "mastered": false
+  },
+  {
+    "id": "python-12",
+    "category": "Lists, tuples and sets",
+    "what": "append, insert, remove, sort: change a list",
+    "syntax": "nums = [3, 1, 2]\nnums.append(4)\nnums.insert(0, 9)\nnums.remove(1)\nlast = nums.pop()\nnums.sort()\nprint(nums, last, len(nums))",
+    "result": "[2, 3, 9] 4 3",
+    "parts": [
+      [
+        "append(4)",
+        "add to the end"
+      ],
+      [
+        "insert(0, 9)",
+        "add at position 0"
+      ],
+      [
+        "remove(1)",
+        "remove the value 1"
+      ],
+      [
+        "pop()",
+        "take off the last, give it back"
+      ],
+      [
+        "sort()",
+        "sort the list itself"
+      ]
+    ],
+    "use": "managing a to-do list",
+    "explain": "Add, insert, remove, pop and sort change the list itself.",
+    "example": "A to-do list.",
+    "remember": "These change the list itself.",
+    "mastered": false
+  },
+  {
+    "id": "python-69",
+    "category": "Lists, tuples and sets",
+    "what": "extend, index and count: more list tools",
+    "syntax": "a = [1, 2]\na.extend([3, 2])\nprint(a, a.index(2), a.count(2))",
+    "result": "[1, 2, 3, 2] 1 2",
+    "parts": [
+      [
+        "extend(list)",
+        "add every item from another list"
+      ],
+      [
+        "index(v)",
+        "the first position of v"
+      ],
+      [
+        "count(v)",
+        "how many times v is in it"
+      ]
+    ],
+    "use": "joining lists and finding things in them",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "append adds one box; extend pours a whole list in.",
+    "mastered": false
+  },
+  {
+    "id": "python-13",
+    "category": "Lists, tuples and sets",
+    "what": "list[0], list[-1], list[1:3]: pick and slice",
+    "syntax": "letters = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(letters[0], letters[-1], letters[1:3], letters[::-1])",
+    "result": "a e ['b', 'c'] ['e', 'd', 'c', 'b', 'a']",
+    "parts": [
+      [
+        "letters[0]",
+        "the first"
+      ],
+      [
+        "letters[-1]",
+        "the last"
+      ],
+      [
+        "letters[1:3]",
+        "items 1 and 2 (stop before 3)"
+      ],
+      [
+        "letters[::-1]",
+        "all of it, backwards"
+      ]
+    ],
+    "use": "the first, the last, a page of items",
+    "explain": "[i] picks one, [-1] is the last, [a:b] slices, [::-1] reverses.",
+    "example": "Taking the first 10 results.",
+    "remember": "-1 = from the end. [::-1] = reversed.",
+    "mastered": false
+  },
+  {
+    "id": "python-14",
+    "category": "Lists, tuples and sets",
+    "what": "len, sum, min, max, sorted: list helpers",
+    "syntax": "print(len([1, 2]), sum([1, 2, 3]), min([4, 2]), max([4, 2]))\nprint(sorted([\"b\", \"a\"]), sorted([1, 3, 2], reverse=True))",
+    "result": "2 6 2 4\n['a', 'b'] [3, 2, 1]",
+    "parts": [
+      [
+        "len, sum, min, max",
+        "how many, total, smallest, biggest"
+      ],
+      [
+        "sorted(...)",
+        "a NEW sorted list"
+      ],
+      [
+        "reverse=True",
+        "big to small"
+      ]
+    ],
+    "use": "totals, high scores, ordering",
+    "explain": "Built-in helpers for lists. sorted makes a new sorted list.",
+    "example": "Stats about scores.",
+    "remember": "sorted() makes a new list; .sort() changes the old one.",
+    "mastered": false
+  },
+  {
+    "id": "python-15",
+    "category": "Lists, tuples and sets",
+    "what": "any and all: some or every",
+    "syntax": "print(any(n > 2 for n in [1, 3]), all(n > 0 for n in [1, 3]))",
+    "result": "True True",
+    "parts": [
+      [
+        "any(...)",
+        "is at least one True?"
+      ],
+      [
+        "all(...)",
+        "are all True?"
+      ]
+    ],
+    "use": "checking a whole list at once",
+    "explain": "any: at least one is true. all: every one is true.",
+    "example": "Checking if any task is late.",
+    "remember": "any = anyone? all = everyone?",
+    "mastered": false
+  },
+  {
+    "id": "python-80",
+    "category": "Lists, tuples and sets",
+    "what": "list of lists: a grid",
+    "syntax": "grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[1][2])\nfor row in grid:\n    print(*row)",
+    "result": "6\n1 2 3\n4 5 6",
+    "parts": [
+      [
+        "grid[1][2]",
+        "row 1, then column 2"
+      ],
+      [
+        "*row",
+        "spread the row into print"
+      ]
+    ],
+    "use": "boards, maps, tables",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Row first, then column, like reading.",
+    "mastered": false
+  },
+  {
+    "id": "python-16",
+    "category": "Lists, tuples and sets",
+    "what": "tuple: a fixed group, unpacked",
+    "syntax": "point = (3, 4)\nx, y = point\na, b = 1, 2\na, b = b, a\nprint(x, y, a, b)",
+    "result": "3 4 2 1",
+    "parts": [
+      [
+        "(3, 4)",
+        "a tuple: a list that can't change"
+      ],
+      [
+        "x, y = point",
+        "unpack into two names"
+      ],
+      [
+        "a, b = b, a",
+        "swap in one line"
+      ]
+    ],
+    "use": "returning two values from a function",
+    "explain": "A tuple is a list that can't change. Unpacking assigns several variables at once.",
+    "example": "Coordinates, swapping two values.",
+    "remember": "Unpack = one name per item.",
+    "mastered": false
+  },
+  {
+    "id": "python-17",
+    "category": "Lists, tuples and sets",
+    "what": "set: no repeats",
+    "syntax": "tags = {\"a\", \"b\", \"a\"}\ntags.add(\"c\")\nprint(sorted(tags), \"a\" in tags)",
+    "result": "['a', 'b', 'c'] True",
+    "parts": [
+      [
+        "{\"a\", \"b\", \"a\"}",
+        "repeats are dropped"
+      ],
+      [
+        "add(\"c\")",
+        "add one"
+      ],
+      [
+        "\"a\" in tags",
+        "is it there?"
+      ]
+    ],
+    "use": "unique items and fast \"is it in there?\"",
+    "explain": "A set keeps only unique values. & is \"in both\", | is \"in either\".",
+    "example": "Removing duplicates, finding shared friends.",
+    "remember": "set = no twins allowed.",
+    "mastered": false
+  },
+  {
+    "id": "python-71",
+    "category": "Lists, tuples and sets",
+    "what": "set maths: | & - between sets",
+    "syntax": "a, b = {1, 2, 3}, {2, 3, 4}\nprint(a | b, a & b, a - b)",
+    "result": "{1, 2, 3, 4} {2, 3} {1}",
+    "parts": [
+      [
+        "a | b",
+        "in either (union)"
+      ],
+      [
+        "a & b",
+        "in both (intersection)"
+      ],
+      [
+        "a - b",
+        "in a but not b"
+      ]
+    ],
+    "use": "common friends, missing items, unique tags",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "| = or, & = and.",
+    "mastered": false
+  },
+  {
+    "id": "python-core-7",
+    "category": "Lists, tuples and sets",
+    "what": "list comprehension: a loop in one line",
+    "syntax": "print([n * 2 for n in range(5) if n % 2 == 0])",
+    "result": "[0, 4, 8]",
+    "parts": [
+      [
+        "n * 2",
+        "what to put in the list"
+      ],
+      [
+        "for n in range(5)",
+        "n goes 0 to 4"
+      ],
+      [
+        "if n % 2 == 0",
+        "only the even ones"
+      ]
+    ],
+    "use": "making a new list in one line",
+    "explain": "A list comprehension is a for loop and an if squeezed inside [ ].",
+    "example": "Building a list in one line.",
+    "builtFrom": "list + for + if + expression",
+    "remember": "[what for each if keep].",
+    "mastered": false
+  },
+  {
+    "id": "seed-41",
+    "category": "Lists, tuples and sets",
+    "what": "[x for x in …]: comprehensions with and without if",
+    "syntax": "squares = [n * n for n in range(5)]\nevens = [n for n in range(10) if n % 2 == 0]\nprint(squares, evens)",
+    "result": "[0, 1, 4, 9, 16] [0, 2, 4, 6, 8]",
+    "parts": [
+      [
+        "n * n for n in range(5)",
+        "square each"
+      ],
+      [
+        "if n % 2 == 0",
+        "keep only the even ones"
+      ]
+    ],
+    "use": "building and filtering lists quickly",
+    "explain": "Build a new list in one line, optionally keeping only some items.",
+    "example": "Turning a list of prices into a list with tax.",
+    "remember": "[what for each if keep].",
+    "mastered": false
+  },
+  {
+    "id": "seed-40",
+    "category": "Dictionaries",
+    "what": "dict: values by name",
+    "syntax": "user = {\"name\": \"Ada\", \"age\": 36}\nprint(user[\"name\"])\nprint(user.get(\"email\", \"none\"))",
+    "result": "Ada\nnone",
+    "parts": [
+      [
+        "{\"name\": \"Ada\"}",
+        "key: value pairs"
+      ],
+      [
+        "user[\"name\"]",
+        "look up by key"
+      ],
+      [
+        "get(\"email\", \"none\")",
+        "look up, or \"none\" if missing, without crashing"
+      ]
+    ],
+    "use": "looking values up by name",
+    "explain": "Values stored under keys. get gives a default instead of crashing.",
+    "example": "Settings, or one row of data.",
+    "remember": "dict = a dictionary: look up a word, get its meaning.",
+    "mastered": false
+  },
+  {
+    "id": "python-18",
+    "category": "Dictionaries",
+    "what": "dict: get, set, items",
+    "syntax": "user = {\"name\": \"Ada\"}\nprint(user.get(\"age\", 0))\nuser[\"age\"] = 36\nfor key, value in user.items():\n    print(key, value)",
+    "result": "0\nname Ada\nage 36",
+    "parts": [
+      [
+        "get(\"age\", 0)",
+        "the value, or 0 if missing"
+      ],
+      [
+        "user[\"age\"] = 36",
+        "add or change a key"
+      ],
+      [
+        "items()",
+        "(key, value) pairs to loop over"
+      ]
+    ],
+    "use": "settings and profiles",
+    "explain": "get returns a default instead of crashing. items() gives key-value pairs.",
+    "example": "Reading settings safely.",
+    "remember": "get = ask politely; [] = demand (crashes if missing).",
+    "mastered": false
+  },
+  {
+    "id": "python-70",
+    "category": "Dictionaries",
+    "what": "keys, values and setdefault: more dict tools",
+    "syntax": "d = {\"a\": 1, \"b\": 2}\nprint(list(d.keys()), sum(d.values()))\nd.setdefault(\"c\", []).append(5)\nprint(d)",
+    "result": "['a', 'b'] 3\n{'a': 1, 'b': 2, 'c': [5]}",
+    "parts": [
+      [
+        "d.keys()",
+        "every key"
+      ],
+      [
+        "d.values()",
+        "every value"
+      ],
+      [
+        "setdefault(k, v)",
+        "gives d[k], first setting it to v if it's missing"
+      ]
+    ],
+    "use": "totals and grouping things into lists",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "setdefault = \"set it if it isn't there, then give it to me\".",
+    "mastered": false
+  },
+  {
+    "id": "python-19",
+    "category": "Dictionaries",
+    "what": "dict comprehension: {k: v for …}",
+    "syntax": "words = [\"hi\", \"hello\"]\nlengths = {w: len(w) for w in words}\nprint(lengths)",
+    "result": "{'hi': 2, 'hello': 5}",
+    "parts": [
+      [
+        "{w: len(w) for w in words}",
+        "key: value, for each word"
+      ]
+    ],
+    "use": "quick lookups built from a list",
+    "explain": "A dict comprehension builds a dictionary in one line.",
+    "example": "Building a lookup table.",
+    "remember": "{key: value for each}.",
+    "mastered": false
+  },
+  {
+    "id": "python-40",
+    "category": "Dictionaries",
+    "what": "Counter: count things",
+    "syntax": "from collections import Counter\nprint(Counter(\"hello world\").most_common(2))",
+    "result": "[('l', 3), ('o', 2)]",
+    "parts": [
+      [
+        "Counter(\"hello world\")",
+        "how many of each letter"
+      ],
+      [
+        "most_common(2)",
+        "the top 2"
+      ]
+    ],
+    "use": "counting words, votes or anything",
+    "explain": "Counter counts how many times each thing appears.",
+    "example": "Most common words in a text.",
+    "remember": "Counter = tally marks.",
+    "mastered": false
+  },
+  {
+    "id": "python-core-4",
+    "category": "Functions",
+    "what": "def: make a function",
+    "syntax": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+    "result": "5",
+    "parts": [
+      [
+        "def add(a, b):",
+        "a function called add that takes two values"
+      ],
+      [
+        "return a + b",
+        "send the answer back"
+      ],
+      [
+        "add(2, 3)",
+        "run it with 2 and 3"
+      ]
+    ],
+    "use": "any job you do more than once",
+    "explain": "Functions: def name(parameters): then an indented block; return sends a value back.",
+    "example": "Reusable steps.",
+    "remember": "def = define. A recipe: ingredients in, dish out.",
+    "mastered": false
+  },
+  {
+    "id": "seed-38",
+    "category": "Functions",
+    "what": "def and return: a function that gives back",
+    "syntax": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+    "result": "5",
+    "parts": [
+      [
+        "def add(a, b):",
+        "make a function"
+      ],
+      [
+        "return",
+        "send the answer back"
+      ]
+    ],
+    "use": "reusable steps with a result",
+    "explain": "def makes a function. return sends the result back.",
+    "example": "Reusable steps, like cleaning a line of text.",
+    "remember": "return = hand back the answer.",
     "mastered": false
   },
   {
@@ -1067,133 +1332,253 @@
     "mastered": false
   },
   {
-    "id": "python-26",
-    "category": "Errors",
-    "what": "try / except / finally: handle errors",
-    "syntax": "try:\n    n = int(\"abc\")\nexcept ValueError as e:\n    print(\"Not a number:\", e)\nfinally:\n    print(\"done\")",
-    "result": "Not a number: invalid literal for int() with base 10: 'abc'\ndone",
+    "id": "python-47",
+    "category": "Functions",
+    "what": "early return: leave as soon as you know",
+    "syntax": "def load(name):\n    if name == \"notes\":\n        return \"call mum\"\n    return \"\"\n\nprint(repr(load(\"notes\")), repr(load(\"other\")))",
+    "result": "'call mum' ''",
     "parts": [
       [
-        "try:",
-        "try this; it might fail"
+        "return \"call mum\"",
+        "leave now, with this"
       ],
       [
-        "except ValueError as e:",
-        "if it fails with a ValueError, come here"
+        "return \"\"",
+        "only reached when the if was False"
       ],
       [
-        "finally:",
-        "runs either way"
+        "repr(...)",
+        "shows the quotes, so \"\" is visible"
       ]
     ],
-    "use": "input or files that might be wrong",
-    "explain": "try runs code; except handles a kind of error; finally always runs.",
-    "example": "Handling bad input.",
-    "remember": "try = attempt. except = the safety net.",
+    "use": "functions with quick answers first",
+    "explain": "return leaves the function right away with that value. So when the if is true the function is done, and the last return \"\" only runs when it wasn't. No else is needed. This is called an early return.",
+    "example": "po.wor Mac app (app/powor.py): load(): if SAVE_FILE.exists(): return SAVE_FILE.read_text(encoding=\"utf-8\"), then return \"\" when there is no file yet.",
+    "builtFrom": "an if with a return inside, then a return after it",
+    "remember": "Return early, no else needed.",
     "mastered": false
   },
   {
-    "id": "python-27",
-    "category": "Errors",
-    "what": "raise: stop with an error",
-    "syntax": "def withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"Not enough money\")\n    return balance - amount\nprint(withdraw(10, 3))",
-    "result": "7",
+    "id": "python-51",
+    "category": "Functions",
+    "what": "call over many lines: one setting per line",
+    "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"planner.html\",\n    width=1100,\n    height=800,\n)",
+    "result": "po.wor planner.html 1100 800 True",
     "parts": [
       [
-        "raise ValueError(\"...\")",
-        "stop and report a problem"
+        "open (",
+        "Python reads until the )"
       ],
       [
-        "withdraw(10, 3)",
-        "fine, so it returns 7"
+        "plain values first",
+        "then name=value ones"
+      ],
+      [
+        "the last comma",
+        "allowed, and easy to add to"
       ]
     ],
-    "use": "stopping on bad input",
-    "explain": "raise stops the function with an error.",
-    "example": "Rejecting invalid actions.",
-    "remember": "raise = raise your hand: \"something's wrong\".",
+    "use": "readable calls with many settings",
+    "explain": "A long call can be split over several lines while the brackets are open; Python reads it as one line. Put plain values first, then the name=value ones, one per line with a comment if it helps. The comma after the last one is allowed, and makes adding a line later easier.",
+    "example": "po.wor Mac app (app/powor.py): webview.create_window(\"po.wor\", str(SITE / \"planner.html\"), js_api=Notebook(), width=1100, height=800, text_select=True), one argument per line.",
+    "builtFrom": "a call, with one argument per line inside ( )",
+    "remember": "Brackets open = keep reading.",
     "mastered": false
   },
   {
-    "id": "python-28",
-    "category": "Files",
-    "what": "open(\"w\") and for line in f: write and read files",
-    "syntax": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"line 1\\nline 2\\n\")\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())",
-    "result": "line 1\nline 2",
+    "id": "python-76",
+    "category": "Functions",
+    "what": "global: change a variable from outside a function",
+    "syntax": "count = 0\ndef add():\n    global count\n    count += 1\nadd(); add()\nprint(count)",
+    "result": "2",
     "parts": [
       [
-        "\"w\"",
-        "write (replace the file)"
-      ],
-      [
-        "open(...) with no letter",
-        "read"
-      ],
-      [
-        "for line in f:",
-        "one line at a time"
-      ],
-      [
-        "strip()",
-        "remove the line break"
+        "global count",
+        "use the outside count, not a new local one"
       ]
     ],
-    "use": "saving notes, reading logs",
-    "explain": "with open closes the file for you. \"w\" writes, \"a\" appends, no letter reads.",
-    "example": "Saving and reading notes.",
-    "remember": "\"w\" = write, \"a\" = add to the end, none = read.",
+    "use": "small scripts with one shared counter (return values are cleaner)",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Without global, a function makes its own copy.",
     "mastered": false
   },
   {
-    "id": "python-29",
-    "category": "Files",
-    "what": "json: save data and load it back",
-    "syntax": "import json\nwith open(\"data.json\", \"w\") as f:\n    json.dump({\"count\": 1}, f)\nwith open(\"data.json\") as f:\n    print(json.load(f))",
-    "result": "{'count': 1}",
+    "id": "python-34",
+    "category": "Functions",
+    "what": "yield: give values one at a time",
+    "syntax": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\nprint(list(countdown(3)))",
+    "result": "[3, 2, 1]",
     "parts": [
       [
-        "json.dump(data, f)",
-        "data → the file"
+        "yield n",
+        "hand out n, pause here"
       ],
       [
-        "json.load(f)",
-        "the file → data"
+        "list(countdown(3))",
+        "collect them all"
       ]
     ],
-    "use": "saving data and loading it back",
-    "explain": "json saves Python data to a file and loads it back.",
-    "example": "Saving settings or game scores.",
-    "remember": "dump = pour into the file. load = pour out.",
+    "use": "huge data, one piece at a time",
+    "explain": "yield gives values one at a time instead of building a whole list.",
+    "example": "Reading huge files line by line.",
+    "remember": "yield = a vending machine: one at a time.",
     "mastered": false
   },
   {
-    "id": "python-30",
-    "category": "Files",
-    "what": "pathlib: files made easy",
-    "syntax": "from pathlib import Path\np = Path(\"demo.txt\")\np.write_text(\"hello\")\nprint(p.exists(), p.read_text(), p.suffix)",
-    "result": "True hello .txt",
+    "id": "python-35",
+    "category": "Functions",
+    "what": "decorator: wrap a function",
+    "syntax": "def shout(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n@shout\ndef hello():\n    return \"hello\"\nprint(hello())",
+    "result": "HELLO",
     "parts": [
       [
-        "Path(\"demo.txt\")",
-        "a path"
+        "def shout(func):",
+        "takes a function"
       ],
       [
-        "write_text / read_text",
-        "write and read in one line"
+        "wrapper",
+        "a new function that calls it and changes the answer"
       ],
       [
-        "exists()",
-        "is it there?"
-      ],
-      [
-        "suffix",
-        "the ending: .txt"
+        "@shout",
+        "wrap hello with shout"
       ]
     ],
-    "use": "paths and files without string tricks",
-    "explain": "pathlib makes working with files and folders easy.",
-    "example": "Finding all .txt files in a folder.",
-    "remember": "Path = a file's address, with tools on it.",
+    "use": "adding behaviour around functions: routes, timing, logging",
+    "explain": "A decorator wraps a function to add behavior. @name applies it.",
+    "example": "Timing functions, checking logins (Flask uses these).",
+    "remember": "@ = put the function in a gift wrap.",
+    "mastered": false
+  },
+  {
+    "id": "python-36",
+    "category": "Functions",
+    "what": "type hints: say what types go in and out (a: int -> int)",
+    "syntax": "def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))",
+    "result": "5",
+    "parts": [
+      [
+        "a: int",
+        "a should be an int"
+      ],
+      [
+        "-> int",
+        "it returns an int"
+      ],
+      [
+        "not enforced",
+        "Python runs it anyway; editors warn you"
+      ]
+    ],
+    "use": "clearer code and editor help",
+    "explain": "Type hints say what types are expected. Python doesn't enforce them; editors use them.",
+    "example": "Catching mistakes early in big projects.",
+    "remember": "Hints are labels, not locks.",
+    "mastered": false
+  },
+  {
+    "id": "python-46",
+    "category": "Functions",
+    "what": "\"\"\"docstring\"\"\": built-in explanations",
+    "syntax": "class Notebook:\n    \"\"\"Keeps the notes for the page.\"\"\"\n\n    def __init__(self):\n        self.notes = []\n\n    def add(self, text):\n        \"\"\"Add one note.\"\"\"\n        self.notes.append(text)\n\nbook = Notebook()\nbook.add(\"call mum\")\nprint(book.notes, Notebook.__doc__)",
+    "result": "['call mum'] Keeps the notes for the page.",
+    "parts": [
+      [
+        "\"\"\"...\"\"\"",
+        "a docstring: what this class or def does"
+      ],
+      [
+        "__doc__",
+        "read it from code"
+      ],
+      [
+        "__init__",
+        "sets up self.notes"
+      ]
+    ],
+    "use": "explaining your code to editors and readers",
+    "explain": "A string in \"\"\"triple quotes\"\"\" right under a class or def is a docstring: it says what it does, and editors show it when you point at the name. __init__ runs when you make the object, so it sets up what the object keeps (self.notes). Every method gets self first: the object it is working on.",
+    "example": "po.wor Mac app (app/powor.py): class Notebook: \"\"\"Reads and writes the notebook file for the page.\"\"\" with __init__ (makes self.lock), load(self) and save(self, text).",
+    "builtFrom": "class Name: , a \"\"\"docstring\"\"\", then indented defs that start with self",
+    "remember": "The first string = the label on the box.",
+    "mastered": false
+  },
+  {
+    "id": "python-78",
+    "category": "Functions",
+    "what": "assert: stop if something is wrong",
+    "syntax": "def half(n):\n    assert n >= 0, \"n must not be negative\"\n    return n / 2\nprint(half(8))",
+    "result": "4.0",
+    "parts": [
+      [
+        "assert test, \"msg\"",
+        "raises AssertionError with msg if test is False"
+      ]
+    ],
+    "use": "quick checks and simple tests",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "assert = \"I promise this is true\".",
+    "mastered": false
+  },
+  {
+    "id": "python-core-6",
+    "category": "Classes",
+    "what": "class: a blueprint for objects",
+    "syntax": "class Dog:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return self.name + \" says woof\"\n\nprint(Dog(\"Rex\").speak())",
+    "result": "Rex says woof",
+    "parts": [
+      [
+        "class Dog:",
+        "the blueprint"
+      ],
+      [
+        "__init__(self, name)",
+        "runs when you make a Dog"
+      ],
+      [
+        "self.name = name",
+        "the dog keeps its name"
+      ],
+      [
+        "Dog(\"Rex\").speak()",
+        "make one and call its method"
+      ]
+    ],
+    "use": "many things of the same kind: users, cards, tasks",
+    "explain": "A class is a block of functions (methods). self is the object itself.",
+    "example": "Making your own kinds of objects.",
+    "builtFrom": "block (: + indent) + def + dot",
+    "remember": "class = cookie cutter. Dog(\"Rex\") = one cookie. self = this cookie.",
+    "mastered": false
+  },
+  {
+    "id": "seed-42",
+    "category": "Classes",
+    "what": "__init__: a class's setup",
+    "syntax": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f\"{self.name} says woof\"\n\nprint(Dog(\"Rex\").speak())",
+    "result": "Rex says woof",
+    "parts": [
+      [
+        "__init__",
+        "sets up a new object"
+      ],
+      [
+        "self",
+        "the object itself"
+      ],
+      [
+        "f\"{self.name} ...\"",
+        "its name in the text"
+      ]
+    ],
+    "use": "giving each new object its starting values",
+    "explain": "A class is a blueprint. __init__ runs when you make one; self is the object.",
+    "example": "Modelling things in a game: players, enemies, items.",
+    "remember": "self = me, this one.",
     "mastered": false
   },
   {
@@ -1263,230 +1648,215 @@
     "mastered": false
   },
   {
-    "id": "python-34",
-    "category": "Generators",
-    "what": "yield: give values one at a time",
-    "syntax": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\nprint(list(countdown(3)))",
-    "result": "[3, 2, 1]",
+    "id": "python-77",
+    "category": "Classes",
+    "what": "@property: a method you read like a value",
+    "syntax": "class Box:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    @property\n    def area(self):\n        return self.w * self.h\nprint(Box(2, 3).area)",
+    "result": "6",
     "parts": [
       [
-        "yield n",
-        "hand out n, pause here"
+        "@property",
+        "turns the method into a value"
       ],
       [
-        "list(countdown(3))",
-        "collect them all"
+        "box.area",
+        "no () needed"
       ]
     ],
-    "use": "huge data, one piece at a time",
-    "explain": "yield gives values one at a time instead of building a whole list.",
-    "example": "Reading huge files line by line.",
-    "remember": "yield = a vending machine: one at a time.",
+    "use": "values worked out from other values",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "property = looks like data, works like a function.",
     "mastered": false
   },
   {
-    "id": "python-35",
-    "category": "Decorators",
-    "what": "decorator: wrap a function",
-    "syntax": "def shout(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n@shout\ndef hello():\n    return \"hello\"\nprint(hello())",
-    "result": "HELLO",
+    "id": "python-26",
+    "category": "Errors and files",
+    "what": "try / except / finally: handle errors",
+    "syntax": "try:\n    n = int(\"abc\")\nexcept ValueError as e:\n    print(\"Not a number:\", e)\nfinally:\n    print(\"done\")",
+    "result": "Not a number: invalid literal for int() with base 10: 'abc'\ndone",
     "parts": [
       [
-        "def shout(func):",
-        "takes a function"
+        "try:",
+        "try this; it might fail"
       ],
       [
-        "wrapper",
-        "a new function that calls it and changes the answer"
+        "except ValueError as e:",
+        "if it fails with a ValueError, come here"
       ],
       [
-        "@shout",
-        "wrap hello with shout"
+        "finally:",
+        "runs either way"
       ]
     ],
-    "use": "adding behaviour around functions: routes, timing, logging",
-    "explain": "A decorator wraps a function to add behavior. @name applies it.",
-    "example": "Timing functions, checking logins (Flask uses these).",
-    "remember": "@ = put the function in a gift wrap.",
+    "use": "input or files that might be wrong",
+    "explain": "try runs code; except handles a kind of error; finally always runs.",
+    "example": "Handling bad input.",
+    "remember": "try = attempt. except = the safety net.",
     "mastered": false
   },
   {
-    "id": "python-36",
-    "category": "Type hints",
-    "what": "type hints: say what types go in and out (a: int -> int)",
-    "syntax": "def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))",
-    "result": "5",
+    "id": "python-27",
+    "category": "Errors and files",
+    "what": "raise: stop with an error",
+    "syntax": "def withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"Not enough money\")\n    return balance - amount\nprint(withdraw(10, 3))",
+    "result": "7",
     "parts": [
       [
-        "a: int",
-        "a should be an int"
+        "raise ValueError(\"...\")",
+        "stop and report a problem"
       ],
       [
-        "-> int",
-        "it returns an int"
-      ],
-      [
-        "not enforced",
-        "Python runs it anyway; editors warn you"
+        "withdraw(10, 3)",
+        "fine, so it returns 7"
       ]
     ],
-    "use": "clearer code and editor help",
-    "explain": "Type hints say what types are expected. Python doesn't enforce them; editors use them.",
-    "example": "Catching mistakes early in big projects.",
-    "remember": "Hints are labels, not locks.",
+    "use": "stopping on bad input",
+    "explain": "raise stops the function with an error.",
+    "example": "Rejecting invalid actions.",
+    "remember": "raise = raise your hand: \"something's wrong\".",
     "mastered": false
   },
   {
-    "id": "python-37",
-    "category": "Main",
-    "what": "if __name__ == \"__main__\": run only as a script",
-    "syntax": "def main():\n    print(\"running\")\n\nif __name__ == \"__main__\":\n    main()",
-    "result": "running",
+    "id": "python-core-8",
+    "category": "Errors and files",
+    "what": "with: open, use, close for you",
+    "syntax": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"hi\")\nprint(open(\"note.txt\").read())",
+    "result": "hi",
     "parts": [
       [
-        "__name__",
-        "\"__main__\" when you run this file directly"
+        "open(\"note.txt\", \"w\")",
+        "open for writing"
       ],
       [
-        "main()",
-        "only runs then, not on import"
+        "as f",
+        "call the open file f"
+      ],
+      [
+        "the indented block",
+        "use it; it closes when the block ends"
       ]
     ],
-    "use": "files that are both a script and a module",
-    "explain": "This code runs only when the file is run directly, not when it's imported.",
-    "example": "Scripts that are also importable modules.",
-    "remember": "Main = \"am I the one being run?\"",
+    "use": "opening files that close themselves",
+    "explain": "with is a block that opens something and closes it for you at the end.",
+    "example": "Reading and writing files.",
+    "builtFrom": "block + function call + method",
+    "remember": "with = borrow it, and it goes back by itself.",
     "mastered": false
   },
   {
-    "id": "python-38",
-    "category": "Modules",
-    "what": "from math import sqrt: import just one part",
-    "syntax": "from math import sqrt, pi\nprint(sqrt(16), round(pi, 2))",
-    "result": "4.0 3.14",
+    "id": "python-28",
+    "category": "Errors and files",
+    "what": "open(\"w\") and for line in f: write and read files",
+    "syntax": "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"line 1\\nline 2\\n\")\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())",
+    "result": "line 1\nline 2",
     "parts": [
       [
-        "from math import sqrt, pi",
-        "take just these two"
+        "\"w\"",
+        "write (replace the file)"
       ],
       [
-        "sqrt(16)",
-        "square root"
+        "open(...) with no letter",
+        "read"
       ],
       [
-        "round(pi, 2)",
-        "pi to 2 decimals"
+        "for line in f:",
+        "one line at a time"
+      ],
+      [
+        "strip()",
+        "remove the line break"
       ]
     ],
-    "use": "using only what you need",
-    "explain": "from x import y takes just what you need from a module.",
-    "example": "po.wor Mac app (app/powor.py): import threading, then from pathlib import Path (so you can write Path, not pathlib.Path).",
-    "remember": "from x import y = take one tool, not the whole box.",
+    "use": "saving notes, reading logs",
+    "explain": "with open closes the file for you. \"w\" writes, \"a\" appends, no letter reads.",
+    "example": "Saving and reading notes.",
+    "remember": "\"w\" = write, \"a\" = add to the end, none = read.",
     "mastered": false
   },
   {
-    "id": "python-39",
-    "category": "Modules",
-    "what": "random: choice, randint, shuffle",
-    "syntax": "import random\nprint(random.choice([\"rock\", \"paper\", \"scissors\"]), random.randint(1, 6))\nnums = [1, 2, 3]\nrandom.shuffle(nums)\nprint(nums)",
-    "result": "a random pick, a number 1-6, then the list mixed up",
+    "id": "python-29",
+    "category": "Errors and files",
+    "what": "json: save data and load it back",
+    "syntax": "import json\nwith open(\"data.json\", \"w\") as f:\n    json.dump({\"count\": 1}, f)\nwith open(\"data.json\") as f:\n    print(json.load(f))",
+    "result": "{'count': 1}",
     "parts": [
       [
-        "random.choice(list)",
-        "pick one"
+        "json.dump(data, f)",
+        "data → the file"
       ],
       [
-        "random.randint(1, 6)",
-        "1 to 6, both included"
-      ],
-      [
-        "random.shuffle(nums)",
-        "mix the list itself"
+        "json.load(f)",
+        "the file → data"
       ]
     ],
-    "use": "games, quizzes and samples",
-    "explain": "choice picks one, randint picks a whole number, shuffle mixes a list.",
-    "example": "Games.",
-    "remember": "choice = pick. shuffle = mix.",
+    "use": "saving data and loading it back",
+    "explain": "json saves Python data to a file and loads it back.",
+    "example": "Saving settings or game scores.",
+    "remember": "dump = pour into the file. load = pour out.",
     "mastered": false
   },
   {
-    "id": "python-40",
-    "category": "Modules",
-    "what": "Counter: count things",
-    "syntax": "from collections import Counter\nprint(Counter(\"hello world\").most_common(2))",
-    "result": "[('l', 3), ('o', 2)]",
+    "id": "python-74",
+    "category": "Errors and files",
+    "what": "csv: read and write spreadsheet rows",
+    "syntax": "import csv, io\nf = io.StringIO(\"name,age\\nAda,36\\n\")\nfor row in csv.DictReader(f):\n    print(row[\"name\"], row[\"age\"])",
+    "result": "Ada 36",
     "parts": [
       [
-        "Counter(\"hello world\")",
-        "how many of each letter"
+        "csv.DictReader(f)",
+        "each row becomes a dict keyed by the header"
       ],
       [
-        "most_common(2)",
-        "the top 2"
+        "csv.writer(f).writerow([…])",
+        "write a row"
+      ],
+      [
+        "io.StringIO",
+        "a pretend file (use open(\"x.csv\") for real)"
       ]
     ],
-    "use": "counting words, votes or anything",
-    "explain": "Counter counts how many times each thing appears.",
-    "example": "Most common words in a text.",
-    "remember": "Counter = tally marks.",
+    "use": "data from Excel or Google Sheets",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "CSV = comma-separated values.",
     "mastered": false
   },
   {
-    "id": "python-41",
-    "category": "None",
-    "what": "None: no value yet",
-    "syntax": "result = None\nif result is None:\n    print(\"nothing yet\")",
-    "result": "nothing yet",
+    "id": "python-30",
+    "category": "Errors and files",
+    "what": "pathlib: files made easy",
+    "syntax": "from pathlib import Path\np = Path(\"demo.txt\")\np.write_text(\"hello\")\nprint(p.exists(), p.read_text(), p.suffix)",
+    "result": "True hello .txt",
     "parts": [
       [
-        "None",
-        "\"nothing\""
+        "Path(\"demo.txt\")",
+        "a path"
       ],
       [
-        "is None",
-        "check for it with is, not =="
+        "write_text / read_text",
+        "write and read in one line"
+      ],
+      [
+        "exists()",
+        "is it there?"
+      ],
+      [
+        "suffix",
+        "the ending: .txt"
       ]
     ],
-    "use": "\"nothing yet\" values",
-    "explain": "None means \"no value\". Check it with is None.",
-    "example": "Functions that may find nothing.",
-    "remember": "None = an empty box.",
-    "mastered": false
-  },
-  {
-    "id": "python-42",
-    "category": "Setup",
-    "what": "venv and pip: a project's own packages",
-    "syntax": "python3 -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt",
-    "result": "a separate box of packages for this project",
-    "parts": [
-      [
-        "python3 -m venv .venv",
-        "make the box"
-      ],
-      [
-        "source .venv/bin/activate",
-        "step into it"
-      ],
-      [
-        "pip install requests",
-        "add a package"
-      ],
-      [
-        "pip freeze > requirements.txt",
-        "write down what's installed"
-      ]
-    ],
-    "use": "every Python project with packages",
-    "explain": "A venv keeps each project's packages separate. pip installs packages.",
-    "example": "Starting a new Python project.",
-    "remember": "venv = one toolbox per project.",
+    "use": "paths and files without string tricks",
+    "explain": "pathlib makes working with files and folders easy.",
+    "example": "Finding all .txt files in a folder.",
+    "remember": "Path = a file's address, with tools on it.",
     "mastered": false
   },
   {
     "id": "python-43",
-    "category": "Files",
+    "category": "Errors and files",
     "what": "Path / \"folder\": join paths",
     "syntax": "from pathlib import Path\nICLOUD = Path.home() / \"Library\" / \"Mobile Documents\"\nprint(ICLOUD / \"po.wor\" / \"notes.json\")\nprint(str(ICLOUD))",
     "result": "/Users/you/Library/Mobile Documents/po.wor/notes.json (and the same as text)",
@@ -1513,7 +1883,7 @@
   },
   {
     "id": "python-44",
-    "category": "Files",
+    "category": "Errors and files",
     "what": "Path(__file__).parent: this file's folder",
     "syntax": "from pathlib import Path\nHERE = Path(__file__).resolve().parent\nprint(HERE)          # the folder this .py file is in\nprint(HERE.parent)   # one folder up",
     "result": "the folder of the .py file, then the one above",
@@ -1543,108 +1913,8 @@
     "mastered": false
   },
   {
-    "id": "python-45",
-    "category": "Basics",
-    "what": "MAX_TRIES: CAPITALS for constants",
-    "syntax": "MAX_TRIES = 3\nSAVE_FILE = \"notes.json\"\nfor n in range(MAX_TRIES):\n    print(\"try\", n + 1, \"saving\", SAVE_FILE)",
-    "result": "try 1 saving notes.json\ntry 2 saving notes.json\ntry 3 saving notes.json",
-    "parts": [
-      [
-        "MAX_TRIES = 3",
-        "set once at the top"
-      ],
-      [
-        "CAPITALS",
-        "a promise: the code won't change it"
-      ]
-    ],
-    "use": "settings at the top of a script",
-    "explain": "A name in CAPITALS is a constant: a value set once at the top that the code never changes. Python doesn't stop you changing it; the capitals are a promise to the reader. Putting them at the top means one place to edit.",
-    "example": "po.wor Mac app (app/powor.py): ICLOUD, SAVE_FILE, SITE and STORAGE are set at the top, under \"Where things are\".",
-    "builtFrom": "a normal name = value, written in CAPITALS",
-    "remember": "CAPITALS = don't touch.",
-    "mastered": false
-  },
-  {
-    "id": "python-46",
-    "category": "Classes",
-    "what": "\"\"\"docstring\"\"\": built-in explanations",
-    "syntax": "class Notebook:\n    \"\"\"Keeps the notes for the page.\"\"\"\n\n    def __init__(self):\n        self.notes = []\n\n    def add(self, text):\n        \"\"\"Add one note.\"\"\"\n        self.notes.append(text)\n\nbook = Notebook()\nbook.add(\"call mum\")\nprint(book.notes, Notebook.__doc__)",
-    "result": "['call mum'] Keeps the notes for the page.",
-    "parts": [
-      [
-        "\"\"\"...\"\"\"",
-        "a docstring: what this class or def does"
-      ],
-      [
-        "__doc__",
-        "read it from code"
-      ],
-      [
-        "__init__",
-        "sets up self.notes"
-      ]
-    ],
-    "use": "explaining your code to editors and readers",
-    "explain": "A string in \"\"\"triple quotes\"\"\" right under a class or def is a docstring: it says what it does, and editors show it when you point at the name. __init__ runs when you make the object, so it sets up what the object keeps (self.notes). Every method gets self first: the object it is working on.",
-    "example": "po.wor Mac app (app/powor.py): class Notebook: \"\"\"Reads and writes the notebook file for the page.\"\"\" with __init__ (makes self.lock), load(self) and save(self, text).",
-    "builtFrom": "class Name: , a \"\"\"docstring\"\"\", then indented defs that start with self",
-    "remember": "The first string = the label on the box.",
-    "mastered": false
-  },
-  {
-    "id": "python-47",
-    "category": "Functions",
-    "what": "early return: leave as soon as you know",
-    "syntax": "def load(name):\n    if name == \"notes\":\n        return \"call mum\"\n    return \"\"\n\nprint(repr(load(\"notes\")), repr(load(\"other\")))",
-    "result": "'call mum' ''",
-    "parts": [
-      [
-        "return \"call mum\"",
-        "leave now, with this"
-      ],
-      [
-        "return \"\"",
-        "only reached when the if was False"
-      ],
-      [
-        "repr(...)",
-        "shows the quotes, so \"\" is visible"
-      ]
-    ],
-    "use": "functions with quick answers first",
-    "explain": "return leaves the function right away with that value. So when the if is true the function is done, and the last return \"\" only runs when it wasn't. No else is needed. This is called an early return.",
-    "example": "po.wor Mac app (app/powor.py): load(): if SAVE_FILE.exists(): return SAVE_FILE.read_text(encoding=\"utf-8\"), then return \"\" when there is no file yet.",
-    "builtFrom": "an if with a return inside, then a return after it",
-    "remember": "Return early, no else needed.",
-    "mastered": false
-  },
-  {
-    "id": "python-48",
-    "category": "Threads",
-    "what": "Lock: one at a time",
-    "syntax": "import threading\nlock = threading.Lock()\n\nwith lock:\n    print(\"only one at a time in here\")\nprint(\"the lock is free again\")",
-    "result": "only one at a time in here\nthe lock is free again",
-    "parts": [
-      [
-        "threading.Lock()",
-        "a door only one can go through"
-      ],
-      [
-        "with lock:",
-        "take it at the start, give it back at the end"
-      ]
-    ],
-    "use": "one thread at a time on shared things",
-    "explain": "A Lock lets only one part of the program in at a time; the others wait at the door. with lock: takes the lock at the start of the block and gives it back at the end, even if there is an error. It is the same with as with open: open, use, close for you.",
-    "example": "po.wor Mac app (app/powor.py): save() starts with with self.lock:, so two saves at once never write the notebook file at the same time.",
-    "builtFrom": "with something: then an indented block",
-    "remember": "with lock = one person in the room.",
-    "mastered": false
-  },
-  {
     "id": "python-49",
-    "category": "Functions",
+    "category": "Errors and files",
     "what": "mkdir(parents=True, exist_ok=True): keyword arguments",
     "syntax": "from pathlib import Path\nfolder = Path(\"demo\") / \"notes\"\nfolder.mkdir(parents=True, exist_ok=True)\nfolder.mkdir(parents=True, exist_ok=True)   # again: no error\nprint(folder.exists())",
     "result": "True",
@@ -1667,7 +1937,7 @@
   },
   {
     "id": "python-50",
-    "category": "Files",
+    "category": "Errors and files",
     "what": "write safely: temp file, then replace",
     "syntax": "from pathlib import Path\nfile = Path(\"notes.json\")\ntemp = file.with_name(\".notes.tmp\")\ntemp.write_text(\"{}\", encoding=\"utf-8\")\ntemp.replace(file)\nprint(file.read_text(encoding=\"utf-8\"))",
     "result": "{}",
@@ -1693,58 +1963,257 @@
     "mastered": false
   },
   {
-    "id": "python-51",
-    "category": "Functions",
-    "what": "call over many lines: one setting per line",
-    "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"planner.html\",\n    width=1100,\n    height=800,\n)",
-    "result": "po.wor planner.html 1100 800 True",
+    "id": "seed-43",
+    "category": "Modules and scripts",
+    "what": "import: use code that comes with Python",
+    "syntax": "import random\nfrom datetime import date\n\nprint(random.randint(1, 6))\nprint(date.today())",
+    "result": "a number from 1 to 6, then today's date",
     "parts": [
       [
-        "open (",
-        "Python reads until the )"
+        "import random",
+        "load the random module"
       ],
       [
-        "plain values first",
-        "then name=value ones"
+        "from datetime import date",
+        "take just date from datetime"
       ],
       [
-        "the last comma",
-        "allowed, and easy to add to"
+        "random.randint(1, 6)",
+        "a dice roll"
+      ],
+      [
+        "date.today()",
+        "today"
       ]
     ],
-    "use": "readable calls with many settings",
-    "explain": "A long call can be split over several lines while the brackets are open; Python reads it as one line. Put plain values first, then the name=value ones, one per line with a comment if it helps. The comma after the last one is allowed, and makes adding a line later easier.",
-    "example": "po.wor Mac app (app/powor.py): webview.create_window(\"po.wor\", str(SITE / \"planner.html\"), js_api=Notebook(), width=1100, height=800, text_select=True), one argument per line.",
-    "builtFrom": "a call, with one argument per line inside ( )",
-    "remember": "Brackets open = keep reading.",
+    "use": "using Python's built-in toolboxes",
+    "explain": "import loads ready-made modules that come with Python.",
+    "example": "Dice rolls, dates, reading files, web requests.",
+    "remember": "import = take a tool out of the toolbox.",
     "mastered": false
   },
   {
-    "id": "python-52",
-    "category": "Basics",
-    "what": "#: a comment",
-    "syntax": "# a comment: Python skips everything after #\nname = \"po.wor\"   # a comment can go at the end of a line too\nprint(name)",
-    "result": "po.wor",
+    "id": "python-38",
+    "category": "Modules and scripts",
+    "what": "from math import sqrt: import just one part",
+    "syntax": "from math import sqrt, pi\nprint(sqrt(16), round(pi, 2))",
+    "result": "4.0 3.14",
     "parts": [
       [
-        "#",
-        "Python ignores the rest of the line"
+        "from math import sqrt, pi",
+        "take just these two"
       ],
       [
-        "\"...\" or '...'",
-        "both are text"
+        "sqrt(16)",
+        "square root"
+      ],
+      [
+        "round(pi, 2)",
+        "pi to 2 decimals"
       ]
     ],
-    "use": "explaining why, not what",
-    "explain": "# starts a comment: a note for people that Python ignores until the end of the line. Text values go in quotes; \"double\" and 'single' both work, and po.wor uses double. Explain why in comments, not what: the code already says what.",
-    "example": "po.wor Mac app (app/powor.py): import threading   # a lock, so two saves never write the file at the same time.",
-    "builtFrom": "# then any words",
-    "remember": "# = a note in the margin.",
+    "use": "using only what you need",
+    "explain": "from x import y takes just what you need from a module.",
+    "example": "po.wor Mac app (app/powor.py): import threading, then from pathlib import Path (so you can write Path, not pathlib.Path).",
+    "remember": "from x import y = take one tool, not the whole box.",
+    "mastered": false
+  },
+  {
+    "id": "python-39",
+    "category": "Modules and scripts",
+    "what": "random: choice, randint, shuffle",
+    "syntax": "import random\nprint(random.choice([\"rock\", \"paper\", \"scissors\"]), random.randint(1, 6))\nnums = [1, 2, 3]\nrandom.shuffle(nums)\nprint(nums)",
+    "result": "a random pick, a number 1-6, then the list mixed up",
+    "parts": [
+      [
+        "random.choice(list)",
+        "pick one"
+      ],
+      [
+        "random.randint(1, 6)",
+        "1 to 6, both included"
+      ],
+      [
+        "random.shuffle(nums)",
+        "mix the list itself"
+      ]
+    ],
+    "use": "games, quizzes and samples",
+    "explain": "choice picks one, randint picks a whole number, shuffle mixes a list.",
+    "example": "Games.",
+    "remember": "choice = pick. shuffle = mix.",
+    "mastered": false
+  },
+  {
+    "id": "python-73",
+    "category": "Modules and scripts",
+    "what": "timedelta and strftime: date maths and formats",
+    "syntax": "from datetime import date, timedelta\nd = date(2026, 12, 6)\nprint(d + timedelta(days=30))\nprint(d.strftime(\"%d %b %Y\"))",
+    "result": "2027-01-05\n06 Dec 2026",
+    "parts": [
+      [
+        "timedelta(days=30)",
+        "a length of time to add or take away"
+      ],
+      [
+        "strftime(\"%d %b %Y\")",
+        "write the date your way: day, short month, year"
+      ]
+    ],
+    "use": "due dates, streaks, file names with dates",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "strftime = string FROM time.",
+    "mastered": false
+  },
+  {
+    "id": "python-75",
+    "category": "Modules and scripts",
+    "what": "time.sleep: wait a moment",
+    "syntax": "import time\nfor n in [3, 2, 1]:\n    print(n)\n    time.sleep(0.1)",
+    "result": "3\n2\n1",
+    "parts": [
+      [
+        "time.sleep(s)",
+        "pause for s seconds (decimals allowed)"
+      ]
+    ],
+    "use": "countdowns, slow scripts that call websites",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "sleep = the program naps.",
+    "mastered": false
+  },
+  {
+    "id": "python-72",
+    "category": "Modules and scripts",
+    "what": "sys.argv: words typed after the script name",
+    "syntax": "import sys\nprint(sys.argv[1:])",
+    "result": "python3 tool.py a b → ['a', 'b']",
+    "parts": [
+      [
+        "sys.argv",
+        "a list: the script's name, then each word"
+      ],
+      [
+        "[1:]",
+        "skip the script's name"
+      ]
+    ],
+    "use": "command-line tools like python3 rename.py photos",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "argv = argument values.",
+    "mastered": false
+  },
+  {
+    "id": "python-37",
+    "category": "Modules and scripts",
+    "what": "if __name__ == \"__main__\": run only as a script",
+    "syntax": "def main():\n    print(\"running\")\n\nif __name__ == \"__main__\":\n    main()",
+    "result": "running",
+    "parts": [
+      [
+        "__name__",
+        "\"__main__\" when you run this file directly"
+      ],
+      [
+        "main()",
+        "only runs then, not on import"
+      ]
+    ],
+    "use": "files that are both a script and a module",
+    "explain": "This code runs only when the file is run directly, not when it's imported.",
+    "example": "Scripts that are also importable modules.",
+    "remember": "Main = \"am I the one being run?\"",
+    "mastered": false
+  },
+  {
+    "id": "python-42",
+    "category": "Modules and scripts",
+    "what": "venv and pip: a project's own packages",
+    "syntax": "python3 -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt",
+    "result": "a separate box of packages for this project",
+    "parts": [
+      [
+        "python3 -m venv .venv",
+        "make the box"
+      ],
+      [
+        "source .venv/bin/activate",
+        "step into it"
+      ],
+      [
+        "pip install requests",
+        "add a package"
+      ],
+      [
+        "pip freeze > requirements.txt",
+        "write down what's installed"
+      ]
+    ],
+    "use": "every Python project with packages",
+    "explain": "A venv keeps each project's packages separate. pip installs packages.",
+    "example": "Starting a new Python project.",
+    "remember": "venv = one toolbox per project.",
+    "mastered": false
+  },
+  {
+    "id": "python-55",
+    "category": "Modules and scripts",
+    "what": "python3 -m pip: pip for this Python",
+    "syntax": "python3 -m pip install pywebview\npython3 -m pip list",
+    "result": "pywebview is installed for this python3, then the list",
+    "parts": [
+      [
+        "python3 -m pip",
+        "the pip that belongs to this python3"
+      ],
+      [
+        "install",
+        "add a package"
+      ],
+      [
+        "list",
+        "show what's installed"
+      ]
+    ],
+    "use": "installing packages in the right place",
+    "explain": "pip installs packages other people wrote. python3 -m pip means \"the pip that belongs to this python3\", so the package lands where the Python you run will find it. A plain pip can belong to a different Python on your Mac, and then import says No module named ...",
+    "example": "po.wor Mac app: python3 -m pip install pywebview, then import webview works in app/powor.py.",
+    "builtFrom": "python3, the flag -m (run a module), the module pip, then its command",
+    "remember": "-m pip = this Python's own pip.",
+    "mastered": false
+  },
+  {
+    "id": "python-48",
+    "category": "Modules and scripts",
+    "what": "Lock: one at a time",
+    "syntax": "import threading\nlock = threading.Lock()\n\nwith lock:\n    print(\"only one at a time in here\")\nprint(\"the lock is free again\")",
+    "result": "only one at a time in here\nthe lock is free again",
+    "parts": [
+      [
+        "threading.Lock()",
+        "a door only one can go through"
+      ],
+      [
+        "with lock:",
+        "take it at the start, give it back at the end"
+      ]
+    ],
+    "use": "one thread at a time on shared things",
+    "explain": "A Lock lets only one part of the program in at a time; the others wait at the door. with lock: takes the lock at the start of the block and gives it back at the end, even if there is an error. It is the same with as with open: open, use, close for you.",
+    "example": "po.wor Mac app (app/powor.py): save() starts with with self.lock:, so two saves at once never write the notebook file at the same time.",
+    "builtFrom": "with something: then an indented block",
+    "remember": "with lock = one person in the room.",
     "mastered": false
   },
   {
     "id": "python-53",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "pywebview: JavaScript calls Python",
     "syntax": "# Python\nclass Api:\n    def save(self, text):\n        print(\"saving\", text)\n\nwebview.create_window(\"app\", \"page.html\", js_api=Api())\n\n// JavaScript in page.html\nwindow.addEventListener(\"pywebviewready\", () => {\n  window.pywebview.api.save(\"hi\");   // runs Api.save in Python\n});",
     "result": "clicking in the page runs Api.save in Python",
@@ -1771,7 +2240,7 @@
   },
   {
     "id": "python-54",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "setup.py: build settings for py2app",
     "syntax": "from setuptools import setup\n\nsetup(\n    name=\"po.wor\",\n    app=[\"powor.py\"],\n    options={\n        \"py2app\": {\n            \"alias\": True,\n            \"plist\": {\"CFBundleDisplayName\": \"po.wor\"},\n        }\n    },\n)",
     "result": "a recipe for building po.wor.app",
@@ -1801,35 +2270,8 @@
     "mastered": false
   },
   {
-    "id": "python-55",
-    "category": "Setup",
-    "what": "python3 -m pip: pip for this Python",
-    "syntax": "python3 -m pip install pywebview\npython3 -m pip list",
-    "result": "pywebview is installed for this python3, then the list",
-    "parts": [
-      [
-        "python3 -m pip",
-        "the pip that belongs to this python3"
-      ],
-      [
-        "install",
-        "add a package"
-      ],
-      [
-        "list",
-        "show what's installed"
-      ]
-    ],
-    "use": "installing packages in the right place",
-    "explain": "pip installs packages other people wrote. python3 -m pip means \"the pip that belongs to this python3\", so the package lands where the Python you run will find it. A plain pip can belong to a different Python on your Mac, and then import says No module named ...",
-    "example": "po.wor Mac app: python3 -m pip install pywebview, then import webview works in app/powor.py.",
-    "builtFrom": "python3, the flag -m (run a module), the module pip, then its command",
-    "remember": "-m pip = this Python's own pip.",
-    "mastered": false
-  },
-  {
     "id": "python-56",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "pyobjc: use the Mac's own toolkit",
     "syntax": "# python3 -m pip install pyobjc   (once)\nfrom AppKit import NSColor, NSMakeRect\n\nprint(NSColor.whiteColor())\nprint(NSMakeRect(0, 0, 100, 50))",
     "result": "a white colour and a 100 × 50 rectangle",
@@ -1856,7 +2298,7 @@
   },
   {
     "id": "python-57",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "NSColor.whiteColor(): Objective-C names in Python",
     "syntax": "NSColor.whiteColor().setFill()\nNSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(\n    NSMakeRect(100, 100, 824, 824), 185, 185).fill()",
     "result": "a white rounded square",
@@ -1879,7 +2321,7 @@
   },
   {
     "id": "python-58",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "representationUsingType_properties_: save as PNG",
     "syntax": "png = canvas.representationUsingType_properties_(NSPNGFileType, {})\npng.writeToFile_atomically_(str(OUT), True)",
     "result": "the picture is saved to OUT as a .png",
@@ -1902,7 +2344,7 @@
   },
   {
     "id": "python-59",
-    "category": "Pictures",
+    "category": "Mac apps and pictures",
     "what": "bytearray: pixels as numbers",
     "syntax": "pixels = bytearray([0, 0, 0, 40,   0, 0, 0, 200])   # 2 pixels\nfor i in range(0, len(pixels), 4):\n    a = pixels[i + 3]\n    pixels[i:i + 4] = bytes((a, a, a, a))\nprint(list(pixels))",
     "result": "[40, 40, 40, 40, 200, 200, 200, 200]",
@@ -1933,7 +2375,7 @@
   },
   {
     "id": "python-60",
-    "category": "Numbers",
+    "category": "Mac apps and pictures",
     "what": "max(0, min(255, n)): clamp into a range",
     "syntax": "def clamp(n):\n    return max(0, min(255, n))\n\nprint(clamp(-40), clamp(100), clamp(300))   # 0 100 255",
     "result": "0 100 255",
@@ -1956,7 +2398,7 @@
   },
   {
     "id": "python-61",
-    "category": "Pictures",
+    "category": "Mac apps and pictures",
     "what": "setImageInterpolation_: smooth scaling",
     "syntax": "context = NSGraphicsContext.graphicsContextWithBitmapImageRep_(canvas)\ncontext.setImageInterpolation_(NSImageInterpolationHigh)",
     "result": "pictures drawn bigger look smooth, not blocky",
@@ -1979,7 +2421,7 @@
   },
   {
     "id": "python-62",
-    "category": "Apps",
+    "category": "Mac apps and pictures",
     "what": "options={…}: extra files and plist keys",
     "syntax": "options={\n    \"py2app\": {\n        \"resources\": [\"build/icon/Assets.car\"],\n        \"plist\": {\"CFBundleIconName\": \"po.wor\"},\n    }\n}",
     "result": "Assets.car goes into the app, and macOS uses its po.wor icon",

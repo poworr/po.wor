@@ -1,7 +1,7 @@
 [
   {
     "id": "git-core-1",
-    "category": "Core",
+    "category": "Basics",
     "what": "git <job>: the shape of a git command",
     "syntax": "git commit -m \"Add notes\"",
     "result": "git does the job the subcommand names",
@@ -27,7 +27,7 @@
   },
   {
     "id": "git-core-2",
-    "category": "Core",
+    "category": "Basics",
     "what": "working folder, staging, history: the three places",
     "syntax": "working folder  →  git add  →  staging  →  git commit  →  history",
     "result": "a change moves from your files, to staging, to history",
@@ -56,60 +56,38 @@
     "mastered": false
   },
   {
-    "id": "git-core-3",
-    "category": "Core",
-    "what": "git push / pull origin main: sync with GitHub",
-    "syntax": "git push origin main\ngit pull origin main",
-    "result": "your commits go up to GitHub; new ones come down",
+    "id": "git-30",
+    "category": "Basics",
+    "what": "status, add, commit, push: the everyday loop",
+    "syntax": "git status\ngit add .\ngit commit -m \"message\"\ngit push",
+    "result": "your work is saved and on GitHub",
     "parts": [
       [
-        "origin",
-        "the copy on GitHub"
+        "status",
+        "check"
       ],
       [
-        "main",
-        "the branch"
+        "add .",
+        "pick"
+      ],
+      [
+        "commit -m",
+        "save"
       ],
       [
         "push",
-        "send up"
-      ],
-      [
-        "pull",
-        "bring down"
+        "send"
       ]
     ],
-    "use": "keeping your copy and GitHub the same",
-    "explain": "Remotes: origin is the name of the copy on GitHub; main is the branch. push sends commits up, pull brings them down.",
-    "example": "po.wor: pushing to GitHub Pages.",
-    "remember": "push up, pull down.",
-    "mastered": false
-  },
-  {
-    "id": "git-core-4",
-    "category": "Core",
-    "what": "git switch -c: make and switch branches",
-    "syntax": "git switch -c new-idea\ngit switch main",
-    "result": "you are on new-idea; then back on main",
-    "parts": [
-      [
-        "switch -c",
-        "create and go"
-      ],
-      [
-        "switch main",
-        "go back"
-      ]
-    ],
-    "use": "trying ideas without touching main",
-    "explain": "A branch is a named line of commits. -c creates one.",
-    "example": "Trying an idea without breaking main.",
-    "remember": "-c = create.",
+    "use": "saving work many times a day",
+    "explain": "The everyday loop: check, add, save, send to GitHub.",
+    "example": "After finishing a small piece of work.",
+    "remember": "Check, pick, save, send.",
     "mastered": false
   },
   {
     "id": "git-core-5",
-    "category": "Core: built from it",
+    "category": "Basics",
     "what": "git commit -m: a commit message",
     "syntax": "git commit -m \"feat: add /t time stamp\"",
     "result": "a commit saved with that message",
@@ -136,7 +114,7 @@
   },
   {
     "id": "git-core-6",
-    "category": "Core: built from it",
+    "category": "Basics",
     "what": "git log --oneline -5: the last 5 commits",
     "syntax": "git log --oneline -5",
     "result": "the last 5 commits, one line each",
@@ -203,6 +181,25 @@
     "explain": "Tells Git your email. Use the same email as your GitHub account so commits link to you.",
     "example": "The email on your GitHub account.",
     "remember": "Same email as GitHub.",
+    "mastered": false
+  },
+  {
+    "id": "git-43",
+    "category": "Setup",
+    "what": "git config alias: your own short commands",
+    "syntax": "git config --global alias.st status\ngit config --global alias.lg \"log --oneline --graph --all\"\ngit st",
+    "result": "git st runs git status; git lg shows the tree",
+    "parts": [
+      [
+        "alias.st status",
+        "git st = git status"
+      ]
+    ],
+    "use": "commands you type every day",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Make the long things short.",
     "mastered": false
   },
   {
@@ -318,6 +315,29 @@
     "mastered": false
   },
   {
+    "id": "git-32",
+    "category": "Looking around",
+    "what": "git log --graph --all: see branches as a tree",
+    "syntax": "git log --oneline --graph --all",
+    "result": "* c3 (main) merge\n|\\\n| * b2 (feature) add form\n* | a1 fix typo",
+    "parts": [
+      [
+        "--graph",
+        "draw lines between commits"
+      ],
+      [
+        "--all",
+        "every branch, not just this one"
+      ]
+    ],
+    "use": "understanding where branches split and joined",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "graph = the family tree.",
+    "mastered": false
+  },
+  {
     "id": "git-9",
     "category": "Looking around",
     "what": "git show: one commit's changes",
@@ -337,6 +357,87 @@
     "explain": "Shows what one commit changed.",
     "example": "git show 1a2b3c4",
     "remember": "show = show me.",
+    "mastered": false
+  },
+  {
+    "id": "git-35",
+    "category": "Looking around",
+    "what": "HEAD, HEAD~1 and commit ids: name a commit",
+    "syntax": "git show HEAD~2 --stat\ngit show a1b2c3d:index.html",
+    "result": "the commit two before now; then index.html as it was in a1b2c3d",
+    "parts": [
+      [
+        "HEAD",
+        "where you are now"
+      ],
+      [
+        "HEAD~2",
+        "two commits back"
+      ],
+      [
+        "a1b2c3d",
+        "the start of a commit's id"
+      ],
+      [
+        "commit:file",
+        "a file as it was in that commit"
+      ]
+    ],
+    "use": "looking at old versions without changing anything",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "~ steps back in time.",
+    "mastered": false
+  },
+  {
+    "id": "git-42",
+    "category": "Looking around",
+    "what": "git log for one file: its history",
+    "syntax": "git log --oneline -- index.html\ngit log -p -2 -- index.html",
+    "result": "every commit that changed index.html; then the last two with their changes",
+    "parts": [
+      [
+        "-- file",
+        "only commits that touched this file"
+      ],
+      [
+        "-p",
+        "show each change"
+      ],
+      [
+        "-2",
+        "just the last two"
+      ]
+    ],
+    "use": "finding when a page changed",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "The -- means \"from here on, these are files\".",
+    "mastered": false
+  },
+  {
+    "id": "git-33",
+    "category": "Looking around",
+    "what": "git blame: who changed each line, and when",
+    "syntax": "git blame -L 10,15 app.js",
+    "result": "lines 10–15, each with its commit, author and date",
+    "parts": [
+      [
+        "git blame file",
+        "every line with its last commit"
+      ],
+      [
+        "-L 10,15",
+        "only these lines"
+      ]
+    ],
+    "use": "finding the commit that explains a strange line",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Blame finds the commit, not someone to shout at.",
     "mastered": false
   },
   {
@@ -424,8 +525,280 @@
     "mastered": false
   },
   {
+    "id": "git-31",
+    "category": "Saving changes",
+    "what": "git rm and git mv: delete or rename a tracked file",
+    "syntax": "git mv old.js new.js\ngit rm --cached secrets.txt",
+    "result": "the rename is staged; secrets.txt stops being tracked but stays on disk",
+    "parts": [
+      [
+        "git mv a b",
+        "rename and stage it"
+      ],
+      [
+        "git rm file",
+        "delete and stage it"
+      ],
+      [
+        "--cached",
+        "only stop tracking; keep the file"
+      ]
+    ],
+    "use": "renaming files, or untracking something you should have ignored",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "rm --cached = forget it, don't delete it.",
+    "mastered": false
+  },
+  {
+    "id": "git-29",
+    "category": "Saving changes",
+    "what": ".gitignore: files git skips",
+    "syntax": "node_modules/\n.env\n*.log",
+    "result": "git never tracks those files",
+    "parts": [
+      [
+        "node_modules/",
+        "a folder"
+      ],
+      [
+        ".env",
+        "a secrets file"
+      ],
+      [
+        "*.log",
+        "every .log file"
+      ]
+    ],
+    "use": "keeping secrets and junk out of git",
+    "explain": "A file listing things Git should never track, one per line.",
+    "example": "node_modules/\n.DS_Store\n.env",
+    "remember": "gitignore = git, ignore these.",
+    "mastered": false
+  },
+  {
+    "id": "git-20",
+    "category": "Branches and merging",
+    "what": "git branch: list branches",
+    "syntax": "git branch",
+    "result": "* main\n  new-idea",
+    "parts": [
+      [
+        "branch",
+        "list branches"
+      ],
+      [
+        "*",
+        "you are here"
+      ]
+    ],
+    "use": "seeing which branch you're on",
+    "explain": "Lists your branches. The * marks the one you are on.",
+    "example": "Which branch am I on?",
+    "remember": "* = you are here.",
+    "mastered": false
+  },
+  {
+    "id": "git-core-4",
+    "category": "Branches and merging",
+    "what": "git switch -c: make and switch branches",
+    "syntax": "git switch -c new-idea\ngit switch main",
+    "result": "you are on new-idea; then back on main",
+    "parts": [
+      [
+        "switch -c",
+        "create and go"
+      ],
+      [
+        "switch main",
+        "go back"
+      ]
+    ],
+    "use": "trying ideas without touching main",
+    "explain": "A branch is a named line of commits. -c creates one.",
+    "example": "Trying an idea without breaking main.",
+    "remember": "-c = create.",
+    "mastered": false
+  },
+  {
+    "id": "git-21",
+    "category": "Branches and merging",
+    "what": "git switch -c: new branch",
+    "syntax": "git switch -c contact-page",
+    "result": "a new branch, and you are on it",
+    "parts": [
+      [
+        "-c",
+        "create"
+      ],
+      [
+        "name",
+        "the new branch"
+      ]
+    ],
+    "use": "starting a feature",
+    "explain": "Makes a new branch and moves to it. Try ideas there without touching main.",
+    "example": "git switch -c new-header",
+    "remember": "switch -c = make and move.",
+    "mastered": false
+  },
+  {
+    "id": "git-22",
+    "category": "Branches and merging",
+    "what": "git switch: change branch",
+    "syntax": "git switch main",
+    "result": "you are on main; your files match it",
+    "parts": [
+      [
+        "switch",
+        "move to a branch"
+      ]
+    ],
+    "use": "moving between branches",
+    "explain": "Moves to another branch. Your files change to match it.",
+    "example": "git switch main",
+    "remember": "switch = change tracks.",
+    "mastered": false
+  },
+  {
+    "id": "git-23",
+    "category": "Branches and merging",
+    "what": "git merge: bring a branch in",
+    "syntax": "git switch main\ngit merge contact-page",
+    "result": "contact-page's commits are now in main",
+    "parts": [
+      [
+        "merge name",
+        "bring that branch in here"
+      ]
+    ],
+    "use": "finishing a feature",
+    "explain": "Brings the commits from another branch into the branch you are on.",
+    "example": "On main: git merge new-header",
+    "remember": "merge = join the roads.",
+    "mastered": false
+  },
+  {
+    "id": "git-37",
+    "category": "Branches and merging",
+    "what": "merge conflicts: when two changes hit the same line",
+    "syntax": "<<<<<<< HEAD\ncolor: blue;\n=======\ncolor: red;\n>>>>>>> feature\n\n# pick one, delete the markers, then:\ngit add style.css\ngit commit",
+    "result": "the merge finishes with the line you chose",
+    "parts": [
+      [
+        "<<<<<<< HEAD",
+        "your branch's version starts"
+      ],
+      [
+        "=======",
+        "the split"
+      ],
+      [
+        ">>>>>>> feature",
+        "the other branch's version ends"
+      ]
+    ],
+    "use": "finishing a merge or pull that stopped",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Keep what you want, delete the arrows, add, commit.",
+    "mastered": false
+  },
+  {
+    "id": "git-38",
+    "category": "Branches and merging",
+    "what": "git pull --rebase: put your commits on top",
+    "syntax": "git pull --rebase\ngit rebase main",
+    "result": "your new commits are replayed after the others, in one straight line",
+    "parts": [
+      [
+        "--rebase",
+        "replay instead of making a merge commit"
+      ],
+      [
+        "git rebase main",
+        "move this branch to the tip of main"
+      ]
+    ],
+    "use": "a clean history without \"Merge branch\" commits",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "rebase = change what your work is based on.",
+    "mastered": false
+  },
+  {
+    "id": "git-39",
+    "category": "Branches and merging",
+    "what": "git cherry-pick: copy one commit here",
+    "syntax": "git cherry-pick a1b2c3d",
+    "result": "the change from a1b2c3d is a new commit on this branch",
+    "parts": [
+      [
+        "git cherry-pick id",
+        "apply that one commit's change"
+      ]
+    ],
+    "use": "taking one fix from another branch",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Pick just one cherry, not the whole tree.",
+    "mastered": false
+  },
+  {
+    "id": "git-24",
+    "category": "Branches and merging",
+    "what": "git branch -d: delete a merged branch",
+    "syntax": "git branch -d contact-page",
+    "result": "the merged branch is deleted",
+    "parts": [
+      [
+        "-d",
+        "delete (only if merged)"
+      ]
+    ],
+    "use": "tidying branches",
+    "explain": "Deletes a branch you already merged.",
+    "example": "git branch -d new-header",
+    "remember": "-d = done with it.",
+    "mastered": false
+  },
+  {
+    "id": "git-core-3",
+    "category": "GitHub and sharing",
+    "what": "git push / pull origin main: sync with GitHub",
+    "syntax": "git push origin main\ngit pull origin main",
+    "result": "your commits go up to GitHub; new ones come down",
+    "parts": [
+      [
+        "origin",
+        "the copy on GitHub"
+      ],
+      [
+        "main",
+        "the branch"
+      ],
+      [
+        "push",
+        "send up"
+      ],
+      [
+        "pull",
+        "bring down"
+      ]
+    ],
+    "use": "keeping your copy and GitHub the same",
+    "explain": "Remotes: origin is the name of the copy on GitHub; main is the branch. push sends commits up, pull brings them down.",
+    "example": "po.wor: pushing to GitHub Pages.",
+    "remember": "push up, pull down.",
+    "mastered": false
+  },
+  {
     "id": "git-14",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git remote -v: linked addresses",
     "syntax": "git remote -v",
     "result": "origin  https://github.com/... (fetch) and (push)",
@@ -447,7 +820,7 @@
   },
   {
     "id": "git-15",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git remote add origin: link to GitHub",
     "syntax": "git remote add origin https://github.com/user/repo.git",
     "result": "the project is linked to GitHub",
@@ -473,7 +846,7 @@
   },
   {
     "id": "git-16",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git push: send commits",
     "syntax": "git push",
     "result": "your new commits are on GitHub",
@@ -491,7 +864,7 @@
   },
   {
     "id": "git-17",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git push -u origin main: the first push",
     "syntax": "git push -u origin main",
     "result": "main is on GitHub, and plain git push works from now on",
@@ -513,7 +886,7 @@
   },
   {
     "id": "git-18",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git pull: get new commits",
     "syntax": "git pull",
     "result": "new commits from GitHub are in your branch",
@@ -531,7 +904,7 @@
   },
   {
     "id": "git-19",
-    "category": "GitHub",
+    "category": "GitHub and sharing",
     "what": "git fetch: download, don't change",
     "syntax": "git fetch",
     "result": "news downloaded; your files unchanged",
@@ -548,101 +921,53 @@
     "mastered": false
   },
   {
-    "id": "git-20",
-    "category": "Branches",
-    "what": "git branch: list branches",
-    "syntax": "git branch",
-    "result": "* main\n  new-idea",
+    "id": "git-36",
+    "category": "GitHub and sharing",
+    "what": "git tag: name a version",
+    "syntax": "git tag v1.0\ngit push origin v1.0",
+    "result": "the current commit is called v1.0, on GitHub too",
     "parts": [
       [
-        "branch",
-        "list branches"
+        "git tag name",
+        "a label that stays on this commit"
       ],
       [
-        "*",
-        "you are here"
+        "git push origin name",
+        "tags aren't pushed unless you ask"
       ]
     ],
-    "use": "seeing which branch you're on",
-    "explain": "Lists your branches. The * marks the one you are on.",
-    "example": "Which branch am I on?",
-    "remember": "* = you are here.",
+    "use": "releases: v1.0, v1.1",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "A branch moves on; a tag stays put.",
     "mastered": false
   },
   {
-    "id": "git-21",
-    "category": "Branches",
-    "what": "git switch -c: new branch",
-    "syntax": "git switch -c contact-page",
-    "result": "a new branch, and you are on it",
+    "id": "git-44",
+    "category": "GitHub and sharing",
+    "what": "gh pr create: open a pull request from the terminal",
+    "syntax": "git push -u origin my-branch\ngh pr create --fill\ngh pr view --web",
+    "result": "a pull request on GitHub, then opened in the browser",
     "parts": [
       [
-        "-c",
-        "create"
+        "gh",
+        "GitHub's own command (brew install gh)"
       ],
       [
-        "name",
-        "the new branch"
-      ]
-    ],
-    "use": "starting a feature",
-    "explain": "Makes a new branch and moves to it. Try ideas there without touching main.",
-    "example": "git switch -c new-header",
-    "remember": "switch -c = make and move.",
-    "mastered": false
-  },
-  {
-    "id": "git-22",
-    "category": "Branches",
-    "what": "git switch: change branch",
-    "syntax": "git switch main",
-    "result": "you are on main; your files match it",
-    "parts": [
+        "--fill",
+        "use the commits for the title and text"
+      ],
       [
-        "switch",
-        "move to a branch"
+        "--web",
+        "open it in the browser"
       ]
     ],
-    "use": "moving between branches",
-    "explain": "Moves to another branch. Your files change to match it.",
-    "example": "git switch main",
-    "remember": "switch = change tracks.",
-    "mastered": false
-  },
-  {
-    "id": "git-23",
-    "category": "Branches",
-    "what": "git merge: bring a branch in",
-    "syntax": "git switch main\ngit merge contact-page",
-    "result": "contact-page's commits are now in main",
-    "parts": [
-      [
-        "merge name",
-        "bring that branch in here"
-      ]
-    ],
-    "use": "finishing a feature",
-    "explain": "Brings the commits from another branch into the branch you are on.",
-    "example": "On main: git merge new-header",
-    "remember": "merge = join the roads.",
-    "mastered": false
-  },
-  {
-    "id": "git-24",
-    "category": "Branches",
-    "what": "git branch -d: delete a merged branch",
-    "syntax": "git branch -d contact-page",
-    "result": "the merged branch is deleted",
-    "parts": [
-      [
-        "-d",
-        "delete (only if merged)"
-      ]
-    ],
-    "use": "tidying branches",
-    "explain": "Deletes a branch you already merged.",
-    "example": "git branch -d new-header",
-    "remember": "-d = done with it.",
+    "use": "asking to merge a branch on GitHub",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "git talks to the repo; gh talks to GitHub.",
     "mastered": false
   },
   {
@@ -708,6 +1033,33 @@
     "mastered": false
   },
   {
+    "id": "git-34",
+    "category": "Undoing",
+    "what": "git reset: move the branch back",
+    "syntax": "git reset --soft HEAD~1\ngit reset --hard HEAD~1",
+    "result": "--soft: the last commit is undone but its changes stay staged; --hard: the commit and its changes are gone",
+    "parts": [
+      [
+        "HEAD~1",
+        "one commit before now"
+      ],
+      [
+        "--soft",
+        "keep the changes"
+      ],
+      [
+        "--hard",
+        "throw the changes away (careful)"
+      ]
+    ],
+    "use": "undoing a commit you haven't pushed yet",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "soft keeps your work; hard throws it away.",
+    "mastered": false
+  },
+  {
     "id": "git-28",
     "category": "Undoing",
     "what": "git stash and stash pop: put away, bring back",
@@ -730,59 +1082,53 @@
     "mastered": false
   },
   {
-    "id": "git-29",
-    "category": "Ignoring files",
-    "what": ".gitignore: files git skips",
-    "syntax": "node_modules/\n.env\n*.log",
-    "result": "git never tracks those files",
+    "id": "git-40",
+    "category": "Undoing",
+    "what": "git clean: delete untracked files",
+    "syntax": "git clean -n\ngit clean -fd",
+    "result": "first a list of what would go; then those files and folders are deleted",
     "parts": [
       [
-        "node_modules/",
-        "a folder"
+        "-n",
+        "dry run: only show"
       ],
       [
-        ".env",
-        "a secrets file"
+        "-f",
+        "really delete"
       ],
       [
-        "*.log",
-        "every .log file"
+        "-d",
+        "folders too"
       ]
     ],
-    "use": "keeping secrets and junk out of git",
-    "explain": "A file listing things Git should never track, one per line.",
-    "example": "node_modules/\n.DS_Store\n.env",
-    "remember": "gitignore = git, ignore these.",
+    "use": "removing build output and junk files",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Always -n first: clean can't be undone.",
     "mastered": false
   },
   {
-    "id": "git-30",
-    "category": "Everyday",
-    "what": "status, add, commit, push: the everyday loop",
-    "syntax": "git status\ngit add .\ngit commit -m \"message\"\ngit push",
-    "result": "your work is saved and on GitHub",
+    "id": "git-41",
+    "category": "Undoing",
+    "what": "git reflog: find \"lost\" commits",
+    "syntax": "git reflog\ngit switch -c rescue HEAD@{2}",
+    "result": "everywhere HEAD has been; then a branch at the commit you thought was gone",
     "parts": [
       [
-        "status",
-        "check"
+        "git reflog",
+        "a diary of every move HEAD made"
       ],
       [
-        "add .",
-        "pick"
-      ],
-      [
-        "commit -m",
-        "save"
-      ],
-      [
-        "push",
-        "send"
+        "HEAD@{2}",
+        "where HEAD was two moves ago"
       ]
     ],
-    "use": "saving work many times a day",
-    "explain": "The everyday loop: check, add, save, send to GitHub.",
-    "example": "After finishing a small piece of work.",
-    "remember": "Check, pick, save, send.",
+    "use": "rescuing work after a bad reset or rebase",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "reflog = git's undo diary.",
     "mastered": false
   }
 ]
