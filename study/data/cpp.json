@@ -101,6 +101,33 @@
     "mastered": false
   },
   {
+    "id": "cpp-53",
+    "category": "Program shape and I/O",
+    "what": "\"\\x1b[H\" and \"\\x1b[2J\": cursor to the top, clear the screen",
+    "syntax": "#include <iostream>\n\nint main() {\n    std::cout << \"\\x1b[2J\";   // clear the screen\n    std::cout << \"\\x1b[H\";    // cursor to the top left\n    std::cout << \"drawn at the top\\n\";\n    return 0;\n}",
+    "result": "the Terminal is cleared and \"drawn at the top\" appears in the top left corner",
+    "parts": [
+      [
+        "\\x1b",
+        "the Escape character: \"a command for the Terminal is coming\""
+      ],
+      [
+        "[H",
+        "move the cursor home (top left)"
+      ],
+      [
+        "[2J",
+        "clear the whole screen"
+      ]
+    ],
+    "use": "animations and dashboards that redraw in place",
+    "explain": "These are ANSI escape codes. The Terminal acts on them instead of printing them, so they only work in a real Terminal, not in the study app's output box.",
+    "example": "the \"Moving art in the Terminal\" lesson",
+    "builtFrom": "",
+    "remember": "Escape, then a bracket command: H = home, 2J = wipe.",
+    "mastered": false
+  },
+  {
     "id": "cpp-2",
     "category": "Program shape and I/O",
     "what": "cin and getline: read input",
@@ -1146,6 +1173,91 @@
     "example": "",
     "builtFrom": "",
     "remember": "swap = trade places.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-54",
+    "category": "Math, time and animation",
+    "what": "std::sin and std::cos: waves and circles from <cmath>",
+    "syntax": "#include <iostream>\n#include <cmath>\n\nint main() {\n    const double PI = 3.14159265358979;\n    std::cout << std::sin(PI / 2) << \" \" << std::round(std::cos(PI)) << \"\\n\";\n    for (int x = 0; x < 4; x++) std::cout << std::round(std::sin(x) * 10) << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}",
+    "result": "1 -1\n0 8 9 1",
+    "parts": [
+      [
+        "std::sin(a) / std::cos(a)",
+        "go smoothly between -1 and 1 as a grows"
+      ],
+      [
+        "radians",
+        "the angle unit: PI is half a turn, 2 * PI a full turn"
+      ],
+      [
+        "* 6 + 10",
+        "stretch the wave to 6 tall and move its middle to 10"
+      ]
+    ],
+    "use": "waves, circles, swinging and bouncing motion",
+    "explain": "For a circle use x = cx + r * cos(a) and y = cy + r * sin(a), and let a grow a little every frame.",
+    "example": "the \"Moving art in the Terminal\" lesson",
+    "builtFrom": "",
+    "remember": "sin goes up and down, cos goes side to side: together they go round.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-55",
+    "category": "Math, time and animation",
+    "what": "std::this_thread::sleep_for: wait before the next line",
+    "syntax": "#include <iostream>\n#include <thread>\n#include <chrono>\n\nint main() {\n    std::cout << \"ready\" << std::endl;\n    std::this_thread::sleep_for(std::chrono::milliseconds(200));\n    std::cout << \"0.2 seconds later\\n\";\n    return 0;\n}",
+    "result": "ready\n0.2 seconds later",
+    "parts": [
+      [
+        "std::this_thread::sleep_for(…)",
+        "pause this program (from <thread>)"
+      ],
+      [
+        "std::chrono::milliseconds(50)",
+        "how long, from <chrono> (also seconds(1))"
+      ],
+      [
+        "std::endl",
+        "prints a new line and sends it out now, before the pause"
+      ]
+    ],
+    "use": "animations (50 ms = 20 frames a second), countdowns",
+    "explain": "",
+    "example": "the \"Moving art in the Terminal\" lesson",
+    "builtFrom": "",
+    "remember": "1000 ms = 1 second, so 50 ms = 20 frames a second.",
+    "mastered": false
+  },
+  {
+    "id": "cpp-56",
+    "category": "Math, time and animation",
+    "what": "the frame loop: draw, wait, draw again",
+    "syntax": "#include <iostream>\n#include <string>\n#include <thread>\n#include <chrono>\n\nint main() {\n    for (int frame = 0; frame < 4; frame++) {\n        std::string row(5, '.');\n        row[frame] = 'o';            // where the dot is in this frame\n        std::cout << row << std::endl;\n        std::this_thread::sleep_for(std::chrono::milliseconds(100));\n    }\n    return 0;\n}",
+    "result": "o....\n.o...\n..o..\n...o.",
+    "parts": [
+      [
+        "frame",
+        "counts up: every picture is worked out from it"
+      ],
+      [
+        "draw",
+        "print the whole picture for this frame"
+      ],
+      [
+        "wait",
+        "sleep_for, so your eyes can see it"
+      ],
+      [
+        "\"\\x1b[H\" first",
+        "in a Terminal, draw over the last frame instead of below it"
+      ]
+    ],
+    "use": "every animation and game: Terminal art, games, loading spinners",
+    "explain": "",
+    "example": "the \"Moving art in the Terminal\" lesson",
+    "builtFrom": "",
+    "remember": "Draw, wait, repeat: movement is just many pictures.",
     "mastered": false
   },
   {
