@@ -1,721 +1,1995 @@
 [
   {
     "id": "shortcuts-core-1",
-    "category": "Core",
-    "syntax": "modifier(s) + key",
+    "category": "Basics",
+    "what": "modifiers + key: the shape of a shortcut",
+    "syntax": "⌘ + S",
+    "result": "hold the modifiers, then tap the key",
+    "parts": [
+      [
+        "⌘ ⇧ ⌥ ⌃",
+        "modifiers: hold them"
+      ],
+      [
+        "key",
+        "tap it last"
+      ]
+    ],
+    "use": "reading any shortcut",
     "explain": "Every shortcut is one or more modifier keys held down (⌘ ⇧ ⌥ ⌃) and then one normal key.",
     "example": "⌘S = save.",
-    "remember": "Hold the modifiers, tap the key.",
+    "remember": "Hold, then tap.",
     "mastered": false
   },
   {
     "id": "shortcuts-core-2",
-    "category": "Core",
+    "category": "Basics",
+    "what": "⌘ ⇧ ⌥ ⌃: what each modifier means",
     "syntax": "⌘ = app commands\n⇧ = reverse / bigger\n⌥ = alternative\n⌃ = terminal / text",
+    "result": "you can guess new shortcuts",
+    "parts": [
+      [
+        "⌘",
+        "app commands"
+      ],
+      [
+        "⇧",
+        "reverse or bigger"
+      ],
+      [
+        "⌥",
+        "the other way"
+      ],
+      [
+        "⌃",
+        "terminal and text"
+      ]
+    ],
+    "use": "guessing shortcuts you haven't learned",
     "explain": "Each modifier has a job, so you can guess shortcuts: ⌘Z undo, ⇧⌘Z redo (reverse). ⌥ gives another version.",
     "example": "⌘Z / ⇧⌘Z",
-    "remember": "Add ⇧ to go backwards or select more.",
-    "mastered": false
-  },
-  {
-    "id": "shortcuts-core-3",
-    "category": "Core",
-    "syntax": "⌘ + first letter",
-    "explain": "Most app commands use the first letter of the word: S save, O open, N new, W close window, Q quit, F find, P print.",
-    "example": "Every Mac app.",
-    "remember": "Say the word, press ⌘ + its first letter.",
-    "mastered": false
-  },
-  {
-    "id": "shortcuts-core-4",
-    "category": "Core: built from it",
-    "syntax": "⇧⌘P",
-    "explain": "Shift adds to ⌘P (quick open) to make the command palette: \"the bigger version\".",
-    "example": "VS Code.",
-    "remember": "⇧ = the bigger version.",
-    "builtFrom": "⌘ + ⇧ + letter",
-    "mastered": false
-  },
-  {
-    "id": "shortcuts-core-5",
-    "category": "Core: built from it",
-    "syntax": "ul>li*3  then Tab",
-    "explain": "Emmet tricks are a tiny language: > child, * repeat, . class, # id. Tab turns it into HTML.",
-    "example": "VS Code + HTML.",
-    "remember": "Write the CSS selector, get the HTML.",
-    "builtFrom": "CSS selector symbols + Tab",
+    "remember": "⇧ makes it bigger or backwards: ⌘Z undo, ⇧⌘Z redo.",
     "mastered": false
   },
   {
     "id": "shortcut-1",
-    "category": "Key symbols",
+    "category": "Basics",
+    "what": "⌘ ⇧ ⌥ ⌃: the Mac key symbols",
     "syntax": "⌘ Command   ⇧ Shift   ⌥ Option   ⌃ Control",
+    "result": "you can read every shortcut",
+    "parts": [
+      [
+        "⌘",
+        "Command"
+      ],
+      [
+        "⇧",
+        "Shift"
+      ],
+      [
+        "⌥",
+        "Option"
+      ],
+      [
+        "⌃",
+        "Control"
+      ]
+    ],
+    "use": "reading shortcuts in menus",
     "explain": "The symbols Mac uses for keys. Every shortcut here uses them.",
     "example": "⌘⇧P means Command + Shift + P.",
+    "remember": "⌘ clover, ⇧ arrow up, ⌥ a switch track, ⌃ a hat.",
     "mastered": false
   },
   {
-    "id": "shortcut-2",
-    "category": "VS Code: Files",
-    "syntax": "⌘P",
-    "explain": "Quick Open: type part of a file name and jump to it.",
-    "example": "Open styles.css without using the mouse.",
+    "id": "shortcuts-core-3",
+    "category": "Basics",
+    "what": "⌘ + first letter: S save, O open, N new",
+    "syntax": "⌘ + first letter",
+    "result": "S saves, O opens, N new, W closes",
+    "parts": [
+      [
+        "⌘",
+        "command"
+      ],
+      [
+        "letter",
+        "first letter of the word"
+      ]
+    ],
+    "use": "the main commands in every Mac app",
+    "explain": "Most app commands use the first letter of the word: S save, O open, N new, W close window, Q quit, F find, P print.",
+    "example": "Every Mac app.",
+    "remember": "Say the word, press its first letter.",
     "mastered": false
   },
   {
-    "id": "shortcut-3",
-    "category": "VS Code: Files",
-    "syntax": "⌘⇧P",
-    "explain": "Command Palette: search for any VS Code command by name.",
-    "example": "Type \"format\" to find Format Document.",
+    "id": "shortcut-85",
+    "category": "Mac everyday",
+    "what": "⌘C ⌘X ⌘V: copy, cut, paste",
+    "syntax": "⌘C  copy\n⌘X  cut\n⌘V  paste",
+    "result": "the selection is copied or moved where the cursor is",
+    "parts": [
+      [
+        "⌘C",
+        "copy"
+      ],
+      [
+        "⌘X",
+        "cut (copy and remove)"
+      ],
+      [
+        "⌘V",
+        "paste"
+      ]
+    ],
+    "use": "every app, every day",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "C = copy, X looks like scissors, V is next to them.",
     "mastered": false
   },
   {
-    "id": "shortcut-4",
-    "category": "VS Code: Files",
-    "syntax": "⌘B",
-    "explain": "Shows or hides the sidebar, to get more room for code.",
-    "example": "Focus on one file.",
+    "id": "shortcut-86",
+    "category": "Mac everyday",
+    "what": "⌘Z and ⌘⇧Z: undo and redo",
+    "syntax": "⌘Z   undo\n⌘⇧Z  redo",
+    "result": "the last change is taken back, or put back",
+    "parts": [
+      [
+        "⌘Z",
+        "undo"
+      ],
+      [
+        "⌘⇧Z",
+        "redo: undo the undo"
+      ]
+    ],
+    "use": "mistakes in any app (in Finder it even undoes moving files)",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Shift goes the other way.",
     "mastered": false
   },
   {
-    "id": "shortcut-5",
-    "category": "VS Code: Files",
-    "syntax": "⌘⇧E",
-    "explain": "Opens the Explorer (the list of files).",
-    "example": "Find a file in the project.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-6",
-    "category": "VS Code: Files",
-    "syntax": "⌘S",
-    "explain": "Saves the file.",
-    "example": "Save before running your code.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-7",
-    "category": "VS Code: Files",
-    "syntax": "⌘W",
-    "explain": "Closes the open tab.",
-    "example": "Close files you are done with.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-8",
-    "category": "VS Code: Files",
-    "syntax": "⌃Tab",
-    "explain": "Switches between your open tabs.",
-    "example": "Jump back to the file you were just in.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-9",
-    "category": "VS Code: Files",
-    "syntax": "⌘\\",
-    "explain": "Splits the editor, so you see two files side by side.",
-    "example": "HTML on the left, CSS on the right.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-10",
-    "category": "VS Code: Files",
-    "syntax": "⌃`",
-    "explain": "Opens or hides the terminal inside VS Code.",
-    "example": "Run python3 main.py without leaving VS Code.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-11",
-    "category": "VS Code: Files",
-    "syntax": "⌘,",
-    "explain": "Opens Settings.",
-    "example": "Turn on Format On Save.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-12",
-    "category": "VS Code: Moving around",
-    "syntax": "⌃G",
-    "explain": "Go to a line number.",
-    "example": "An error says line 42: jump there.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-13",
-    "category": "VS Code: Moving around",
-    "syntax": "⌘⇧O",
-    "explain": "Go to a function or heading in this file by name.",
-    "example": "Jump to function render.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-14",
-    "category": "VS Code: Moving around",
-    "syntax": "F12",
-    "explain": "Go to where a function or variable is defined.",
-    "example": "Click a function name, press F12.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-15",
-    "category": "VS Code: Moving around",
-    "syntax": "⌃-",
-    "explain": "Go back to where you were before.",
-    "example": "After F12, come back.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-16",
-    "category": "VS Code: Editing",
-    "syntax": "⌘/",
-    "explain": "Comments out the line (or the selected lines). Press again to undo it.",
-    "example": "Turn off some code for a moment.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-17",
-    "category": "VS Code: Editing",
-    "syntax": "⌥↑   ⌥↓",
-    "explain": "Moves the line up or down.",
-    "example": "Reorder lines without cut and paste.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-18",
-    "category": "VS Code: Editing",
-    "syntax": "⇧⌥↓",
-    "explain": "Copies the line below itself.",
-    "example": "Make a second similar line quickly.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-19",
-    "category": "VS Code: Editing",
-    "syntax": "⌘⇧K",
-    "explain": "Deletes the whole line.",
-    "example": "Remove a line in one step.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-20",
-    "category": "VS Code: Editing",
-    "syntax": "⌘X",
-    "explain": "With nothing selected, cuts the whole line.",
-    "example": "Move a line somewhere else.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-21",
-    "category": "VS Code: Editing",
-    "syntax": "⌘↩   ⌘⇧↩",
-    "explain": "Starts a new line below (or above), even with the cursor in the middle of a line.",
-    "example": "Add a line without going to the end first.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-22",
-    "category": "VS Code: Editing",
-    "syntax": "⌘]   ⌘[",
-    "explain": "Indents or un-indents the line.",
-    "example": "Fix the indentation in Python.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-23",
-    "category": "VS Code: Editing",
-    "syntax": "⇧⌥F",
-    "explain": "Formats the whole file: fixes spaces and indentation.",
-    "example": "Tidy messy HTML.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-24",
-    "category": "VS Code: Editing",
-    "syntax": "⌃Space",
-    "explain": "Shows suggestions for what you can type here.",
-    "example": "See what methods a list has.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-25",
-    "category": "VS Code: Editing",
-    "syntax": "⌘.",
-    "explain": "Quick Fix: shows fixes for the problem under the cursor.",
-    "example": "A red squiggle: let VS Code fix it.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-26",
-    "category": "VS Code: Editing",
-    "syntax": "F2",
-    "explain": "Renames a variable or function everywhere it is used.",
-    "example": "Rename x to total.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-27",
-    "category": "VS Code: Editing",
-    "syntax": "⌥Z",
-    "explain": "Turns word wrap on or off, so long lines fit the screen.",
-    "example": "Read a long paragraph in HTML.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-28",
-    "category": "VS Code: Selecting",
-    "syntax": "⌘D",
-    "explain": "Selects the word, then the next same word each time you press it. Type to change them all.",
-    "example": "Rename three \"box\" classes at once.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-29",
-    "category": "VS Code: Selecting",
-    "syntax": "⌘⇧L",
-    "explain": "Selects every same word in the file.",
-    "example": "Change every \"color\" to \"colour\".",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-30",
-    "category": "VS Code: Selecting",
-    "syntax": "⌥ + click",
-    "explain": "Adds another cursor where you click. Type in many places at once.",
-    "example": "Add the same class to three lines.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-31",
-    "category": "VS Code: Selecting",
-    "syntax": "⌥⌘↓   ⌥⌘↑",
-    "explain": "Adds a cursor on the line below (or above).",
-    "example": "Type at the start of five lines at once.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-32",
-    "category": "VS Code: Selecting",
-    "syntax": "⌘L",
-    "explain": "Selects the whole line. Press again for the next line.",
-    "example": "Select lines to move or delete.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-33",
-    "category": "VS Code: Selecting",
-    "syntax": "⌃⇧⌘→",
-    "explain": "Grows the selection: word, then the string, then the whole block.",
-    "example": "Select everything inside a tag.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-34",
-    "category": "VS Code: Find",
-    "syntax": "⌘F",
-    "explain": "Finds text in this file.",
-    "example": "Find where you wrote \"header\".",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-35",
-    "category": "VS Code: Find",
-    "syntax": "⌥⌘F",
-    "explain": "Finds and replaces in this file.",
-    "example": "Change every \"red\" to \"blue\".",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-36",
-    "category": "VS Code: Find",
-    "syntax": "⌘⇧F",
-    "explain": "Searches in every file of the project.",
-    "example": "Where else did I use this class?",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-37",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "!",
-    "explain": "In an .html file, type ! and press Tab (or Enter): you get the whole starting page (doctype, head, body).",
-    "example": "The first thing you type in a new HTML file.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-38",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "div.box",
-    "explain": "Tag with a class: becomes <div class=\"box\"></div>. A bare .box makes a div too.",
-    "example": ".card → <div class=\"card\"></div>",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-39",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "section#about",
-    "explain": "Tag with an id: becomes <section id=\"about\"></section>.",
-    "example": "#main → <div id=\"main\"></div>",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-40",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "ul>li*3",
-    "explain": "> puts a tag inside another, *3 repeats it: a list with three items.",
-    "example": "nav>a*4 for a menu with four links.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-41",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "h1+p",
-    "explain": "+ puts tags next to each other.",
-    "example": "header+main+footer",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-42",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "li.item$*3",
-    "explain": "$ becomes a number: item1, item2, item3.",
-    "example": "img.photo$*4",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-43",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "p{Hello}",
-    "explain": "{ } puts text inside the tag.",
-    "example": "a{Home}*3",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-44",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "a[href=about.html]",
-    "explain": "[ ] sets attributes.",
-    "example": "img[src=logo.png alt=Logo]",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-45",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "lorem   lorem10",
-    "explain": "Fills in placeholder text. lorem10 gives ten words.",
-    "example": "p>lorem20",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-46",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "link:css",
-    "explain": "Makes <link rel=\"stylesheet\" href=\"style.css\">.",
-    "example": "Inside <head>.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-47",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "script:src",
-    "explain": "Makes <script src=\"\"></script>.",
-    "example": "Load your app.js.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-48",
-    "category": "VS Code tricks: HTML (Emmet)",
-    "syntax": "(header>nav)+main+footer",
-    "explain": "( ) groups a piece so + continues after it.",
-    "example": "A whole page layout in one line.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-49",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "m10   p10-20",
-    "explain": "In a .css file: margin: 10px;  and  padding: 10px 20px;",
-    "example": "mt20 → margin-top: 20px;",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-50",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "w100p   h50",
-    "explain": "width: 100%;  and  height: 50px;  (p means percent).",
-    "example": "w50p → width: 50%;",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-51",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "df   jcc   aic",
-    "explain": "display: flex;  justify-content: center;  align-items: center;",
-    "example": "Center something in three short words.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-52",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "dg",
-    "explain": "display: grid;",
-    "example": "Start a grid layout.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-53",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "fz16   fw700",
-    "explain": "font-size: 16px;  and  font-weight: 700;",
-    "example": "Text styles quickly.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-54",
-    "category": "VS Code tricks: CSS (Emmet)",
-    "syntax": "bgc   c",
-    "explain": "background-color: #fff;  and  color: #000;  (then change the colour).",
-    "example": "Colours quickly.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-55",
-    "category": "VS Code tricks: JavaScript snippets",
-    "syntax": "log",
-    "explain": "In a .js file, type log and pick it from the list: console.log();",
-    "example": "Print a value while testing.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-56",
-    "category": "VS Code tricks: JavaScript snippets",
-    "syntax": "for   forof",
-    "explain": "for makes a counting loop; forof makes for (const item of list).",
-    "example": "Loop over an array.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-57",
-    "category": "VS Code tricks: JavaScript snippets",
-    "syntax": "if   ifelse",
-    "explain": "Makes an if (or if...else) block with the brackets ready.",
-    "example": "Check a condition.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-58",
-    "category": "VS Code tricks: JavaScript snippets",
-    "syntax": "function",
-    "explain": "Makes a function with the name, ( ) and { } ready.",
-    "example": "Start a new function.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-59",
-    "category": "VS Code tricks: JavaScript snippets",
-    "syntax": "trycatch",
-    "explain": "Makes a try { } catch (error) { } block.",
-    "example": "Code that might fail.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-60",
-    "category": "VS Code tricks: Snippets",
-    "syntax": "Tab",
-    "explain": "After a snippet appears, Tab jumps to the next blank to fill in.",
-    "example": "Fill in the loop name, then the list.",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-61",
-    "category": "VS Code tricks: Snippets",
-    "syntax": "Snippets: Configure Snippets",
-    "explain": "Run this from ⌘⇧P to make your own snippets for any language (Python, C, C++...). VS Code has none built in for those; extensions can add some.",
-    "example": "\"Print\": { \"prefix\": \"pr\", \"body\": \"print($1)\" }",
-    "mastered": false
-  },
-  {
-    "id": "shortcut-62",
-    "category": "VS Code tricks: Python",
-    "syntax": "⇧↩",
-    "explain": "With the Python extension: runs the selected line(s) in a Python terminal.",
-    "example": "Test one line without running the whole file.",
+    "id": "shortcut-87",
+    "category": "Mac everyday",
+    "what": "⌘A and ⌥⇧⌘V: select all, paste plain",
+    "syntax": "⌘A    select everything\n⌥⇧⌘V  paste without the formatting",
+    "result": "everything selected; pasted text matches the text around it",
+    "parts": [
+      [
+        "⌘A",
+        "select all"
+      ],
+      [
+        "⌥⇧⌘V",
+        "paste and match style"
+      ]
+    ],
+    "use": "copying from web pages into notes or emails",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "All = A; the big chord pastes plain.",
     "mastered": false
   },
   {
     "id": "shortcut-63",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘Space: Spotlight",
     "syntax": "⌘Space",
+    "result": "type a name, open it",
+    "parts": [
+      [
+        "⌘Space",
+        "Spotlight"
+      ]
+    ],
+    "use": "opening apps and files by name",
     "explain": "Spotlight: open any app or file by typing its name.",
     "example": "⌘Space, type \"term\", Enter: Terminal.",
+    "remember": "Space = search everything.",
     "mastered": false
   },
   {
     "id": "shortcut-64",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘Tab: switch apps",
     "syntax": "⌘Tab",
+    "result": "the next app comes forward",
+    "parts": [
+      [
+        "⌘Tab",
+        "switch apps"
+      ]
+    ],
+    "use": "switching between apps",
     "explain": "Switches between open apps.",
     "example": "VS Code ↔ Chrome.",
+    "remember": "Tab = next.",
     "mastered": false
   },
   {
     "id": "shortcut-65",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘`: switch windows",
     "syntax": "⌘`",
+    "result": "the next window of this app",
+    "parts": [
+      [
+        "⌘`",
+        "switch windows"
+      ]
+    ],
+    "use": "switching between windows of one app",
     "explain": "Switches between windows of the same app.",
     "example": "Two VS Code windows.",
+    "remember": "` = the key above Tab: same app.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-88",
+    "category": "Mac everyday",
+    "what": "⌘H and ⌘M: hide or minimise a window",
+    "syntax": "⌘H   hide this app\n⌥⌘H  hide every other app\n⌘M   minimise to the Dock",
+    "result": "the window gets out of the way without closing",
+    "parts": [
+      [
+        "⌘H",
+        "hide the app (click its Dock icon to bring it back)"
+      ],
+      [
+        "⌘M",
+        "shrink the window into the Dock"
+      ]
+    ],
+    "use": "a tidy screen",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "H = hide, M = minimise.",
     "mastered": false
   },
   {
     "id": "shortcut-66",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘Q: quit",
     "syntax": "⌘Q",
+    "result": "the app closes",
+    "parts": [
+      [
+        "⌘Q",
+        "quit"
+      ]
+    ],
+    "use": "closing an app fully",
     "explain": "Quits the app.",
     "example": "Close an app completely.",
+    "remember": "Q = quit.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-89",
+    "category": "Mac everyday",
+    "what": "⌃⌘Q and ⌥⌘Esc: lock the Mac, force quit",
+    "syntax": "⌃⌘Q   lock the screen\n⌥⌘Esc force quit a stuck app",
+    "result": "the lock screen; or a list of apps to force quit",
+    "parts": [
+      [
+        "⌃⌘Q",
+        "lock"
+      ],
+      [
+        "⌥⌘Esc",
+        "force quit window"
+      ]
+    ],
+    "use": "walking away; an app that froze",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Esc is the emergency exit.",
     "mastered": false
   },
   {
     "id": "shortcut-67",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘⇧4 and ⌘⇧5: screenshots",
     "syntax": "⌘⇧4   ⌘⇧5",
+    "result": "a screenshot of an area; the screenshot tool",
+    "parts": [
+      [
+        "⌘⇧4, ⌘⇧5",
+        "a screenshot of an area; the screenshot tool"
+      ]
+    ],
+    "use": "showing a bug or saving what you see",
     "explain": "Screenshot of an area; ⌘⇧5 opens the screenshot and recording tool.",
     "example": "Share an error message.",
+    "remember": "4 = area, 5 = tool.",
     "mastered": false
   },
   {
     "id": "shortcut-68",
-    "category": "Mac",
+    "category": "Mac everyday",
+    "what": "⌘⇧.: hidden files",
     "syntax": "⌘⇧.",
+    "result": "Finder shows .gitignore and others",
+    "parts": [
+      [
+        "⌘⇧.",
+        "hidden files"
+      ]
+    ],
+    "use": "seeing dot files in Finder",
     "explain": "In Finder: shows or hides hidden files (like .gitignore).",
     "example": "See your .env or .zshrc.",
+    "remember": ". = dot files.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-90",
+    "category": "Mac everyday",
+    "what": "⌘⇧G, ⌘↑ and Space: get around Finder",
+    "syntax": "⌘⇧G  go to a folder by typing its path\n⌘↑   up to the parent folder\nSpace Quick Look the selected file",
+    "result": "jump anywhere, go up, preview without opening",
+    "parts": [
+      [
+        "⌘⇧G",
+        "type a path like ~/Desktop"
+      ],
+      [
+        "⌘↑",
+        "parent folder"
+      ],
+      [
+        "Space",
+        "preview"
+      ]
+    ],
+    "use": "finding project files fast",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "G = go.",
     "mastered": false
   },
   {
     "id": "shortcut-69",
     "category": "Mac: Typing anywhere",
+    "what": "⌘← ⌘→: start or end of the line",
     "syntax": "⌘←   ⌘→",
+    "result": "start or end of the line",
+    "parts": [
+      [
+        "⌘← ⌘→",
+        "start or end of the line"
+      ]
+    ],
+    "use": "moving fast in any text box",
     "explain": "Jumps to the start or end of the line.",
     "example": "Fix the start of a long line.",
+    "remember": "⌘ = all the way.",
     "mastered": false
   },
   {
     "id": "shortcut-70",
     "category": "Mac: Typing anywhere",
+    "what": "⌥← ⌥→: one word left or right",
     "syntax": "⌥←   ⌥→",
+    "result": "one word left or right",
+    "parts": [
+      [
+        "⌥← ⌥→",
+        "one word left or right"
+      ]
+    ],
+    "use": "moving by words in any text box",
     "explain": "Jumps one word left or right.",
     "example": "Move fast through a sentence.",
+    "remember": "⌥ = a word.",
     "mastered": false
   },
   {
     "id": "shortcut-71",
     "category": "Mac: Typing anywhere",
+    "what": "⌥⌫ and ⌘⌫: delete a word or the line",
     "syntax": "⌥⌫   ⌘⌫",
+    "result": "delete a word; delete to the line start",
+    "parts": [
+      [
+        "⌥⌫, ⌘⌫",
+        "delete a word; delete to the line start"
+      ]
+    ],
+    "use": "fixing typing fast",
     "explain": "Deletes the word before the cursor; ⌘⌫ deletes to the start of the line.",
     "example": "Erase quickly.",
+    "remember": "⌥ word, ⌘ line.",
+    "mastered": false
+  },
+  {
+    "id": "shortcuts-core-4",
+    "category": "VS Code: Files and panels",
+    "what": "⇧⌘P: ⇧ makes it bigger",
+    "syntax": "⇧⌘P",
+    "result": "the Command Palette opens",
+    "parts": [
+      [
+        "⌘P",
+        "quick open"
+      ],
+      [
+        "⇧",
+        "the bigger version"
+      ]
+    ],
+    "use": "finding the \"bigger\" version of a shortcut",
+    "explain": "Shift adds to ⌘P (quick open) to make the command palette: \"the bigger version\".",
+    "example": "VS Code.",
+    "builtFrom": "⌘ + ⇧ + letter",
+    "remember": "⇧ = more.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-2",
+    "category": "VS Code: Files and panels",
+    "what": "⌘P: Quick Open",
+    "syntax": "⌘P",
+    "result": "type part of a name, jump to the file",
+    "parts": [
+      [
+        "⌘P",
+        "Quick Open"
+      ]
+    ],
+    "use": "opening any file by name",
+    "explain": "Quick Open: type part of a file name and jump to it.",
+    "example": "Open styles.css without using the mouse.",
+    "remember": "P = pick a file.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-3",
+    "category": "VS Code: Files and panels",
+    "what": "⌘⇧P: Command Palette",
+    "syntax": "⌘⇧P",
+    "result": "search any command by name",
+    "parts": [
+      [
+        "⌘⇧P",
+        "Command Palette"
+      ]
+    ],
+    "use": "running any command when you forget its shortcut",
+    "explain": "Command Palette: search for any VS Code command by name.",
+    "example": "Type \"format\" to find Format Document.",
+    "remember": "P + ⇧ = every command.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-4",
+    "category": "VS Code: Files and panels",
+    "what": "⌘B: sidebar",
+    "syntax": "⌘B",
+    "result": "the sidebar hides or shows",
+    "parts": [
+      [
+        "⌘B",
+        "sidebar"
+      ]
+    ],
+    "use": "more room for code",
+    "explain": "Shows or hides the sidebar, to get more room for code.",
+    "example": "Focus on one file.",
+    "remember": "B = bar.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-5",
+    "category": "VS Code: Files and panels",
+    "what": "⌘⇧E: Explorer",
+    "syntax": "⌘⇧E",
+    "result": "the file list opens",
+    "parts": [
+      [
+        "⌘⇧E",
+        "Explorer"
+      ]
+    ],
+    "use": "browsing the project's files",
+    "explain": "Opens the Explorer (the list of files).",
+    "example": "Find a file in the project.",
+    "remember": "E = Explorer.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-6",
+    "category": "VS Code: Files and panels",
+    "what": "⌘S: save",
+    "syntax": "⌘S",
+    "result": "the file is saved",
+    "parts": [
+      [
+        "⌘S",
+        "save"
+      ]
+    ],
+    "use": "saving often",
+    "explain": "Saves the file.",
+    "example": "Save before running your code.",
+    "remember": "S = save.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-7",
+    "category": "VS Code: Files and panels",
+    "what": "⌘W: close tab",
+    "syntax": "⌘W",
+    "result": "the tab closes",
+    "parts": [
+      [
+        "⌘W",
+        "close tab"
+      ]
+    ],
+    "use": "closing tabs you're done with",
+    "explain": "Closes the open tab.",
+    "example": "Close files you are done with.",
+    "remember": "W = window away.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-8",
+    "category": "VS Code: Files and panels",
+    "what": "⌃Tab: next tab",
+    "syntax": "⌃Tab",
+    "result": "you go to another open tab",
+    "parts": [
+      [
+        "⌃Tab",
+        "next tab"
+      ]
+    ],
+    "use": "switching between open files",
+    "explain": "Switches between your open tabs.",
+    "example": "Jump back to the file you were just in.",
+    "remember": "Tab = tabs.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-9",
+    "category": "VS Code: Files and panels",
+    "what": "⌘\\: split editor",
+    "syntax": "⌘\\",
+    "result": "two files side by side",
+    "parts": [
+      [
+        "⌘\\",
+        "split editor"
+      ]
+    ],
+    "use": "two files side by side, like HTML and CSS",
+    "explain": "Splits the editor, so you see two files side by side.",
+    "example": "HTML on the left, CSS on the right.",
+    "remember": "\\ looks like a divider.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-10",
+    "category": "VS Code: Files and panels",
+    "what": "⌃`: terminal",
+    "syntax": "⌃`",
+    "result": "the terminal opens or hides in VS Code",
+    "parts": [
+      [
+        "⌃`",
+        "terminal"
+      ]
+    ],
+    "use": "running commands without leaving the editor",
+    "explain": "Opens or hides the terminal inside VS Code.",
+    "example": "Run python3 main.py without leaving VS Code.",
+    "remember": "` sits by the terminal's prompt.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-91",
+    "category": "VS Code: Files and panels",
+    "what": "⌘J: show or hide the bottom panel",
+    "syntax": "⌘J",
+    "result": "the terminal and problems panel opens or closes",
+    "parts": [
+      [
+        "⌘J",
+        "toggle the panel"
+      ]
+    ],
+    "use": "more room for code, then the terminal back",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "J drops the panel down and back up.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-93",
+    "category": "VS Code: Files and panels",
+    "what": "⌘⇧M: the Problems list",
+    "syntax": "⌘⇧M",
+    "result": "every error and warning in your files",
+    "parts": [
+      [
+        "⌘⇧M",
+        "open Problems"
+      ]
+    ],
+    "use": "fixing red squiggles one by one",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "M = mistakes.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-11",
+    "category": "VS Code: Files and panels",
+    "what": "⌘,: settings",
+    "syntax": "⌘,",
+    "result": "Settings open",
+    "parts": [
+      [
+        "⌘,",
+        "settings"
+      ]
+    ],
+    "use": "changing editor settings",
+    "explain": "Opens Settings.",
+    "example": "Turn on Format On Save.",
+    "remember": ", = settings in every Mac app.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-92",
+    "category": "VS Code: Files and panels",
+    "what": "⌘K ⌘S: see every shortcut",
+    "syntax": "⌘K then ⌘S",
+    "result": "the Keyboard Shortcuts list, searchable",
+    "parts": [
+      [
+        "⌘K",
+        "starts a two-step shortcut"
+      ],
+      [
+        "⌘S",
+        "S for shortcuts"
+      ]
+    ],
+    "use": "finding or changing any shortcut",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "⌘K is the door to two-key chords.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-12",
+    "category": "VS Code: Moving and finding",
+    "what": "⌃G: go to line",
+    "syntax": "⌃G",
+    "result": "the cursor jumps to that line",
+    "parts": [
+      [
+        "⌃G",
+        "go to line"
+      ]
+    ],
+    "use": "jumping to a line number from an error",
+    "explain": "Go to a line number.",
+    "example": "An error says line 42: jump there.",
+    "remember": "G = go.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-13",
+    "category": "VS Code: Moving and finding",
+    "what": "⌘⇧O: go to symbol",
+    "syntax": "⌘⇧O",
+    "result": "jump to a function by name",
+    "parts": [
+      [
+        "⌘⇧O",
+        "go to symbol"
+      ]
+    ],
+    "use": "jumping to a function in a long file",
+    "explain": "Go to a function or heading in this file by name.",
+    "example": "Jump to function render.",
+    "remember": "O = outline.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-14",
+    "category": "VS Code: Moving and finding",
+    "what": "F12: go to definition",
+    "syntax": "F12",
+    "result": "you see where it was made",
+    "parts": [
+      [
+        "F12",
+        "go to definition"
+      ]
+    ],
+    "use": "finding where something is defined",
+    "explain": "Go to where a function or variable is defined.",
+    "example": "Click a function name, press F12.",
+    "remember": "F12 = find it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-15",
+    "category": "VS Code: Moving and finding",
+    "what": "⌃-: go back",
+    "syntax": "⌃-",
+    "result": "back to where you were",
+    "parts": [
+      [
+        "⌃-",
+        "go back"
+      ]
+    ],
+    "use": "going back after jumping",
+    "explain": "Go back to where you were before.",
+    "example": "After F12, come back.",
+    "remember": "- = back.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-95",
+    "category": "VS Code: Moving and finding",
+    "what": "⌘⇧\\: jump to the matching bracket",
+    "syntax": "⌘⇧\\",
+    "result": "the cursor jumps from { to its } and back",
+    "parts": [
+      [
+        "⌘⇧\\",
+        "go to bracket"
+      ]
+    ],
+    "use": "finding where a long function ends",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Backslash bounces between brackets.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-34",
+    "category": "VS Code: Moving and finding",
+    "what": "⌘F: find",
+    "syntax": "⌘F",
+    "result": "matches in this file light up",
+    "parts": [
+      [
+        "⌘F",
+        "find"
+      ]
+    ],
+    "use": "finding text in a file",
+    "explain": "Finds text in this file.",
+    "example": "Find where you wrote \"header\".",
+    "remember": "F = find.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-35",
+    "category": "VS Code: Moving and finding",
+    "what": "⌥⌘F: replace",
+    "syntax": "⌥⌘F",
+    "result": "find and replace in this file",
+    "parts": [
+      [
+        "⌥⌘F",
+        "replace"
+      ]
+    ],
+    "use": "replacing text in a file",
+    "explain": "Finds and replaces in this file.",
+    "example": "Change every \"red\" to \"blue\".",
+    "remember": "⌥ = find, the other way: replace.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-36",
+    "category": "VS Code: Moving and finding",
+    "what": "⌘⇧F: find in all files",
+    "syntax": "⌘⇧F",
+    "result": "matches in the whole project",
+    "parts": [
+      [
+        "⌘⇧F",
+        "find in all files"
+      ]
+    ],
+    "use": "finding where something is used in a project",
+    "explain": "Searches in every file of the project.",
+    "example": "Where else did I use this class?",
+    "remember": "⇧ = bigger: every file.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-16",
+    "category": "VS Code: Editing",
+    "what": "⌘/: comment",
+    "syntax": "⌘/",
+    "result": "the line becomes a comment (press again to undo)",
+    "parts": [
+      [
+        "⌘/",
+        "comment"
+      ]
+    ],
+    "use": "turning lines off for a test",
+    "explain": "Comments out the line (or the selected lines). Press again to undo it.",
+    "example": "Turn off some code for a moment.",
+    "remember": "/ as in //.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-17",
+    "category": "VS Code: Editing",
+    "what": "⌥↑ ⌥↓: move line",
+    "syntax": "⌥↑   ⌥↓",
+    "result": "the line moves up or down",
+    "parts": [
+      [
+        "⌥↑ ⌥↓",
+        "move line"
+      ]
+    ],
+    "use": "reordering lines",
+    "explain": "Moves the line up or down.",
+    "example": "Reorder lines without cut and paste.",
+    "remember": "Arrow = which way.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-18",
+    "category": "VS Code: Editing",
+    "what": "⇧⌥↓: copy line down",
+    "syntax": "⇧⌥↓",
+    "result": "the line is copied below",
+    "parts": [
+      [
+        "⇧⌥↓",
+        "copy line down"
+      ]
+    ],
+    "use": "making a similar line quickly",
+    "explain": "Copies the line below itself.",
+    "example": "Make a second similar line quickly.",
+    "remember": "Add ⇧ to moving = copying.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-19",
+    "category": "VS Code: Editing",
+    "what": "⌘⇧K: delete line",
+    "syntax": "⌘⇧K",
+    "result": "the whole line is gone",
+    "parts": [
+      [
+        "⌘⇧K",
+        "delete line"
+      ]
+    ],
+    "use": "removing a whole line",
+    "explain": "Deletes the whole line.",
+    "example": "Remove a line in one step.",
+    "remember": "K = kill the line.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-20",
+    "category": "VS Code: Editing",
+    "what": "⌘X: cut line",
+    "syntax": "⌘X",
+    "result": "the whole line is cut",
+    "parts": [
+      [
+        "⌘X",
+        "cut line"
+      ]
+    ],
+    "use": "moving a whole line elsewhere",
+    "explain": "With nothing selected, cuts the whole line.",
+    "example": "Move a line somewhere else.",
+    "remember": "Nothing selected = the whole line.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-21",
+    "category": "VS Code: Editing",
+    "what": "⌘↩: new line below",
+    "syntax": "⌘↩   ⌘⇧↩",
+    "result": "a new line starts below (⇧ for above)",
+    "parts": [
+      [
+        "⌘↩",
+        "new line below"
+      ]
+    ],
+    "use": "a new line without going to the end first",
+    "explain": "Starts a new line below (or above), even with the cursor in the middle of a line.",
+    "example": "Add a line without going to the end first.",
+    "remember": "↩ = new line.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-22",
+    "category": "VS Code: Editing",
+    "what": "⌘] ⌘[: indent",
+    "syntax": "⌘]   ⌘[",
+    "result": "the line moves in or out",
+    "parts": [
+      [
+        "⌘] ⌘[",
+        "indent"
+      ]
+    ],
+    "use": "fixing indents",
+    "explain": "Indents or un-indents the line.",
+    "example": "Fix the indentation in Python.",
+    "remember": "] in, [ out.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-23",
+    "category": "VS Code: Editing",
+    "what": "⇧⌥F: format",
+    "syntax": "⇧⌥F",
+    "result": "spaces and indents are fixed",
+    "parts": [
+      [
+        "⇧⌥F",
+        "format"
+      ]
+    ],
+    "use": "tidying a whole file",
+    "explain": "Formats the whole file: fixes spaces and indentation.",
+    "example": "Tidy messy HTML.",
+    "remember": "F = format.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-24",
+    "category": "VS Code: Editing",
+    "what": "⌃Space: suggestions",
+    "syntax": "⌃Space",
+    "result": "a list of what you can type",
+    "parts": [
+      [
+        "⌃Space",
+        "suggestions"
+      ]
+    ],
+    "use": "remembering names you forgot",
+    "explain": "Shows suggestions for what you can type here.",
+    "example": "See what methods a list has.",
+    "remember": "Space = show me space for ideas.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-25",
+    "category": "VS Code: Editing",
+    "what": "⌘.: Quick Fix",
+    "syntax": "⌘.",
+    "result": "fixes for the red squiggle",
+    "parts": [
+      [
+        "⌘.",
+        "Quick Fix"
+      ]
+    ],
+    "use": "fixing the error under the cursor",
+    "explain": "Quick Fix: shows fixes for the problem under the cursor.",
+    "example": "A red squiggle: let VS Code fix it.",
+    "remember": ". = a dot on the problem.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-26",
+    "category": "VS Code: Editing",
+    "what": "F2: rename",
+    "syntax": "F2",
+    "result": "the name changes everywhere",
+    "parts": [
+      [
+        "F2",
+        "rename"
+      ]
+    ],
+    "use": "renaming something everywhere at once",
+    "explain": "Renames a variable or function everywhere it is used.",
+    "example": "Rename x to total.",
+    "remember": "F2 = fix the name too.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-27",
+    "category": "VS Code: Editing",
+    "what": "⌥Z: word wrap",
+    "syntax": "⌥Z",
+    "result": "long lines wrap to fit",
+    "parts": [
+      [
+        "⌥Z",
+        "word wrap"
+      ]
+    ],
+    "use": "reading long lines without scrolling sideways",
+    "explain": "Turns word wrap on or off, so long lines fit the screen.",
+    "example": "Read a long paragraph in HTML.",
+    "remember": "Z = zigzag lines.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-94",
+    "category": "VS Code: Editing",
+    "what": "⌥⌘[ and ⌥⌘]: fold and unfold code",
+    "syntax": "⌥⌘[      fold this block\n⌥⌘]      unfold it\n⌘K ⌘0    fold everything\n⌘K ⌘J    unfold everything",
+    "result": "long blocks shrink to one line",
+    "parts": [
+      [
+        "⌥⌘[ / ]",
+        "fold / unfold here"
+      ],
+      [
+        "⌘K ⌘0 / ⌘K ⌘J",
+        "all of them"
+      ]
+    ],
+    "use": "getting an overview of a long file",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Brackets close and open the block.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-62",
+    "category": "VS Code: Editing",
+    "what": "⇧↩: run Python line",
+    "syntax": "⇧↩",
+    "result": "the selected lines run in a Python terminal",
+    "parts": [
+      [
+        "⇧↩",
+        "run Python line"
+      ]
+    ],
+    "use": "trying Python lines quickly",
+    "explain": "With the Python extension: runs the selected line(s) in a Python terminal.",
+    "example": "Test one line without running the whole file.",
+    "remember": "⇧↩ = run it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-28",
+    "category": "VS Code: Selecting",
+    "what": "⌘D: next same word",
+    "syntax": "⌘D",
+    "result": "each press adds the next match",
+    "parts": [
+      [
+        "⌘D",
+        "next same word"
+      ]
+    ],
+    "use": "changing a word in a few places",
+    "explain": "Selects the word, then the next same word each time you press it. Type to change them all.",
+    "example": "Rename three \"box\" classes at once.",
+    "remember": "D = duplicate the selection.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-29",
+    "category": "VS Code: Selecting",
+    "what": "⌘⇧L: all same words",
+    "syntax": "⌘⇧L",
+    "result": "every match is selected",
+    "parts": [
+      [
+        "⌘⇧L",
+        "all same words"
+      ]
+    ],
+    "use": "changing a word everywhere in a file",
+    "explain": "Selects every same word in the file.",
+    "example": "Change every \"color\" to \"colour\".",
+    "remember": "L = all (like ⇧ = more).",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-30",
+    "category": "VS Code: Selecting",
+    "what": "⌥ + click: more cursors",
+    "syntax": "⌥ + click",
+    "result": "a cursor where you click",
+    "parts": [
+      [
+        "⌥ + click",
+        "more cursors"
+      ]
+    ],
+    "use": "typing in many places at once",
+    "explain": "Adds another cursor where you click. Type in many places at once.",
+    "example": "Add the same class to three lines.",
+    "remember": "⌥ = another one.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-31",
+    "category": "VS Code: Selecting",
+    "what": "⌥⌘↓: cursor below",
+    "syntax": "⌥⌘↓   ⌥⌘↑",
+    "result": "a cursor on the next line",
+    "parts": [
+      [
+        "⌥⌘↓",
+        "cursor below"
+      ]
+    ],
+    "use": "editing a column of lines",
+    "explain": "Adds a cursor on the line below (or above).",
+    "example": "Type at the start of five lines at once.",
+    "remember": "Arrow = which way to add.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-32",
+    "category": "VS Code: Selecting",
+    "what": "⌘L: select line",
+    "syntax": "⌘L",
+    "result": "the whole line is selected",
+    "parts": [
+      [
+        "⌘L",
+        "select line"
+      ]
+    ],
+    "use": "selecting whole lines",
+    "explain": "Selects the whole line. Press again for the next line.",
+    "example": "Select lines to move or delete.",
+    "remember": "L = line.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-33",
+    "category": "VS Code: Selecting",
+    "what": "⌃⇧⌘→: grow selection",
+    "syntax": "⌃⇧⌘→",
+    "result": "word, then string, then block",
+    "parts": [
+      [
+        "⌃⇧⌘→",
+        "grow selection"
+      ]
+    ],
+    "use": "selecting a word, then the block around it",
+    "explain": "Grows the selection: word, then the string, then the whole block.",
+    "example": "Select everything inside a tag.",
+    "remember": "→ = grow.",
+    "mastered": false
+  },
+  {
+    "id": "shortcuts-core-5",
+    "category": "VS Code: Emmet and snippets",
+    "what": "ul>li*3 + Tab: an Emmet line",
+    "syntax": "ul>li*3  then Tab",
+    "result": "<ul> with three <li> inside",
+    "parts": [
+      [
+        ">",
+        "inside"
+      ],
+      [
+        "*3",
+        "three times"
+      ],
+      [
+        "Tab",
+        "expand it"
+      ]
+    ],
+    "use": "writing HTML fast",
+    "explain": "Emmet tricks are a tiny language: > child, * repeat, . class, # id. Tab turns it into HTML.",
+    "example": "VS Code + HTML.",
+    "builtFrom": "CSS selector symbols + Tab",
+    "remember": "Write the shape, press Tab.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-37",
+    "category": "VS Code: Emmet and snippets",
+    "what": "!: the whole HTML starting page",
+    "syntax": "!",
+    "result": "a whole HTML starting page",
+    "parts": [
+      [
+        "! + Tab",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "new HTML files",
+    "explain": "In an .html file, type ! and press Tab (or Enter): you get the whole starting page (doctype, head, body).",
+    "example": "The first thing you type in a new HTML file.",
+    "remember": "! = start!",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-38",
+    "category": "VS Code: Emmet and snippets",
+    "what": "div.box: a tag with a class",
+    "syntax": "div.box",
+    "result": "<div class=\"box\"></div>",
+    "parts": [
+      [
+        "div.box",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "quick classes",
+    "explain": "Tag with a class: becomes <div class=\"box\"></div>. A bare .box makes a div too.",
+    "example": ".card → <div class=\"card\"></div>",
+    "remember": ". = class, like CSS.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-39",
+    "category": "VS Code: Emmet and snippets",
+    "what": "section#about: a tag with an id",
+    "syntax": "section#about",
+    "result": "<section id=\"about\"></section>",
+    "parts": [
+      [
+        "section#about",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "quick ids",
+    "explain": "Tag with an id: becomes <section id=\"about\"></section>.",
+    "example": "#main → <div id=\"main\"></div>",
+    "remember": "# = id, like CSS.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-40",
+    "category": "VS Code: Emmet and snippets",
+    "what": "ul>li*3: inside and repeat",
+    "syntax": "ul>li*3",
+    "result": "<ul> with three <li>",
+    "parts": [
+      [
+        "ul>li*3",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "lists",
+    "explain": "> puts a tag inside another, *3 repeats it: a list with three items.",
+    "example": "nav>a*4 for a menu with four links.",
+    "remember": "> inside, * times.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-41",
+    "category": "VS Code: Emmet and snippets",
+    "what": "h1+p: side by side",
+    "syntax": "h1+p",
+    "result": "<h1></h1><p></p>",
+    "parts": [
+      [
+        "h1+p",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "tags next to each other",
+    "explain": "+ puts tags next to each other.",
+    "example": "header+main+footer",
+    "remember": "+ = next to.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-42",
+    "category": "VS Code: Emmet and snippets",
+    "what": "li.item$*3: numbered classes",
+    "syntax": "li.item$*3",
+    "result": "item1, item2, item3",
+    "parts": [
+      [
+        "li.item$*3",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "numbered items",
+    "explain": "$ becomes a number: item1, item2, item3.",
+    "example": "img.photo$*4",
+    "remember": "$ = the number.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-43",
+    "category": "VS Code: Emmet and snippets",
+    "what": "p{Hello}: text inside",
+    "syntax": "p{Hello}",
+    "result": "<p>Hello</p>",
+    "parts": [
+      [
+        "p{Hello}",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "tags with their text",
+    "explain": "{ } puts text inside the tag.",
+    "example": "a{Home}*3",
+    "remember": "{ } = the filling.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-44",
+    "category": "VS Code: Emmet and snippets",
+    "what": "a[href=…]: attributes",
+    "syntax": "a[href=about.html]",
+    "result": "<a href=\"about.html\"></a>",
+    "parts": [
+      [
+        "a[href=about.html]",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "links and attributes",
+    "explain": "[ ] sets attributes.",
+    "example": "img[src=logo.png alt=Logo]",
+    "remember": "[ ] = attributes, like CSS.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-45",
+    "category": "VS Code: Emmet and snippets",
+    "what": "lorem: placeholder text",
+    "syntax": "lorem   lorem10",
+    "result": "placeholder text (lorem10 = 10 words)",
+    "parts": [
+      [
+        "lorem",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "filling a layout",
+    "explain": "Fills in placeholder text. lorem10 gives ten words.",
+    "example": "p>lorem20",
+    "remember": "lorem = fake Latin.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-46",
+    "category": "VS Code: Emmet and snippets",
+    "what": "link:css: a stylesheet link",
+    "syntax": "link:css",
+    "result": "<link rel=\"stylesheet\" href=\"style.css\">",
+    "parts": [
+      [
+        "link:css",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "linking a CSS file",
+    "explain": "Makes <link rel=\"stylesheet\" href=\"style.css\">.",
+    "example": "Inside <head>.",
+    "remember": "link:css = link the CSS.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-47",
+    "category": "VS Code: Emmet and snippets",
+    "what": "script:src: a script tag",
+    "syntax": "script:src",
+    "result": "<script src=\"\"></script>",
+    "parts": [
+      [
+        "script:src",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "linking a JS file",
+    "explain": "Makes <script src=\"\"></script>.",
+    "example": "Load your app.js.",
+    "remember": "script:src = script with a source.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-48",
+    "category": "VS Code: Emmet and snippets",
+    "what": "(header>nav)+main+footer: groups",
+    "syntax": "(header>nav)+main+footer",
+    "result": "header with nav, then main, then footer",
+    "parts": [
+      [
+        "(header>nav)+main+footer",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "a page skeleton",
+    "explain": "( ) groups a piece so + continues after it.",
+    "example": "A whole page layout in one line.",
+    "remember": "( ) = a group.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-49",
+    "category": "VS Code: Emmet and snippets",
+    "what": "m10, p10-20: margin and padding",
+    "syntax": "m10   p10-20",
+    "result": "margin: 10px; padding: 10px 20px;",
+    "parts": [
+      [
+        "m10, p10-20",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "fast spacing",
+    "explain": "In a .css file: margin: 10px;  and  padding: 10px 20px;",
+    "example": "mt20 → margin-top: 20px;",
+    "remember": "m margin, p padding.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-50",
+    "category": "VS Code: Emmet and snippets",
+    "what": "w100p, h50: width and height",
+    "syntax": "w100p   h50",
+    "result": "width: 100%; height: 50px;",
+    "parts": [
+      [
+        "w100p, h50",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "fast sizes",
+    "explain": "width: 100%;  and  height: 50px;  (p means percent).",
+    "example": "w50p → width: 50%;",
+    "remember": "p = percent.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-51",
+    "category": "VS Code: Emmet and snippets",
+    "what": "df, jcc, aic: flex centring",
+    "syntax": "df   jcc   aic",
+    "result": "display: flex; justify-content: center; align-items: center;",
+    "parts": [
+      [
+        "df, jcc, aic",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "centring with flex",
+    "explain": "display: flex;  justify-content: center;  align-items: center;",
+    "example": "Center something in three short words.",
+    "remember": "First letters of each word.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-52",
+    "category": "VS Code: Emmet and snippets",
+    "what": "dg: display grid",
+    "syntax": "dg",
+    "result": "display: grid;",
+    "parts": [
+      [
+        "dg",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "starting a grid",
+    "explain": "display: grid;",
+    "example": "Start a grid layout.",
+    "remember": "d g = display grid.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-53",
+    "category": "VS Code: Emmet and snippets",
+    "what": "fz16, fw700: font size and weight",
+    "syntax": "fz16   fw700",
+    "result": "font-size: 16px; font-weight: 700;",
+    "parts": [
+      [
+        "fz16, fw700",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "text styles",
+    "explain": "font-size: 16px;  and  font-weight: 700;",
+    "example": "Text styles quickly.",
+    "remember": "fz = font size, fw = font weight.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-54",
+    "category": "VS Code: Emmet and snippets",
+    "what": "bgc, c: background and text colour",
+    "syntax": "bgc   c",
+    "result": "background-color: #fff; color: #000;",
+    "parts": [
+      [
+        "bgc, c",
+        "type it, then press Tab"
+      ]
+    ],
+    "use": "colours",
+    "explain": "background-color: #fff;  and  color: #000;  (then change the colour).",
+    "example": "Colours quickly.",
+    "remember": "bgc = background colour.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-55",
+    "category": "VS Code: Emmet and snippets",
+    "what": "log: console.log()",
+    "syntax": "log",
+    "result": "console.log();",
+    "parts": [
+      [
+        "log",
+        "type it, then pick it from the list"
+      ]
+    ],
+    "use": "debugging JS",
+    "explain": "In a .js file, type log and pick it from the list: console.log();",
+    "example": "Print a value while testing.",
+    "remember": "log = console.log.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-56",
+    "category": "VS Code: Emmet and snippets",
+    "what": "for, forof: loop snippets",
+    "syntax": "for   forof",
+    "result": "a counting loop; for (const item of list)",
+    "parts": [
+      [
+        "for, forof",
+        "type it, then pick it from the list"
+      ]
+    ],
+    "use": "loops with the brackets ready",
+    "explain": "for makes a counting loop; forof makes for (const item of list).",
+    "example": "Loop over an array.",
+    "remember": "Type the word, pick it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-57",
+    "category": "VS Code: Emmet and snippets",
+    "what": "if, ifelse: condition snippets",
+    "syntax": "if   ifelse",
+    "result": "an if block, brackets ready",
+    "parts": [
+      [
+        "if, ifelse",
+        "type it, then pick it from the list"
+      ]
+    ],
+    "use": "conditions with the brackets ready",
+    "explain": "Makes an if (or if...else) block with the brackets ready.",
+    "example": "Check a condition.",
+    "remember": "Type the word, pick it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-58",
+    "category": "VS Code: Emmet and snippets",
+    "what": "function: a function snippet",
+    "syntax": "function",
+    "result": "function name() { }",
+    "parts": [
+      [
+        "function",
+        "type it, then pick it from the list"
+      ]
+    ],
+    "use": "new functions",
+    "explain": "Makes a function with the name, ( ) and { } ready.",
+    "example": "Start a new function.",
+    "remember": "Type the word, pick it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-59",
+    "category": "VS Code: Emmet and snippets",
+    "what": "trycatch: a try/catch snippet",
+    "syntax": "trycatch",
+    "result": "try { } catch (error) { }",
+    "parts": [
+      [
+        "trycatch",
+        "type it, then pick it from the list"
+      ]
+    ],
+    "use": "code that might fail",
+    "explain": "Makes a try { } catch (error) { } block.",
+    "example": "Code that might fail.",
+    "remember": "Type the word, pick it.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-60",
+    "category": "VS Code: Emmet and snippets",
+    "what": "Tab: next blank in a snippet",
+    "syntax": "Tab",
+    "result": "the cursor jumps to the next blank",
+    "parts": [
+      [
+        "Tab in a snippet",
+        "the cursor jumps to the next blank"
+      ]
+    ],
+    "use": "filling snippets",
+    "explain": "After a snippet appears, Tab jumps to the next blank to fill in.",
+    "example": "Fill in the loop name, then the list.",
+    "remember": "Tab = next blank.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-61",
+    "category": "VS Code: Emmet and snippets",
+    "what": "Configure Snippets: your own snippets",
+    "syntax": "Snippets: Configure Snippets",
+    "result": "your own snippets for any language",
+    "parts": [
+      [
+        "Configure Snippets",
+        "your own snippets for any language"
+      ]
+    ],
+    "use": "code you type often",
+    "explain": "Run this from ⌘⇧P to make your own snippets for any language (Python, C, C++...). VS Code has none built in for those; extensions can add some.",
+    "example": "\"Print\": { \"prefix\": \"pr\", \"body\": \"print($1)\" }",
+    "remember": "Run it from ⌘⇧P.",
     "mastered": false
   },
   {
     "id": "shortcut-72",
     "category": "Terminal",
+    "what": "⌃C: stop",
     "syntax": "⌃C",
+    "result": "the running program stops",
+    "parts": [
+      [
+        "⌃C",
+        "stop"
+      ]
+    ],
+    "use": "stopping a running program",
     "explain": "Stops the program that is running.",
     "example": "Stop npm start.",
+    "remember": "C = cancel.",
     "mastered": false
   },
   {
     "id": "shortcut-73",
     "category": "Terminal",
+    "what": "Tab: complete",
     "syntax": "Tab",
+    "result": "the name is finished for you (twice: the choices)",
+    "parts": [
+      [
+        "Tab",
+        "complete"
+      ]
+    ],
+    "use": "finishing long file and folder names",
     "explain": "Completes a file or folder name. Press twice to see the choices.",
     "example": "cd Desk + Tab → cd Desktop/",
+    "remember": "Tab = finish it.",
     "mastered": false
   },
   {
     "id": "shortcut-74",
     "category": "Terminal",
+    "what": "↑ ↓: history",
     "syntax": "↑   ↓",
+    "result": "the commands you typed before",
+    "parts": [
+      [
+        "↑ ↓",
+        "history"
+      ]
+    ],
+    "use": "running a command again",
     "explain": "Goes through commands you typed before.",
     "example": "Run the last command again.",
+    "remember": "↑ = again.",
     "mastered": false
   },
   {
     "id": "shortcut-75",
     "category": "Terminal",
+    "what": "⌃R: search history",
     "syntax": "⌃R",
+    "result": "an old command comes back",
+    "parts": [
+      [
+        "⌃R",
+        "search history"
+      ]
+    ],
+    "use": "finding a long command you typed before",
     "explain": "Searches your old commands. Type part of one, press Enter.",
     "example": "Find that long git command again.",
+    "remember": "R = recall.",
     "mastered": false
   },
   {
     "id": "shortcut-76",
     "category": "Terminal",
+    "what": "⌃A and ⌃E: start or end of the command",
     "syntax": "⌃A   ⌃E",
+    "result": "start or end of the command",
+    "parts": [
+      [
+        "⌃A, ⌃E",
+        "start or end of the command"
+      ]
+    ],
+    "use": "fixing a command",
     "explain": "Jumps to the start or end of the command.",
     "example": "Add sudo at the start.",
+    "remember": "A = first letter, E = end.",
     "mastered": false
   },
   {
     "id": "shortcut-77",
     "category": "Terminal",
+    "what": "⌃U: clear the line",
     "syntax": "⌃U",
+    "result": "the command you were typing is gone",
+    "parts": [
+      [
+        "⌃U",
+        "clear the line"
+      ]
+    ],
+    "use": "starting a command over",
     "explain": "Deletes the whole command you are typing.",
     "example": "Start over.",
+    "remember": "U = undo the line.",
     "mastered": false
   },
   {
     "id": "shortcut-78",
     "category": "Terminal",
+    "what": "⌘K: clear screen",
     "syntax": "⌘K",
+    "result": "the Terminal screen is empty",
+    "parts": [
+      [
+        "⌘K",
+        "clear screen"
+      ]
+    ],
+    "use": "a clean terminal screen",
     "explain": "In Terminal.app: clears the screen.",
     "example": "A clean screen before a new task.",
+    "remember": "K = klean (clean).",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-98",
+    "category": "Terminal",
+    "what": "⌘T and ⌘N in Terminal: more tabs and windows",
+    "syntax": "⌘T  new tab\n⌘N  new window\n⌘⇧] next tab",
+    "result": "another shell, so a server can keep running",
+    "parts": [
+      [
+        "⌘T",
+        "new tab in the same window"
+      ],
+      [
+        "⌘N",
+        "new window"
+      ],
+      [
+        "⌘⇧] / ⌘⇧[",
+        "next / previous tab"
+      ]
+    ],
+    "use": "a dev server in one tab, commands in another",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "One tab per job.",
     "mastered": false
   },
   {
     "id": "shortcut-79",
     "category": "Chrome",
+    "what": "⌥⌘I: DevTools",
     "syntax": "⌥⌘I",
+    "result": "the page's HTML, CSS and errors",
+    "parts": [
+      [
+        "⌥⌘I",
+        "DevTools"
+      ]
+    ],
+    "use": "seeing a page's HTML, CSS and errors",
     "explain": "Opens DevTools: see the HTML, CSS and errors of a page.",
     "example": "Find out why your page looks wrong.",
+    "remember": "I = inspect.",
     "mastered": false
   },
   {
     "id": "shortcut-80",
     "category": "Chrome",
+    "what": "⌥⌘J: Console",
     "syntax": "⌥⌘J",
+    "result": "console.log output and errors",
+    "parts": [
+      [
+        "⌥⌘J",
+        "Console"
+      ]
+    ],
+    "use": "seeing console.log output and errors",
     "explain": "Opens the Console: see console.log output and errors.",
     "example": "Test your JavaScript.",
+    "remember": "J = JavaScript.",
     "mastered": false
   },
   {
     "id": "shortcut-81",
     "category": "Chrome",
+    "what": "⌘⇧C: pick an element",
     "syntax": "⌘⇧C",
+    "result": "click any part, see its HTML and CSS",
+    "parts": [
+      [
+        "⌘⇧C",
+        "pick an element"
+      ]
+    ],
+    "use": "finding the CSS of one part of a page",
     "explain": "Click any part of the page to see its HTML and CSS.",
     "example": "Which CSS makes this button blue?",
+    "remember": "C = choose.",
     "mastered": false
   },
   {
     "id": "shortcut-82",
     "category": "Chrome",
+    "what": "⌘R and ⌘⇧R: reload, reload fresh",
     "syntax": "⌘R   ⌘⇧R",
+    "result": "reload; reload fresh (no old copy)",
+    "parts": [
+      [
+        "⌘R, ⌘⇧R",
+        "reload; reload fresh (no old copy)"
+      ]
+    ],
+    "use": "seeing your changes",
     "explain": "Reloads the page; ⌘⇧R reloads without the old saved copy.",
     "example": "Your CSS change does not show: ⌘⇧R.",
+    "remember": "R = reload, ⇧ = harder.",
     "mastered": false
   },
   {
     "id": "shortcut-83",
     "category": "Chrome",
+    "what": "⌘L: address bar",
     "syntax": "⌘L",
+    "result": "the address bar is selected",
+    "parts": [
+      [
+        "⌘L",
+        "address bar"
+      ]
+    ],
+    "use": "typing a new address",
     "explain": "Jumps to the address bar.",
     "example": "Type localhost:3000.",
+    "remember": "L = location.",
     "mastered": false
   },
   {
     "id": "shortcut-84",
     "category": "Chrome",
+    "what": "⌘⇧T: reopen tab",
     "syntax": "⌘⇧T",
+    "result": "the tab you closed comes back",
+    "parts": [
+      [
+        "⌘⇧T",
+        "reopen tab"
+      ]
+    ],
+    "use": "getting back a tab you closed by mistake",
     "explain": "Reopens the tab you just closed.",
     "example": "Closed it by mistake.",
+    "remember": "T = tab, ⇧ = backwards.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-96",
+    "category": "Chrome",
+    "what": "⌘T and ⌘1–9: new tab, jump to a tab",
+    "syntax": "⌘T   new tab\n⌘1   first tab\n⌘9   last tab\n⌘W   close tab",
+    "result": "a new tab, or straight to the one you want",
+    "parts": [
+      [
+        "⌘T",
+        "new tab"
+      ],
+      [
+        "⌘1–8",
+        "that tab"
+      ],
+      [
+        "⌘9",
+        "the last tab"
+      ]
+    ],
+    "use": "many tabs open at once",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Numbers count tabs from the left.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-99",
+    "category": "Chrome",
+    "what": "⌥⌘→ and ⌥⌘←: next and previous tab",
+    "syntax": "⌥⌘→  next tab\n⌥⌘←  previous tab",
+    "result": "moves one tab right or left",
+    "parts": [
+      [
+        "⌥⌘→ / ⌥⌘←",
+        "step through tabs (also ⌃Tab / ⌃⇧Tab)"
+      ]
+    ],
+    "use": "flipping between a page and its docs",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Arrows point the way.",
+    "mastered": false
+  },
+  {
+    "id": "shortcut-97",
+    "category": "Chrome",
+    "what": "⌘+ ⌘- ⌘0: zoom the page",
+    "syntax": "⌘+  bigger\n⌘-  smaller\n⌘0  back to 100%",
+    "result": "the page grows or shrinks",
+    "parts": [
+      [
+        "⌘+ / ⌘-",
+        "zoom in / out"
+      ],
+      [
+        "⌘0",
+        "reset"
+      ]
+    ],
+    "use": "small text, and testing how a page looks bigger",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Zero puts it back to normal.",
     "mastered": false
   }
 ]

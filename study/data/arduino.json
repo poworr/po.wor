@@ -1,62 +1,414 @@
 [
   {
     "id": "arduino-1",
-    "category": "Core",
+    "category": "Program shape",
+    "what": "setup() and loop(): start once, repeat forever",
     "syntax": "void setup() {\n  // runs once, when the board starts\n}\n\nvoid loop() {\n  // runs again and again, forever\n}",
+    "result": "setup runs once, then loop runs forever",
+    "parts": [
+      [
+        "void setup()",
+        "once, at power-on"
+      ],
+      [
+        "void loop()",
+        "again and again"
+      ]
+    ],
+    "use": "every Arduino sketch",
     "explain": "Every Arduino sketch has these two functions. setup() runs once at power-on or reset; loop() then runs over and over until the power goes. There is no main(): Arduino writes it for you and calls these two.",
     "example": "Every sketch.",
-    "remember": "setup = get ready once, loop = keep going.",
+    "remember": "setup = get ready, loop = keep going.",
     "mastered": false
   },
   {
     "id": "arduino-2",
-    "category": "Core",
+    "category": "Program shape",
+    "what": "// and ;: comments and statement ends",
     "syntax": "// one line\n/* many\n   lines */\nint x = 5;   // every statement ends with ;",
+    "result": "x is 5; the comments are skipped",
+    "parts": [
+      [
+        "//",
+        "a one-line comment"
+      ],
+      [
+        "/* */",
+        "a many-line comment"
+      ],
+      [
+        ";",
+        "ends each statement"
+      ]
+    ],
+    "use": "notes and correct lines in your code",
     "explain": "Arduino is C++, so it has the same rules: comments with // or /* */, and a semicolon after each statement.",
     "example": "Every sketch.",
-    "remember": "Arduino is C++ with helpers.",
+    "remember": "Every line ends with a full stop: ;",
     "mastered": false
   },
   {
     "id": "arduino-3",
-    "category": "Core",
+    "category": "Program shape",
+    "what": "const int and #define: name your pins",
     "syntax": "const int LED = 13;\n#define BUTTON 2",
+    "result": "LED means 13 and BUTTON means 2 everywhere",
+    "parts": [
+      [
+        "const int",
+        "a number that won't change"
+      ],
+      [
+        "#define",
+        "swap the word before compiling"
+      ]
+    ],
+    "use": "changing a pin number in one place",
     "explain": "Give pin numbers a name at the top, so you change it in one place. const int is a normal constant with a type; #define swaps the word for the number before compiling (no = and no ;).",
     "example": "const int LED = 13; then pinMode(LED, OUTPUT);",
-    "remember": "Name your pins once, at the top.",
+    "remember": "Name it once at the top.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-25",
+    "category": "Program shape",
+    "what": "#include: use a library",
+    "syntax": "#include <Servo.h>\nServo arm;\n\nvoid setup() { arm.attach(9); }\nvoid loop()  { arm.write(90); }",
+    "result": "the servo moves to 90°",
+    "parts": [
+      [
+        "#include <Servo.h>",
+        "bring in the library"
+      ],
+      [
+        "attach(9)",
+        "which pin"
+      ],
+      [
+        "write(90)",
+        "the angle"
+      ]
+    ],
+    "use": "motors, servos and screens",
+    "explain": "A library is code someone else wrote, brought in with #include. Servo controls a hobby servo: attach to a pin, then write an angle from 0 to 180.",
+    "example": "A servo pointing to the middle.",
+    "remember": "#include = borrow code.",
     "mastered": false
   },
   {
     "id": "arduino-4",
-    "category": "Types",
+    "category": "Types and variables",
+    "what": "int, long, byte, float: number types",
     "syntax": "int count = 0;        // -32768 to 32767 on an Uno\nlong big = 100000;    // much bigger\nunsigned long t = millis();\nbyte level = 255;     // 0 to 255\nbool on = true;\nfloat volts = 3.3;",
+    "result": "each box holds a number of its size",
+    "parts": [
+      [
+        "int",
+        "up to 32767 on an Uno"
+      ],
+      [
+        "long",
+        "much bigger"
+      ],
+      [
+        "unsigned long",
+        "for millis()"
+      ],
+      [
+        "byte",
+        "0 to 255"
+      ],
+      [
+        "bool",
+        "true/false"
+      ],
+      [
+        "float",
+        "with a point"
+      ]
+    ],
+    "use": "picking the right size for a value",
     "explain": "On an Uno an int is only 16 bits, so it stops at 32767. Use long for bigger numbers and unsigned long for millis(). byte is one byte, 0 to 255.",
     "example": "unsigned long last = 0; for timing with millis().",
-    "remember": "Uno int is small: past 32767, use long.",
+    "remember": "int is small on an Uno: use long for big.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-27",
+    "category": "Types and variables",
+    "what": "bool and !: true or false",
+    "syntax": "bool ledOn = false;\n\nvoid loop() {\n  ledOn = !ledOn;\n  digitalWrite(13, ledOn);\n  delay(500);\n}",
+    "result": "the LED flips on and off every half second",
+    "parts": [
+      [
+        "bool",
+        "true or false (HIGH and LOW work the same)"
+      ],
+      [
+        "!x",
+        "the opposite of x"
+      ]
+    ],
+    "use": "remembering whether something is on",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "! flips it like a light switch.",
     "mastered": false
   },
   {
     "id": "arduino-5",
-    "category": "Types",
+    "category": "Types and variables",
+    "what": "char[] and String: text",
     "syntax": "char name[] = \"Ada\";\nString text = \"Hi \" + String(42);",
+    "result": "\"Ada\" and \"Hi 42\"",
+    "parts": [
+      [
+        "char name[]",
+        "fixed letters"
+      ],
+      [
+        "String",
+        "easy text, can join with +"
+      ],
+      [
+        "String(42)",
+        "a number as text"
+      ]
+    ],
+    "use": "messages to the Serial Monitor",
     "explain": "char[] is a C string: fixed letters in a row. String (capital S) is Arduino's easier text type that can grow and join with +. On small boards, many Strings can use up the 2 KB of memory.",
     "example": "Serial.println(\"Hi \" + String(count));",
-    "remember": "char[] is fixed, String grows (and uses memory).",
+    "remember": "char[] = beads on a string; String = a stretchy one.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-28",
+    "category": "Types and variables",
+    "what": "static: a variable that keeps its value between loops",
+    "syntax": "void loop() {\n  static int count = 0;\n  count++;\n  Serial.println(count);\n  delay(1000);\n}",
+    "result": "1, 2, 3 … one a second",
+    "parts": [
+      [
+        "static int count = 0",
+        "set to 0 only the first time, then kept"
+      ]
+    ],
+    "use": "counters that belong to one function",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "static = stays put.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-29",
+    "category": "Control flow",
+    "what": "if and else: react to a reading",
+    "syntax": "int light = analogRead(A0);\nif (light < 300) {\n  digitalWrite(13, HIGH);\n} else {\n  digitalWrite(13, LOW);\n}",
+    "result": "the LED turns on when it gets dark",
+    "parts": [
+      [
+        "if (test) { }",
+        "runs when the test is true"
+      ],
+      [
+        "== != < > <= >=",
+        "compare"
+      ],
+      [
+        "&& ||",
+        "and / or"
+      ]
+    ],
+    "use": "every sensor that should cause an action",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "One = sets, two == compares.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-30",
+    "category": "Control flow",
+    "what": "while: wait until something happens",
+    "syntax": "while (digitalRead(2) == HIGH) {\n  // wait for the button\n}\nSerial.println(\"pressed!\");",
+    "result": "the program waits, then prints pressed! when the button goes LOW",
+    "parts": [
+      [
+        "while (test) { }",
+        "repeat while the test is true"
+      ]
+    ],
+    "use": "waiting for a button or a sensor",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "while blocks everything else: use millis() when other things must keep running.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-18",
+    "category": "Control flow",
+    "what": "for loop: repeat a few times",
+    "syntax": "for (int i = 0; i < 3; i++) {\n  digitalWrite(13, HIGH); delay(200);\n  digitalWrite(13, LOW);  delay(200);\n}",
+    "result": "the LED blinks 3 times",
+    "parts": [
+      [
+        "int i = 0",
+        "start"
+      ],
+      [
+        "i < 3",
+        "keep going while"
+      ],
+      [
+        "i++",
+        "add 1"
+      ]
+    ],
+    "use": "blinking or stepping a set number of times",
+    "explain": "The same for loop as C and JavaScript (but with int, not let). Here: blink 3 times.",
+    "example": "Blink a number of times.",
+    "remember": "start; while; step.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-19",
+    "category": "Control flow",
+    "what": "int pins[]: an array of pins",
+    "syntax": "const int leds[] = {3, 5, 6};\nfor (int i = 0; i < 3; i++) {\n  pinMode(leds[i], OUTPUT);\n}",
+    "result": "pins 3, 5 and 6 are all OUTPUT",
+    "parts": [
+      [
+        "leds[]",
+        "many pins, one name"
+      ],
+      [
+        "leds[i]",
+        "one of them"
+      ]
+    ],
+    "use": "many LEDs",
+    "explain": "An array holds several pins under one name, and a loop sets them all up. Arrays in C++ have a fixed size.",
+    "example": "A row of LEDs.",
+    "remember": "An array is an egg box.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-20",
+    "category": "Control flow",
+    "what": "switch: pick a case by number",
+    "syntax": "switch (mode) {\n  case 0: digitalWrite(13, LOW);  break;\n  case 1: digitalWrite(13, HIGH); break;\n  default: break;\n}",
+    "result": "the LED is off for 0, on for 1",
+    "parts": [
+      [
+        "case 0:",
+        "when mode is 0"
+      ],
+      [
+        "break",
+        "stop here"
+      ],
+      [
+        "default:",
+        "anything else"
+      ]
+    ],
+    "use": "modes",
+    "explain": "Picks one case by a number. break ends each case; without it, the next case runs too.",
+    "example": "Modes you step through with a button.",
+    "remember": "Forget break and you fall into the next case.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-21",
+    "category": "Functions",
+    "what": "void name(): your own function",
+    "syntax": "void blink(int pin, int ms) {\n  digitalWrite(pin, HIGH); delay(ms);\n  digitalWrite(pin, LOW);  delay(ms);\n}",
+    "result": "blink(13, 200) blinks pin 13 once",
+    "parts": [
+      [
+        "void",
+        "gives nothing back"
+      ],
+      [
+        "int pin, int ms",
+        "what it needs"
+      ]
+    ],
+    "use": "reusing steps",
+    "explain": "Your own function, written outside setup() and loop(). The type in front is what it gives back: void means nothing.",
+    "example": "blink(LED, 200); inside loop().",
+    "remember": "Write it once, call it often.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-31",
+    "category": "Functions",
+    "what": "return a value: a function that answers",
+    "syntax": "int average(int pin) {\n  long total = 0;\n  for (int i = 0; i < 10; i++) total += analogRead(pin);\n  return total / 10;\n}",
+    "result": "average(A0) gives a steadier reading than one analogRead",
+    "parts": [
+      [
+        "int average(…)",
+        "gives back an int"
+      ],
+      [
+        "return x",
+        "send x back and stop"
+      ]
+    ],
+    "use": "smoothing noisy sensors, conversions",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "void gives nothing back; int gives a number.",
     "mastered": false
   },
   {
     "id": "arduino-6",
-    "category": "Pins",
+    "category": "Digital pins",
+    "what": "pinMode: input or output",
     "syntax": "pinMode(13, OUTPUT);\npinMode(2, INPUT);\npinMode(3, INPUT_PULLUP);",
+    "result": "pin 13 sends, pin 2 listens, pin 3 listens with a pull-up",
+    "parts": [
+      [
+        "OUTPUT",
+        "send power out"
+      ],
+      [
+        "INPUT",
+        "read a voltage"
+      ],
+      [
+        "INPUT_PULLUP",
+        "read, held HIGH when nothing pressed"
+      ]
+    ],
+    "use": "setting up each pin in setup()",
     "explain": "Tells a pin which way it works, usually in setup(). OUTPUT sends power out (an LED). INPUT reads a voltage (a button). INPUT_PULLUP is INPUT with a built-in resistor that holds the pin HIGH until something pulls it to ground.",
     "example": "pinMode(LED_BUILTIN, OUTPUT); in setup().",
-    "remember": "Set the direction first: out to light, in to listen.",
+    "remember": "Tell the pin which way it faces.",
     "mastered": false
   },
   {
     "id": "arduino-7",
-    "category": "Pins",
+    "category": "Digital pins",
+    "what": "digitalWrite: on or off",
     "syntax": "digitalWrite(13, HIGH);   // on (5 V on an Uno)\ndigitalWrite(13, LOW);    // off (0 V)",
+    "result": "the LED turns on, then off",
+    "parts": [
+      [
+        "HIGH",
+        "on (5 V)"
+      ],
+      [
+        "LOW",
+        "off (0 V)"
+      ]
+    ],
+    "use": "LEDs and relays",
     "explain": "Turns an OUTPUT pin fully on or fully off. HIGH and LOW are just 1 and 0.",
     "example": "Blink: HIGH, wait, LOW, wait.",
     "remember": "HIGH = on, LOW = off.",
@@ -64,173 +416,422 @@
   },
   {
     "id": "arduino-8",
-    "category": "Pins",
+    "category": "Digital pins",
+    "what": "digitalRead: is it on?",
     "syntax": "int pressed = digitalRead(2);   // HIGH or LOW",
+    "result": "pressed is HIGH or LOW",
+    "parts": [
+      [
+        "digitalRead(2)",
+        "read pin 2"
+      ]
+    ],
+    "use": "buttons and switches",
     "explain": "Reads an INPUT pin: HIGH if it sees a voltage, LOW if not. With INPUT_PULLUP the logic flips: a pressed button connects the pin to ground, so pressed reads LOW.",
     "example": "if (digitalRead(BUTTON) == LOW) { … }   // pressed, with INPUT_PULLUP",
-    "remember": "Pull-up flips it: pressed = LOW.",
+    "remember": "Read = listen to the pin.",
     "mastered": false
   },
   {
     "id": "arduino-9",
-    "category": "Pins",
+    "category": "Digital pins",
+    "what": "LED_BUILTIN: the board's own LED",
     "syntax": "LED_BUILTIN",
+    "result": "the little LED on the board (13 on an Uno)",
+    "parts": [
+      [
+        "LED_BUILTIN",
+        "the board's own LED pin"
+      ]
+    ],
+    "use": "testing with no wires",
     "explain": "The pin of the small LED on the board itself (pin 13 on an Uno). Handy for testing without wiring anything.",
     "example": "The Blink example uses it.",
-    "remember": "No wires? Blink LED_BUILTIN.",
+    "remember": "Built in = already there.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-32",
+    "category": "Digital pins",
+    "what": "INPUT_PULLUP: a button with no resistor",
+    "syntax": "void setup() {\n  pinMode(2, INPUT_PULLUP);\n}\n\nvoid loop() {\n  if (digitalRead(2) == LOW) {\n    // pressed\n  }\n}",
+    "result": "the pin reads HIGH normally and LOW while the button is pressed",
+    "parts": [
+      [
+        "INPUT_PULLUP",
+        "turns on a resistor inside the chip"
+      ],
+      [
+        "LOW = pressed",
+        "the button connects the pin to GND"
+      ]
+    ],
+    "use": "buttons wired between a pin and GND",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Pull-up means pressed is LOW: it feels upside down.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-33",
+    "category": "Digital pins",
+    "what": "state change: act once per press",
+    "syntax": "int last = HIGH;\n\nvoid loop() {\n  int now = digitalRead(2);\n  if (last == HIGH && now == LOW) {\n    Serial.println(\"pressed once\");\n  }\n  last = now;\n}",
+    "result": "prints once per press, not hundreds of times while you hold it",
+    "parts": [
+      [
+        "last",
+        "the reading from the loop before"
+      ],
+      [
+        "HIGH → LOW",
+        "the moment it was pressed"
+      ]
+    ],
+    "use": "counting presses, toggling with one button",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Compare now with before to catch the moment.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-26",
+    "category": "Digital pins",
+    "what": "attachInterrupt: react at once",
+    "syntax": "volatile bool pressed = false;\n\nvoid onPress() { pressed = true; }\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onPress, FALLING);\n}",
+    "result": "pressed turns true the instant the button goes down",
+    "parts": [
+      [
+        "volatile",
+        "it can change at any time"
+      ],
+      [
+        "attachInterrupt",
+        "run this function on a change"
+      ],
+      [
+        "FALLING",
+        "HIGH to LOW"
+      ]
+    ],
+    "use": "never missing a button press",
+    "explain": "Runs onPress the instant pin 2 goes from HIGH to LOW (FALLING), even in the middle of loop(). On an Uno only pins 2 and 3 can do this. Keep the function tiny, and mark shared variables volatile so loop() always reads the fresh value.",
+    "example": "A button you never miss, even during a long delay.",
+    "remember": "An interrupt = a doorbell.",
     "mastered": false
   },
   {
     "id": "arduino-10",
     "category": "Analog",
+    "what": "analogRead: a voltage as 0–1023",
     "syntax": "int value = analogRead(A0);   // 0 to 1023",
+    "result": "a number from 0 to 1023",
+    "parts": [
+      [
+        "A0",
+        "analog pin 0"
+      ],
+      [
+        "0 … 1023",
+        "0 V … 5 V"
+      ]
+    ],
+    "use": "knobs and light sensors",
     "explain": "Reads a voltage on an analog pin (A0 to A5 on an Uno) as a number: 0 for 0 V up to 1023 for 5 V. The Uno's converter has 10 bits, and 2^10 = 1024 steps.",
     "example": "A potentiometer (knob) or a light sensor on A0.",
-    "remember": "analogRead gives 0–1023 (10 bits).",
+    "remember": "Analog = a dial, not a switch.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-34",
+    "category": "Analog",
+    "what": "analogRead to volts: turn 0–1023 into voltage",
+    "syntax": "int raw = analogRead(A0);\nfloat volts = raw * (5.0 / 1023.0);\nSerial.println(volts);",
+    "result": "about 2.50 when the pin is at half of 5 V",
+    "parts": [
+      [
+        "0–1023",
+        "the 10-bit reading"
+      ],
+      [
+        "5.0 / 1023.0",
+        "volts per step (use .0 so it isn't whole-number maths)"
+      ]
+    ],
+    "use": "batteries, temperature sensors, anything measured in volts",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Write 5.0, not 5, or the decimals vanish.",
     "mastered": false
   },
   {
     "id": "arduino-11",
     "category": "Analog",
+    "what": "analogWrite: in-between power (PWM)",
     "syntax": "analogWrite(9, 128);   // 0 to 255, about half bright",
+    "result": "the LED at about half brightness",
+    "parts": [
+      [
+        "9",
+        "a PWM pin (~)"
+      ],
+      [
+        "128",
+        "0 to 255: about half"
+      ]
+    ],
+    "use": "dimming LEDs and motor speed",
     "explain": "Fakes an in-between voltage by switching the pin on and off very fast (PWM). 0 is always off, 255 always on, 128 on half the time. On an Uno only the pins marked ~ can do it: 3, 5, 6, 9, 10, 11.",
     "example": "Dimming an LED or setting a motor's speed.",
-    "remember": "analogWrite gives 0–255, only on ~ pins.",
+    "remember": "PWM = flicking the switch very fast.",
     "mastered": false
   },
   {
     "id": "arduino-12",
     "category": "Analog",
+    "what": "map: one range to another",
     "syntax": "int bright = map(value, 0, 1023, 0, 255);",
+    "result": "a reading of 1023 becomes 255",
+    "parts": [
+      [
+        "value",
+        "the number"
+      ],
+      [
+        "0, 1023",
+        "its range"
+      ],
+      [
+        "0, 255",
+        "the new range"
+      ]
+    ],
+    "use": "turning a knob reading into brightness",
     "explain": "Rescales a number from one range to another: here a reading (0–1023) to a brightness (0–255). map uses whole numbers, so fractions are cut off.",
     "example": "analogWrite(LED, map(analogRead(A0), 0, 1023, 0, 255));",
-    "remember": "map(value, from low, from high, to low, to high).",
+    "remember": "map = translate from one scale to another.",
     "mastered": false
   },
   {
     "id": "arduino-13",
     "category": "Analog",
+    "what": "constrain: keep inside limits",
     "syntax": "int safe = constrain(x, 0, 255);",
+    "result": "300 becomes 255; -5 becomes 0",
+    "parts": [
+      [
+        "x",
+        "the number"
+      ],
+      [
+        "0, 255",
+        "the walls"
+      ]
+    ],
+    "use": "keeping values safe",
     "explain": "Keeps a number inside a range: below 0 becomes 0, above 255 becomes 255, anything between stays.",
     "example": "Before analogWrite, so the value is never out of range.",
-    "remember": "constrain = a fence: low, high.",
+    "remember": "constrain = a fence.",
     "mastered": false
   },
   {
     "id": "arduino-14",
     "category": "Time",
+    "what": "delay: wait in milliseconds",
     "syntax": "delay(1000);   // wait 1000 ms = 1 second",
+    "result": "the board waits 1 second",
+    "parts": [
+      [
+        "1000",
+        "milliseconds"
+      ]
+    ],
+    "use": "simple blinking",
     "explain": "Stops everything for that many milliseconds. Simple, but while it waits the board can't read a button or do anything else.",
     "example": "Blink: delay(500) between on and off.",
-    "remember": "delay freezes the whole board.",
+    "remember": "delay freezes everything.",
     "mastered": false
   },
   {
     "id": "arduino-15",
     "category": "Time",
+    "what": "millis(): time since start",
     "syntax": "unsigned long last = 0;\n\nvoid loop() {\n  if (millis() - last >= 500) {\n    last = millis();\n    // do the thing every 500 ms\n  }\n}",
+    "result": "the thing runs every 500 ms, and the loop never stops",
+    "parts": [
+      [
+        "millis()",
+        "ms since start"
+      ],
+      [
+        "- last >= 500",
+        "has 500 ms passed?"
+      ],
+      [
+        "last = millis()",
+        "reset the timer"
+      ]
+    ],
+    "use": "timing without stopping the board",
     "explain": "millis() is how many milliseconds since the board started. Checking \"has enough time passed?\" instead of delay() lets loop() keep running, so you can blink and read a button at the same time. Writing now - last keeps working even when millis() wraps around after about 50 days.",
     "example": "Blink without delay.",
-    "remember": "Don't wait: check the clock and move on.",
+    "remember": "Check the clock, don't sleep.",
     "mastered": false
   },
   {
     "id": "arduino-16",
     "category": "Serial",
+    "what": "Serial.print: send text to the computer",
     "syntax": "Serial.begin(9600);\nSerial.print(\"value: \");\nSerial.println(value);",
+    "result": "value: 512",
+    "parts": [
+      [
+        "begin(9600)",
+        "start, at 9600 baud"
+      ],
+      [
+        "print",
+        "no new line"
+      ],
+      [
+        "println",
+        "with a new line"
+      ]
+    ],
+    "use": "debugging",
     "explain": "Sends text over USB to the Serial Monitor in the Arduino IDE. begin sets the speed (baud) in setup(), and the monitor must use the same number. print stays on the line, println ends it.",
     "example": "Seeing what analogRead gives.",
-    "remember": "Same baud on both ends, or you get gibberish.",
+    "remember": "println = print a line.",
     "mastered": false
   },
   {
     "id": "arduino-17",
     "category": "Serial",
+    "what": "Serial.read: read what was typed",
     "syntax": "if (Serial.available() > 0) {\n  char c = Serial.read();\n}",
+    "result": "c holds the letter you typed",
+    "parts": [
+      [
+        "available()",
+        "how many bytes are waiting"
+      ],
+      [
+        "read()",
+        "take one"
+      ]
+    ],
+    "use": "commands from the computer",
     "explain": "Reads what you type in the Serial Monitor. available() says how many bytes are waiting; read() takes one.",
     "example": "Type 1 to turn the LED on, 0 for off.",
-    "remember": "available first, then read.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-18",
-    "category": "Control",
-    "syntax": "for (int i = 0; i < 3; i++) {\n  digitalWrite(13, HIGH); delay(200);\n  digitalWrite(13, LOW);  delay(200);\n}",
-    "explain": "The same for loop as C and JavaScript (but with int, not let). Here: blink 3 times.",
-    "example": "Blink a number of times.",
-    "remember": "Start; keep going while; step.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-19",
-    "category": "Control",
-    "syntax": "const int leds[] = {3, 5, 6};\nfor (int i = 0; i < 3; i++) {\n  pinMode(leds[i], OUTPUT);\n}",
-    "explain": "An array holds several pins under one name, and a loop sets them all up. Arrays in C++ have a fixed size.",
-    "example": "A row of LEDs.",
-    "remember": "Many pins? Put them in an array, loop over it.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-20",
-    "category": "Control",
-    "syntax": "switch (mode) {\n  case 0: digitalWrite(13, LOW);  break;\n  case 1: digitalWrite(13, HIGH); break;\n  default: break;\n}",
-    "explain": "Picks one case by a number. break ends each case; without it, the next case runs too.",
-    "example": "Modes you step through with a button.",
-    "remember": "Every case ends with break.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-21",
-    "category": "Functions",
-    "syntax": "void blink(int pin, int ms) {\n  digitalWrite(pin, HIGH); delay(ms);\n  digitalWrite(pin, LOW);  delay(ms);\n}",
-    "explain": "Your own function, written outside setup() and loop(). The type in front is what it gives back: void means nothing.",
-    "example": "blink(LED, 200); inside loop().",
-    "remember": "void = does something, gives nothing back.",
+    "remember": "Check the mailbox, then take a letter.",
     "mastered": false
   },
   {
     "id": "arduino-22",
-    "category": "Sound",
+    "category": "Sound, motors and sensors",
+    "what": "tone: play a note",
     "syntax": "tone(8, 440, 500);   // pin, frequency (Hz), length (ms)\nnoTone(8);",
+    "result": "the buzzer plays A for half a second",
+    "parts": [
+      [
+        "8",
+        "pin"
+      ],
+      [
+        "440",
+        "Hz (the note A)"
+      ],
+      [
+        "500",
+        "ms"
+      ],
+      [
+        "noTone",
+        "stop"
+      ]
+    ],
+    "use": "beeps and tunes on a buzzer",
     "explain": "Plays a square-wave note on a buzzer: 440 Hz is the A above middle C. Leave out the length and it plays until noTone().",
     "example": "A buzzer that beeps when a button is pressed.",
-    "remember": "tone(pin, pitch, time).",
+    "remember": "tone = make a note.",
+    "mastered": false
+  },
+  {
+    "id": "arduino-35",
+    "category": "Sound, motors and sensors",
+    "what": "Servo: turn a motor to an angle",
+    "syntax": "#include <Servo.h>\nServo arm;\n\nvoid setup() {\n  arm.attach(9);\n}\n\nvoid loop() {\n  arm.write(0);   delay(1000);\n  arm.write(90);  delay(1000);\n}",
+    "result": "the servo swings between 0° and 90° every second",
+    "parts": [
+      [
+        "Servo arm",
+        "one servo motor"
+      ],
+      [
+        "attach(9)",
+        "its signal wire is on pin 9"
+      ],
+      [
+        "write(angle)",
+        "move to 0–180°"
+      ]
+    ],
+    "use": "robot arms, flaps, pointers",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "attach once in setup, write as often as you like.",
     "mastered": false
   },
   {
     "id": "arduino-23",
-    "category": "Sensors",
+    "category": "Sound, motors and sensors",
+    "what": "pulseIn: time a pulse",
     "syntax": "long us = pulseIn(echo, HIGH);\nfloat cm = us * 0.034 / 2;",
+    "result": "the distance in cm",
+    "parts": [
+      [
+        "pulseIn(echo, HIGH)",
+        "how long the echo lasts, in µs"
+      ],
+      [
+        "0.034",
+        "cm per µs (speed of sound)"
+      ],
+      [
+        "/ 2",
+        "there and back"
+      ]
+    ],
+    "use": "ultrasonic distance sensors",
     "explain": "pulseIn measures how long a pin stays HIGH, in microseconds. An ultrasonic sensor (HC-SR04) sends a click and holds its echo pin HIGH until the echo comes back. Sound goes about 0.034 cm per microsecond, and the time is there and back, so divide by 2.",
     "example": "A distance sensor.",
-    "remember": "Echo time × speed of sound ÷ 2 (there and back).",
+    "remember": "Shout, time the echo, halve it.",
     "mastered": false
   },
   {
     "id": "arduino-24",
-    "category": "Sensors",
+    "category": "Sound, motors and sensors",
+    "what": "random and randomSeed: random numbers",
     "syntax": "randomSeed(analogRead(A0));\nint roll = random(1, 7);   // 1 to 6",
+    "result": "a number from 1 to 6",
+    "parts": [
+      [
+        "randomSeed(analogRead(A0))",
+        "a different start each time"
+      ],
+      [
+        "random(1, 7)",
+        "1 up to 6"
+      ]
+    ],
+    "use": "dice and games",
     "explain": "random(min, max) gives a number from min up to max - 1. An unconnected analog pin reads noise, so it makes a good seed: different numbers each time the board starts.",
     "example": "A dice with LEDs.",
-    "remember": "random(1, 7) = 1 to 6: the top is left out.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-25",
-    "category": "Libraries",
-    "syntax": "#include <Servo.h>\nServo arm;\n\nvoid setup() { arm.attach(9); }\nvoid loop()  { arm.write(90); }",
-    "explain": "A library is code someone else wrote, brought in with #include. Servo controls a hobby servo: attach to a pin, then write an angle from 0 to 180.",
-    "example": "A servo pointing to the middle.",
-    "remember": "include, make one, attach, write.",
-    "mastered": false
-  },
-  {
-    "id": "arduino-26",
-    "category": "Interrupts",
-    "syntax": "volatile bool pressed = false;\n\nvoid onPress() { pressed = true; }\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onPress, FALLING);\n}",
-    "explain": "Runs onPress the instant pin 2 goes from HIGH to LOW (FALLING), even in the middle of loop(). On an Uno only pins 2 and 3 can do this. Keep the function tiny, and mark shared variables volatile so loop() always reads the fresh value.",
-    "example": "A button you never miss, even during a long delay.",
-    "remember": "Interrupt = the board taps you on the shoulder.",
+    "remember": "The top number is left out.",
     "mastered": false
   }
 ]

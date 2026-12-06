@@ -1,82 +1,435 @@
 [
   {
     "id": "hardware-1",
-    "category": "Bits",
-    "syntax": "(5).toString(2)   // '101'",
+    "category": "Binary numbers",
+    "what": "toString(2): a number in binary",
+    "syntax": "console.log((5).toString(2));",
+    "result": "101",
+    "parts": [
+      [
+        "(5)",
+        "the number"
+      ],
+      [
+        ".toString(2)",
+        "write it in base 2"
+      ]
+    ],
+    "use": "seeing a number the way the chip stores it",
     "explain": "toString(2) writes a number in base 2: only 1s and 0s, the way the chip stores it.",
     "example": "Hardware lesson 1: count in binary.",
     "builtFrom": "a method call on a number, with the base as the argument",
-    "remember": "The 2 is the base: 2 digits, 0 and 1.",
+    "remember": "2 = two digits: 0 and 1.",
     "mastered": false
   },
   {
     "id": "hardware-2",
-    "category": "Bits",
-    "syntax": "parseInt('101', 2)   // 5",
+    "category": "Binary numbers",
+    "what": "parseInt(text, 2): binary back to a number",
+    "syntax": "console.log(parseInt('101', 2));",
+    "result": "5",
+    "parts": [
+      [
+        "'101'",
+        "text of 1s and 0s"
+      ],
+      [
+        "2",
+        "read it as base 2"
+      ]
+    ],
+    "use": "turning a row of switches into a number",
     "explain": "parseInt with 2 reads text of 1s and 0s back into a normal number.",
     "example": "Reading a binary number someone wrote down.",
     "builtFrom": "a function call with two arguments: the text and the base",
-    "remember": "toString(2) goes number → bits, parseInt(…, 2) goes bits → number.",
+    "remember": "toString(2) goes out, parseInt(…, 2) comes back.",
     "mastered": false
   },
   {
     "id": "hardware-3",
-    "category": "Bits",
-    "syntax": "'101'.padStart(4, '0')   // '0101'",
+    "category": "Binary numbers",
+    "what": "padStart: same width every time",
+    "syntax": "console.log('101'.padStart(4, '0'));",
+    "result": "0101",
+    "parts": [
+      [
+        "4",
+        "how long it should be"
+      ],
+      [
+        "'0'",
+        "what to fill the front with"
+      ]
+    ],
+    "use": "lining up binary numbers to the same width",
     "explain": "padStart adds 0s to the front until the text is 4 long, so every number shows the same number of bits.",
     "example": "Hardware lessons: printing bits in tidy columns.",
     "builtFrom": "a string method with a length and the text to fill with",
-    "remember": "Pad at the start, like the leading zeros on a car's mileage counter.",
+    "remember": "Pad the start like padding a shoe.",
     "mastered": false
   },
   {
-    "id": "hardware-4",
-    "category": "Gates",
-    "syntax": "a & b   // AND: 1 only if both are 1",
-    "explain": "One & works on bits: it gives 1 only when both bits are 1. It is an AND gate written as code. (&& is for true/false, & is for bits.)",
-    "example": "Hardware lesson 2: logic gates. The carry in an adder.",
-    "builtFrom": "an operator between two numbers",
-    "remember": "One & for bits, two && for true/false.",
+    "id": "hardware-13",
+    "category": "Binary numbers",
+    "what": "hexadecimal: 4 bits in one digit",
+    "syntax": "console.log((255).toString(16), 0xff, (0b1010).toString(16));",
+    "result": "ff 255 a",
+    "parts": [
+      [
+        "toString(16)",
+        "write in base 16: 0–9 then a–f"
+      ],
+      [
+        "0xff",
+        "a hex number in code"
+      ],
+      [
+        "0b1010",
+        "a binary number in code"
+      ]
+    ],
+    "use": "colours like #ff8800, memory addresses",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "One hex digit = four bits.",
     "mastered": false
   },
   {
-    "id": "hardware-5",
-    "category": "Gates",
-    "syntax": "a | b   // OR: 1 if either is 1",
-    "explain": "One | gives 1 when at least one bit is 1: an OR gate.",
-    "example": "Hardware lesson 2: logic gates.",
-    "builtFrom": "an operator between two numbers",
-    "remember": "The | is a wall with a gap on either side: either way gets through.",
+    "id": "hardware-15",
+    "category": "Binary numbers",
+    "what": "bytes: 8 bits, 0 to 255",
+    "syntax": "console.log(2 ** 8, 2 ** 8 - 1, (255).toString(2));",
+    "result": "256 255 11111111",
+    "parts": [
+      [
+        "2 ** 8",
+        "how many patterns 8 bits can make"
+      ],
+      [
+        "255",
+        "the biggest byte: all eight 1s"
+      ]
+    ],
+    "use": "colours (0–255 per channel), file sizes",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "n bits can count from 0 to 2ⁿ − 1.",
     "mastered": false
   },
   {
-    "id": "hardware-6",
-    "category": "Gates",
-    "syntax": "a ^ b   // XOR: 1 if they are different",
-    "explain": "^ is XOR (exclusive or): 1 when the two bits are different, 0 when they are the same. It is the sum bit when you add two bits.",
-    "example": "Hardware lesson 3: a half adder.",
-    "builtFrom": "an operator between two numbers",
-    "remember": "XOR asks \"are they different?\" 1 + 1 = 10 in binary, so the sum bit is 0.",
-    "mastered": false
-  },
-  {
-    "id": "hardware-7",
-    "category": "Gates",
-    "syntax": "1 - a   // NOT for one bit",
-    "explain": "NOT turns 1 into 0 and 0 into 1. For a single bit, 1 - a does it simply.",
-    "example": "Hardware lesson 2: logic gates.",
-    "builtFrom": "subtraction",
-    "remember": "NOT flips: 1 - 1 = 0, 1 - 0 = 1.",
+    "id": "hardware-16",
+    "category": "Binary numbers",
+    "what": "negative numbers: two's complement",
+    "syntax": "const byte = (n) => (n & 0xff).toString(2).padStart(8, \"0\");\nconsole.log(byte(5), byte(-5), byte(-1));",
+    "result": "00000101 11111011 11111111",
+    "parts": [
+      [
+        "flip every bit, add 1",
+        "how 5 becomes −5"
+      ],
+      [
+        "& 0xff",
+        "keep only the last 8 bits"
+      ]
+    ],
+    "use": "understanding why int has a negative range",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Flip and add one.",
     "mastered": false
   },
   {
     "id": "hardware-8",
-    "category": "Bits",
-    "syntax": "(n >> i) & 1   // bit number i of n",
+    "category": "Bit tricks",
+    "what": "(n >> i) & 1: read one bit",
+    "syntax": "const n = 5;   // 101\nconsole.log((n >> 2) & 1, (n >> 1) & 1, (n >> 0) & 1);",
+    "result": "1 0 1",
+    "parts": [
+      [
+        "n >> i",
+        "slide the bits right i places"
+      ],
+      [
+        "& 1",
+        "keep only the last bit"
+      ]
+    ],
+    "use": "reading one bit of a number, like one LED of a row",
     "explain": ">> shifts the bits to the right by i places; & 1 then keeps only the last bit. Together they read one bit out of a number.",
     "example": "Hardware lesson 4: add two numbers with gates.",
     "builtFrom": "a shift operator, then & with 1",
-    "remember": "Shift it to the end, then look at the end.",
+    "remember": "Shift it down, then look at the end.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-14",
+    "category": "Bit tricks",
+    "what": "<< and >>: shift = multiply or divide by 2",
+    "syntax": "console.log(3 << 1, 3 << 2, 12 >> 1, 12 >> 2);",
+    "result": "6 12 6 3",
+    "parts": [
+      [
+        "n << k",
+        "shift left k places: × 2 each time"
+      ],
+      [
+        "n >> k",
+        "shift right: ÷ 2 each time, dropping remainders"
+      ]
+    ],
+    "use": "fast maths and moving bits into place",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Like adding a 0 to the end in decimal multiplies by 10.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-17",
+    "category": "Bit tricks",
+    "what": "set, clear and toggle: change one bit",
+    "syntax": "let n = 0b0000;\nn |= 1 << 2;\nconsole.log(n.toString(2));\nn ^= 1 << 0;\nconsole.log(n.toString(2));\nn &= ~(1 << 2);\nconsole.log(n.toString(2));",
+    "result": "100\n101\n1",
+    "parts": [
+      [
+        "n |= 1 << i",
+        "turn bit i on"
+      ],
+      [
+        "n &= ~(1 << i)",
+        "turn bit i off"
+      ],
+      [
+        "n ^= 1 << i",
+        "flip bit i"
+      ]
+    ],
+    "use": "flags, LEDs on a shift register, settings packed in a number",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "OR switches on, AND-NOT switches off, XOR flips.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-4",
+    "category": "Logic gates",
+    "what": "&: an AND gate",
+    "syntax": "console.log(0 & 0, 0 & 1, 1 & 0, 1 & 1);",
+    "result": "0 0 0 1",
+    "parts": [
+      [
+        "a & b",
+        "1 only if both are 1"
+      ]
+    ],
+    "use": "\"both must be on\" logic",
+    "explain": "One & works on bits: it gives 1 only when both bits are 1. It is an AND gate written as code. (&& is for true/false, & is for bits.)",
+    "example": "Hardware lesson 2: logic gates. The carry in an adder.",
+    "builtFrom": "an operator between two numbers",
+    "remember": "& = both.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-5",
+    "category": "Logic gates",
+    "what": "|: an OR gate",
+    "syntax": "console.log(0 | 0, 0 | 1, 1 | 0, 1 | 1);",
+    "result": "0 1 1 1",
+    "parts": [
+      [
+        "a | b",
+        "1 if either is 1"
+      ]
+    ],
+    "use": "\"either one turns it on\" logic",
+    "explain": "One | gives 1 when at least one bit is 1: an OR gate.",
+    "example": "Hardware lesson 2: logic gates.",
+    "builtFrom": "an operator between two numbers",
+    "remember": "| = either.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-6",
+    "category": "Logic gates",
+    "what": "^: an XOR gate",
+    "syntax": "console.log(0 ^ 0, 0 ^ 1, 1 ^ 0, 1 ^ 1);",
+    "result": "0 1 1 0",
+    "parts": [
+      [
+        "a ^ b",
+        "1 if they are different"
+      ]
+    ],
+    "use": "\"only if different\" logic, like the sum bit in adding",
+    "explain": "^ is XOR (exclusive or): 1 when the two bits are different, 0 when they are the same. It is the sum bit when you add two bits.",
+    "example": "Hardware lesson 3: a half adder.",
+    "builtFrom": "an operator between two numbers",
+    "remember": "XOR = the odd one out.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-7",
+    "category": "Logic gates",
+    "what": "1 - a: NOT for one bit",
+    "syntax": "console.log(1 - 0, 1 - 1);",
+    "result": "1 0",
+    "parts": [
+      [
+        "1 - a",
+        "flips 0 and 1"
+      ]
+    ],
+    "use": "flipping one bit",
+    "explain": "NOT turns 1 into 0 and 0 into 1. For a single bit, 1 - a does it simply.",
+    "example": "Hardware lesson 2: logic gates.",
+    "builtFrom": "subtraction",
+    "remember": "NOT = the opposite.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-9",
+    "category": "Logic gates",
+    "what": "NAND: AND, then NOT",
+    "syntax": "const nand = (a, b) => 1 - (a & b);\nconsole.log(nand(0, 0), nand(0, 1), nand(1, 0), nand(1, 1));",
+    "result": "1 1 1 0",
+    "parts": [
+      [
+        "a & b",
+        "AND"
+      ],
+      [
+        "1 - …",
+        "NOT: flip it"
+      ]
+    ],
+    "use": "the gate every other gate can be built from",
+    "explain": "Chips are often made only of NAND gates, because NOT, AND and OR can all be built from them.",
+    "example": "",
+    "builtFrom": "",
+    "remember": "NAND is only 0 when both are 1.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-10",
+    "category": "Logic gates",
+    "what": "NOR: OR, then NOT",
+    "syntax": "const nor = (a, b) => 1 - (a | b);\nconsole.log(nor(0, 0), nor(0, 1), nor(1, 0), nor(1, 1));",
+    "result": "1 0 0 0",
+    "parts": [
+      [
+        "a | b",
+        "OR"
+      ],
+      [
+        "1 - …",
+        "NOT"
+      ]
+    ],
+    "use": "the other gate that can build everything",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "NOR is only 1 when both are 0.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-18",
+    "category": "Logic gates",
+    "what": "truth table: every input, every output",
+    "syntax": "for (let a = 0; a <= 1; a++)\n  for (let b = 0; b <= 1; b++)\n    console.log(a, b, \"|\", a & b, a | b, a ^ b);",
+    "result": "0 0 | 0 0 0\n0 1 | 0 1 1\n1 0 | 0 1 1\n1 1 | 1 1 0",
+    "parts": [
+      [
+        "two loops",
+        "try every mix of a and b"
+      ],
+      [
+        "a & b, a | b, a ^ b",
+        "AND, OR, XOR columns"
+      ]
+    ],
+    "use": "checking any gate or circuit",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "n inputs = 2ⁿ rows.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-11",
+    "category": "Circuits from gates",
+    "what": "half adder: add two bits",
+    "syntax": "for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {\n  console.log(a, \"+\", b, \"= carry\", a & b, \"sum\", a ^ b);\n}",
+    "result": "0 + 0 = carry 0 sum 0\n0 + 1 = carry 0 sum 1\n1 + 0 = carry 0 sum 1\n1 + 1 = carry 1 sum 0",
+    "parts": [
+      [
+        "a ^ b",
+        "the sum bit (XOR)"
+      ],
+      [
+        "a & b",
+        "the carry bit (AND)"
+      ]
+    ],
+    "use": "the first step of how a chip adds numbers",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "1 + 1 = 10 in binary: sum 0, carry 1.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-12",
+    "category": "Circuits from gates",
+    "what": "full adder: add two bits and a carry",
+    "syntax": "function full(a, b, c) {\n  const s1 = a ^ b;\n  return [(a & b) | (s1 & c), s1 ^ c];\n}\nconsole.log(full(1, 1, 1), full(1, 0, 1));",
+    "result": "[ 1, 1 ] [ 1, 0 ]",
+    "parts": [
+      [
+        "c",
+        "the carry from the column to the right"
+      ],
+      [
+        "[carry, sum]",
+        "what the function gives back"
+      ]
+    ],
+    "use": "chaining adders to add 8, 32 or 64 bits",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Two half adders and an OR make a full adder.",
+    "mastered": false
+  },
+  {
+    "id": "hardware-19",
+    "category": "Circuits from gates",
+    "what": "multiplexer: a switch that picks an input",
+    "syntax": "const mux = (a, b, s) => (a & (1 - s)) | (b & s);\nconsole.log(mux(1, 0, 0), mux(1, 0, 1));",
+    "result": "1 0",
+    "parts": [
+      [
+        "s",
+        "the select line"
+      ],
+      [
+        "s = 0",
+        "pass a through"
+      ],
+      [
+        "s = 1",
+        "pass b through"
+      ]
+    ],
+    "use": "how a chip chooses where data comes from",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "mux = a railway switch for bits.",
     "mastered": false
   }
 ]

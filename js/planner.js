@@ -1,4 +1,4 @@
-// planner.js: a plain-text planner with a day view, a week view and a todo list.
+// planner.js: a plain-text planner with a day view, a week view, a month view and a todo list.
 //
 // Each day is one page of text, saved in this browser (localStorage) as
 // "planner:2026-11-27". Nothing is sent anywhere. The week view shows the
@@ -17,7 +17,13 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-let view = 'day';                  // day, week or todo
+// The views with their own top line and keys, each in its own file (js/habit.js, js/note.js).
+// The address says which one is open (#habit, #note/id), so a reload, a bookmark
+// and habit.html, write.html and japanese.html (they go to note) open on them.
+const OWN = ['habit', 'note'];
+
+// day, week, month, todo, or one of OWN
+let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -39,16 +45,21 @@ function format(date, options) {
 // ===== Saving =====
 
 const TODO = 'todo';   // the todo list is saved like a day, with "todo" instead of a date
+// A page is a day (a Date), the todo list ('todo') or a note ('note:mx44g8bx', js/note.js)
 function nameOf(date) {
-  return 'planner:' + (date === TODO ? TODO : keyOf(date));
+  return 'planner:' + (typeof date === 'string' ? date : keyOf(date));
 }
 function load(date) {
   try { return localStorage.getItem(nameOf(date)) || ''; } catch (e) { return ''; }
 }
 function save(date, text) {
   try {
+    const before = localStorage.getItem(nameOf(date)) || '';
     if (text.trim()) localStorage.setItem(nameOf(date), text);
     else localStorage.removeItem(nameOf(date));
+    const after = localStorage.getItem(nameOf(date)) || '';
+    if (after !== before) stamp(nameOf(date));   // when it changed, so the newest wins when syncing (js/backup.js)
+    autosave();   // and into the autosave file, if you picked one (js/backup.js)
   } catch (e) {
     showNote('not saved: this browser blocked saving');   // like a private window
   }
@@ -63,11 +74,19 @@ function render() {
   }
   $('day-view').hidden = view !== 'day';
   $('week-view').hidden = view !== 'week';
+  $('month-view').hidden = view !== 'month';
   $('todo-view').hidden = view !== 'todo';
-  $('days').hidden = view === 'todo';   // the todo list has no dates, so no < today >
+  $('habit-view').hidden = view !== 'habit';
+  $('note-view').hidden = view !== 'note';
+  const own = OWN.includes(view);
+  $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
+  $('title').hidden = own;
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
+  if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
+  if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
+  if (view === 'note') window.showNotes?.();     // js/note.js
 }
 
 // Day: the date on top, then blank space to write
@@ -127,6 +146,52 @@ function renderWeek() {
   }
 }
 
+// Month: one box per day, Monday first, with the first lines of each day (tasks and events on top).
+// Click a day to open it.
+function renderMonth() {
+  const first = new Date(day.getFullYear(), day.getMonth(), 1);
+  $('title').textContent = format(first, { month: 'long', year: 'numeric' });
+
+  current = null;
+  at = -1;
+  $('month').innerHTML = '';
+  for (const name of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) {
+    const top = document.createElement('p');
+    top.className = 'month-name';
+    top.textContent = name;
+    $('month').appendChild(top);
+  }
+  const start = addDays(first, -((first.getDay() + 6) % 7));   // the monday on or before the 1st
+  for (let n = 0; n < 42; n++) {                                // 6 weeks always fit a month
+    const date = addDays(start, n);
+    if (n % 7 === 0 && n > 0 && date.getMonth() !== first.getMonth()) break;   // no week that's all next month
+
+    const box = document.createElement('div');
+    box.className = 'month-day';
+    box.classList.toggle('other', date.getMonth() !== first.getMonth());   // days of the month before or after
+    const number = document.createElement('p');
+    number.className = 'week-date';
+    number.textContent = date.getDate();
+    number.classList.toggle('today', keyOf(date) === keyOf(new Date()));
+
+    const list = document.createElement('div');
+    list.className = 'week-list';
+    const lines = load(date).split('\n')
+      .filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line))
+      .sort((a, b) => /^[•×○⊗] /.test(b.trim()) - /^[•×○⊗] /.test(a.trim()));
+    lines.forEach((line) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.append(show(line));
+      list.appendChild(row);
+    });
+
+    box.append(number, list);
+    box.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
+    $('month').appendChild(box);
+  }
+}
+
 // Todo: one list of everything you want to do
 function renderTodo() {
   $('title').textContent = 'todo';
@@ -144,11 +209,56 @@ function grow(box) {
 // ===== Buttons =====
 
 for (const button of document.querySelectorAll('[data-view]')) {
-  button.addEventListener('click', () => { view = button.dataset.view; render(); });
+  button.addEventListener('click', () => { goTo(button.dataset.view); });
 }
 $('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); render(); });
-$('prev').addEventListener('click', () => { day = addDays(day, view === 'week' ? -7 : -1); render(); });
-$('next').addEventListener('click', () => { day = addDays(day, view === 'week' ? 7 : 1); render(); });
+$('prev').addEventListener('click', () => { step(-1); });
+$('next').addEventListener('click', () => { step(1); });
+
+// < and >: a day, a week or a month back or forward
+function step(n) {
+  if (view === 'month') day = new Date(day.getFullYear(), day.getMonth() + n, 1);
+  else day = addDays(day, view === 'week' ? 7 * n : n);
+  render();
+}
+
+// ===== The dot: day, week, month, todo, habit, note =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m / h n,
+// and option + ← → to go through them in order.
+
+const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'note'];
+function goTo(name) {
+  page.blur();   // stop writing first
+  view = name;
+  // the address: #habit or #note for those, nothing for the rest (replaceState: no new back-button step)
+  history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
+  openViews(false);
+  render();
+}
+function openViews(on) {
+  $('views').classList.toggle('open', on);
+  $('views-dot').setAttribute('aria-expanded', on);
+}
+$('views-dot').addEventListener('click', (event) => {
+  event.stopPropagation();
+  openViews(!$('views').classList.contains('open'));
+});
+document.addEventListener('click', (event) => { if (!$('views').contains(event.target)) openViews(false); });
+
+// event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
+document.addEventListener('keydown', (event) => {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyN: 'note' };
+  let name = keys[event.code];
+  // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
+  if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
+    const n = event.code === 'ArrowLeft' ? -1 : 1;
+    name = VIEWS[(VIEWS.indexOf(view) + n + VIEWS.length) % VIEWS.length];
+  }
+  if (!name) return;
+  event.preventDefault();
+  goTo(name);
+});
 $('read').addEventListener('click', () => setReading(!reading));
 
 // ===== View mode: read your notes without starting to type =====
@@ -162,17 +272,15 @@ function setReading(on) {
 }
 
 // ===== Keys (when you're not typing) =====
-//   v  view mode    d  day    w  week    l  todo list    t  today    ← →  back / forward
+//   v  view mode    t  today    ← →  back / forward   (day, week, month, todo: option keys, above)
 //   enter  start writing (today's page)    esc  stop writing, and show view / export / import
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
+  if (OWN.includes(view) && event.key !== 'Escape') return;   // they have their own keys; esc still shows export / import
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     v: () => setReading(!reading),
-    d: () => document.querySelector('[data-view="day"]').click(),
-    w: () => document.querySelector('[data-view="week"]').click(),
-    l: () => document.querySelector('[data-view="todo"]').click(),
     t: () => $('today').click(),
     ArrowLeft: () => $('prev').click(),
     ArrowRight: () => $('next').click(),
@@ -187,8 +295,8 @@ document.addEventListener('keydown', (event) => {
 // Enter: write at the end of today's page (or the first page on screen)
 function startWriting() {
   if (reading) return;
-  if (!shown.length) { view = 'day'; render(); }   // the week has nothing to type on: go to the day
-  const doc = shown.find((d) => d.date !== TODO && keyOf(d.date) === keyOf(new Date())) || shown[0];
+  if (!shown.length) { view = 'day'; render(); }   // the week and month have nothing to type on: go to the day
+  const doc = shown.find((d) => typeof d.date !== 'string' && keyOf(d.date) === keyOf(new Date())) || shown[0];
   edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
 
@@ -221,7 +329,9 @@ function setUpTyping() {
       box.value = box.value.slice(0, start) + bullet.symbol + box.value.slice(start + 1);
       box.selectionStart = box.selectionEnd = caret;   // the bullet is one character, like the letter it replaced
     }
-    current.lines[at] = box.value;   // save it
+    const lines = box.value.split('\n');   // save it (one line, or every line in the box)
+    current.lines.splice(at, span, ...lines);
+    span = lines.length;
     saveDoc(current);
     grow(box);
   });
@@ -232,6 +342,11 @@ function setUpTyping() {
     if (event.ctrlKey && !event.metaKey && bullet) {
       event.preventDefault();
       setBullet(bullet.symbol);
+    }
+    // Ctrl+; today's date, Ctrl+shift+; the time (like in Excel and Google Sheets)
+    if (event.ctrlKey && !event.metaKey && !event.altKey && event.code === 'Semicolon') {
+      event.preventDefault();
+      document.execCommand('insertText', false, event.shiftKey ? timeNow() : dateNow());   // cmd+z still works
     }
   });
 
@@ -281,12 +396,14 @@ function markLine(line) {
 //   ---           or  <hr>           divider
 //   > quote       or  <blockquote>   quote
 //   <p> <div>                         plain line
-//   **bold**  *italic*  ~~crossed~~  ==highlight==  `code`
+//   **bold**  *italic*  ***both***  ~~crossed~~  ==highlight==  `code`
 //   * ** or *** at the end of a line   priority (highlighted, *** is the most)
 
 // A page is { el, date, lines, placeholder }: lines is its text, one line each.
 let current = null;   // the page you're typing on
 let at = -1;          // the line you're typing on (-1: none)
+let span = 1;         // how many lines are in the text box: more than 1 when you select across lines
+let keepBlock = false;   // true while the menu or tab changes the selected lines (they stay selected)
 
 const page = document.createElement('textarea');
 page.id = 'page';
@@ -304,11 +421,14 @@ function makeDoc(el, date, placeholder) {
 
 function draw(doc) {
   doc.el.innerHTML = '';
+  const home = window.noteHome && window.noteHome(doc);   // a note with blocks: each block's lines go in its own box (js/note.js)
   doc.lines.forEach((line, i) => {
     const typing = () => doc === current && i === at;
+    if (doc === current && i > at && i < at + span) return;   // already in the text box
     const row = document.createElement('div');
     row.className = 'row';
-    row.append(typing() ? page : show(line));
+    row.dataset.i = i;   // which line it is
+    row.append(typing() ? page : look(doc, i));
     row.addEventListener('click', (event) => {
       if (typing() || reading) return;
       if (String(getSelection())) return;   // you selected text (to copy it): don't start typing
@@ -320,8 +440,9 @@ function draw(doc) {
         edit(doc, i, doc.lines[i].length);
       }
     });
-    doc.el.appendChild(row);
+    (home ? home.box(i) : doc.el).appendChild(row);
   });
+  if (home) home.done();
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
   }
@@ -339,8 +460,9 @@ function edit(doc, i, caret) {
   const before = current;
   current = doc;
   at = i;
+  span = 1;
   page.value = doc.lines[i];
-  page.setAttribute('aria-label', doc.date === TODO ? 'todo' : format(doc.date, { weekday: 'long', day: 'numeric', month: 'long' }));
+  page.setAttribute('aria-label', typeof doc.date === 'string' ? doc.date.replace(/:.*/, '') : format(doc.date, { weekday: 'long', day: 'numeric', month: 'long' }));
   draw(doc);
   if (before && before !== doc) draw(before);   // the page you left shows its results again
   grow(page);
@@ -350,6 +472,11 @@ function edit(doc, i, caret) {
 
 function saveDoc(doc) {
   save(doc.date, doc.lines.join('\n'));
+}
+
+// What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
+function look(doc, i) {
+  return (window.noteLook && window.noteLook(doc, i)) || show(doc.lines[i]);
 }
 
 // What one line looks like when you're not typing on it
@@ -380,16 +507,17 @@ function show(line) {
   return p;
 }
 
-// An element with **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside
-const INLINE = { '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
+// An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside
+const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
-  for (const part of text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`)/)) {
+  for (const part of text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`)/)) {
     if (!part) continue;
     const mark = Object.keys(INLINE).find((k) => part.length > 2 * k.length && part.startsWith(k) && part.endsWith(k));
     if (mark) {
       const inner = document.createElement(INLINE[mark]);
       inner.textContent = part.slice(mark.length, -mark.length);
+      if (mark === '***') inner.replaceChildren(Object.assign(document.createElement('em'), { textContent: inner.textContent }));
       el.appendChild(inner);
     } else {
       el.append(part);
@@ -399,8 +527,18 @@ function element(tag, text) {
 }
 
 page.addEventListener('input', () => {
+  // Typed over (or deleted) selected lines: back to one line, the one the cursor is on
+  if (span > 1 && !keepBlock) {
+    const parts = page.value.split('\n');
+    const before = page.value.slice(0, page.selectionStart);
+    current.lines.splice(at, span, ...parts);
+    saveDoc(current);
+    edit(current, at + before.split('\n').length - 1, before.length - before.lastIndexOf('\n') - 1);
+    suggest();
+    return;
+  }
   // Enter (or pasting several lines) splits the line into new rows
-  if (page.value.includes('\n')) {
+  if (page.value.includes('\n') && !keepBlock) {
     const parts = page.value.split('\n');
     let caret = page.selectionStart - page.value.lastIndexOf('\n') - 1;
     const indent = parts[0].match(/^ */)[0];
@@ -425,6 +563,7 @@ page.addEventListener('input', () => {
 // Moving between lines with the keyboard
 page.addEventListener('keydown', (event) => {
   if (!$('suggest').hidden) return;   // the < list is using the keys
+  if (blockKeys(event)) return;       // selecting across lines, moving lines (below)
   const caret = page.selectionStart;
   const nothingSelected = caret === page.selectionEnd;
   const oneRow = page.scrollHeight < parseFloat(getComputedStyle(page).lineHeight) * 1.5;
@@ -476,10 +615,13 @@ page.addEventListener('blur', () => {
       const doc = current;
       const line = doc.lines[at];
       const row = page.parentElement;
+      const several = span > 1;
+      const note = String(doc.date).startsWith('note:');   // a note: one line can change how the lines under it look
       current = null;
       at = -1;
+      span = 1;
       // Only the line you left changes, so a click or a text selection on another line still works
-      if (doc.lines.join('') === '') draw(doc);   // empty page: show the placeholder
+      if (doc.lines.join('') === '' || several || note) draw(doc);   // empty page: show the placeholder
       else if (row) row.replaceChildren(show(line));
     }
   });
@@ -488,9 +630,9 @@ page.addEventListener('blur', () => {
 // ===== Suggestions while you type, like VS Code =====
 // Type a word like h1, hr, quote or bold (or < and a tag name) and a list pops up.
 // Each syntax has two rows: the short Markdown way (md) and the HTML way (html).
-//   Tab           use the highlighted row
-//   ↑ ↓ + Enter   pick another row and use it
-//   Esc           close the list (or just keep typing)
+//   Tab or Enter  use the highlighted row
+//   ↑ ↓           pick another row first
+//   Esc           close the list (then Enter is a new line), or just keep typing
 // To add one: copy a line. | is where the cursor goes. Leave md or html empty if there isn't one.
 const SNIPPETS = [
   { name: 'h1',         md: '# |',      html: '<h1>|</h1>' },
@@ -515,7 +657,6 @@ const SNIPPETS = [
 let picks = [];        // the rows in the list right now: { name, text, kind }
 let picked = 0;        // which row is highlighted
 let from = 0;          // where the word you're typing starts
-let moved = false;     // did you use ↑ ↓ (then Enter picks too)
 let tagMode = false;   // started with <
 
 function suggest() {
@@ -539,7 +680,6 @@ function suggest() {
 
   from = caret - (tag ? tag[0].length : typed.length);
   picked = 0;
-  moved = false;
   $('suggest').innerHTML = '';
   picks.forEach((pick) => {
     const li = document.createElement('li');
@@ -573,13 +713,11 @@ page.addEventListener('keydown', (event) => {
   if ($('suggest').hidden) return;
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     picked = (picked + (event.key === 'ArrowDown' ? 1 : -1) + picks.length) % picks.length;
-    moved = true;
     showPicked();
-  } else if (event.key === 'Tab' || (event.key === 'Enter' && (moved || tagMode))) {
+  } else if (event.key === 'Tab' || event.key === 'Enter') {
     usePick(picks[picked]);
-  } else if (event.key === 'Escape' || event.key === 'Enter') {
-    $('suggest').hidden = true;   // Enter without picking: just a new line
-    if (event.key === 'Enter') return;
+  } else if (event.key === 'Escape') {
+    $('suggest').hidden = true;
   } else {
     return;
   }
@@ -589,8 +727,17 @@ page.addEventListener('keydown', (event) => {
 // ===== Slash words: type /t and space, and it turns into the time =====
 // To add one: copy a line. The letter after / is the word, the part after => is what it turns into.
 const SLASH = {
-  t: () => new Date().toTimeString().slice(0, 5)   // the time right now, like 14:05
+  t: () => timeNow(),                    // the time right now, like 14:05
+  d: () => dateNow(),                    // today, like thu 3 dec 2026
+  n: () => dateNow() + ' ' + timeNow()   // both: thu 3 dec 2026 14:05
 };
+function timeNow() {
+  return new Date().toTimeString().slice(0, 5);
+}
+function dateNow() {
+  const now = new Date();
+  return DAYS[now.getDay()].slice(0, 3) + ' ' + now.getDate() + ' ' + format(now, { month: 'short' }) + ' ' + now.getFullYear();
+}
 
 page.addEventListener('input', () => {
   const caret = page.selectionStart;
@@ -600,6 +747,45 @@ page.addEventListener('input', () => {
   const text = SLASH[word[1]]() + ' ';
   page.value = page.value.slice(0, start) + text + page.value.slice(caret);
   page.selectionStart = page.selectionEnd = start + text.length;
+});
+
+// ===== Brackets and quotes close themselves, like in VS Code =====
+//   ( [ { " ' `   type one, get both, and the cursor goes in the middle
+//   with text selected: it goes around the text
+//   type the closing one when it's already next: the cursor just steps over it
+//   backspace between an empty pair: both go
+// ' and " after a letter stay single, so don't and it's still work.
+const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+const CLOSERS = Object.values(PAIRS);
+
+page.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  const v = page.value, s = page.selectionStart, e = page.selectionEnd;
+  const before = v[s - 1] || '', after = v[e] || '';
+
+  if (event.key === 'Backspace' && s === e && PAIRS[before] && PAIRS[before] === after) {
+    event.preventDefault();
+    page.setSelectionRange(s - 1, s + 1);
+    document.execCommand('delete');   // like insertText: cmd+z still works
+    return;
+  }
+  if (CLOSERS.includes(event.key) && s === e && after === event.key) {
+    event.preventDefault();
+    page.setSelectionRange(s + 1, s + 1);
+    return;
+  }
+
+  const close = PAIRS[event.key];
+  if (!close) return;
+  if (s !== e) {   // around the selected text
+    event.preventDefault();
+    replace(s, e, event.key + v.slice(s, e) + close, s + 1, e + 1);
+    return;
+  }
+  if (close === event.key && /[\p{L}\p{N}]/u.test(before)) return;   // a quote after a letter: don't, it's
+  if (after && !/[\s)\]}"'`.,;:!?*=~]/.test(after)) return;            // right before a word: just the one
+  event.preventDefault();
+  replace(s, s, event.key + close, s + 1, s + 1);
 });
 
 // ===== Todo: move a task to a day =====
@@ -680,6 +866,372 @@ $('move').addEventListener('keydown', (event) => {
 });
 $('move').addEventListener('blur', () => { $('move').hidden = true; });
 
+// ===== Selecting across lines, like VS Code =====
+// The text box usually holds the one line you're on. To select across lines, the lines
+// around it join the box (span counts them):
+//   shift + ↑ ↓     select up or down, line by line
+//   cmd + a         select the whole page
+//   drag            from the line you're on, or over lines you're not typing on
+// Then backspace / typing replaces them, cmd+c x v copy, cut and paste,
+// tab / shift+tab indent them, and right-click changes them all.
+//   option + ↑ ↓    move the line (or the selected lines) up or down
+
+// Put lines a to b of a page in the text box, and select from column s of line a to column e of line b
+function selectLines(doc, a, b, s, e) {
+  edit(doc, a, 0);
+  span = b - a + 1;
+  page.value = doc.lines.slice(a, b + 1).join('\n');
+  draw(doc);
+  grow(page);
+  page.focus();
+  const end = doc.lines.slice(a, b).reduce((sum, line) => sum + line.length + 1, 0) + e;
+  page.setSelectionRange(s, end);
+}
+
+// Back to one line: the one the cursor is on
+function oneLine() {
+  const before = page.value.slice(0, page.selectionStart);
+  edit(current, at + before.split('\n').length - 1, before.length - before.lastIndexOf('\n') - 1);
+}
+
+// Redraw the page and keep the text box as it is
+function redrawKeep() {
+  const s = page.selectionStart, e = page.selectionEnd, back = page.selectionDirection;
+  draw(current);
+  grow(page);
+  page.focus();
+  page.setSelectionRange(s, e, back);
+}
+
+// The keys for all this. true: the key was used here.
+function blockKeys(event) {
+  const lines = current.lines;
+  const v = page.value;
+  const arrow = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+
+  // shift + ↑ ↓ at the top or bottom of the box: the next line joins it, then the browser selects into it
+  if (event.shiftKey && arrow && !event.altKey && !event.metaKey && !event.ctrlKey) {
+    const focus = page.selectionDirection === 'backward' ? page.selectionStart : page.selectionEnd;
+    if (event.key === 'ArrowDown' && v.indexOf('\n', focus) === -1 && at + span < lines.length) {
+      page.setRangeText('\n' + lines[at + span], v.length, v.length, 'preserve');
+      span++;
+      redrawKeep();
+    } else if (event.key === 'ArrowUp' && v.lastIndexOf('\n', focus - 1) === -1 && at > 0) {
+      page.setRangeText(lines[at - 1] + '\n', 0, 0, 'preserve');
+      at--;
+      span++;
+      redrawKeep();
+    }
+    return true;   // the browser moves the selection
+  }
+
+  // cmd + a: the whole page
+  if (event.metaKey && event.key === 'a' && !event.shiftKey) {
+    event.preventDefault();
+    const last = lines.length - 1;
+    selectLines(current, 0, last, 0, lines[last].length);
+    return true;
+  }
+
+  // option + ↑ ↓: move the line(s) up or down
+  if (event.altKey && arrow && !event.shiftKey && !event.metaKey) {
+    event.preventDefault();
+    const up = event.key === 'ArrowUp';
+    if (up ? at === 0 : at + span >= lines.length) return true;
+    const moving = lines.splice(at, span);
+    at += up ? -1 : 1;
+    lines.splice(at, 0, ...moving);
+    saveDoc(current);
+    redrawKeep();
+    return true;
+  }
+
+  if (span === 1) return false;
+
+  // tab / shift + tab with several lines: every line in or out by 2 spaces
+  if (event.key === 'Tab') {
+    event.preventDefault();
+    const s = page.selectionStart, e = page.selectionEnd;
+    const from = v.lastIndexOf('\n', s - 1) + 1;
+    let to = v.indexOf('\n', e);
+    if (to === -1) to = v.length;
+    const out = v.slice(from, to).split('\n')
+      .map((line) => (event.shiftKey ? line.replace(/^ {1,2}/, '') : '  ' + line)).join('\n');
+    replace(from, to, out, from, from + out.length);
+    return true;
+  }
+
+  // an arrow without shift: back to one line (← goes to the start of the selection, → to its end)
+  if (/^Arrow/.test(event.key) && !event.shiftKey && !event.altKey && !event.metaKey) {
+    const left = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+    const hadSelection = page.selectionStart !== page.selectionEnd;
+    const keep = left ? page.selectionStart : page.selectionEnd;
+    page.setSelectionRange(keep, keep);
+    oneLine();
+    if (hadSelection) { event.preventDefault(); return true; }
+    return false;   // the normal ↑ ↓ (next line) goes on from here
+  }
+  return false;
+}
+
+// The mouse: drag from the line you're on past its top or bottom, or over lines you're not on
+let dragFromBox = false;
+document.addEventListener('mousedown', (event) => { dragFromBox = event.target === page; });
+document.addEventListener('mouseup', (event) => {
+  if (reading || event.button !== 0) return;
+  const x = event.clientX, y = event.clientY;
+  setTimeout(() => {   // after the browser has finished its own click and selection
+    if (!dragFromBox) { blockFromSelection(); return; }
+    if (!current) return;
+    const row = document.elementFromPoint(x, y)?.closest('.row');
+    if (row && current.el.contains(row) && !row.contains(page)) {
+      const j = Number(row.dataset.i);
+      const s = page.selectionStart, e = page.selectionEnd;
+      if (j > at) {   // dragged down: from where it started to the end of that line
+        selectLines(current, at, j, 0, current.lines[j].length);
+        page.setSelectionRange(s, page.value.length);
+      } else {        // dragged up: from the start of that line to where it started
+        const added = current.lines.slice(j, at).reduce((sum, line) => sum + line.length + 1, 0);
+        selectLines(current, j, at + span - 1, 0, 0);
+        page.setSelectionRange(0, e + added);
+      }
+    } else if (span > 1 && page.selectionStart === page.selectionEnd) {
+      oneLine();   // a click inside the selected lines: back to one line there
+    }
+  });
+});
+
+// ===== Right-click on selected text: a menu to change it =====
+// Select some text on a line (on the day or the todo list) and right-click it.
+// shift + right-click, or right-click with nothing selected: the browser's own menu.
+// ↑ ↓ and enter pick from the menu, esc closes it.
+
+// A line is: spaces, # heading or > quote, a bullet, the text, * ** *** priority
+function parts(line) {
+  const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=] )?(.*?)(\s\*{1,3})?$/);
+  return { indent: m[1], block: m[2] || '', bullet: m[3] || '', text: m[4], stars: m[5] || '' };
+}
+
+// Swap page[start..end] for text, then select selStart..selEnd.
+// execCommand keeps cmd+z working; it also fires 'input', which saves.
+function replace(start, end, text, selStart, selEnd) {
+  page.focus();
+  page.setSelectionRange(start, end);
+  keepBlock = true;   // selected lines stay selected
+  if (!document.execCommand('insertText', false, text)) {
+    page.setRangeText(text);
+    page.dispatchEvent(new Event('input'));
+  }
+  keepBlock = false;
+  page.setSelectionRange(selStart, selEnd);
+  $('suggest').hidden = true;
+}
+
+// The selection without spaces at its ends (double-click can take the space after a word)
+function selection() {
+  let s = page.selectionStart, e = page.selectionEnd;
+  while (s < e && page.value[s] === ' ') s++;
+  while (e > s && page.value[e - 1] === ' ') e--;
+  return [s, e];
+}
+
+// **bold** *italic* ~~crossed~~ ==highlight== `code`: on, or off if it's already on
+function toggleMark(mark) {
+  const [s, e] = selection();
+  const v = page.value, n = mark.length, picked = v.slice(s, e);
+  if (picked.includes('\n')) return markLines(mark, s, e);
+  let around = v.slice(s - n, s) === mark && v.slice(e, e + n) === mark;
+  if (mark[0] === '*') {   // stars: * italic, ** bold, *** both
+    const stars = Math.min(v.slice(0, s).match(/\**$/)[0].length, v.slice(e).match(/^\**/)[0].length);
+    around = n === 1 ? stars % 2 === 1 : stars >= 2;
+  }
+  if (around) replace(s - n, e + n, picked, s - n, e - n);
+  else if (picked.length > 2 * n && picked.startsWith(mark) && picked.endsWith(mark)) replace(s, e, picked.slice(n, -n), s, e - 2 * n);
+  else replace(s, e, mark + picked + mark, s + n, e + n);
+}
+
+// Several lines selected: the mark goes on each line's text (not on its bullet, heading or priority).
+// Off if every line has it already.
+function markLines(mark, s, e) {
+  const n = mark.length;
+  const pieces = page.value.slice(s, e).split('\n').map((piece) => {
+    const m = piece.match(/^( *(?:(?:#{1,6}|>) )?(?:[•×○⊗–=] )?)(.*?)(\s\*{1,3})?$/);
+    return { lead: m[1], text: m[2], end: m[3] || '' };
+  });
+  const has = (t) => t.length > 2 * n && t.startsWith(mark) && t.endsWith(mark);
+  const off = pieces.every((p) => !p.text.trim() || has(p.text));
+  const out = pieces.map((p) => p.lead + (!p.text.trim() ? p.text : off ? p.text.slice(n, -n) : mark + p.text + mark) + p.end).join('\n');
+  replace(s, e, out, s, s + out.length);
+}
+
+// Take every mark off the selection (and the marks just around it)
+function clearMarks() {
+  let [s, e] = selection();
+  const v = page.value;
+  let found = true;
+  while (found) {   // marks can sit inside marks, like ==**this**==
+    found = false;
+    for (const mark of ['**', '~~', '==', '`', '*']) {
+      if (v.slice(s - mark.length, s) === mark && v.slice(e, e + mark.length) === mark) { s -= mark.length; e += mark.length; found = true; }
+    }
+  }
+  const text = v.slice(s, e).replace(/\*\*|~~|==|`|\*/g, '');
+  replace(s, e, text, s, s + text.length);
+}
+
+// Change the start or the end of every selected line: key is 'block', 'bullet' or 'stars'.
+// It goes on, or off if every line already has it ('' takes it off: plain).
+// One line: the same text stays selected. Several lines: they all stay selected.
+function changeLine(key, want) {
+  const v = page.value, s = page.selectionStart, e = page.selectionEnd;
+  const from = v.lastIndexOf('\n', s - 1) + 1;
+  let to = v.indexOf('\n', e);
+  if (to === -1) to = v.length;
+  const lines = v.slice(from, to).split('\n').map(parts);
+  const value = lines.every((p) => p[key] === want) ? '' : want;
+  const out = lines.map((p) => p.indent + (key === 'block' ? value : p.block) + (key === 'bullet' ? value : p.bullet) +
+    p.text + (key === 'stars' ? value : p.stars)).join('\n');
+  if (lines.length > 1) return replace(from, to, out, from, from + out.length);
+  const shift = key === 'stars' ? 0 : value.length - lines[0][key].length;
+  replace(from, to, out, s + shift, e + shift);
+}
+
+function changeCase(upper) {
+  const s = page.selectionStart, e = page.selectionEnd, text = page.value.slice(s, e);
+  replace(s, e, upper ? text.toUpperCase() : text.toLowerCase(), s, e);
+}
+
+// The menu. null is a line between groups. The tag shows what it looks like.
+const FORMATS = [
+  { name: 'bold',      hint: '**', tag: 'strong', run: () => toggleMark('**') },
+  { name: 'italic',    hint: '*',  tag: 'em',     run: () => toggleMark('*') },
+  { name: 'crossed',   hint: '~~', tag: 's',      run: () => toggleMark('~~') },
+  { name: 'highlight', hint: '==', tag: 'mark',   run: () => toggleMark('==') },
+  { name: 'code',      hint: '`',  tag: 'code',   run: () => toggleMark('`') },
+  { name: 'no marks',  hint: '',   run: clearMarks },
+  null,
+  { name: 'heading 1', hint: '#',   run: () => changeLine('block', '# ') },
+  { name: 'heading 2', hint: '##',  run: () => changeLine('block', '## ') },
+  { name: 'heading 3', hint: '###', run: () => changeLine('block', '### ') },
+  { name: 'quote',     hint: '>',   run: () => changeLine('block', '> ') },
+  { name: 'plain',     hint: '',    run: () => changeLine('block', '') },
+  null,
+  ...BULLETS.map((b) => ({ name: b.name, hint: b.symbol, run: () => changeLine('bullet', b.symbol + ' ') })),
+  null,
+  { name: 'priority',     hint: '*',   run: () => changeLine('stars', ' *') },
+  { name: 'priority 2',   hint: '**',  run: () => changeLine('stars', ' **') },
+  { name: 'priority 3',   hint: '***', run: () => changeLine('stars', ' ***') },
+  null,
+  { name: 'UPPERCASE', hint: '', run: () => changeCase(true) },
+  { name: 'lowercase', hint: '', run: () => changeCase(false) }
+];
+
+const menu = $('format-menu');
+let menuItems = [];   // the rows you can pick, in order
+let menuPicked = 0;
+
+function openMenu(x, y) {
+  menu.innerHTML = '';
+  menuItems = [];
+  for (const f of FORMATS) {
+    const li = document.createElement('li');
+    if (!f) { li.className = 'sep'; menu.appendChild(li); continue; }
+    const name = document.createElement(f.tag || 'span');
+    name.textContent = f.name;
+    const hint = Object.assign(document.createElement('span'), { className: 'hint', textContent: f.hint });
+    li.append(name, hint);
+    li.addEventListener('mousedown', (event) => { event.preventDefault(); useFormat(f); });   // keep the text selected
+    li.addEventListener('mousemove', () => { menuPicked = menuItems.indexOf(f); showMenuPicked(); });
+    menu.appendChild(li);
+    menuItems.push(f);
+  }
+  menuPicked = 0;
+  showMenuPicked();
+  menu.hidden = false;
+  // keep it on the screen
+  menu.style.left = Math.min(x, innerWidth - menu.offsetWidth - 8) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
+}
+function showMenuPicked() {
+  [...menu.querySelectorAll('li:not(.sep)')].forEach((li, i) => li.setAttribute('aria-selected', i === menuPicked));
+}
+function useFormat(f) {
+  menu.hidden = true;
+  f.run();
+}
+
+// Text selected on lines you're not typing on (by dragging over them):
+// those lines go into the text box with the same text selected.
+// The marks like ** are hidden on screen, so the start and end are found by searching the line;
+// when that fails, it takes the line from its start (or to its end).
+function blockFromSelection() {
+  const sel = getSelection();
+  if (sel.isCollapsed || !sel.rangeCount) return false;
+  const range = sel.getRangeAt(0);
+  const rowOf = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('.row');
+  const rowA = rowOf(range.startContainer), rowB = rowOf(range.endContainer);
+  if (!rowA || !rowB || rowA.contains(page) || rowB.contains(page)) return false;
+  const doc = shown.find((d) => d.el.contains(rowA) && d.el.contains(rowB));
+  if (!doc) return false;   // the week and month only show lines
+  const a = Number(rowA.dataset.i), b = Number(rowB.dataset.i);
+
+  const head = document.createRange();   // row A, up to where the selection starts
+  head.selectNodeContents(rowA);
+  head.setEnd(range.startContainer, range.startOffset);
+  const restA = rowA.textContent.slice(head.toString().length);
+  const tail = document.createRange();   // row B, from where the selection ends
+  tail.selectNodeContents(rowB);
+  tail.setStart(range.endContainer, range.endOffset);
+  const startB = rowB.textContent.slice(0, rowB.textContent.length - tail.toString().length);
+
+  const lineA = doc.lines[a], lineB = doc.lines[b];
+  let s, e;
+  if (a === b) {
+    s = lineA.indexOf(sel.toString());
+    e = s + sel.toString().length;
+    if (s < 0) { const p = parts(lineA); s = (p.indent + p.block + p.bullet).length; e = s + p.text.length; }
+  } else {
+    // the longest start of what's selected on line A that's in the line (the marks may cut it short)
+    s = 0;
+    for (let n = restA.length; n > 0; n--) if (lineA.includes(restA.slice(0, n))) { s = lineA.indexOf(restA.slice(0, n)); break; }
+    // the same for the end on line B
+    e = lineB.length;
+    for (let n = startB.length; n > 0; n--) if (lineB.includes(startB.slice(-n))) { e = lineB.indexOf(startB.slice(-n)) + n; break; }
+  }
+  sel.removeAllRanges();
+  selectLines(doc, a, b, s, e);
+  return true;
+}
+
+document.addEventListener('contextmenu', (event) => {
+  if (event.shiftKey || reading) return;
+  const inPage = event.target === page && page.selectionStart !== page.selectionEnd;
+  if (!inPage && !blockFromSelection()) return;
+  event.preventDefault();
+  openMenu(event.clientX, event.clientY);
+});
+
+// The keys go to the menu while it's open (capture: before the line's own ↑ ↓ enter)
+document.addEventListener('keydown', (event) => {
+  if (menu.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    menuPicked = (menuPicked + (event.key === 'ArrowDown' ? 1 : -1) + menuItems.length) % menuItems.length;
+    showMenuPicked();
+  } else if (event.key === 'Enter') {
+    useFormat(menuItems[menuPicked]);
+  } else if (event.key === 'Escape') {
+    menu.hidden = true;
+  } else {
+    menu.hidden = true;   // any other key: close it and let the key do its thing
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+document.addEventListener('mousedown', (event) => { if (!menu.contains(event.target)) menu.hidden = true; });
+window.addEventListener('scroll', () => { menu.hidden = true; });
+window.addEventListener('blur', () => { menu.hidden = true; });
+
 // ===== view / export / import: hidden until esc, hidden again when you start writing =====
 
 function showTools(on) {
@@ -692,19 +1244,51 @@ page.addEventListener('focus', () => showTools(false));
 $('export').addEventListener('click', exportAll);
 $('import').addEventListener('click', () => importAll((message) => { render(); showNote(message); }));
 
+// Autosave: every change also goes into a file on your computer (Chrome and Edge)
+function autosaveLabel(on) {
+  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
+  if (on === 'app') $('autosave').title = 'the app saves into iCloud Drive/po.wor/po.wor-autosave.json';
+  else if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+}
+$('autosave').hidden = !canAutosave;
+$('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(inApp ? 'app' : true); }));
+loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
+
+// Read the autosave file when the page opens, when you come back to it, and when you stop
+// typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
+// Never while you're typing a line: that waits until you stop.
+async function syncFromFile() {
+  if (document.activeElement === page) return;
+  if (await readAutosave() && document.activeElement !== page) render();
+}
+window.addEventListener('focus', syncFromFile);
+// Another tab or the Chrome extension's popup changed what's saved: show it (not while you're typing a line)
+window.addEventListener('storage', () => { if (document.activeElement !== page) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
+page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after the line shows its result
+
 // ===== Hold control to see the bullets and keys =====
 
 $('legend').textContent = BULLETS.map((b) =>
   b.symbol + '  ' + b.name.padEnd(6) + '  ctrl+' + b.ctrl + '   or type ' + b.type + ' and space').join('\n') +
   '\n\nclick •  done\nclick ○  done, click again  cancelled' +
-  '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab uses it     ↑ ↓ + enter picks another     esc closes' +
-  '\n\n/t and space  the time right now' +
+  '\n\n# to ######  heading     ---  divider     >  quote\n**bold**  *italic*  ~~crossed~~  ==highlight==  `code`\n* ** *** at the end of a line  priority\n\ntype h1, hr, quote, bold, code ...  a list pops up\ntab or enter uses it     ↑ ↓ picks another     esc closes (then enter is a new line)' +
+  '\n\n( [ { " \' `  close themselves, like in VS Code' +
+  '\n\n/t and space  the time   /d  the date   /n  both     ctrl+;  the date   ctrl+shift+;  the time' +
   '\n\ntab  sub-task   shift+tab  back out' +
+  '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
-  '\n\nkeys when you are not typing\nv  view mode   d  day   w  week   l  todo   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
+  '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥n  note' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
 
-document.addEventListener('keydown', (event) => { if (event.key === 'Control') $('legend').hidden = false; });
+const LEGEND = $('legend').textContent;
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Control' || view === 'habit') return;
+  $('legend').textContent = view === 'note' ? (window.NOTE_KEYS || '') + '\n\n' + LEGEND : LEGEND;   // note: its own keys on top (js/note.js)
+  $('legend').hidden = false;
+});
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });
 window.addEventListener('blur', () => { $('legend').hidden = true; });
 

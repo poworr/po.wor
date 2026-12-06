@@ -9,7 +9,7 @@
   --line-strong: #C8C8C8;
   --line-hover: #A0A0A0;
   --muted: #6E6E73;        /* dates, small grey text */
-  --faint: #A8A8A8;        /* line numbers */
+  --faint: #A8A8A8;        /* placeholder text */
   --hover: #E6E6E6;
   --tag: #4B5560;
 }
@@ -506,16 +506,60 @@ footer > span {
   justify-content: space-between;
   margin: 0 0 24px -6px;
 }
+#days {
+  white-space: nowrap;   /* < today > always on one line (the Mac app could break it) */
+}
+/* The dot: point at it (or click it) and day / week / month / todo drop down under it */
+.views {
+  position: relative;
+}
+.view-list {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  padding: 4px 0;
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+.views.open .view-list {
+  display: block;
+}
+@media (hover: hover) {
+  .views:hover .view-list {
+    display: block;
+  }
+}
+.view-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+  width: 100%;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.view-list kbd {
+  font: inherit;
+  opacity: 0.5;
+}
+@media (hover: none) {
+  .view-list kbd {
+    display: none;   /* phones have no option key */
+  }
+}
 /* view / export / import stay hidden until you press esc (js/planner.js adds .tools),
    and hide again when you start writing.
    Phones have no esc key, so there they show whenever you're not writing. */
 @media (hover: hover) {
-  .planner:not(.tools) :is(#read, #export, #import) {
+  .planner:not(.tools) .planner-bar :is(#read, #export, #import, #autosave) {
     display: none;
   }
 }
 @media (hover: none) {
-  .planner:has(#page:focus) :is(#read, #export, #import) {
+  .planner:has(#page:focus) .planner-bar :is(#read, #export, #import, #autosave) {
     display: none;
   }
 }
@@ -525,28 +569,18 @@ footer > span {
   font-weight: normal;
 }
 
-/* Day and week: one row per line, with its number on the left like a code editor.
+/* Day and week: one row per line.
    The line you're on shows what you typed; the others show the result. */
 .doc {
   min-height: 55vh;
   line-height: 1.8;
   cursor: text;
-  counter-reset: line;
 }
 .row {
   display: flex;
   align-items: baseline;
   gap: 1ch;
   min-height: 1.8em;
-  counter-increment: line;
-}
-.row::before {
-  content: counter(line);
-  flex: none;
-  width: 3ch;
-  font-size: 14px;
-  text-align: right;
-  color: var(--faint);
 }
 .row > * {
   flex: 1;
@@ -589,12 +623,14 @@ footer > span {
   color: var(--muted);
   border-left: 2px solid var(--line-strong);
 }
-.row code {
+.row code,
+.format-menu code {
   padding: 0 3px;
   background: var(--hover);
   border-radius: 3px;
 }
-.row mark {
+.row mark,
+.format-menu mark {
   color: var(--bg);
   background: var(--text);
 }
@@ -638,6 +674,27 @@ footer > span {
   background: var(--text);
 }
 
+/* Right-click on selected text: the menu (it looks like the list above) */
+.format-menu {
+  position: fixed;
+  min-width: 18ch;
+  white-space: normal;
+}
+.format-menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+}
+.format-menu .hint {
+  opacity: 0.5;
+}
+.format-menu li.sep {
+  margin: 4px 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+
 /* Week: 7 columns side by side, like a paper weekly planner */
 #week {
   display: grid;
@@ -672,9 +729,6 @@ footer > span {
 .week-list .row > :is(h1, h2, h3, h4, h5, h6) {
   font-size: inherit;   /* headings stay small in the narrow columns */
 }
-.week-day .row::before {
-  display: none;   /* the columns are narrow, so no line numbers */
-}
 /* phones: 7 columns are too narrow, so the days go in a list */
 @media (max-width: 700px) {
   #week {
@@ -690,8 +744,48 @@ footer > span {
   }
 }
 
+/* Month: 7 boxes a row, Monday first. It uses the week's date and line styles. */
+#month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-left: 1px solid var(--line);
+}
+.month-name {
+  margin: 0;
+  padding: 0 8px 8px;
+  color: var(--faint);
+  border-right: 1px solid var(--line);
+}
+.month-day {
+  padding: 0 8px 8px;
+  cursor: pointer;   /* click a day to open it */
+  border-right: 1px solid var(--line);
+}
+.month-day .week-list {
+  min-height: 5.4em;   /* 3 lines */
+  max-height: 5.4em;
+  overflow: hidden;
+}
+.month-day.other {
+  opacity: 0.4;   /* days of the month before or after */
+}
+/* phones: the boxes are too narrow for text, so a day with something in it gets a dot */
+@media (max-width: 700px) {
+  .month-name,
+  .month-day {
+    padding: 0 2px 4px;
+    text-align: center;
+  }
+  .month-day .week-list {
+    display: none;
+  }
+  .month-day:has(.week-list .row) .week-date::after {
+    content: " •";
+  }
+}
+
 /* Phones: the planner bar in two rows, with buttons big enough to tap
-     day week todo           < today >
+     •                       < today >
      view export import                 */
 @media (max-width: 700px) {
   .planner-bar {
@@ -713,6 +807,7 @@ footer > span {
   #read,
   #export,
   #import,
+  #autosave,
   .planner-note {
     order: 2;
   }
@@ -795,64 +890,6 @@ footer > span {
   }
 }
 
-/* ===== Write page: a list of writings, and an empty page to write on ===== */
-.write-bar,
-#back {
-  margin: 0 0 16px -6px;   /* line the text up with the edge, like the planner bar */
-}
-.write-note {
-  padding: 2px 6px;
-  color: var(--muted);
-}
-.write-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.write-list li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-}
-.write-list li:hover,
-.write-list li.on {   /* .on: picked with j / k */
-  border-bottom-color: var(--text);
-}
-.write-list .untitled {
-  color: var(--muted);
-}
-.write-title,
-.write-text {
-  display: block;
-  width: 100%;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  outline: none;
-}
-.write-title {
-  margin: 0 0 16px;
-  font-size: 16px;
-}
-.write-text {
-  min-height: 70vh;
-  line-height: 1.8;
-  resize: none;
-}
-@media (hover: none) {
-  .write-list li {
-    padding: 12px 0;   /* easier to tap */
-  }
-}
-.write-count {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-  white-space: pre;
-}
-
 /* Todo: a short message after a task moves to a day */
 .planner-note {
   padding: 2px 6px;
@@ -872,4 +909,851 @@ footer > span {
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   outline: none;
+}
+
+/* ===== Habit page: days down the side, one column per habit ===== */
+.habit-bar {   /* < december 2026 >        export import autosave */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0 0 16px -6px;
+  white-space: nowrap;
+}
+.habit-grid {
+  border-collapse: collapse;
+}
+.habit-grid td {
+  width: 24px;
+  min-width: 24px;   /* phones: keep the squares square, and slide instead */
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+.habit-grid .day {   /* the day number on the left, and its day name */
+  padding-right: 8px;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--muted);
+  border: 0;
+  cursor: default;
+}
+.habit-grid .today .day {
+  color: var(--text);
+}
+.habit-grid .day span {   /* MON, TUE, ... */
+  display: inline-block;
+  width: 3ch;
+  font-size: 10px;
+  text-align: left;
+}
+.habit-grid th {
+  vertical-align: bottom;
+  font-weight: normal;
+}
+.habit-grid .habit-name {   /* the habit's icon, in grey like the rest of the page */
+  padding: 2px 0;
+  font-size: 16px;
+  filter: grayscale(1);
+}
+.habit-grid .done {   /* done: filled in */
+  background: var(--text);
+}
+.habit-grid .skip {   /* skipped: the bottom-left half filled in */
+  background: linear-gradient(to top right, var(--text) 50%, transparent 50%);
+}
+.habit-grid .here {   /* the square the keys work on */
+  outline: 2px solid var(--line-hover);
+  outline-offset: -2px;
+}
+.habit-scroll {   /* phones: the table slides sideways when it's wider than the screen */
+  overflow-x: auto;
+}
+/* The note next to each date: one line to write about the day */
+.habit-grid .note {
+  width: auto;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: text;
+}
+.habit-grid .note input {
+  width: 26ch;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+/* The sleep line: graph paper, one line per hour, and the hours on top */
+.habit-grid .gap {   /* the space between the habits and the sleep line (+ sits on top) */
+  width: 28px;
+  min-width: 28px;
+  border: 0;
+  text-align: left;
+  cursor: default;
+}
+.habit-grid .sleep {   /* --hour: pixels for one hour, set by js/habit.js to fill the page */
+  width: calc(var(--hour, 8px) * 23);
+  min-width: calc(var(--hour, 8px) * 23);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  /* a line at 6, 12 and 18 hours: 5 hours in, then every 6 hours */
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) calc(var(--hour, 8px) * 5) 0 / calc(var(--hour, 8px) * 6) 100%;
+}
+.habit-grid .sleep svg {
+  display: block;
+  overflow: visible;      /* the line reaches into the rows above and below */
+  pointer-events: none;   /* clicks go to the square, which works out the hours */
+}
+.habit-grid .sleep polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.habit-grid .sleep circle {
+  fill: var(--text);
+}
+.habit-grid .sleep-hours {   /* sleep, and under it 4 5 6 7 8 9 10 */
+  position: relative;
+  height: 40px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: left;
+  vertical-align: top;
+}
+.habit-grid .sleep-hours span {
+  position: absolute;
+  bottom: 4px;
+  transform: translateX(-50%);   /* each number sits centred on its line */
+  font-size: 11px;
+  color: var(--muted);
+}
+/* The bottom row of the month: days done, and the average sleep */
+.habit-grid .totals td {
+  height: auto;
+  padding-top: 6px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  border: 0;
+  cursor: default;
+}
+.habit-grid .totals .sleep-average {
+  text-align: left;
+}
+
+/* The year: like GitHub, a column per week and a square per day */
+.year-habit {
+  margin: 0 0 24px;
+}
+.year-habit p {
+  margin: 0 0 6px;
+}
+.year-icon {
+  filter: grayscale(1);
+}
+.year-count {
+  color: var(--muted);
+}
+.year-body {   /* MON WED FRI on the left, then the squares */
+  display: flex;
+  gap: 6px;
+}
+.year-days {   /* each label sits on its row: rows are 12px apart, so every other row is 24px */
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 1px;
+  font-size: 9px;
+  line-height: 10px;
+  color: var(--muted);
+}
+.year-months {   /* jan feb mar ... over the weeks (moved right past MON WED FRI) */
+  margin-left: 22px;
+  position: relative;
+  height: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.year-months span {
+  position: absolute;
+}
+.year-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 10px);   /* Monday to Sunday, top to bottom */
+  grid-auto-flow: column;                /* fill down a week, then the next column */
+  grid-auto-columns: 10px;
+  gap: 2px;
+  width: max-content;
+}
+.year-grid b {
+  background: var(--hover);   /* not done yet */
+  border-radius: 2px;
+  cursor: pointer;
+}
+.year-grid .done {
+  background: var(--text);
+}
+.year-grid .skip {
+  background: linear-gradient(to top right, var(--text) 50%, var(--hover) 50%);
+}
+.year-grid .today {
+  outline: 1px solid var(--text);
+}
+
+/* The box to add or change a habit */
+.picker {
+  padding: 12px;
+  color: var(--text);
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.picker::backdrop {
+  background: rgba(0, 0, 0, 0.2);
+}
+.picker-icons {
+  display: grid;
+  grid-template-columns: repeat(8, 34px);
+  gap: 4px;
+}
+.planner .picker-icons button {
+  padding: 2px 0;
+  font-size: 18px;
+  filter: grayscale(1);
+}
+.planner .picker-icons .on {
+  outline: 2px solid var(--text);
+}
+.picker-name {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 4px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  outline: none;
+}
+.habit-help {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ===== The Chrome extension's popup (popup.html): a small .life ===== */
+.popup-page {
+  min-height: 0;
+  background: var(--bg);
+}
+.popup {
+  width: 480px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.popup-muted {
+  color: var(--muted);
+}
+.popup-top,
+.popup-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.popup-top {
+  margin: 0 0 12px;
+}
+.popup-add {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  outline: none;
+}
+.popup-hint {
+  margin: 4px 0 10px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: pre;
+}
+.popup-today {   /* today's page: scrolls when it's long */
+  max-height: 190px;
+  overflow-y: auto;
+  margin: 0 0 14px;
+}
+.popup-today p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;   /* keep the spaces in front of sub-tasks */
+  overflow-wrap: anywhere;
+}
+.popup-today .popup-group {   /* tasks, events, notes, ... */
+  margin: 6px 0 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+.popup-today .popup-group:first-child {
+  margin-top: 0;
+}
+.popup-today .done {
+  color: var(--muted);
+}
+.popup-habits {
+  width: 100%;
+  border-collapse: collapse;
+}
+.popup-habits th {
+  padding: 0 0 4px;
+  font-size: 10px;
+  font-weight: normal;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.popup-habits th.now {
+  color: var(--text);
+}
+.popup-habits td {
+  padding: 2px 0;
+  text-align: center;
+  font-size: 11px;
+}
+.popup-habits .popup-habit {
+  text-align: left;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.popup-icon {
+  filter: grayscale(1);
+}
+.popup-habits .popup-cell {   /* a habit square, the same as on the habit page: 24px, touching, sharing one line */
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+}
+.popup-habits .popup-stat {   /* now best all */
+  width: 44px;
+}
+.planner .popup-square {   /* fills its square: empty, done (filled) or skip (half filled) */
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.planner .popup-square.done {
+  background: var(--text);
+}
+.planner .popup-square.skip {
+  background: linear-gradient(to top right, var(--text) 50%, transparent 50%);
+}
+.planner .popup-square:focus-visible {   /* the square the keys are on, like the habit page */
+  outline: 2px solid var(--line-hover);
+  outline-offset: -2px;
+}
+.popup-foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+}
+
+/* ===== Note view in .life (js/note.js): the list of notes on the left, the note on the right ===== */
+.note-layout {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 32px;
+}
+.planner .note-side-toggle {   /* ‹ hides the list, › shows it */
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-side-toggle:hover {
+  color: var(--text);
+}
+.note-layout.no-side {   /* option + s hides the list */
+  grid-template-columns: minmax(0, 1fr);
+}
+.note-layout.no-side .note-side {
+  display: none;
+}
+.note-side {
+  font-size: 13px;
+}
+.planner .note-side button {
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-side button:hover,
+.planner .note-side button.on {   /* .on: japanese practice is on screen */
+  color: var(--text);
+}
+.note-model {   /* under a note that answers a japanese question */
+  margin-top: 16px;
+}
+.planner .note-model > button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-list {
+  margin: 10px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.note-list li {
+  padding: 2px 0;
+  overflow: hidden;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.note-list li:hover,
+.note-list li.on {   /* the note on screen */
+  color: var(--text);
+}
+.note-muted {
+  color: var(--muted);
+}
+.note-label {   /* /cornell, /cards ...: the name of the block, small and grey */
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.note-cornell {   /* question | notes */
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+}
+.note-cornell > :first-child {
+  padding-right: 12px;
+  color: var(--muted);
+}
+.note-cornell > :last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+.note-summary {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  padding-top: 2px;
+  border-top: 1px solid var(--line-strong);
+}
+.note-pair {   /* front :: back, word: meaning, key: value */
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+}
+.note-pair > :first-child {
+  padding-right: 12px;
+}
+.note-pair > :last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}
+.note-term > :first-child {
+  font-weight: bold;
+}
+.note-details > :first-child,
+.note-book > :first-child {
+  color: var(--muted);
+}
+.note-table {   /* a | b | c */
+  display: grid;
+}
+.note-table > * {
+  padding-right: 12px;
+}
+.note-table.note-head {   /* compare: the first row */
+  font-weight: bold;
+  border-bottom: 1px solid var(--line-strong);
+}
+.note-tree {   /* mind map: ├ └ │ */
+  color: var(--muted);
+  white-space: pre;
+}
+.note-map > * {
+  display: inline;
+}
+.note-code {
+  white-space: pre;
+  background: var(--hover);
+  padding: 0 8px;
+}
+.note-quote {
+  padding-left: 12px;
+  font-style: italic;
+  border-left: 2px solid var(--text);
+}
+.note-chords {   /* song: C  G  Am  F over the words */
+  white-space: pre;
+  color: var(--muted);
+}
+.note-stuck {   /* explain: ? where you got stuck */
+  background: var(--hover);
+}
+.note-card {   /* review cards */
+  padding: 48px 0;
+  text-align: center;
+}
+.note-card > * {
+  margin-bottom: 16px;
+}
+.note-card-front {
+  font-size: 20px;
+}
+.note-card-back {
+  font-size: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+}
+.note-card-left {
+  font-size: 12px;
+}
+#note-doc {   /* the note fills the page */
+  min-height: calc(100vh - 220px);
+}
+.note-board {   /* the free board: blocks are boxes you can move and resize */
+  position: relative;
+  min-height: 40px;
+}
+.note-box {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0 12px 8px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.note-box:hover,
+.note-box:focus-within {
+  border-color: var(--line-strong);
+}
+.note-box-top {   /* the block's name: drag it to move the box */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.note-box-top .note-label {
+  margin-top: 4px;
+}
+.note-resize {   /* ◢ drag it to resize the box */
+  position: sticky;
+  float: right;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  margin: -6px -10px -6px 0;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--muted) 50%);
+  opacity: 0;
+}
+.note-box:hover .note-resize {
+  opacity: 0.6;
+}
+@media (max-width: 700px) {   /* phones: the boxes go one under another */
+  .note-board {
+    height: auto !important;
+  }
+  .note-box {
+    position: static;
+    width: auto !important;
+    height: auto !important;
+    margin-bottom: 12px;
+  }
+  .note-resize {
+    display: none;
+  }
+}
+.note-how {   /* under the note: how to use each block in it */
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.planner .note-how > button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-how-line {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 6px;
+}
+.note-how-line .note-label {
+  margin: 0;
+}
+.note-how[hidden] {
+  display: none;
+}
+.note-study[hidden] {
+  display: none;
+}
+.note-study {   /* study: the languages, or one language to read */
+  padding: 8px 0 24px;
+}
+.planner .note-study button:hover,
+.planner .note-study button:focus-visible {
+  text-decoration: underline;
+}
+.note-study-head {   /* a section's heading: languages, I want to make…, a group of syntax */
+  margin: 32px 0 10px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.note-study-cards {   /* the languages: three cards a row */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.planner .note-study-cards button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+.planner .note-study-cards button:hover,
+.planner .note-study-cards button:focus-visible {
+  text-decoration: none;
+  border-color: var(--text);
+}
+.note-study-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.note-study-card-name {
+  font-weight: bold;
+}
+.note-study-best {   /* under a language's name: what it is best for */
+  font-size: 12px;
+  line-height: 1.5;
+}
+.note-study-goal {   /* I want to make…: one line each */
+  border-bottom: 1px solid var(--line);
+}
+.note-study-goal-line {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+}
+.planner .note-study-goal-name {
+  flex: 1;
+  padding: 0;
+  text-align: left;
+}
+.planner .note-study-goal-name::after {
+  content: '  ›';
+  color: var(--muted);
+}
+.planner .note-study-goal.open .note-study-goal-name::after {
+  content: '  ⌄';
+}
+.note-study-goal-langs {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.planner .note-study-goal-langs button {
+  padding: 0;
+}
+.note-study-goal-more {
+  padding: 0 0 12px 16px;
+}
+.note-study-links {   /* start here: one line of links */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+.planner .note-study-links button {
+  padding: 0;
+}
+.note-study-page {   /* a language: the groups down the left, the syntax on the right */
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+}
+.note-study-side {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+.note-study-side[hidden] {   /* while you search */
+  display: none;
+}
+.planner .note-study-side button {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  color: var(--muted);
+}
+.planner .note-study-side .note-study-group-link {
+  padding-left: 12px;
+}
+.planner .note-study-side button.on {
+  color: var(--text);
+  font-weight: bold;
+}
+.note-study-tools {   /* open all / close all */
+  display: flex;
+  justify-content: flex-end;
+}
+.note-study-tools[hidden] {
+  display: none;
+}
+.planner .note-study-tools button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-study-main > .note-study-body > .note-study-head:first-child {
+  margin-top: 0;
+}
+.note-study-about {   /* a language: best for / pick it when / not for */
+  max-width: 760px;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+.note-study-about .note-study-pair {   /* the three labels in one column */
+  grid-template-columns: 14ch minmax(0, 1fr);
+}
+.note-study-top {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.planner .note-study-top > button {
+  padding: 0;
+  color: var(--muted);
+}
+.note-study-title {
+  margin: 0;
+  font-size: 20px;
+}
+.note-study-search {
+  margin-left: auto;
+  width: min(32ch, 45%);
+  padding: 5px 8px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+}
+.note-study-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;   /* the same columns in every table */
+}
+.note-study-table th:nth-child(1) { width: 30%; }
+.note-study-table th:nth-child(2) { width: 38%; }
+.note-study-table th {
+  padding: 6px 8px;
+  font-weight: normal;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--line-strong);
+}
+.note-study-table td {
+  padding: 7px 8px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.note-study-row {
+  cursor: pointer;
+}
+.note-study-row:hover,
+.note-study-row:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.note-study-name {   /* the syntax */
+  width: 28%;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.note-study-piece {   /* under the name: a real piece of it */
+  display: block;
+  margin-top: 2px;
+  font: inherit;
+  font-weight: normal;
+  color: var(--muted);
+}
+.note-study-more td {   /* a row opened: its example and each piece */
+  padding: 4px 8px 14px 24px;
+  background: var(--hover);
+}
+.note-study-code {
+  margin: 8px 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.note-study-pair {
+  display: grid;
+  grid-template-columns: minmax(90px, max-content) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 4px;
+}
+.note-study-pair > span {   /* a result that prints several lines keeps them */
+  white-space: pre-line;
+}
+.note-study-pair code {
+  font: inherit;
+}
+@media (max-width: 700px) {   /* phone: one column, the groups above the syntax */
+  .note-study-cards { grid-template-columns: minmax(0, 1fr); }
+  .note-study-page { grid-template-columns: minmax(0, 1fr); }
+  .note-study-side { position: static; flex-direction: row; flex-wrap: wrap; gap: 0 12px; max-height: none; border-right: 0; }
+  .planner .note-study-side .note-study-group-link { padding-left: 0; }
+  .note-study-goal-line { flex-direction: column; gap: 4px; }
+  .note-study-top { flex-wrap: wrap; }
+  .planner .note-study-top > button { white-space: nowrap; }
+  .note-study-search { width: 100%; margin-left: 0; }
+  .note-study-about .note-study-pair { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }
+}
+.note-learn {   /* how it works: a Learn page */
+  max-width: 720px;
+  line-height: 1.6;
+}
+.note-learn h3 {
+  margin: 20px 0 4px;
+  font-size: 15px;
+}
+.note-learn p {
+  margin: 4px 0;
+}
+.note-learn-img {
+  max-width: 100%;
+}
+@media (max-width: 700px) {   /* phones: the list goes on top */
+  .note-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

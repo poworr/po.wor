@@ -2,70 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>日本語の作文練習 — po.wor</title>
-  <link rel="icon" href="images/logo.png">
-  <link rel="stylesheet" href="css/style.css">
+  <title>.life — po.wor</title>
+  <!-- The Japanese writing practice is now in note, in .life (life.html#note/japanese). This page sends old links there. -->
+  <script>location.replace('life.html#note/japanese');</script>
+  <meta http-equiv="refresh" content="0; url=life.html#note/japanese">
 </head>
-<body>
-
-  <!-- Same header as the homepage -->
-  <header>
-    <a class="home" href="index.html" data-tip="おうちに帰る？"><img class="logo" src="images/logo.png" alt="po.wor"></a>
-    <a class="plan" href="planner.html" aria-label="予定" data-tip="予定を書く"><span>•</span></a>
-    <a class="box" href="box.html" aria-label="ボクス" data-tip="いこう">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
-        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
-        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
-      </svg>
-    </a>
-  </header>
-
-  <main>
-    <h1 class="page-title">日本語の作文練習</h1>
-
-    <!-- Tabs -->
-    <div class="buttons" role="tablist">
-      <button class="btn tab" role="tab" id="tab-practice" aria-controls="practice" aria-selected="true">練習</button>
-      <button class="btn tab" role="tab" id="tab-good" aria-controls="good" aria-selected="false">お手本</button>
-    </div>
-
-    <!-- ===== Part 1: Practice ===== -->
-    <section id="practice" role="tabpanel" aria-labelledby="tab-practice">
-      <div class="panel">
-        <span class="tag" id="q-level"></span>
-        <p class="question" id="q-text"></p>
-
-        <!-- The 3 points your answer must cover, like the sub-questions on a real test -->
-        <p class="label">答えること</p>
-        <ol class="points" id="q-points"></ol>
-      </div>
-
-      <div class="buttons">
-        <button class="btn" id="next">次の問題</button>
-        <button class="btn" id="show-example" aria-expanded="false">お手本を見る</button>
-      </div>
-
-      <div class="panel" id="example" hidden></div>
-    </section>
-
-    <!-- ===== Part 2: Good Writing ===== -->
-    <section id="good" role="tabpanel" aria-labelledby="tab-good" hidden>
-      <div id="gallery"></div>
-    </section>
-  </main>
-
-  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
-       hidden until you point at the bottom -->
-  <footer>
-    <nav class="footer-nav" id="footer-nav"></nav>
-    <span>&copy; 2026 po.wor</span>
-  </footer>
-  <script src="js/footer.js"></script>
-
-  <script src="js/japanese-data.js"></script>
-  <script src="js/japanese.js"></script>
-
-</body>
 </html>

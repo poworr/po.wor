@@ -1,399 +1,1106 @@
 [
   {
     "id": "homebrew-core-1",
-    "category": "Core",
-    "syntax": "brew <subcommand> [name]",
+    "category": "Basics and setup",
+    "what": "brew <job> <name>: the shape of a brew command",
+    "syntax": "brew install git",
+    "result": "brew does the job the subcommand names",
+    "parts": [
+      [
+        "brew",
+        "Homebrew, the Mac's app installer"
+      ],
+      [
+        "install",
+        "the job"
+      ],
+      [
+        "git",
+        "the package"
+      ]
+    ],
+    "use": "reading any brew line",
     "explain": "Homebrew is one command, brew, with subcommands for each job. After it, the usual terminal shape: flags and arguments.",
     "example": "brew install node",
-    "remember": "brew + what to do + to what.",
+    "remember": "brew + job + name.",
     "mastered": false
   },
   {
     "id": "homebrew-core-2",
-    "category": "Core",
+    "category": "Basics and setup",
+    "what": "formula vs cask: tool or app",
     "syntax": "brew install git\nbrew install --cask visual-studio-code",
+    "result": "git as a terminal tool; VS Code as an app in /Applications",
+    "parts": [
+      [
+        "brew install",
+        "a terminal tool (formula)"
+      ],
+      [
+        "--cask",
+        "an app with a window"
+      ]
+    ],
+    "use": "knowing whether to add --cask",
     "explain": "A formula is a command-line tool; a cask (--cask) is an app with a window.",
     "example": "Installing tools vs apps.",
-    "remember": "Cask = a case for an app.",
+    "remember": "Cask = an app in a box.",
     "mastered": false
   },
   {
     "id": "homebrew-core-3",
-    "category": "Core",
+    "category": "Basics and setup",
+    "what": "brew update, upgrade, list: refresh, upgrade, show",
     "syntax": "brew update\nbrew upgrade\nbrew list",
+    "result": "the list refreshed; your packages made newer; what you have",
+    "parts": [
+      [
+        "update",
+        "refresh the list of what exists"
+      ],
+      [
+        "upgrade",
+        "install newer versions"
+      ],
+      [
+        "list",
+        "what you have"
+      ]
+    ],
+    "use": "keeping your Mac's tools up to date",
     "explain": "update refreshes the list of what exists; upgrade installs newer versions of what you have; list shows what you have.",
     "example": "Keeping your Mac's tools fresh.",
-    "remember": "update the menu, then upgrade the food.",
+    "remember": "update the menu, upgrade the food.",
     "mastered": false
   },
   {
-    "id": "homebrew-core-4",
-    "category": "Core: built from it",
-    "syntax": "brew info --cask firefox",
-    "explain": "Subcommand (info) + flag (--cask) + argument (firefox). The same pattern as every other brew line.",
-    "example": "Checking before you install.",
-    "remember": "Same shape, new words.",
-    "builtFrom": "brew + subcommand + long flag + argument",
+    "id": "homebrew-27",
+    "category": "Basics and setup",
+    "what": "install.sh: install Homebrew",
+    "syntax": "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"",
+    "result": "Homebrew is installed",
+    "parts": [
+      [
+        "curl -fsSL URL",
+        "download the script quietly"
+      ],
+      [
+        "$( )",
+        "use its text"
+      ],
+      [
+        "/bin/bash -c",
+        "run it"
+      ]
+    ],
+    "use": "the first step on a new Mac",
+    "explain": "The official command to install Homebrew itself (from brew.sh).",
+    "example": "A brand-new Mac.",
+    "remember": "Copy it from brew.sh, never from a random site.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-28",
+    "category": "Basics and setup",
+    "what": "brew shellenv: put brew on the PATH",
+    "syntax": "eval \"$(/opt/homebrew/bin/brew shellenv)\"",
+    "result": "the terminal can find brew",
+    "parts": [
+      [
+        "brew shellenv",
+        "prints the PATH lines"
+      ],
+      [
+        "eval \"$( )\"",
+        "run them"
+      ],
+      [
+        "~/.zprofile",
+        "put it here to keep it"
+      ]
+    ],
+    "use": "fixing \"brew: command not found\"",
+    "explain": "Adds Homebrew to your PATH. Put it in ~/.zprofile on Apple Silicon Macs.",
+    "example": "\"brew: command not found\" after installing.",
+    "remember": "shellenv = set up the shell.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-29",
+    "category": "Basics and setup",
+    "what": "brew help: commands and help",
+    "syntax": "brew help\nbrew commands\nbrew help install",
+    "result": "the commands; then help for install",
+    "parts": [
+      [
+        "help",
+        "main help"
+      ],
+      [
+        "commands",
+        "every command"
+      ],
+      [
+        "help install",
+        "one command"
+      ]
+    ],
+    "use": "learning brew",
+    "explain": "Lists commands and explains one.",
+    "example": "Learning new commands.",
+    "remember": "help + command name.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-18",
+    "category": "Basics and setup",
+    "what": "brew config and --version: your setup",
+    "syntax": "brew config\nbrew --version",
+    "result": "your Homebrew setup; Homebrew 4.x",
+    "parts": [
+      [
+        "config",
+        "setup details"
+      ],
+      [
+        "--version",
+        "which version"
+      ]
+    ],
+    "use": "asking for help online",
+    "explain": "Shows your Homebrew setup and version.",
+    "example": "Information to include when asking for help.",
+    "remember": "config for bug reports.",
     "mastered": false
   },
   {
     "id": "seed-68",
     "category": "Installing",
-    "syntax": "brew install <name>",
+    "what": "brew install: add a terminal tool",
+    "syntax": "brew install python",
+    "result": "python is installed and ready in the terminal",
+    "parts": [
+      [
+        "install",
+        "download and set up"
+      ],
+      [
+        "python",
+        "the tool"
+      ]
+    ],
+    "use": "getting tools like git, python, node",
     "explain": "Installs a command-line tool, like python or git.",
     "example": "brew install git",
-    "mastered": false
-  },
-  {
-    "id": "seed-69",
-    "category": "Installing",
-    "syntax": "brew install --cask <name>",
-    "explain": "Installs a desktop app, like visual-studio-code or google-chrome.",
-    "example": "brew install --cask visual-studio-code",
-    "mastered": false
-  },
-  {
-    "id": "seed-70",
-    "category": "Updating",
-    "syntax": "brew update",
-    "explain": "Updates Homebrew's list of available software.",
-    "example": "Run it before upgrading.",
-    "mastered": false
-  },
-  {
-    "id": "seed-71",
-    "category": "Updating",
-    "syntax": "brew upgrade\nbrew upgrade <name>",
-    "explain": "Upgrades all your installed packages, or just one.",
-    "example": "Getting the newest version of node.",
-    "mastered": false
-  },
-  {
-    "id": "seed-72",
-    "category": "Managing",
-    "syntax": "brew list",
-    "explain": "Shows everything you have installed.",
-    "example": "Checking whether python is already installed.",
-    "mastered": false
-  },
-  {
-    "id": "seed-73",
-    "category": "Managing",
-    "syntax": "brew uninstall <name>",
-    "explain": "Removes a package.",
-    "example": "Removing a tool you no longer use.",
-    "mastered": false
-  },
-  {
-    "id": "seed-74",
-    "category": "Managing",
-    "syntax": "brew search <name>\nbrew info <name>",
-    "explain": "search finds available software. info shows version details and dependencies.",
-    "example": "brew info node before installing it.",
-    "mastered": false
-  },
-  {
-    "id": "seed-75",
-    "category": "Maintenance",
-    "syntax": "brew doctor\nbrew cleanup",
-    "explain": "doctor diagnoses problems and broken links. cleanup deletes old downloads to free up space.",
-    "example": "When an install fails, run brew doctor first.",
-    "mastered": false
-  },
-  {
-    "id": "seed-76",
-    "category": "Services",
-    "syntax": "brew services start <name>\nbrew services stop <name>",
-    "explain": "Runs a background tool (like a database) automatically on your Mac, or stops it.",
-    "example": "brew services start postgresql",
+    "remember": "install = put it in.",
     "mastered": false
   },
   {
     "id": "homebrew-1",
     "category": "Installing",
+    "what": "brew install a b c: several at once",
     "syntax": "brew install node python git",
+    "result": "node, python and git, all installed",
+    "parts": [
+      [
+        "install a b c",
+        "one command, many packages"
+      ]
+    ],
+    "use": "setting up a new Mac",
     "explain": "Install several packages in one command.",
     "example": "Setting up a new Mac.",
+    "remember": "List them all after install.",
     "mastered": false
   },
   {
     "id": "homebrew-2",
     "category": "Installing",
+    "what": "name@version: a set version",
     "syntax": "brew install node@20",
+    "result": "node version 20",
+    "parts": [
+      [
+        "node@20",
+        "the package, version 20"
+      ]
+    ],
+    "use": "projects that need an older version",
     "explain": "Install a specific version with @version.",
     "example": "A project that needs an older Node.",
+    "remember": "@ = at this version.",
     "mastered": false
   },
   {
-    "id": "homebrew-3",
+    "id": "seed-69",
     "category": "Installing",
-    "syntax": "brew reinstall git",
-    "explain": "Removes and installs a package again.",
-    "example": "Fixing a broken install.",
+    "what": "brew install --cask: add a Mac app",
+    "syntax": "brew install --cask google-chrome",
+    "result": "Chrome appears in /Applications",
+    "parts": [
+      [
+        "--cask",
+        "a desktop app"
+      ]
+    ],
+    "use": "installing apps without dragging .dmg files",
+    "explain": "Installs a desktop app, like visual-studio-code or google-chrome.",
+    "example": "brew install --cask visual-studio-code",
+    "remember": "Cask = an app.",
     "mastered": false
   },
   {
     "id": "homebrew-4",
     "category": "Installing",
+    "what": "brew install --cask a b: several apps",
     "syntax": "brew install --cask visual-studio-code google-chrome",
+    "result": "VS Code and Chrome in /Applications",
+    "parts": [
+      [
+        "--cask a b",
+        "many apps"
+      ]
+    ],
+    "use": "setting up apps on a new Mac",
     "explain": "Casks are apps with windows. They go into /Applications.",
     "example": "Installing your apps from the terminal.",
+    "remember": "Casks go to /Applications.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-core-4",
+    "category": "Installing",
+    "what": "brew info --cask: details about an app",
+    "syntax": "brew info --cask firefox",
+    "result": "Firefox's version, website and whether it's installed",
+    "parts": [
+      [
+        "info",
+        "details"
+      ],
+      [
+        "--cask",
+        "it's an app"
+      ],
+      [
+        "firefox",
+        "which one"
+      ]
+    ],
+    "use": "checking before you install",
+    "explain": "Subcommand (info) + flag (--cask) + argument (firefox). The same pattern as every other brew line.",
+    "example": "Checking before you install.",
+    "builtFrom": "brew + subcommand + long flag + argument",
+    "remember": "Same shape every time: job, flag, name.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-3",
+    "category": "Installing",
+    "what": "brew reinstall: remove and install again",
+    "syntax": "brew reinstall git",
+    "result": "git is removed and installed again",
+    "parts": [
+      [
+        "reinstall",
+        "uninstall, then install"
+      ]
+    ],
+    "use": "fixing a broken package",
+    "explain": "Removes and installs a package again.",
+    "example": "Fixing a broken install.",
+    "remember": "reinstall = turn it off and on again.",
     "mastered": false
   },
   {
     "id": "homebrew-5",
     "category": "Installing",
+    "what": "brew fetch: download only",
     "syntax": "brew fetch wget",
+    "result": "wget is downloaded but not installed",
+    "parts": [
+      [
+        "fetch",
+        "download only"
+      ]
+    ],
+    "use": "downloading before going offline",
     "explain": "Downloads a package without installing it.",
     "example": "Getting things ready before going offline.",
+    "remember": "fetch = bring it, don't unpack.",
+    "mastered": false
+  },
+  {
+    "id": "seed-74",
+    "category": "Finding",
+    "what": "brew search and info: find and read",
+    "syntax": "brew search node\nbrew info node",
+    "result": "packages with \"node\" in the name; then node's version and needs",
+    "parts": [
+      [
+        "search",
+        "find by name"
+      ],
+      [
+        "info",
+        "details about one"
+      ]
+    ],
+    "use": "finding the right package name",
+    "explain": "search finds available software. info shows version details and dependencies.",
+    "example": "brew info node before installing it.",
+    "remember": "search to find, info to read.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-13",
+    "category": "Finding",
+    "what": "brew search --cask: search apps",
+    "syntax": "brew search --cask chrome",
+    "result": "google-chrome, chromium ...",
+    "parts": [
+      [
+        "--cask",
+        "apps only"
+      ]
+    ],
+    "use": "finding an app's brew name",
+    "explain": "Search only apps.",
+    "example": "Finding the exact name to install.",
+    "remember": "Search apps with --cask.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-14",
+    "category": "Finding",
+    "what": "brew info and desc: details, one line",
+    "syntax": "brew info --cask visual-studio-code\nbrew desc git",
+    "result": "VS Code's details; \"Distributed revision control system\"",
+    "parts": [
+      [
+        "info",
+        "full details"
+      ],
+      [
+        "desc",
+        "one line"
+      ]
+    ],
+    "use": "knowing what a package is",
+    "explain": "info shows details for an app; desc gives a one-line description.",
+    "example": "Learning what a package is.",
+    "remember": "desc = describe in one line.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-15",
+    "category": "Finding",
+    "what": "brew home: open its website",
+    "syntax": "brew home git",
+    "result": "git's website opens in the browser",
+    "parts": [
+      [
+        "home",
+        "the homepage"
+      ]
+    ],
+    "use": "reading a package's docs",
+    "explain": "Opens the package's website.",
+    "example": "Reading a tool's docs.",
+    "remember": "home = go to its home.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-12",
+    "category": "Finding",
+    "what": "brew deps and uses: needs and needed by",
+    "syntax": "brew deps node\nbrew uses --installed openssl",
+    "result": "what node needs; what installed things need openssl",
+    "parts": [
+      [
+        "deps",
+        "what it needs"
+      ],
+      [
+        "uses --installed",
+        "what needs it"
+      ]
+    ],
+    "use": "checking before removing something",
+    "explain": "deps: what a package needs. uses: what needs a package.",
+    "example": "Checking before you uninstall something.",
+    "remember": "deps looks down, uses looks up.",
+    "mastered": false
+  },
+  {
+    "id": "seed-70",
+    "category": "Updating",
+    "what": "brew update: refresh Homebrew's list",
+    "syntax": "brew update",
+    "result": "Homebrew knows about the newest versions",
+    "parts": [
+      [
+        "update",
+        "refresh Homebrew's list"
+      ]
+    ],
+    "use": "before upgrading anything",
+    "explain": "Updates Homebrew's list of available software.",
+    "example": "Run it before upgrading.",
+    "remember": "update = read the new menu.",
+    "mastered": false
+  },
+  {
+    "id": "seed-71",
+    "category": "Updating",
+    "what": "brew upgrade: newer versions",
+    "syntax": "brew upgrade\nbrew upgrade node",
+    "result": "everything newer; then only node",
+    "parts": [
+      [
+        "upgrade",
+        "all packages"
+      ],
+      [
+        "upgrade node",
+        "just one"
+      ]
+    ],
+    "use": "getting new versions of what you have",
+    "explain": "Upgrades all your installed packages, or just one.",
+    "example": "Getting the newest version of node.",
+    "remember": "upgrade = swap in the new one.",
     "mastered": false
   },
   {
     "id": "homebrew-6",
     "category": "Updating",
+    "what": "brew outdated: what has a newer version",
     "syntax": "brew outdated",
+    "result": "node (20.1) < 20.3 ...",
+    "parts": [
+      [
+        "outdated",
+        "what has a newer version"
+      ]
+    ],
+    "use": "checking before upgrading",
     "explain": "Lists installed packages that have newer versions.",
     "example": "Seeing what upgrade would change.",
+    "remember": "outdated = past its date.",
     "mastered": false
   },
   {
     "id": "homebrew-7",
     "category": "Updating",
+    "what": "brew upgrade name / --cask: one, or all apps",
     "syntax": "brew upgrade node\nbrew upgrade --cask",
+    "result": "node is newer; then every cask is newer",
+    "parts": [
+      [
+        "upgrade node",
+        "just node"
+      ],
+      [
+        "upgrade --cask",
+        "all apps"
+      ]
+    ],
+    "use": "careful upgrades",
     "explain": "Upgrade one package, or all your casks.",
     "example": "Updating only what you need.",
+    "remember": "Name one, or say --cask for apps.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-38",
+    "category": "Updating",
+    "what": "brew upgrade --greedy: also apps that update themselves",
+    "syntax": "brew outdated --cask --greedy\nbrew upgrade --cask --greedy",
+    "result": "lists, then updates, apps like Chrome that brew normally skips",
+    "parts": [
+      [
+        "--greedy",
+        "include casks marked \"auto_updates\""
+      ]
+    ],
+    "use": "bringing every app up to date at once",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "greedy = wants them all.",
     "mastered": false
   },
   {
     "id": "homebrew-8",
     "category": "Updating",
+    "what": "brew pin and unpin: hold a version",
     "syntax": "brew pin node\nbrew unpin node",
+    "result": "node stays at its version; then it can upgrade again",
+    "parts": [
+      [
+        "pin",
+        "hold this version"
+      ],
+      [
+        "unpin",
+        "let it go"
+      ]
+    ],
+    "use": "keeping the version a project needs",
     "explain": "pin stops a package from being upgraded. unpin allows it again.",
     "example": "Keeping the version your project needs.",
+    "remember": "pin = a pin on the map: it stays put.",
+    "mastered": false
+  },
+  {
+    "id": "seed-72",
+    "category": "Managing and cleaning up",
+    "what": "brew list: what you installed",
+    "syntax": "brew list",
+    "result": "git  node  python ...",
+    "parts": [
+      [
+        "list",
+        "what you installed"
+      ]
+    ],
+    "use": "checking what's on your Mac",
+    "explain": "Shows everything you have installed.",
+    "example": "Checking whether python is already installed.",
+    "remember": "list = your shelf.",
     "mastered": false
   },
   {
     "id": "homebrew-9",
-    "category": "Managing",
+    "category": "Managing and cleaning up",
+    "what": "brew list --cask / --versions: filtered lists",
     "syntax": "brew list --cask\nbrew list --versions",
+    "result": "only your apps; then each package with its version",
+    "parts": [
+      [
+        "--cask",
+        "apps only"
+      ],
+      [
+        "--versions",
+        "show versions"
+      ]
+    ],
+    "use": "checking apps and versions",
     "explain": "List only apps, or list packages with their versions.",
     "example": "Checking what you installed.",
+    "remember": "Add a flag to filter the list.",
     "mastered": false
   },
   {
     "id": "homebrew-10",
-    "category": "Managing",
+    "category": "Managing and cleaning up",
+    "what": "brew leaves: what you asked for",
     "syntax": "brew leaves",
+    "result": "only the packages you asked for",
+    "parts": [
+      [
+        "leaves",
+        "top of the tree: nothing needs them"
+      ]
+    ],
+    "use": "seeing what you really installed",
     "explain": "Shows packages you installed yourself (not ones pulled in by others).",
     "example": "Cleaning up things you no longer use.",
+    "remember": "Leaves are at the ends of the branches.",
+    "mastered": false
+  },
+  {
+    "id": "seed-73",
+    "category": "Managing and cleaning up",
+    "what": "brew uninstall: remove a package",
+    "syntax": "brew uninstall wget",
+    "result": "wget is removed",
+    "parts": [
+      [
+        "uninstall",
+        "remove it"
+      ]
+    ],
+    "use": "cleaning up",
+    "explain": "Removes a package.",
+    "example": "Removing a tool you no longer use.",
+    "remember": "uninstall = take it out.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-37",
+    "category": "Managing and cleaning up",
+    "what": "brew uninstall --zap: remove an app and its leftovers",
+    "syntax": "brew uninstall --zap --cask firefox",
+    "result": "Firefox and its settings and caches are gone",
+    "parts": [
+      [
+        "--zap",
+        "also delete the app's support files"
+      ],
+      [
+        "--cask",
+        "it's an app, not a command-line tool"
+      ]
+    ],
+    "use": "really removing an app, or starting it fresh",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "zap = gone without a trace.",
     "mastered": false
   },
   {
     "id": "homebrew-11",
-    "category": "Managing",
+    "category": "Managing and cleaning up",
+    "what": "brew autoremove: remove leftovers",
     "syntax": "brew uninstall --cask firefox\nbrew autoremove",
+    "result": "Firefox removed; unused helper packages removed",
+    "parts": [
+      [
+        "uninstall --cask",
+        "remove an app"
+      ],
+      [
+        "autoremove",
+        "remove what nothing needs"
+      ]
+    ],
+    "use": "tidying up after uninstalling",
     "explain": "Uninstall an app. autoremove deletes packages nothing needs any more.",
     "example": "Freeing disk space.",
+    "remember": "autoremove = sweep the leftovers.",
     "mastered": false
   },
   {
-    "id": "homebrew-12",
-    "category": "Managing",
-    "syntax": "brew deps node\nbrew uses --installed openssl",
-    "explain": "deps: what a package needs. uses: what needs a package.",
-    "example": "Checking before you uninstall something.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-13",
-    "category": "Searching",
-    "syntax": "brew search --cask chrome",
-    "explain": "Search only apps.",
-    "example": "Finding the exact name to install.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-14",
-    "category": "Searching",
-    "syntax": "brew info --cask visual-studio-code\nbrew desc git",
-    "explain": "info shows details for an app; desc gives a one-line description.",
-    "example": "Learning what a package is.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-15",
-    "category": "Searching",
-    "syntax": "brew home git",
-    "explain": "Opens the package's website.",
-    "example": "Reading a tool's docs.",
+    "id": "seed-75",
+    "category": "Managing and cleaning up",
+    "what": "brew doctor and cleanup: check and tidy",
+    "syntax": "brew doctor\nbrew cleanup",
+    "result": "a list of problems (or \"ready to brew\"); old downloads deleted",
+    "parts": [
+      [
+        "doctor",
+        "check for problems"
+      ],
+      [
+        "cleanup",
+        "free up space"
+      ]
+    ],
+    "use": "fixing brew and freeing space",
+    "explain": "doctor diagnoses problems and broken links. cleanup deletes old downloads to free up space.",
+    "example": "When an install fails, run brew doctor first.",
+    "remember": "doctor checks, cleanup sweeps.",
     "mastered": false
   },
   {
     "id": "homebrew-16",
-    "category": "Maintenance",
+    "category": "Managing and cleaning up",
+    "what": "brew cleanup -n / --prune=all: preview, delete all",
     "syntax": "brew cleanup -n\nbrew cleanup --prune=all",
+    "result": "what would be deleted; then all old downloads deleted",
+    "parts": [
+      [
+        "-n",
+        "dry run: only show"
+      ],
+      [
+        "--prune=all",
+        "delete every old download"
+      ]
+    ],
+    "use": "freeing disk space safely",
     "explain": "-n shows what would be deleted without deleting. --prune=all removes all old downloads.",
     "example": "Freeing space safely.",
+    "remember": "-n = no, just show me.",
     "mastered": false
   },
   {
     "id": "homebrew-17",
-    "category": "Maintenance",
+    "category": "Managing and cleaning up",
+    "what": "brew missing: missing parts",
     "syntax": "brew missing",
+    "result": "nothing, or the packages with missing parts",
+    "parts": [
+      [
+        "missing",
+        "check for missing needs"
+      ]
+    ],
+    "use": "when a tool won't start",
     "explain": "Checks if any package is missing something it needs.",
     "example": "Fixing errors after an update.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-18",
-    "category": "Maintenance",
-    "syntax": "brew config\nbrew --version",
-    "explain": "Shows your Homebrew setup and version.",
-    "example": "Information to include when asking for help.",
+    "remember": "missing = what's missing?",
     "mastered": false
   },
   {
     "id": "homebrew-19",
-    "category": "Maintenance",
+    "category": "Managing and cleaning up",
+    "what": "brew --prefix and --cache: where things live",
     "syntax": "brew --prefix\nbrew --prefix node\nbrew --cache",
+    "result": "/opt/homebrew; node's folder; where downloads are kept",
+    "parts": [
+      [
+        "--prefix",
+        "where Homebrew lives"
+      ],
+      [
+        "--prefix node",
+        "where node lives"
+      ],
+      [
+        "--cache",
+        "the downloads folder"
+      ]
+    ],
+    "use": "finding installed files",
     "explain": "Where Homebrew lives, where one package lives, and where downloads are kept.",
     "example": "Setting paths in config files.",
+    "remember": "prefix = the home folder.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-23",
+    "category": "Managing and cleaning up",
+    "what": "brew link and unlink: the active version",
+    "syntax": "brew link node@20 --force\nbrew unlink node",
+    "result": "node 20 is the one the terminal uses; then no node is linked",
+    "parts": [
+      [
+        "link --force",
+        "make this version the active one"
+      ],
+      [
+        "unlink",
+        "take it out of the PATH"
+      ]
+    ],
+    "use": "switching between versions",
+    "explain": "link makes a version the one the terminal uses; unlink removes it.",
+    "example": "Switching between Node versions.",
+    "remember": "link = plug it in.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-30",
+    "category": "Managing and cleaning up",
+    "what": "brew analytics off: stop usage data",
+    "syntax": "brew analytics off",
+    "result": "Homebrew stops sending usage data",
+    "parts": [
+      [
+        "analytics off",
+        "turn it off"
+      ]
+    ],
+    "use": "privacy",
+    "explain": "Stops Homebrew from sending anonymous usage data.",
+    "example": "Privacy.",
+    "remember": "off = off.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-31",
+    "category": "Managing and cleaning up",
+    "what": "brew log: a package's history",
+    "syntax": "brew log git",
+    "result": "the history of the git formula",
+    "parts": [
+      [
+        "log",
+        "its change history"
+      ]
+    ],
+    "use": "finding when a version changed",
+    "explain": "Shows the history of changes to a package's formula.",
+    "example": "Seeing what changed in an update.",
+    "remember": "log = the diary.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-32",
+    "category": "Managing and cleaning up",
+    "what": "brew update-reset: reset Homebrew",
+    "syntax": "brew update-reset",
+    "result": "Homebrew's files reset; update works again",
+    "parts": [
+      [
+        "update-reset",
+        "reset Homebrew itself"
+      ]
+    ],
+    "use": "when brew update keeps failing",
+    "explain": "Resets Homebrew's own files when brew update keeps failing.",
+    "example": "Fixing a broken Homebrew.",
+    "remember": "Last resort for update.",
+    "mastered": false
+  },
+  {
+    "id": "seed-76",
+    "category": "Services",
+    "what": "brew services start / stop: background helpers",
+    "syntax": "brew services start postgresql\nbrew services stop postgresql",
+    "result": "postgresql runs in the background; then stops",
+    "parts": [
+      [
+        "services start",
+        "run in the background, at login too"
+      ],
+      [
+        "services stop",
+        "stop it"
+      ]
+    ],
+    "use": "running a database in the background",
+    "explain": "Runs a background tool (like a database) automatically on your Mac, or stops it.",
+    "example": "brew services start postgresql",
+    "remember": "services = helpers that run in the back.",
     "mastered": false
   },
   {
     "id": "homebrew-20",
     "category": "Services",
+    "what": "brew services list: what runs in the background",
     "syntax": "brew services list",
+    "result": "each service and whether it's started",
+    "parts": [
+      [
+        "services list",
+        "all background helpers"
+      ]
+    ],
+    "use": "checking background services",
     "explain": "Lists background services and whether they're running.",
     "example": "Checking if your database is running.",
+    "remember": "list = who's on duty.",
     "mastered": false
   },
   {
     "id": "homebrew-21",
     "category": "Services",
+    "what": "brew services stop / restart: off, or off and on",
     "syntax": "brew services stop postgresql\nbrew services restart postgresql",
+    "result": "postgresql stops; then starts again",
+    "parts": [
+      [
+        "stop",
+        "turn it off"
+      ],
+      [
+        "restart",
+        "off, then on"
+      ]
+    ],
+    "use": "after changing a service's settings",
     "explain": "Stop or restart a background service.",
     "example": "Restarting a database after changing settings.",
+    "remember": "restart = off and on.",
     "mastered": false
   },
   {
     "id": "homebrew-22",
     "category": "Services",
+    "what": "brew services run: start now only",
     "syntax": "brew services run redis",
+    "result": "redis runs now, but not after a restart",
+    "parts": [
+      [
+        "run",
+        "start now, not at login"
+      ]
+    ],
+    "use": "trying a service once",
     "explain": "Runs a service now, but does not start it at login.",
     "example": "Using a database only today.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-23",
-    "category": "Linking",
-    "syntax": "brew link node@20 --force\nbrew unlink node",
-    "explain": "link makes a version the one the terminal uses; unlink removes it.",
-    "example": "Switching between Node versions.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-24",
-    "category": "Taps",
-    "syntax": "brew tap\nbrew tap homebrew/cask-fonts\nbrew untap homebrew/cask-fonts",
-    "explain": "A tap is an extra list of packages. tap with no name lists the ones you have.",
-    "example": "Getting packages that aren't in the main list.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-25",
-    "category": "Bundle",
-    "syntax": "brew bundle dump\nbrew bundle",
-    "explain": "dump writes everything you installed into a Brewfile. bundle installs everything in it.",
-    "example": "Setting up a new Mac exactly like your old one.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-26",
-    "category": "Bundle",
-    "syntax": "brew \"git\"\nbrew \"node\"\ncask \"visual-studio-code\"",
-    "explain": "A Brewfile: one line per package. Keep it in your dotfiles.",
-    "example": "Sharing your setup.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-27",
-    "category": "Setup",
-    "syntax": "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"",
-    "explain": "The official command to install Homebrew itself (from brew.sh).",
-    "example": "A brand-new Mac.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-28",
-    "category": "Setup",
-    "syntax": "eval \"$(/opt/homebrew/bin/brew shellenv)\"",
-    "explain": "Adds Homebrew to your PATH. Put it in ~/.zprofile on Apple Silicon Macs.",
-    "example": "\"brew: command not found\" after installing.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-29",
-    "category": "Help",
-    "syntax": "brew help\nbrew commands\nbrew help install",
-    "explain": "Lists commands and explains one.",
-    "example": "Learning new commands.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-30",
-    "category": "Help",
-    "syntax": "brew analytics off",
-    "explain": "Stops Homebrew from sending anonymous usage data.",
-    "example": "Privacy.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-31",
-    "category": "Help",
-    "syntax": "brew log git",
-    "explain": "Shows the history of changes to a package's formula.",
-    "example": "Seeing what changed in an update.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-32",
-    "category": "Help",
-    "syntax": "brew update-reset",
-    "explain": "Resets Homebrew's own files when brew update keeps failing.",
-    "example": "Fixing a broken Homebrew.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-33",
-    "category": "Popular",
-    "syntax": "brew install wget tree jq htop",
-    "explain": "wget downloads, tree shows folders as a tree, jq reads JSON, htop shows running programs.",
-    "example": "Handy tools for developers.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-34",
-    "category": "Popular",
-    "syntax": "brew install gh\ngh auth login",
-    "explain": "gh is GitHub's command-line tool.",
-    "example": "Making pull requests from the terminal.",
-    "mastered": false
-  },
-  {
-    "id": "homebrew-35",
-    "category": "Popular",
-    "syntax": "brew install --cask rectangle iterm2",
-    "explain": "Rectangle snaps windows, iTerm2 is a popular terminal app.",
-    "example": "Making your Mac nicer to code on.",
+    "remember": "run = just this time.",
     "mastered": false
   },
   {
     "id": "homebrew-36",
-    "category": "Popular",
+    "category": "Services",
+    "what": "postgresql@16 + services: a local database",
     "syntax": "brew install postgresql@16\nbrew services start postgresql@16",
+    "result": "PostgreSQL 16 installed and running",
+    "parts": [
+      [
+        "postgresql@16",
+        "version 16"
+      ],
+      [
+        "services start",
+        "run in the background"
+      ]
+    ],
+    "use": "a database for a project",
     "explain": "Install a database and start it in the background.",
     "example": "Local database for a web app.",
+    "remember": "Install, then services start.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-24",
+    "category": "Taps and Brewfiles",
+    "what": "brew tap: extra package lists",
+    "syntax": "brew tap\nbrew tap homebrew/cask-fonts\nbrew untap homebrew/cask-fonts",
+    "result": "your taps; the fonts tap added; then removed",
+    "parts": [
+      [
+        "tap",
+        "list or add an extra package list"
+      ],
+      [
+        "untap",
+        "remove one"
+      ]
+    ],
+    "use": "packages not in the main list",
+    "explain": "A tap is an extra list of packages. tap with no name lists the ones you have.",
+    "example": "Getting packages that aren't in the main list.",
+    "remember": "A tap is an extra shelf.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-39",
+    "category": "Taps and Brewfiles",
+    "what": "brew untap: forget a tap",
+    "syntax": "brew tap\nbrew untap homebrew/cask-fonts",
+    "result": "lists your taps, then removes one",
+    "parts": [
+      [
+        "brew tap",
+        "with no name: list taps"
+      ],
+      [
+        "brew untap user/repo",
+        "stop using that extra list"
+      ]
+    ],
+    "use": "cleaning up after a tap you no longer need",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "tap to add, untap to remove.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-25",
+    "category": "Taps and Brewfiles",
+    "what": "brew bundle: install from a Brewfile",
+    "syntax": "brew bundle dump\nbrew bundle",
+    "result": "a Brewfile written; then everything in it installed",
+    "parts": [
+      [
+        "bundle dump",
+        "write a Brewfile"
+      ],
+      [
+        "bundle",
+        "install from it"
+      ]
+    ],
+    "use": "setting up a new Mac the same way",
+    "explain": "dump writes everything you installed into a Brewfile. bundle installs everything in it.",
+    "example": "Setting up a new Mac exactly like your old one.",
+    "remember": "dump = write the list; bundle = buy the list.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-26",
+    "category": "Taps and Brewfiles",
+    "what": "Brewfile: a list of what to install",
+    "syntax": "brew \"git\"\nbrew \"node\"\ncask \"visual-studio-code\"",
+    "result": "git, node and VS Code on brew bundle",
+    "parts": [
+      [
+        "brew \"git\"",
+        "a tool"
+      ],
+      [
+        "cask \"...\"",
+        "an app"
+      ]
+    ],
+    "use": "keeping your Mac setup in one file",
+    "explain": "A Brewfile: one line per package. Keep it in your dotfiles.",
+    "example": "Sharing your setup.",
+    "remember": "A Brewfile is a shopping list.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-33",
+    "category": "Popular tools",
+    "what": "wget, tree, jq, htop: handy tools",
+    "syntax": "brew install wget tree jq htop",
+    "result": "wget, tree, jq and htop installed",
+    "parts": [
+      [
+        "wget",
+        "download"
+      ],
+      [
+        "tree",
+        "folders as a tree"
+      ],
+      [
+        "jq",
+        "read JSON"
+      ],
+      [
+        "htop",
+        "running programs"
+      ]
+    ],
+    "use": "a useful terminal toolbox",
+    "explain": "wget downloads, tree shows folders as a tree, jq reads JSON, htop shows running programs.",
+    "example": "Handy tools for developers.",
+    "remember": "Four tools, one line.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-34",
+    "category": "Popular tools",
+    "what": "gh: GitHub in the terminal",
+    "syntax": "brew install gh\ngh auth login",
+    "result": "gh installed; then you sign in to GitHub",
+    "parts": [
+      [
+        "gh",
+        "GitHub's tool"
+      ],
+      [
+        "auth login",
+        "sign in"
+      ]
+    ],
+    "use": "pull requests and issues from the terminal",
+    "explain": "gh is GitHub's command-line tool.",
+    "example": "Making pull requests from the terminal.",
+    "remember": "gh = GitHub.",
+    "mastered": false
+  },
+  {
+    "id": "homebrew-35",
+    "category": "Popular tools",
+    "what": "rectangle, iterm2: handy apps",
+    "syntax": "brew install --cask rectangle iterm2",
+    "result": "Rectangle and iTerm2 installed",
+    "parts": [
+      [
+        "rectangle",
+        "snap windows"
+      ],
+      [
+        "iterm2",
+        "a terminal app"
+      ]
+    ],
+    "use": "a nicer Mac setup",
+    "explain": "Rectangle snaps windows, iTerm2 is a popular terminal app.",
+    "example": "Making your Mac nicer to code on.",
+    "remember": "Apps are casks.",
     "mastered": false
   }
 ]

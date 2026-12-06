@@ -1,7 +1,7 @@
 [
   {
     "id": "html-core-1",
-    "category": "Core",
+    "category": "Basics",
     "what": "element: the building block of every page",
     "syntax": "<p class=\"bubble\">Hi</p>",
     "result": "the word Hi, as a paragraph, with the class bubble",
@@ -23,7 +23,7 @@
         "the closing tag: the / means \"the paragraph ends here\""
       ]
     ],
-    "use": "every piece of every web page",
+    "use": "building any part of a web page",
     "explain": "An element: an opening tag, the content, and a closing tag with a /. Every piece of HTML is an element.",
     "example": "po.wor: <p class=\"bubble\">Hi</p>",
     "remember": "An element is a sandwich: <tag> on top, content in the middle, </tag> at the bottom.",
@@ -31,7 +31,7 @@
   },
   {
     "id": "html-core-2",
-    "category": "Core",
+    "category": "Basics",
     "what": "attributes: extra settings on a tag",
     "syntax": "<a href=\"/box.html\" target=\"_blank\">Box</a>",
     "result": "a link with the word Box that opens box.html in a new tab",
@@ -49,7 +49,7 @@
         "the shape of every attribute; you can have many, with spaces between"
       ]
     ],
-    "use": "the links on the po.wor homepage",
+    "use": "giving a tag a link, a source, a name or a setting",
     "explain": "Attributes go inside the opening tag as name=\"value\". They add settings to the element; an element can have many.",
     "example": "po.wor: the links on the homepage.",
     "remember": "Attributes are stickers on the lid of the box: they go on the opening tag, never the closing one.",
@@ -57,7 +57,7 @@
   },
   {
     "id": "html-core-3",
-    "category": "Core",
+    "category": "Basics",
     "what": "nesting: elements inside elements",
     "syntax": "<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>",
     "result": "a bulleted list with One and Two",
@@ -75,7 +75,7 @@
         "close the inner box before the outer one"
       ]
     ],
-    "use": "menus, lists, cards: any part of a page that holds smaller parts",
+    "use": "grouping smaller parts inside bigger ones: menus, lists, cards",
     "explain": "Nesting: elements go inside other elements, like boxes in boxes. The page is a tree of elements. Close the inner one before the outer one.",
     "example": "po.wor: the planner list.",
     "remember": "Boxes in boxes: the last box you opened is the first one you close.",
@@ -83,7 +83,7 @@
   },
   {
     "id": "html-core-4",
-    "category": "Core",
+    "category": "Basics",
     "what": "void elements: tags with nothing inside",
     "syntax": "<img src=\"logo.svg\" alt=\"po.wor\">\n<br>\n<input name=\"q\">",
     "result": "a picture, a line break and a text box; none of them has a closing tag",
@@ -105,7 +105,7 @@
         "nothing goes inside, so there is nothing to close"
       ]
     ],
-    "use": "the po.wor logo in the header",
+    "use": "pictures, line breaks and inputs: tags that hold nothing",
     "explain": "Void elements have no content, so they have no closing tag.",
     "example": "po.wor: the logo <img>.",
     "remember": "Void = empty. Nothing inside, so nothing to close.",
@@ -113,7 +113,7 @@
   },
   {
     "id": "html-core-5",
-    "category": "Core",
+    "category": "Basics",
     "what": "page skeleton: the frame of every HTML file",
     "syntax": "<!DOCTYPE html>\n<html>\n  <head><title>Page</title></head>\n  <body>…</body>\n</html>",
     "result": "an empty page with \"Page\" on the browser tab",
@@ -139,15 +139,45 @@
         "everything you see"
       ]
     ],
-    "use": "the top of every .html file; type ! then Tab in VS Code",
+    "use": "starting every new .html file",
     "explain": "The page skeleton: head holds information about the page, body holds what you see.",
     "example": "po.wor: the top of every .html file.",
     "remember": "Head = the brain (thinks, you don't see it). Body = what people see.",
     "mastered": false
   },
   {
+    "id": "seed-1",
+    "category": "Basics",
+    "what": "<!DOCTYPE html>: start a page with its language and a heading",
+    "syntax": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>My page</title>\n</head>\n<body>\n  <h1>Hello</h1>\n</body>\n</html>",
+    "result": "a page titled \"My page\" that shows a big Hello",
+    "parts": [
+      [
+        "<html lang=\"en\">",
+        "the page is in English"
+      ],
+      [
+        "<meta charset=\"UTF-8\">",
+        "show every letter and emoji correctly"
+      ],
+      [
+        "<title>",
+        "the browser tab text"
+      ],
+      [
+        "<h1>Hello</h1>",
+        "the big heading people see"
+      ]
+    ],
+    "use": "the first lines of every new page",
+    "explain": "The frame every web page starts with. head holds information, body holds what you see.",
+    "example": "The first thing you type in every new .html file.",
+    "remember": "DOCTYPE, then html → head (about the page) → body (what you see).",
+    "mastered": false
+  },
+  {
     "id": "html-core-6",
-    "category": "Core: built from it",
+    "category": "Basics",
     "what": "any new tag: same shape, new names",
     "syntax": "<button type=\"button\" aria-label=\"Close\" hidden>×</button>",
     "result": "a × button that is hidden until JavaScript shows it",
@@ -173,7 +203,7 @@
         "the content"
       ]
     ],
-    "use": "buttons in the po.wor planner",
+    "use": "reading any tag you haven't seen before",
     "explain": "Every new element you meet is the same shape: a tag name, some attributes, some content. Learn what the tag and attributes mean; the grammar never changes.",
     "example": "po.wor: buttons in the planner.",
     "builtFrom": "element + 3 attributes (one with no value) + content",
@@ -181,248 +211,8 @@
     "mastered": false
   },
   {
-    "id": "html-core-7",
-    "category": "Core: built from it",
-    "what": "form: small elements put together",
-    "syntax": "<form>\n  <label>Name <input name=\"name\"></label>\n  <button>Save</button>\n</form>",
-    "result": "a Name box with a Save button",
-    "parts": [
-      [
-        "<form>",
-        "the box around everything you fill in"
-      ],
-      [
-        "<label>Name <input></label>",
-        "the word Name, holding its text box"
-      ],
-      [
-        "<button>",
-        "the button that sends the form"
-      ]
-    ],
-    "use": "the study app's Add syntax form",
-    "explain": "A form is just elements nested inside elements: a form, a label holding an input, a button.",
-    "example": "The study app's Add syntax form.",
-    "builtFrom": "nesting + void element (input) + attributes",
-    "remember": "Big HTML is just small elements nested.",
-    "mastered": false
-  },
-  {
-    "id": "html-core-8",
-    "category": "Core: built from it",
-    "what": "data-*: your own attribute",
-    "syntax": "<div data-tip=\"Hello\">…</div>",
-    "result": "a div that carries the text Hello for JavaScript or CSS to use",
-    "parts": [
-      [
-        "data-",
-        "the start every own-made attribute needs"
-      ],
-      [
-        "tip",
-        "a name you invent"
-      ],
-      [
-        "\"Hello\"",
-        "the value you store"
-      ]
-    ],
-    "use": "the po.wor speech bubbles keep their text in data-tip",
-    "explain": "data-* attributes are normal attributes with a name you invent. JavaScript and CSS can read them.",
-    "example": "po.wor: the speech bubbles.",
-    "builtFrom": "attribute (name you choose after data-)",
-    "remember": "data- = a sticky note on a tag, for your code to read.",
-    "mastered": false
-  },
-  {
-    "id": "seed-1",
-    "category": "Structure",
-    "what": "page skeleton with a language and a heading",
-    "syntax": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>My page</title>\n</head>\n<body>\n  <h1>Hello</h1>\n</body>\n</html>",
-    "result": "a page titled \"My page\" that shows a big Hello",
-    "parts": [
-      [
-        "<html lang=\"en\">",
-        "the page is in English"
-      ],
-      [
-        "<meta charset=\"UTF-8\">",
-        "show every letter and emoji correctly"
-      ],
-      [
-        "<title>",
-        "the browser tab text"
-      ],
-      [
-        "<h1>Hello</h1>",
-        "the big heading people see"
-      ]
-    ],
-    "use": "the first thing you type in every new .html file",
-    "explain": "The frame every web page starts with. head holds information, body holds what you see.",
-    "example": "The first thing you type in every new .html file.",
-    "remember": "DOCTYPE, then html → head (about the page) → body (what you see).",
-    "mastered": false
-  },
-  {
-    "id": "seed-2",
-    "category": "Structure",
-    "what": "landmarks: tags that name the parts of a page",
-    "syntax": "<header>Logo</header>\n<main>Content</main>\n<section>A part of the page</section>\n<footer>© 2026</footer>",
-    "result": "four parts, one under another: Logo, Content, A part of the page, © 2026",
-    "parts": [
-      [
-        "<header>",
-        "the top: logo, title"
-      ],
-      [
-        "<main>",
-        "the main content (one per page)"
-      ],
-      [
-        "<section>",
-        "one part of the content"
-      ],
-      [
-        "<footer>",
-        "the bottom: copyright, links"
-      ]
-    ],
-    "use": "a blog: header with the logo, main with the posts, footer with the copyright",
-    "explain": "Tags that name the parts of a page. They work like div, but say what each part is for.",
-    "example": "A blog: header with the logo, main with the posts, footer with the copyright.",
-    "remember": "Head, body, feet: header on top, main in the middle, footer at the bottom.",
-    "mastered": false
-  },
-  {
-    "id": "seed-3",
-    "category": "Structure",
-    "what": "div: a plain box to group things",
-    "syntax": "<div class=\"card\">\n  <h2>Title</h2>\n  <p>Text</p>\n</div>",
-    "result": "a title and a text, held together in one box",
-    "parts": [
-      [
-        "<div class=\"card\">",
-        "a box with the class card, so CSS can style it"
-      ],
-      [
-        "<h2>, <p>",
-        "the things inside the box"
-      ]
-    ],
-    "use": "wrapping each product on a shop page in a card",
-    "explain": "div is a plain box for grouping things, usually so CSS can style the group.",
-    "example": "Wrapping each product on a shop page in a card.",
-    "remember": "div = a plain cardboard box. It means nothing; it just holds things.",
-    "mastered": false
-  },
-  {
-    "id": "seed-4",
-    "category": "Text",
-    "what": "headings and paragraphs",
-    "syntax": "<h1>Biggest heading</h1>\n<h2>Smaller heading</h2>\n<p>A paragraph of text.</p>",
-    "result": "a big heading, a smaller heading, then normal text",
-    "parts": [
-      [
-        "<h1>",
-        "the biggest heading (the page title)"
-      ],
-      [
-        "<h2>",
-        "a smaller heading, for a part"
-      ],
-      [
-        "<p>",
-        "a paragraph of text"
-      ]
-    ],
-    "use": "an article title, section titles, and the text under them",
-    "explain": "Headings go from h1 (biggest) to h6 (smallest). p is a paragraph.",
-    "example": "An article title, section titles, and the body text.",
-    "remember": "h1 is the chapter, h2 a section, p the text.",
-    "mastered": false
-  },
-  {
-    "id": "seed-5",
-    "category": "Text",
-    "what": "a: a link",
-    "syntax": "<a href=\"https://example.com\">Visit</a>",
-    "result": "the word Visit; clicking it opens example.com",
-    "parts": [
-      [
-        "<a>",
-        "a = anchor: a link"
-      ],
-      [
-        "href=\"...\"",
-        "where it goes (h-ref = hypertext reference)"
-      ],
-      [
-        "Visit",
-        "the words you click"
-      ]
-    ],
-    "use": "a menu that links to your other pages",
-    "explain": "A link. href is where it goes.",
-    "example": "A menu that links to your other pages.",
-    "remember": "a = anchor, href = where the anchor points.",
-    "mastered": false
-  },
-  {
-    "id": "seed-6",
-    "category": "Media",
-    "what": "img: show a picture",
-    "syntax": "<img src=\"photo.jpg\" alt=\"My cat on the sofa\">",
-    "result": "the photo; if it can't load, you see the text \"My cat on the sofa\"",
-    "parts": [
-      [
-        "src=\"photo.jpg\"",
-        "the picture file (src = source)"
-      ],
-      [
-        "alt=\"...\"",
-        "what the picture shows, in words: read out by screen readers"
-      ]
-    ],
-    "use": "product photos and profile pictures",
-    "explain": "Shows an image. alt describes it for screen readers, and shows if the image fails to load.",
-    "example": "Product photos and profile pictures.",
-    "remember": "alt = what you would say if the picture didn't load.",
-    "mastered": false
-  },
-  {
-    "id": "seed-7",
-    "category": "Forms",
-    "what": "form with a label, an email box and a button",
-    "syntax": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" placeholder=\"you@example.com\">\n  <button>Sign up</button>\n</form>",
-    "result": "Email, a box with a grey hint you@example.com, and a Sign up button",
-    "parts": [
-      [
-        "<label for=\"email\">",
-        "the word Email; for= points at the input with id=\"email\""
-      ],
-      [
-        "type=\"email\"",
-        "the box checks that it looks like an email"
-      ],
-      [
-        "placeholder",
-        "grey hint text that goes away when you type"
-      ],
-      [
-        "<button>",
-        "sends the form"
-      ]
-    ],
-    "use": "a newsletter sign-up box",
-    "explain": "A form: a label, a box to type in, and a button.",
-    "example": "A newsletter sign-up box.",
-    "remember": "label for = the label's finger pointing at its input's id.",
-    "mastered": false
-  },
-  {
     "id": "seed-8",
-    "category": "Attributes",
+    "category": "Basics",
     "what": "id and class: names for elements",
     "syntax": "<p id=\"intro\" class=\"lead\">Hi</p>",
     "result": "a paragraph Hi that CSS can find as #intro or .lead",
@@ -440,10 +230,566 @@
         "how CSS and JavaScript write them"
       ]
     ],
-    "use": "styling every .lead paragraph, and finding #intro from JavaScript",
+    "use": "naming elements so CSS and JavaScript can find them",
     "explain": "id names one unique element. class groups many. CSS and JavaScript use both to find elements.",
     "example": "Styling every .lead paragraph, and finding #intro from JavaScript.",
     "remember": "id = a passport (one per person). class = a team shirt (many wear it).",
+    "mastered": false
+  },
+  {
+    "id": "html-10",
+    "category": "Basics",
+    "what": "comment: a note the page doesn't show",
+    "syntax": "<!-- This is a comment. The browser ignores it. -->",
+    "result": "nothing on the page",
+    "parts": [
+      [
+        "<!--",
+        "start of the comment"
+      ],
+      [
+        "-->",
+        "end of the comment"
+      ]
+    ],
+    "use": "notes to yourself that the page doesn't show",
+    "explain": "A comment is a note for people reading the code. It does not show on the page.",
+    "example": "Explaining a tricky part of the page.",
+    "remember": "<!-- --> = whispering: people reading the code hear it, the page doesn't.",
+    "mastered": false
+  },
+  {
+    "id": "html-11",
+    "category": "Basics",
+    "what": "entities: write special characters",
+    "syntax": "&copy; &amp; &lt;p&gt; &nbsp;",
+    "result": "© & <p> and a space that never breaks a line",
+    "parts": [
+      [
+        "&copy;",
+        "©"
+      ],
+      [
+        "&amp;",
+        "& (the & itself)"
+      ],
+      [
+        "&lt; &gt;",
+        "< and > (so <p> shows as text, not as a tag)"
+      ],
+      [
+        "&nbsp;",
+        "a non-breaking space: the two words stay on one line"
+      ]
+    ],
+    "use": "writing < > & and other special characters",
+    "explain": "Entities write special characters: © & < > and a space that never breaks.",
+    "example": "Writing \"<p>\" on a page without it becoming a tag.",
+    "remember": "& starts it, ; ends it: &lt; = less than.",
+    "mastered": false
+  },
+  {
+    "id": "html-43",
+    "category": "Basics",
+    "what": "style: CSS on one element",
+    "syntax": "<p style=\"color: red;\">Red text</p>",
+    "result": "Red text, in red",
+    "parts": [
+      [
+        "style=\"...\"",
+        "CSS written right on this tag"
+      ],
+      [
+        "color: red;",
+        "one CSS rule"
+      ]
+    ],
+    "use": "a quick one-off style (use a CSS file for real work)",
+    "explain": "style puts CSS right on one element. Fine for a quick test; use a CSS file for real work.",
+    "example": "Quick experiments.",
+    "remember": "style= is a sticky note. A CSS file is the real notebook.",
+    "mastered": false
+  },
+  {
+    "id": "seed-4",
+    "category": "Text",
+    "what": "h1 and p: headings and paragraphs",
+    "syntax": "<h1>Biggest heading</h1>\n<h2>Smaller heading</h2>\n<p>A paragraph of text.</p>",
+    "result": "a big heading, a smaller heading, then normal text",
+    "parts": [
+      [
+        "<h1>",
+        "the biggest heading (the page title)"
+      ],
+      [
+        "<h2>",
+        "a smaller heading, for a part"
+      ],
+      [
+        "<p>",
+        "a paragraph of text"
+      ]
+    ],
+    "use": "titles and the text under them",
+    "explain": "Headings go from h1 (biggest) to h6 (smallest). p is a paragraph.",
+    "example": "An article title, section titles, and the body text.",
+    "remember": "h1 is the chapter, h2 a section, p the text.",
+    "mastered": false
+  },
+  {
+    "id": "html-1",
+    "category": "Text",
+    "what": "p: a paragraph",
+    "syntax": "<p>A paragraph of text.</p>",
+    "result": "one block of text with a little space above and below",
+    "parts": [
+      [
+        "<p>",
+        "start of the paragraph"
+      ],
+      [
+        "</p>",
+        "end of it"
+      ]
+    ],
+    "use": "any block of normal text",
+    "explain": "p is a paragraph. Browsers add space above and below it.",
+    "example": "Any block of normal text on a page.",
+    "remember": "p = paragraph. One idea, one p.",
+    "mastered": false,
+    "builtFrom": ""
+  },
+  {
+    "id": "html-8",
+    "category": "Text",
+    "what": "h2, h3: smaller headings",
+    "syntax": "<h2>Section</h2>\n<h3>Smaller section</h3>",
+    "result": "Section in a big font, Smaller section a bit smaller",
+    "parts": [
+      [
+        "<h2>",
+        "a part of the page"
+      ],
+      [
+        "<h3>",
+        "a part inside that part"
+      ],
+      [
+        "one <h1>",
+        "only one h1 per page: the page title"
+      ]
+    ],
+    "use": "titles for the parts of a page",
+    "explain": "h1 to h6 are headings, from biggest to smallest. Use one h1 per page.",
+    "example": "Titles of the parts of an article.",
+    "remember": "h1 → h6: the number is the level, like 1. → 1.1 → 1.1.1.",
+    "mastered": false
+  },
+  {
+    "id": "html-2",
+    "category": "Text",
+    "what": "strong and em: important and stressed words",
+    "syntax": "<strong>Important</strong> and <em>stressed</em>",
+    "result": "Important in bold, and stressed in italics",
+    "parts": [
+      [
+        "<strong>",
+        "important: shown bold"
+      ],
+      [
+        "<em>",
+        "emphasis, said with stress: shown in italics"
+      ]
+    ],
+    "use": "words that must stand out or be stressed",
+    "explain": "strong makes text bold and important, em makes it italic and stressed.",
+    "example": "Warning words like \"Do not unplug\".",
+    "remember": "strong = said loudly (bold). em = said with a lean (italic).",
+    "mastered": false
+  },
+  {
+    "id": "html-3",
+    "category": "Text",
+    "what": "br: start a new line",
+    "syntax": "Line one<br>\nLine two",
+    "result": "Line one\nLine two (in the same paragraph)",
+    "parts": [
+      [
+        "<br>",
+        "break: jump to the next line; no closing tag"
+      ]
+    ],
+    "use": "line breaks inside addresses and poems",
+    "explain": "br breaks the line without starting a new paragraph.",
+    "example": "Lines of an address or a poem.",
+    "remember": "br = break the line, like pressing Enter.",
+    "mastered": false
+  },
+  {
+    "id": "html-4",
+    "category": "Text",
+    "what": "hr: a dividing line",
+    "syntax": "<hr>",
+    "result": "a thin line across the page",
+    "parts": [
+      [
+        "<hr>",
+        "horizontal rule: a line between two parts; no closing tag"
+      ]
+    ],
+    "use": "a break between two topics",
+    "explain": "hr draws a line to separate two parts of the page.",
+    "example": "Between two topics in an article.",
+    "remember": "hr = horizontal rule, a ruler line.",
+    "mastered": false
+  },
+  {
+    "id": "html-7",
+    "category": "Text",
+    "what": "span: wrap part of a line",
+    "syntax": "<p>Price: <span class=\"price\">$5</span></p>",
+    "result": "the sentence looks the same; now CSS can color just $5",
+    "parts": [
+      [
+        "<span>",
+        "a wrapper inside a line; does nothing by itself"
+      ],
+      [
+        "class=\"price\"",
+        "the name CSS uses to find it"
+      ]
+    ],
+    "use": "styling a few words inside a line",
+    "explain": "span wraps part of a line so CSS or JavaScript can target it. It does nothing by itself.",
+    "example": "Coloring just the price in a sentence.",
+    "remember": "span = a highlighter pen with no ink until CSS gives it some.",
+    "mastered": false
+  },
+  {
+    "id": "html-5",
+    "category": "Text",
+    "what": "blockquote: a quote from someone else",
+    "syntax": "<blockquote>Stay hungry, stay foolish.</blockquote>",
+    "result": "the quote, pushed in from the left",
+    "parts": [
+      [
+        "<blockquote>",
+        "a block that is a quote"
+      ],
+      [
+        "the text",
+        "what the person said"
+      ]
+    ],
+    "use": "quoting someone else's words",
+    "explain": "blockquote shows a quote from somewhere else, indented.",
+    "example": "Quoting a person in a blog post.",
+    "remember": "blockquote = a block of someone else's words.",
+    "mastered": false
+  },
+  {
+    "id": "html-6",
+    "category": "Text",
+    "what": "code and pre: show code",
+    "syntax": "<p>Run <code>npm start</code> to begin.</p>\n<pre>line 1\n  line 2 keeps its spaces</pre>",
+    "result": "npm start in a code font inside the sentence; then two lines that keep their spaces",
+    "parts": [
+      [
+        "<code>",
+        "a few words of code inside normal text"
+      ],
+      [
+        "<pre>",
+        "preformatted: spaces and line breaks stay exactly as typed"
+      ]
+    ],
+    "use": "showing code and commands exactly as typed",
+    "explain": "code marks a bit of code inline. pre keeps spaces and line breaks exactly.",
+    "example": "Showing commands in a tutorial.",
+    "remember": "code = a word of code. pre = a block, kept exactly as typed.",
+    "mastered": false
+  },
+  {
+    "id": "html-9",
+    "category": "Text",
+    "what": "mark and small: highlight and fine print",
+    "syntax": "<p>Save <mark>today</mark> only. <small>Terms apply.</small></p>",
+    "result": "today with a yellow highlight; Terms apply. in smaller text",
+    "parts": [
+      [
+        "<mark>",
+        "highlighted text"
+      ],
+      [
+        "<small>",
+        "side notes and fine print"
+      ]
+    ],
+    "use": "highlighted words and fine print",
+    "explain": "mark highlights text, small is for side notes and fine print.",
+    "example": "Highlighting search results, legal notes.",
+    "remember": "mark = the yellow marker. small = the small print.",
+    "mastered": false
+  },
+  {
+    "id": "html-51",
+    "category": "Text",
+    "what": "s: cross out text",
+    "syntax": "<s>old price</s>",
+    "result": "old price, with a line through it",
+    "parts": [
+      [
+        "<s>",
+        "strikethrough: no longer true"
+      ]
+    ],
+    "use": "showing something is done or no longer true",
+    "explain": "Draws a line through text that is no longer true.",
+    "example": "po.wor planner: ~~crossed~~ turns into <s>crossed</s>.",
+    "remember": "s = strike.",
+    "mastered": false
+  },
+  {
+    "id": "html-56",
+    "category": "Text",
+    "what": "kbd: a key to press",
+    "syntax": "<button data-view=\"month\">month <kbd>⌥m</kbd></button>",
+    "result": "month ⌥m, with ⌥m in a keyboard-style font",
+    "parts": [
+      [
+        "<kbd>",
+        "keyboard: keys someone presses"
+      ]
+    ],
+    "use": "showing which key to press",
+    "explain": "<kbd> marks keys someone presses. Browsers show it in a monospace font, and screen readers know it is a key.",
+    "example": "po.wor planner: the views menu shows ⌥d, ⌥w, ⌥m next to each view.",
+    "builtFrom": "an element inside the text of another element",
+    "remember": "kbd = keyboard.",
+    "mastered": false
+  },
+  {
+    "id": "html-57",
+    "category": "Text",
+    "what": "strong + em: bold and italic together",
+    "syntax": "<strong><em>bold and italic</em></strong>",
+    "result": "bold and italic, both bold and in italics",
+    "parts": [
+      [
+        "<strong><em>",
+        "opened: strong first, then em"
+      ],
+      [
+        "</em></strong>",
+        "closed in the opposite order: em first"
+      ]
+    ],
+    "use": "words that need both weights",
+    "explain": "Tags can nest: em inside strong makes text both bold and italic. Close them in the opposite order you opened them.",
+    "example": "po.wor planner: ***text*** (three stars, as in Markdown) shows as <strong><em>text</em></strong>.",
+    "builtFrom": "one element inside another",
+    "remember": "Last opened, first closed.",
+    "mastered": false
+  },
+  {
+    "id": "html-49",
+    "category": "Text",
+    "what": "title: a tooltip",
+    "syntax": "<button title=\"view mode (v)\">view</button>",
+    "result": "hover over view: a small box says \"view mode (v)\"",
+    "parts": [
+      [
+        "title=\"...\"",
+        "the text that pops up when the mouse rests on it"
+      ]
+    ],
+    "use": "a small hint when you point at something",
+    "explain": "title shows a small tooltip when you hold the mouse over the element.",
+    "example": "po.wor: the planner's view button tells you its key is v.",
+    "remember": "title = the name tag that pops up on hover.",
+    "mastered": false
+  },
+  {
+    "id": "html-67",
+    "category": "Text",
+    "what": "time: a date the computer can read",
+    "syntax": "<p>Posted <time datetime=\"2026-12-06\">6 December</time></p>",
+    "result": "Posted 6 December (with the exact date hidden in datetime)",
+    "parts": [
+      [
+        "<time>",
+        "marks a date or time"
+      ],
+      [
+        "datetime=\"2026-12-06\"",
+        "the same date in a format machines read"
+      ]
+    ],
+    "use": "dates on blog posts and events",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "People read the words, machines read datetime.",
+    "mastered": false
+  },
+  {
+    "id": "html-68",
+    "category": "Text",
+    "what": "abbr: explain a short form",
+    "syntax": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
+    "result": "HTML, with the full name shown when you point at it",
+    "parts": [
+      [
+        "<abbr>",
+        "an abbreviation"
+      ],
+      [
+        "title",
+        "what it stands for"
+      ]
+    ],
+    "use": "short forms readers may not know",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "abbr is itself an abbreviation.",
+    "mastered": false
+  },
+  {
+    "id": "html-69",
+    "category": "Text",
+    "what": "sup and sub: small text up or down",
+    "syntax": "<p>x<sup>2</sup> and H<sub>2</sub>O</p>",
+    "result": "x² and H₂O",
+    "parts": [
+      [
+        "<sup>",
+        "superscript: raised"
+      ],
+      [
+        "<sub>",
+        "subscript: lowered"
+      ]
+    ],
+    "use": "powers in maths and formulas in science",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "sup goes up, sub goes under.",
+    "mastered": false
+  },
+  {
+    "id": "seed-5",
+    "category": "Links",
+    "what": "a: a link",
+    "syntax": "<a href=\"https://example.com\">Visit</a>",
+    "result": "the word Visit; clicking it opens example.com",
+    "parts": [
+      [
+        "<a>",
+        "a = anchor: a link"
+      ],
+      [
+        "href=\"...\"",
+        "where it goes (h-ref = hypertext reference)"
+      ],
+      [
+        "Visit",
+        "the words you click"
+      ]
+    ],
+    "use": "going to another page or site",
+    "explain": "A link. href is where it goes.",
+    "example": "A menu that links to your other pages.",
+    "remember": "a = anchor, href = where the anchor points.",
+    "mastered": false
+  },
+  {
+    "id": "html-15",
+    "category": "Links",
+    "what": "target=\"_blank\": open a link in a new tab, safely",
+    "syntax": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Open in new tab</a>",
+    "result": "the link opens example.com in a new tab",
+    "parts": [
+      [
+        "target=\"_blank\"",
+        "open in a new, blank tab"
+      ],
+      [
+        "rel=\"noopener\"",
+        "the new page can't take control of your page"
+      ]
+    ],
+    "use": "links to other websites",
+    "explain": "target=\"_blank\" opens a new tab. rel=\"noopener\" keeps the new page from controlling yours.",
+    "example": "Links to other websites.",
+    "remember": "_blank = a blank new tab. noopener = no back door.",
+    "mastered": false
+  },
+  {
+    "id": "html-17",
+    "category": "Links",
+    "what": "href=\"#id\": jump to a part of the same page",
+    "syntax": "<a href=\"#contact\">Jump to contact</a>\n<section id=\"contact\">...</section>",
+    "result": "clicking Jump to contact scrolls to the contact section",
+    "parts": [
+      [
+        "href=\"#contact\"",
+        "# + an id = a place on this page"
+      ],
+      [
+        "id=\"contact\"",
+        "the place it jumps to"
+      ]
+    ],
+    "use": "tables of contents and \"back to top\"",
+    "explain": "href=\"#id\" jumps to the element with that id on the same page.",
+    "example": "A table of contents.",
+    "remember": "# = \"on this page\", then the id.",
+    "mastered": false
+  },
+  {
+    "id": "html-16",
+    "category": "Links",
+    "what": "mailto and tel links: open mail or the phone",
+    "syntax": "<a href=\"mailto:me@example.com\">Email me</a>\n<a href=\"tel:+15551234567\">Call me</a>",
+    "result": "Email me opens the email app; Call me opens the phone app",
+    "parts": [
+      [
+        "mailto:me@example.com",
+        "start an email to this address"
+      ],
+      [
+        "tel:+15551234567",
+        "call this number"
+      ]
+    ],
+    "use": "contact links that open mail or the phone",
+    "explain": "mailto: opens the email app, tel: opens the phone app.",
+    "example": "Contact links on a portfolio.",
+    "remember": "mailto = mail to. tel = telephone.",
+    "mastered": false
+  },
+  {
+    "id": "html-18",
+    "category": "Links",
+    "what": "download: save a file instead of opening it",
+    "syntax": "<a href=\"report.pdf\" download>Download the report</a>",
+    "result": "clicking saves report.pdf to your Downloads",
+    "parts": [
+      [
+        "href=\"report.pdf\"",
+        "the file"
+      ],
+      [
+        "download",
+        "save it, don't open it"
+      ]
+    ],
+    "use": "files people should save, like PDFs",
+    "explain": "download saves the file instead of opening it.",
+    "example": "Download buttons for PDFs.",
+    "remember": "download = \"take it home\", not \"look at it here\".",
     "mastered": false
   },
   {
@@ -466,257 +812,10 @@
         "use this instead for numbers 1, 2, 3"
       ]
     ],
-    "use": "navigation menus and feature lists",
+    "use": "menus and lists where order doesn't matter",
     "explain": "A bulleted list. Use ol instead of ul for a numbered list.",
     "example": "Navigation menus and feature lists.",
     "remember": "ul = unordered (bullets), ol = ordered (numbers), li = each item.",
-    "mastered": false
-  },
-  {
-    "id": "html-1",
-    "category": "Text",
-    "what": "p: a paragraph",
-    "syntax": "<p>A paragraph of text.</p>",
-    "result": "one block of text with a little space above and below",
-    "parts": [
-      [
-        "<p>",
-        "start of the paragraph"
-      ],
-      [
-        "</p>",
-        "end of it"
-      ]
-    ],
-    "use": "any block of normal text on a page",
-    "explain": "p is a paragraph. Browsers add space above and below it.",
-    "example": "Any block of normal text on a page.",
-    "remember": "p = paragraph. One idea, one p.",
-    "mastered": false,
-    "builtFrom": ""
-  },
-  {
-    "id": "html-2",
-    "category": "Text",
-    "what": "strong and em: important and stressed words",
-    "syntax": "<strong>Important</strong> and <em>stressed</em>",
-    "result": "Important in bold, and stressed in italics",
-    "parts": [
-      [
-        "<strong>",
-        "important: shown bold"
-      ],
-      [
-        "<em>",
-        "emphasis, said with stress: shown in italics"
-      ]
-    ],
-    "use": "warning words like \"Do not unplug\"",
-    "explain": "strong makes text bold and important, em makes it italic and stressed.",
-    "example": "Warning words like \"Do not unplug\".",
-    "remember": "strong = said loudly (bold). em = said with a lean (italic).",
-    "mastered": false
-  },
-  {
-    "id": "html-3",
-    "category": "Text",
-    "what": "br: start a new line",
-    "syntax": "Line one<br>\nLine two",
-    "result": "Line one\nLine two (in the same paragraph)",
-    "parts": [
-      [
-        "<br>",
-        "break: jump to the next line; no closing tag"
-      ]
-    ],
-    "use": "the lines of an address or a poem",
-    "explain": "br breaks the line without starting a new paragraph.",
-    "example": "Lines of an address or a poem.",
-    "remember": "br = break the line, like pressing Enter.",
-    "mastered": false
-  },
-  {
-    "id": "html-4",
-    "category": "Text",
-    "what": "hr: a dividing line",
-    "syntax": "<hr>",
-    "result": "a thin line across the page",
-    "parts": [
-      [
-        "<hr>",
-        "horizontal rule: a line between two parts; no closing tag"
-      ]
-    ],
-    "use": "between two topics in an article",
-    "explain": "hr draws a line to separate two parts of the page.",
-    "example": "Between two topics in an article.",
-    "remember": "hr = horizontal rule, a ruler line.",
-    "mastered": false
-  },
-  {
-    "id": "html-5",
-    "category": "Text",
-    "what": "blockquote: a quote from someone else",
-    "syntax": "<blockquote>Stay hungry, stay foolish.</blockquote>",
-    "result": "the quote, pushed in from the left",
-    "parts": [
-      [
-        "<blockquote>",
-        "a block that is a quote"
-      ],
-      [
-        "the text",
-        "what the person said"
-      ]
-    ],
-    "use": "quoting a person in a blog post",
-    "explain": "blockquote shows a quote from somewhere else, indented.",
-    "example": "Quoting a person in a blog post.",
-    "remember": "blockquote = a block of someone else's words.",
-    "mastered": false
-  },
-  {
-    "id": "html-6",
-    "category": "Text",
-    "what": "code and pre: show code",
-    "syntax": "<p>Run <code>npm start</code> to begin.</p>\n<pre>line 1\n  line 2 keeps its spaces</pre>",
-    "result": "npm start in a code font inside the sentence; then two lines that keep their spaces",
-    "parts": [
-      [
-        "<code>",
-        "a few words of code inside normal text"
-      ],
-      [
-        "<pre>",
-        "preformatted: spaces and line breaks stay exactly as typed"
-      ]
-    ],
-    "use": "showing commands in a tutorial",
-    "explain": "code marks a bit of code inline. pre keeps spaces and line breaks exactly.",
-    "example": "Showing commands in a tutorial.",
-    "remember": "code = a word of code. pre = a block, kept exactly as typed.",
-    "mastered": false
-  },
-  {
-    "id": "html-7",
-    "category": "Text",
-    "what": "span: wrap part of a line",
-    "syntax": "<p>Price: <span class=\"price\">$5</span></p>",
-    "result": "the sentence looks the same; now CSS can color just $5",
-    "parts": [
-      [
-        "<span>",
-        "a wrapper inside a line; does nothing by itself"
-      ],
-      [
-        "class=\"price\"",
-        "the name CSS uses to find it"
-      ]
-    ],
-    "use": "coloring just the price in a sentence",
-    "explain": "span wraps part of a line so CSS or JavaScript can target it. It does nothing by itself.",
-    "example": "Coloring just the price in a sentence.",
-    "remember": "span = a highlighter pen with no ink until CSS gives it some.",
-    "mastered": false
-  },
-  {
-    "id": "html-8",
-    "category": "Text",
-    "what": "h2, h3: smaller headings",
-    "syntax": "<h2>Section</h2>\n<h3>Smaller section</h3>",
-    "result": "Section in a big font, Smaller section a bit smaller",
-    "parts": [
-      [
-        "<h2>",
-        "a part of the page"
-      ],
-      [
-        "<h3>",
-        "a part inside that part"
-      ],
-      [
-        "one <h1>",
-        "only one h1 per page: the page title"
-      ]
-    ],
-    "use": "the titles of the parts of an article",
-    "explain": "h1 to h6 are headings, from biggest to smallest. Use one h1 per page.",
-    "example": "Titles of the parts of an article.",
-    "remember": "h1 → h6: the number is the level, like 1. → 1.1 → 1.1.1.",
-    "mastered": false
-  },
-  {
-    "id": "html-9",
-    "category": "Text",
-    "what": "mark and small: highlight and fine print",
-    "syntax": "<p>Save <mark>today</mark> only. <small>Terms apply.</small></p>",
-    "result": "today with a yellow highlight; Terms apply. in smaller text",
-    "parts": [
-      [
-        "<mark>",
-        "highlighted text"
-      ],
-      [
-        "<small>",
-        "side notes and fine print"
-      ]
-    ],
-    "use": "highlighting search results, legal notes",
-    "explain": "mark highlights text, small is for side notes and fine print.",
-    "example": "Highlighting search results, legal notes.",
-    "remember": "mark = the yellow marker. small = the small print.",
-    "mastered": false
-  },
-  {
-    "id": "html-10",
-    "category": "Text",
-    "what": "comment: a note the page doesn't show",
-    "syntax": "<!-- This is a comment. The browser ignores it. -->",
-    "result": "nothing on the page",
-    "parts": [
-      [
-        "<!--",
-        "start of the comment"
-      ],
-      [
-        "-->",
-        "end of the comment"
-      ]
-    ],
-    "use": "explaining a tricky part of the page to the next reader",
-    "explain": "A comment is a note for people reading the code. It does not show on the page.",
-    "example": "Explaining a tricky part of the page.",
-    "remember": "<!-- --> = whispering: people reading the code hear it, the page doesn't.",
-    "mastered": false
-  },
-  {
-    "id": "html-11",
-    "category": "Text",
-    "what": "entities: write special characters",
-    "syntax": "&copy; &amp; &lt;p&gt; &nbsp;",
-    "result": "© & <p> and a space that never breaks a line",
-    "parts": [
-      [
-        "&copy;",
-        "©"
-      ],
-      [
-        "&amp;",
-        "& (the & itself)"
-      ],
-      [
-        "&lt; &gt;",
-        "< and > (so <p> shows as text, not as a tag)"
-      ],
-      [
-        "&nbsp;",
-        "a non-breaking space: the two words stay on one line"
-      ]
-    ],
-    "use": "writing \"<p>\" on a page without it becoming a tag",
-    "explain": "Entities write special characters: © & < > and a space that never breaks.",
-    "example": "Writing \"<p>\" on a page without it becoming a tag.",
-    "remember": "& starts it, ; ends it: &lt; = less than.",
     "mastered": false
   },
   {
@@ -735,7 +834,7 @@
         "one item"
       ]
     ],
-    "use": "the steps of a recipe",
+    "use": "steps where order matters",
     "explain": "ol is a numbered list. Each item is an li.",
     "example": "Steps of a recipe.",
     "remember": "ol = ordered: 1, 2, 3.",
@@ -783,98 +882,107 @@
         "the description: what it means"
       ]
     ],
-    "use": "a glossary or an FAQ",
+    "use": "glossaries, FAQs and word lists",
     "explain": "dl is a list of terms (dt) and their descriptions (dd).",
     "example": "A glossary or FAQ.",
     "remember": "dt = the term, dd = the definition.",
     "mastered": false
   },
   {
-    "id": "html-15",
-    "category": "Links",
-    "what": "open a link in a new tab, safely",
-    "syntax": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Open in new tab</a>",
-    "result": "the link opens example.com in a new tab",
+    "id": "seed-6",
+    "category": "Media",
+    "what": "img: show a picture",
+    "syntax": "<img src=\"photo.jpg\" alt=\"My cat on the sofa\">",
+    "result": "the photo; if it can't load, you see the text \"My cat on the sofa\"",
     "parts": [
       [
-        "target=\"_blank\"",
-        "open in a new, blank tab"
+        "src=\"photo.jpg\"",
+        "the picture file (src = source)"
       ],
       [
-        "rel=\"noopener\"",
-        "the new page can't take control of your page"
+        "alt=\"...\"",
+        "what the picture shows, in words: read out by screen readers"
       ]
     ],
-    "use": "links to other websites",
-    "explain": "target=\"_blank\" opens a new tab. rel=\"noopener\" keeps the new page from controlling yours.",
-    "example": "Links to other websites.",
-    "remember": "_blank = a blank new tab. noopener = no back door.",
+    "use": "showing photos, logos and drawings",
+    "explain": "Shows an image. alt describes it for screen readers, and shows if the image fails to load.",
+    "example": "Product photos and profile pictures.",
+    "remember": "alt = what you would say if the picture didn't load.",
     "mastered": false
   },
   {
-    "id": "html-16",
-    "category": "Links",
-    "what": "mailto: and tel: links",
-    "syntax": "<a href=\"mailto:me@example.com\">Email me</a>\n<a href=\"tel:+15551234567\">Call me</a>",
-    "result": "Email me opens the email app; Call me opens the phone app",
+    "id": "html-66",
+    "category": "Media",
+    "what": "alt and loading=\"lazy\": describe a picture, load it late",
+    "syntax": "<img src=\"photo.jpg\" alt=\"A cat on a sofa\" loading=\"lazy\" width=\"400\" height=\"300\">",
+    "result": "the picture loads only when you scroll near it; screen readers say \"A cat on a sofa\"",
     "parts": [
       [
-        "mailto:me@example.com",
-        "start an email to this address"
+        "alt",
+        "what the picture shows, for screen readers and broken images"
       ],
       [
-        "tel:+15551234567",
-        "call this number"
+        "loading=\"lazy\"",
+        "wait until it's nearly on screen"
+      ],
+      [
+        "width / height",
+        "keeps space for it so the page doesn't jump"
       ]
     ],
-    "use": "contact links on a portfolio",
-    "explain": "mailto: opens the email app, tel: opens the phone app.",
-    "example": "Contact links on a portfolio.",
-    "remember": "mailto = mail to. tel = telephone.",
+    "use": "pages with many pictures that should load fast",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "alt = alternative words; lazy = load later.",
     "mastered": false
   },
   {
-    "id": "html-17",
-    "category": "Links",
-    "what": "jump to a part of the same page",
-    "syntax": "<a href=\"#contact\">Jump to contact</a>\n<section id=\"contact\">...</section>",
-    "result": "clicking Jump to contact scrolls to the contact section",
+    "id": "html-21",
+    "category": "Media",
+    "what": "figure: a picture with a caption",
+    "syntax": "<figure>\n  <img src=\"chart.png\" alt=\"Sales chart\">\n  <figcaption>Sales in 2026</figcaption>\n</figure>",
+    "result": "the chart, with \"Sales in 2026\" under it",
     "parts": [
       [
-        "href=\"#contact\"",
-        "# + an id = a place on this page"
+        "<figure>",
+        "holds the picture and its caption together"
       ],
       [
-        "id=\"contact\"",
-        "the place it jumps to"
+        "<figcaption>",
+        "the caption text"
       ]
     ],
-    "use": "a table of contents",
-    "explain": "href=\"#id\" jumps to the element with that id on the same page.",
-    "example": "A table of contents.",
-    "remember": "# = \"on this page\", then the id.",
+    "use": "a picture with its caption",
+    "explain": "figure groups an image with its caption (figcaption).",
+    "example": "Photos with a caption in an article.",
+    "remember": "figure = a frame; figcaption = the label under it.",
     "mastered": false
   },
   {
-    "id": "html-18",
-    "category": "Links",
-    "what": "download: save a file instead of opening it",
-    "syntax": "<a href=\"report.pdf\" download>Download the report</a>",
-    "result": "clicking saves report.pdf to your Downloads",
+    "id": "html-24",
+    "category": "Media",
+    "what": "picture: let the browser pick the image format",
+    "syntax": "<picture>\n  <source srcset=\"photo.webp\" type=\"image/webp\">\n  <img src=\"photo.jpg\" alt=\"Beach\">\n</picture>",
+    "result": "photo.webp in browsers that can show it, photo.jpg in the rest",
     "parts": [
       [
-        "href=\"report.pdf\"",
-        "the file"
+        "<picture>",
+        "holds the choices"
       ],
       [
-        "download",
-        "save it, don't open it"
+        "<source srcset type>",
+        "a choice the browser tries first"
+      ],
+      [
+        "<img>",
+        "the fallback, and the alt text"
       ]
     ],
-    "use": "download buttons for PDFs",
-    "explain": "download saves the file instead of opening it.",
-    "example": "Download buttons for PDFs.",
-    "remember": "download = \"take it home\", not \"look at it here\".",
+    "use": "smaller, faster images where the browser supports them",
+    "explain": "picture lets the browser pick the best image format it supports.",
+    "example": "Faster images for new browsers.",
+    "remember": "picture = a menu: the browser orders the best dish it can eat.",
     "mastered": false
   },
   {
@@ -897,7 +1005,7 @@
         "how wide, in pixels"
       ]
     ],
-    "use": "a product demo clip",
+    "use": "playing a video on the page",
     "explain": "video plays a video. controls shows play, pause and volume.",
     "example": "A product demo clip.",
     "remember": "No controls = no buttons. Add controls.",
@@ -919,32 +1027,10 @@
         "show the player's buttons"
       ]
     ],
-    "use": "a podcast episode",
+    "use": "playing sound on the page",
     "explain": "audio plays sound with play and pause controls.",
     "example": "A podcast episode.",
     "remember": "Same as video, without the picture.",
-    "mastered": false
-  },
-  {
-    "id": "html-21",
-    "category": "Media",
-    "what": "figure: a picture with a caption",
-    "syntax": "<figure>\n  <img src=\"chart.png\" alt=\"Sales chart\">\n  <figcaption>Sales in 2026</figcaption>\n</figure>",
-    "result": "the chart, with \"Sales in 2026\" under it",
-    "parts": [
-      [
-        "<figure>",
-        "holds the picture and its caption together"
-      ],
-      [
-        "<figcaption>",
-        "the caption text"
-      ]
-    ],
-    "use": "photos with a caption in an article",
-    "explain": "figure groups an image with its caption (figcaption).",
-    "example": "Photos with a caption in an article.",
-    "remember": "figure = a frame; figcaption = the label under it.",
     "mastered": false
   },
   {
@@ -967,7 +1053,7 @@
         "what it is, for screen readers"
       ]
     ],
-    "use": "embedding a map or a video",
+    "use": "putting a map, video or another page inside yours",
     "explain": "iframe shows another web page inside your page.",
     "example": "Embedding a map or a video.",
     "remember": "An iframe is a window into another page inside yours.",
@@ -1008,544 +1094,6 @@
     "mastered": false
   },
   {
-    "id": "html-24",
-    "category": "Media",
-    "what": "picture: let the browser pick the image format",
-    "syntax": "<picture>\n  <source srcset=\"photo.webp\" type=\"image/webp\">\n  <img src=\"photo.jpg\" alt=\"Beach\">\n</picture>",
-    "result": "photo.webp in browsers that can show it, photo.jpg in the rest",
-    "parts": [
-      [
-        "<picture>",
-        "holds the choices"
-      ],
-      [
-        "<source srcset type>",
-        "a choice the browser tries first"
-      ],
-      [
-        "<img>",
-        "the fallback, and the alt text"
-      ]
-    ],
-    "use": "faster images for new browsers",
-    "explain": "picture lets the browser pick the best image format it supports.",
-    "example": "Faster images for new browsers.",
-    "remember": "picture = a menu: the browser orders the best dish it can eat.",
-    "mastered": false
-  },
-  {
-    "id": "html-25",
-    "category": "Tables",
-    "what": "table: rows and columns",
-    "syntax": "<table>\n  <thead>\n    <tr><th>Name</th><th>Age</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Ada</td><td>36</td></tr>\n  </tbody>\n</table>",
-    "result": "a table: Name | Age, then Ada | 36",
-    "parts": [
-      [
-        "<tr>",
-        "table row"
-      ],
-      [
-        "<th>",
-        "a heading cell (bold)"
-      ],
-      [
-        "<td>",
-        "a normal cell (table data)"
-      ],
-      [
-        "<thead>, <tbody>",
-        "the heading rows, and the rest"
-      ]
-    ],
-    "use": "a price list or a schedule",
-    "explain": "table holds rows (tr). th is a heading cell, td is a normal cell.",
-    "example": "A price list or a schedule.",
-    "remember": "tr = a row, td = a box in it, th = a heading box.",
-    "mastered": false
-  },
-  {
-    "id": "html-26",
-    "category": "Tables",
-    "what": "colspan: a cell that covers more columns",
-    "syntax": "<td colspan=\"2\">Spans two columns</td>",
-    "result": "one cell as wide as two",
-    "parts": [
-      [
-        "colspan=\"2\"",
-        "spread over 2 columns"
-      ],
-      [
-        "rowspan",
-        "the same, but downwards over rows"
-      ]
-    ],
-    "use": "a Total row at the bottom of a table",
-    "explain": "colspan makes a cell wider, rowspan makes it taller.",
-    "example": "A total row at the bottom of a table.",
-    "remember": "colspan = column span: how many columns it stretches over.",
-    "mastered": false
-  },
-  {
-    "id": "html-27",
-    "category": "Forms",
-    "what": "label + input that must be filled in",
-    "syntax": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" placeholder=\"you@example.com\" required>",
-    "result": "Email, and a box that won't let the form send while it's empty",
-    "parts": [
-      [
-        "for=\"email\"",
-        "points at the input with id=\"email\"; clicking the word puts the cursor in the box"
-      ],
-      [
-        "type=\"email\"",
-        "must look like an email"
-      ],
-      [
-        "required",
-        "can't be empty"
-      ]
-    ],
-    "use": "a sign-up form",
-    "explain": "label names an input; for= must match the input's id. required means it can't be empty.",
-    "example": "A sign-up form.",
-    "remember": "required = the form won't leave without it.",
-    "mastered": false
-  },
-  {
-    "id": "html-28",
-    "category": "Forms",
-    "what": "input types: one tag, many kinds of box",
-    "syntax": "<input type=\"password\">\n<input type=\"number\" min=\"1\" max=\"10\">\n<input type=\"date\">\n<input type=\"range\" min=\"0\" max=\"100\">\n<input type=\"file\">",
-    "result": "a hidden-text box, a number box, a date picker, a slider, and a file picker",
-    "parts": [
-      [
-        "password",
-        "shows dots instead of letters"
-      ],
-      [
-        "number min max",
-        "only numbers, here 1 to 10"
-      ],
-      [
-        "date",
-        "a calendar to pick from"
-      ],
-      [
-        "range",
-        "a slider"
-      ],
-      [
-        "file",
-        "choose a file from your computer"
-      ]
-    ],
-    "use": "settings pages and upload forms",
-    "explain": "The type changes what the input is: hidden text, numbers, a date picker, a slider, a file picker.",
-    "example": "Settings pages and upload forms.",
-    "remember": "Change the type, change the box.",
-    "mastered": false
-  },
-  {
-    "id": "html-29",
-    "category": "Forms",
-    "what": "checkbox and radio buttons",
-    "syntax": "<label><input type=\"checkbox\" checked> Remember me</label>\n<label><input type=\"radio\" name=\"size\" value=\"s\"> Small</label>\n<label><input type=\"radio\" name=\"size\" value=\"l\"> Large</label>",
-    "result": "a ticked Remember me box, and Small / Large where only one can be picked",
-    "parts": [
-      [
-        "type=\"checkbox\"",
-        "on or off, by itself"
-      ],
-      [
-        "checked",
-        "ticked at the start"
-      ],
-      [
-        "type=\"radio\"",
-        "pick one of a group"
-      ],
-      [
-        "name=\"size\"",
-        "the same name = the same group"
-      ]
-    ],
-    "use": "options in an order form",
-    "explain": "A checkbox is on or off. Radios with the same name let you pick only one.",
-    "example": "Options in an order form.",
-    "remember": "Radio = an old car radio: press one button, the other pops out.",
-    "mastered": false
-  },
-  {
-    "id": "html-30",
-    "category": "Forms",
-    "what": "select: a dropdown",
-    "syntax": "<select name=\"country\">\n  <option value=\"th\">Thailand</option>\n  <option value=\"jp\" selected>Japan</option>\n</select>",
-    "result": "a dropdown showing Japan, with Thailand as the other choice",
-    "parts": [
-      [
-        "<select name>",
-        "the dropdown"
-      ],
-      [
-        "<option value>",
-        "one choice; value is what the form sends"
-      ],
-      [
-        "selected",
-        "the choice shown at the start"
-      ]
-    ],
-    "use": "choosing a country",
-    "explain": "select is a dropdown. Each option is one choice; selected picks the default.",
-    "example": "Choosing a country.",
-    "remember": "select = pick from a list. option = each thing on it.",
-    "mastered": false
-  },
-  {
-    "id": "html-31",
-    "category": "Forms",
-    "what": "textarea and a submit button",
-    "syntax": "<textarea name=\"message\" rows=\"4\"></textarea>\n<button type=\"submit\">Send</button>",
-    "result": "a 4-line text box and a Send button",
-    "parts": [
-      [
-        "<textarea>",
-        "a box for many lines"
-      ],
-      [
-        "rows=\"4\"",
-        "4 lines tall"
-      ],
-      [
-        "type=\"submit\"",
-        "this button sends the form"
-      ]
-    ],
-    "use": "a contact form",
-    "explain": "textarea is a big box for many lines. A submit button sends the form.",
-    "example": "A contact form.",
-    "remember": "input = one line. textarea = a whole page.",
-    "mastered": false
-  },
-  {
-    "id": "html-32",
-    "category": "Forms",
-    "what": "fieldset: a group of inputs with a title",
-    "syntax": "<fieldset>\n  <legend>Shipping</legend>\n  <input name=\"city\">\n</fieldset>",
-    "result": "a box with a line around it, titled Shipping, holding the city input",
-    "parts": [
-      [
-        "<fieldset>",
-        "draws a box around the group"
-      ],
-      [
-        "<legend>",
-        "the title on the box's edge"
-      ]
-    ],
-    "use": "separating shipping and billing details",
-    "explain": "fieldset groups related inputs; legend is the group's title.",
-    "example": "Separating shipping and billing details.",
-    "remember": "fieldset = a fence around a field; legend = the sign on it.",
-    "mastered": false
-  },
-  {
-    "id": "html-33",
-    "category": "Forms",
-    "what": "datalist: suggestions while you type",
-    "syntax": "<input list=\"langs\">\n<datalist id=\"langs\">\n  <option value=\"Python\"><option value=\"C++\">\n</datalist>",
-    "result": "a box that suggests Python and C++ as you type",
-    "parts": [
-      [
-        "list=\"langs\"",
-        "points at the datalist with id=\"langs\""
-      ],
-      [
-        "<datalist>",
-        "the hidden list of suggestions"
-      ],
-      [
-        "<option value>",
-        "one suggestion"
-      ]
-    ],
-    "use": "autocomplete for a search box",
-    "explain": "datalist gives an input a list of suggestions while you type.",
-    "example": "Autocomplete for a search box.",
-    "remember": "datalist = a cheat sheet next to the box.",
-    "mastered": false
-  },
-  {
-    "id": "html-34",
-    "category": "Structure",
-    "what": "nav and main",
-    "syntax": "<nav><a href=\"/\">Home</a> <a href=\"/about\">About</a></nav>\n<main>The main content</main>",
-    "result": "a row of links (Home, About), then the main content",
-    "parts": [
-      [
-        "<nav>",
-        "the main links to move around the site"
-      ],
-      [
-        "<main>",
-        "the page's main content; one per page"
-      ]
-    ],
-    "use": "the menu at the top of a website",
-    "explain": "nav holds the main links. main holds the page's main content (only one per page).",
-    "example": "The menu at the top of a website.",
-    "remember": "nav = navigation: the signposts.",
-    "mastered": false
-  },
-  {
-    "id": "html-35",
-    "category": "Structure",
-    "what": "section, article and aside",
-    "syntax": "<section><h2>News</h2></section>\n<article><h2>Post title</h2></article>\n<aside>Related links</aside>",
-    "result": "three blocks: News, Post title, Related links",
-    "parts": [
-      [
-        "<section>",
-        "one part of the page"
-      ],
-      [
-        "<article>",
-        "something that makes sense on its own, like a post"
-      ],
-      [
-        "<aside>",
-        "extra info on the side"
-      ]
-    ],
-    "use": "a blog: each post is an article, the sidebar is an aside",
-    "explain": "section is a part of the page, article is something that stands alone, aside is extra info on the side.",
-    "example": "A blog: posts are articles, the sidebar is an aside.",
-    "remember": "article = it could be printed on its own. aside = said on the side.",
-    "mastered": false
-  },
-  {
-    "id": "html-36",
-    "category": "Head",
-    "what": "meta charset and viewport",
-    "syntax": "<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
-    "result": "every language shows right, and the page fits a phone screen",
-    "parts": [
-      [
-        "charset=\"UTF-8\"",
-        "show every letter: Thai, Japanese, emoji"
-      ],
-      [
-        "name=\"viewport\"",
-        "about the screen size"
-      ],
-      [
-        "width=device-width",
-        "as wide as the phone, not a desktop squeezed small"
-      ],
-      [
-        "initial-scale=1",
-        "start not zoomed in or out"
-      ]
-    ],
-    "use": "the first lines of every page's head",
-    "explain": "charset lets the page show any language. viewport makes it fit phone screens.",
-    "example": "The first lines of every page's head.",
-    "remember": "viewport = the window you look through. Make it the phone's size.",
-    "mastered": false
-  },
-  {
-    "id": "html-37",
-    "category": "Head",
-    "what": "title, description and icon",
-    "syntax": "<title>My page</title>\n<meta name=\"description\" content=\"What this page is about\">\n<link rel=\"icon\" href=\"logo.png\">",
-    "result": "the tab says My page, Google shows the description, the tab has a small logo",
-    "parts": [
-      [
-        "<title>",
-        "the tab text"
-      ],
-      [
-        "meta description",
-        "the line under your link in search results"
-      ],
-      [
-        "link rel=\"icon\"",
-        "the little picture on the tab"
-      ]
-    ],
-    "use": "making a page look good in Google and in tabs",
-    "explain": "title shows on the browser tab, description shows in search results, icon is the tab's little picture.",
-    "example": "Making a page look good in Google and in tabs.",
-    "remember": "title = the tab, description = the search result, icon = the tab's picture.",
-    "mastered": false
-  },
-  {
-    "id": "html-38",
-    "category": "Head",
-    "what": "link a CSS file and a JavaScript file",
-    "syntax": "<link rel=\"stylesheet\" href=\"style.css\">\n<script src=\"app.js\" defer></script>",
-    "result": "the page gets style.css's styles and runs app.js after it's built",
-    "parts": [
-      [
-        "rel=\"stylesheet\"",
-        "this link is a CSS file"
-      ],
-      [
-        "<script src>",
-        "load a JavaScript file"
-      ],
-      [
-        "defer",
-        "wait until the page is built, then run"
-      ]
-    ],
-    "use": "connecting your CSS and JS files to the page",
-    "explain": "link loads a CSS file. script loads JavaScript; defer runs it after the page is built.",
-    "example": "Connecting your CSS and JS files.",
-    "remember": "link = CSS goes in the head. script defer = JS waits for the page.",
-    "mastered": false
-  },
-  {
-    "id": "html-39",
-    "category": "Interactive",
-    "what": "details: click to show more",
-    "syntax": "<details>\n  <summary>Show answer</summary>\n  42\n</details>",
-    "result": "▸ Show answer; click it and 42 appears",
-    "parts": [
-      [
-        "<details>",
-        "a box that starts closed"
-      ],
-      [
-        "<summary>",
-        "the line you click"
-      ],
-      [
-        "42",
-        "shown only when open"
-      ]
-    ],
-    "use": "FAQs and spoilers, with no JavaScript",
-    "explain": "details hides content until you click its summary. No JavaScript needed.",
-    "example": "FAQs and spoilers.",
-    "remember": "summary = the cover, details = what's under it.",
-    "mastered": false
-  },
-  {
-    "id": "html-40",
-    "category": "Interactive",
-    "what": "dialog: a pop-up box",
-    "syntax": "<dialog open>Hello! <form method=\"dialog\"><button>Close</button></form></dialog>",
-    "result": "a box saying Hello! with a Close button that closes it",
-    "parts": [
-      [
-        "<dialog open>",
-        "the pop-up, shown at the start"
-      ],
-      [
-        "method=\"dialog\"",
-        "sending this form closes the dialog"
-      ],
-      [
-        "<button>",
-        "sends the form, so it closes"
-      ]
-    ],
-    "use": "confirm boxes and pop-up forms",
-    "explain": "dialog is a pop-up box. A form with method=\"dialog\" closes it.",
-    "example": "Confirm boxes and pop-up forms.",
-    "remember": "method=\"dialog\" = the form's job is to close the box.",
-    "mastered": false
-  },
-  {
-    "id": "html-41",
-    "category": "Attributes",
-    "what": "data-* and hidden on a button",
-    "syntax": "<button data-id=\"42\" hidden>Delete</button>",
-    "result": "a Delete button you can't see yet, that knows it belongs to item 42",
-    "parts": [
-      [
-        "data-id=\"42\"",
-        "your own note: which item this button is for"
-      ],
-      [
-        "hidden",
-        "not shown until JavaScript removes hidden"
-      ]
-    ],
-    "use": "remembering which item a Delete button belongs to",
-    "explain": "data-* stores your own info for JavaScript. hidden hides the element.",
-    "example": "Remembering which item a button belongs to.",
-    "remember": "data- = your own notes on a tag. hidden = there, but not shown.",
-    "mastered": false
-  },
-  {
-    "id": "html-42",
-    "category": "Attributes",
-    "what": "lang and aria-label for screen readers",
-    "syntax": "<html lang=\"en\">\n<button aria-label=\"Close\">×</button>",
-    "result": "screen readers speak English, and say \"Close\" for the × button",
-    "parts": [
-      [
-        "lang=\"en\"",
-        "the page language, for the right voice"
-      ],
-      [
-        "aria-label=\"Close\"",
-        "a name for a button that only has a symbol"
-      ]
-    ],
-    "use": "making a site usable with a screen reader",
-    "explain": "lang tells screen readers the language. aria-label names a button that has no words.",
-    "example": "Making a site usable with a screen reader.",
-    "remember": "aria-label = a name tag for buttons that only have an icon.",
-    "mastered": false
-  },
-  {
-    "id": "html-43",
-    "category": "Attributes",
-    "what": "style: CSS on one element",
-    "syntax": "<p style=\"color: red;\">Red text</p>",
-    "result": "Red text, in red",
-    "parts": [
-      [
-        "style=\"...\"",
-        "CSS written right on this tag"
-      ],
-      [
-        "color: red;",
-        "one CSS rule"
-      ]
-    ],
-    "use": "quick tests; use a CSS file for real work",
-    "explain": "style puts CSS right on one element. Fine for a quick test; use a CSS file for real work.",
-    "example": "Quick experiments.",
-    "remember": "style= is a sticky note. A CSS file is the real notebook.",
-    "mastered": false
-  },
-  {
-    "id": "html-44",
-    "category": "Head",
-    "what": "favicon: the picture in the browser tab",
-    "syntax": "<link rel=\"icon\" href=\"images/logo.png\">",
-    "result": "the logo shows on the page's tab",
-    "parts": [
-      [
-        "rel=\"icon\"",
-        "this link is the tab icon"
-      ],
-      [
-        "href=\"images/logo.png\"",
-        "the picture file"
-      ]
-    ],
-    "use": "every po.wor page shows the logo in its tab",
-    "explain": "The small picture in the browser tab (the favicon).",
-    "example": "po.wor: every page shows the logo in its tab.",
-    "remember": "Same <link> as the stylesheet, just rel=\"icon\".",
-    "mastered": false
-  },
-  {
     "id": "html-45",
     "category": "Media",
     "what": "svg path: draw with a pen",
@@ -1581,16 +1129,958 @@
         "leave the inside empty"
       ]
     ],
-    "use": "the box icon in the po.wor header",
+    "use": "drawing your own icon shapes",
     "explain": "A drawing made of lines. In d: M moves the pen, L draws a line to a point, Z closes the shape. viewBox is the drawing's own 24×24 grid; stroke draws the outline in the text colour (currentColor), fill=\"none\" keeps it hollow.",
     "example": "po.wor: the box icon in the header (its lid is one path).",
     "remember": "M = Move, L = Line, Z = Zip it closed.",
     "mastered": false
   },
   {
+    "id": "html-58",
+    "category": "Media",
+    "what": "svg polyline: a line through points",
+    "syntax": "<svg width=\"180\" height=\"24\" fill=\"none\" stroke=\"currentColor\">\n  <polyline points=\"0,20 30,8 60,14 90,4\"/>\n  <circle cx=\"90\" cy=\"4\" r=\"3\" fill=\"currentColor\"/>\n</svg>",
+    "result": "a zig-zag line with a dot on its last point",
+    "parts": [
+      [
+        "<polyline points=\"x,y x,y …\">",
+        "one line through all the points; 0,0 is the top left"
+      ],
+      [
+        "fill=\"none\" stroke",
+        "draw a line, don't fill a shape"
+      ],
+      [
+        "<circle cx cy r>",
+        "a dot: center and radius"
+      ]
+    ],
+    "use": "simple line charts",
+    "explain": "polyline draws one line through all its points; points is \"x,y x,y …\", counted from the top left. Give it fill=\"none\" and a stroke, or it fills the shape in. circle needs its centre (cx, cy) and radius r.",
+    "example": "Habit page: the sleep line is a polyline through one point per day, with a circle on each day.",
+    "builtFrom": "svg, attributes with numbers",
+    "remember": "points = \"x,y x,y\". fill none + stroke = a line.",
+    "mastered": false
+  },
+  {
+    "id": "html-72",
+    "category": "Media",
+    "what": "canvas: a box to draw on with JavaScript",
+    "syntax": "<canvas id=\"pic\" width=\"200\" height=\"100\"></canvas>",
+    "result": "an empty 200 × 100 drawing area",
+    "parts": [
+      [
+        "<canvas>",
+        "pixels you draw on from code"
+      ],
+      [
+        "width / height",
+        "the size of the drawing in pixels"
+      ]
+    ],
+    "use": "games, charts and drawing apps",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "canvas = a painter's canvas; JavaScript holds the brush.",
+    "mastered": false
+  },
+  {
+    "id": "html-25",
+    "category": "Tables",
+    "what": "table: rows and columns",
+    "syntax": "<table>\n  <thead>\n    <tr><th>Name</th><th>Age</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Ada</td><td>36</td></tr>\n  </tbody>\n</table>",
+    "result": "a table: Name | Age, then Ada | 36",
+    "parts": [
+      [
+        "<tr>",
+        "table row"
+      ],
+      [
+        "<th>",
+        "a heading cell (bold)"
+      ],
+      [
+        "<td>",
+        "a normal cell (table data)"
+      ],
+      [
+        "<thead>, <tbody>",
+        "the heading rows, and the rest"
+      ]
+    ],
+    "use": "data in rows and columns",
+    "explain": "table holds rows (tr). th is a heading cell, td is a normal cell.",
+    "example": "A price list or a schedule.",
+    "remember": "tr = a row, td = a box in it, th = a heading box.",
+    "mastered": false
+  },
+  {
+    "id": "html-63",
+    "category": "Tables",
+    "what": "thead, tbody, th and caption: a table with headings",
+    "syntax": "<table>\n  <caption>Prices</caption>\n  <thead><tr><th>Item</th><th>Price</th></tr></thead>\n  <tbody><tr><td>Tea</td><td>$3</td></tr></tbody>\n</table>",
+    "result": "a table titled Prices, with a bold heading row and one row of data",
+    "parts": [
+      [
+        "caption",
+        "the table's title"
+      ],
+      [
+        "thead / tbody",
+        "the heading rows and the data rows"
+      ],
+      [
+        "th",
+        "a heading cell (td is a normal cell)"
+      ]
+    ],
+    "use": "tables people (and screen readers) can read row by row",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "th = table heading, td = table data.",
+    "mastered": false
+  },
+  {
+    "id": "html-26",
+    "category": "Tables",
+    "what": "colspan: a cell that covers more columns",
+    "syntax": "<td colspan=\"2\">Spans two columns</td>",
+    "result": "one cell as wide as two",
+    "parts": [
+      [
+        "colspan=\"2\"",
+        "spread over 2 columns"
+      ],
+      [
+        "rowspan",
+        "the same, but downwards over rows"
+      ]
+    ],
+    "use": "a cell that spans several columns",
+    "explain": "colspan makes a cell wider, rowspan makes it taller.",
+    "example": "A total row at the bottom of a table.",
+    "remember": "colspan = column span: how many columns it stretches over.",
+    "mastered": false
+  },
+  {
+    "id": "html-core-7",
+    "category": "Forms",
+    "what": "form: small elements put together",
+    "syntax": "<form>\n  <label>Name <input name=\"name\"></label>\n  <button>Save</button>\n</form>",
+    "result": "a Name box with a Save button",
+    "parts": [
+      [
+        "<form>",
+        "the box around everything you fill in"
+      ],
+      [
+        "<label>Name <input></label>",
+        "the word Name, holding its text box"
+      ],
+      [
+        "<button>",
+        "the button that sends the form"
+      ]
+    ],
+    "use": "collecting what people type and send",
+    "explain": "A form is just elements nested inside elements: a form, a label holding an input, a button.",
+    "example": "The study app's Add syntax form.",
+    "builtFrom": "nesting + void element (input) + attributes",
+    "remember": "Big HTML is just small elements nested.",
+    "mastered": false
+  },
+  {
+    "id": "seed-7",
+    "category": "Forms",
+    "what": "form: a label, an email box and a button",
+    "syntax": "<form>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" type=\"email\" placeholder=\"you@example.com\">\n  <button>Sign up</button>\n</form>",
+    "result": "Email, a box with a grey hint you@example.com, and a Sign up button",
+    "parts": [
+      [
+        "<label for=\"email\">",
+        "the word Email; for= points at the input with id=\"email\""
+      ],
+      [
+        "type=\"email\"",
+        "the box checks that it looks like an email"
+      ],
+      [
+        "placeholder",
+        "grey hint text that goes away when you type"
+      ],
+      [
+        "<button>",
+        "sends the form"
+      ]
+    ],
+    "use": "sign-up and contact boxes",
+    "explain": "A form: a label, a box to type in, and a button.",
+    "example": "A newsletter sign-up box.",
+    "remember": "label for = the label's finger pointing at its input's id.",
+    "mastered": false
+  },
+  {
+    "id": "html-27",
+    "category": "Forms",
+    "what": "required: a box that must be filled in",
+    "syntax": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" placeholder=\"you@example.com\" required>",
+    "result": "Email, and a box that won't let the form send while it's empty",
+    "parts": [
+      [
+        "for=\"email\"",
+        "points at the input with id=\"email\"; clicking the word puts the cursor in the box"
+      ],
+      [
+        "type=\"email\"",
+        "must look like an email"
+      ],
+      [
+        "required",
+        "can't be empty"
+      ]
+    ],
+    "use": "forms that must not be sent empty",
+    "explain": "label names an input; for= must match the input's id. required means it can't be empty.",
+    "example": "A sign-up form.",
+    "remember": "required = the form won't leave without it.",
+    "mastered": false
+  },
+  {
+    "id": "html-28",
+    "category": "Forms",
+    "what": "input types: one tag, many kinds of box",
+    "syntax": "<input type=\"password\">\n<input type=\"number\" min=\"1\" max=\"10\">\n<input type=\"date\">\n<input type=\"range\" min=\"0\" max=\"100\">\n<input type=\"file\">",
+    "result": "a hidden-text box, a number box, a date picker, a slider, and a file picker",
+    "parts": [
+      [
+        "password",
+        "shows dots instead of letters"
+      ],
+      [
+        "number min max",
+        "only numbers, here 1 to 10"
+      ],
+      [
+        "date",
+        "a calendar to pick from"
+      ],
+      [
+        "range",
+        "a slider"
+      ],
+      [
+        "file",
+        "choose a file from your computer"
+      ]
+    ],
+    "use": "the right box for each kind of answer: email, date, number",
+    "explain": "The type changes what the input is: hidden text, numbers, a date picker, a slider, a file picker.",
+    "example": "Settings pages and upload forms.",
+    "remember": "Change the type, change the box.",
+    "mastered": false
+  },
+  {
+    "id": "html-29",
+    "category": "Forms",
+    "what": "checkbox and radio: tick boxes and pick-one buttons",
+    "syntax": "<label><input type=\"checkbox\" checked> Remember me</label>\n<label><input type=\"radio\" name=\"size\" value=\"s\"> Small</label>\n<label><input type=\"radio\" name=\"size\" value=\"l\"> Large</label>",
+    "result": "a ticked Remember me box, and Small / Large where only one can be picked",
+    "parts": [
+      [
+        "type=\"checkbox\"",
+        "on or off, by itself"
+      ],
+      [
+        "checked",
+        "ticked at the start"
+      ],
+      [
+        "type=\"radio\"",
+        "pick one of a group"
+      ],
+      [
+        "name=\"size\"",
+        "the same name = the same group"
+      ]
+    ],
+    "use": "yes/no options and one-of-many choices",
+    "explain": "A checkbox is on or off. Radios with the same name let you pick only one.",
+    "example": "Options in an order form.",
+    "remember": "Radio = an old car radio: press one button, the other pops out.",
+    "mastered": false
+  },
+  {
+    "id": "html-30",
+    "category": "Forms",
+    "what": "select: a dropdown",
+    "syntax": "<select name=\"country\">\n  <option value=\"th\">Thailand</option>\n  <option value=\"jp\" selected>Japan</option>\n</select>",
+    "result": "a dropdown showing Japan, with Thailand as the other choice",
+    "parts": [
+      [
+        "<select name>",
+        "the dropdown"
+      ],
+      [
+        "<option value>",
+        "one choice; value is what the form sends"
+      ],
+      [
+        "selected",
+        "the choice shown at the start"
+      ]
+    ],
+    "use": "picking one from a long list",
+    "explain": "select is a dropdown. Each option is one choice; selected picks the default.",
+    "example": "Choosing a country.",
+    "remember": "select = pick from a list. option = each thing on it.",
+    "mastered": false
+  },
+  {
+    "id": "html-31",
+    "category": "Forms",
+    "what": "textarea: a big text box (and a submit button)",
+    "syntax": "<textarea name=\"message\" rows=\"4\"></textarea>\n<button type=\"submit\">Send</button>",
+    "result": "a 4-line text box and a Send button",
+    "parts": [
+      [
+        "<textarea>",
+        "a box for many lines"
+      ],
+      [
+        "rows=\"4\"",
+        "4 lines tall"
+      ],
+      [
+        "type=\"submit\"",
+        "this button sends the form"
+      ]
+    ],
+    "use": "messages and long answers",
+    "explain": "textarea is a big box for many lines. A submit button sends the form.",
+    "example": "A contact form.",
+    "remember": "input = one line. textarea = a whole page.",
+    "mastered": false
+  },
+  {
+    "id": "html-62",
+    "category": "Forms",
+    "what": "button type: submit, button or reset",
+    "syntax": "<button type=\"submit\">Send</button>\n<button type=\"button\">Just a button</button>\n<button type=\"reset\">Clear</button>",
+    "result": "three buttons: one sends the form, one does nothing by itself, one clears the form",
+    "parts": [
+      [
+        "type=\"submit\"",
+        "sends the form (the default inside a form)"
+      ],
+      [
+        "type=\"button\"",
+        "does nothing until JavaScript gives it a job"
+      ],
+      [
+        "type=\"reset\"",
+        "puts every box back to its start value"
+      ]
+    ],
+    "use": "buttons in forms that must not send the form by mistake",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "Inside a form every button sends it, unless you say type=\"button\".",
+    "mastered": false
+  },
+  {
+    "id": "html-32",
+    "category": "Forms",
+    "what": "fieldset: a group of inputs with a title",
+    "syntax": "<fieldset>\n  <legend>Shipping</legend>\n  <input name=\"city\">\n</fieldset>",
+    "result": "a box with a line around it, titled Shipping, holding the city input",
+    "parts": [
+      [
+        "<fieldset>",
+        "draws a box around the group"
+      ],
+      [
+        "<legend>",
+        "the title on the box's edge"
+      ]
+    ],
+    "use": "grouping related inputs under one title",
+    "explain": "fieldset groups related inputs; legend is the group's title.",
+    "example": "Separating shipping and billing details.",
+    "remember": "fieldset = a fence around a field; legend = the sign on it.",
+    "mastered": false
+  },
+  {
+    "id": "html-33",
+    "category": "Forms",
+    "what": "datalist: suggestions while you type",
+    "syntax": "<input list=\"langs\">\n<datalist id=\"langs\">\n  <option value=\"Python\"><option value=\"C++\">\n</datalist>",
+    "result": "a box that suggests Python and C++ as you type",
+    "parts": [
+      [
+        "list=\"langs\"",
+        "points at the datalist with id=\"langs\""
+      ],
+      [
+        "<datalist>",
+        "the hidden list of suggestions"
+      ],
+      [
+        "<option value>",
+        "one suggestion"
+      ]
+    ],
+    "use": "suggestions while someone types",
+    "explain": "datalist gives an input a list of suggestions while you type.",
+    "example": "Autocomplete for a search box.",
+    "remember": "datalist = a cheat sheet next to the box.",
+    "mastered": false
+  },
+  {
+    "id": "html-64",
+    "category": "Forms",
+    "what": "min, max and step: limits on a number box",
+    "syntax": "<input type=\"number\" min=\"1\" max=\"10\" step=\"1\" value=\"5\">",
+    "result": "a number box that only takes 1 to 10, with arrows that move by 1",
+    "parts": [
+      [
+        "min / max",
+        "the smallest and biggest allowed"
+      ],
+      [
+        "step",
+        "how much the arrows add"
+      ],
+      [
+        "value",
+        "what it starts at"
+      ]
+    ],
+    "use": "amounts, ages and ratings with a sensible range",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "min and max are the fence, step is the stride.",
+    "mastered": false
+  },
+  {
+    "id": "html-65",
+    "category": "Forms",
+    "what": "pattern: a rule the typed text must match",
+    "syntax": "<input name=\"zip\" pattern=\"[0-9]{5}\" title=\"5 digits\" required>",
+    "result": "the form won't send until the box holds exactly 5 digits",
+    "parts": [
+      [
+        "pattern=\"[0-9]{5}\"",
+        "a regular expression: five digits"
+      ],
+      [
+        "title",
+        "the hint shown when it doesn't match"
+      ]
+    ],
+    "use": "checking codes, phone numbers and ids before sending",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "pattern = the shape the answer must have.",
+    "mastered": false
+  },
+  {
+    "id": "html-77",
+    "category": "Forms",
+    "what": "autocomplete and autofocus: help people fill a form",
+    "syntax": "<input name=\"email\" type=\"email\" autocomplete=\"email\" autofocus>",
+    "result": "the cursor starts in this box and the browser offers saved emails",
+    "parts": [
+      [
+        "autocomplete=\"email\"",
+        "which saved value the browser may offer"
+      ],
+      [
+        "autofocus",
+        "put the cursor here when the page opens"
+      ]
+    ],
+    "use": "sign-in and sign-up forms",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "auto-complete fills, auto-focus points.",
+    "mastered": false
+  },
+  {
+    "id": "html-52",
+    "category": "Forms",
+    "what": "textarea settings: rows, spellcheck, placeholder",
+    "syntax": "<textarea rows=\"1\" spellcheck=\"false\" placeholder=\"• start writing…\"></textarea>",
+    "result": "a one-line box, no red squiggles, with a grey \"• start writing…\" hint",
+    "parts": [
+      [
+        "rows=\"1\"",
+        "starts one line tall"
+      ],
+      [
+        "spellcheck=\"false\"",
+        "no red squiggles"
+      ],
+      [
+        "placeholder",
+        "grey hint that goes away when you type"
+      ]
+    ],
+    "use": "setting up a text box: size, spell check, hint",
+    "explain": "rows sets the starting height in lines. spellcheck=\"false\" turns off the red squiggles. placeholder is grey hint text that goes away when you type.",
+    "example": "po.wor planner: the line you are typing on is a one-row textarea.",
+    "remember": "placeholder = keeps the spot until you type.",
+    "mastered": false
+  },
+  {
+    "id": "html-55",
+    "category": "Forms",
+    "what": "placeholder: a hidden box with a hint",
+    "syntax": "<input class=\"move\" placeholder=\"fri, 11-30, tomorrow\" hidden>",
+    "result": "nothing yet; when JavaScript shows it, a box with grey \"fri, 11-30, tomorrow\"",
+    "parts": [
+      [
+        "placeholder",
+        "grey hint text, not a value"
+      ],
+      [
+        "hidden",
+        "out of sight until JavaScript shows it"
+      ]
+    ],
+    "use": "a box that appears only when needed",
+    "explain": "placeholder is grey hint text that goes away when you type. hidden keeps the input out of sight until JavaScript shows it.",
+    "example": "po.wor: the Ctrl+M \"move to a day\" box in the planner.",
+    "builtFrom": "void element + attributes (one with no value)",
+    "remember": "placeholder = a hint, not a value.",
+    "mastered": false
+  },
+  {
+    "id": "seed-2",
+    "category": "Page structure",
+    "what": "landmarks: tags that name the parts of a page",
+    "syntax": "<header>Logo</header>\n<main>Content</main>\n<section>A part of the page</section>\n<footer>© 2026</footer>",
+    "result": "four parts, one under another: Logo, Content, A part of the page, © 2026",
+    "parts": [
+      [
+        "<header>",
+        "the top: logo, title"
+      ],
+      [
+        "<main>",
+        "the main content (one per page)"
+      ],
+      [
+        "<section>",
+        "one part of the content"
+      ],
+      [
+        "<footer>",
+        "the bottom: copyright, links"
+      ]
+    ],
+    "use": "naming the big parts of a page: header, main, footer",
+    "explain": "Tags that name the parts of a page. They work like div, but say what each part is for.",
+    "example": "A blog: header with the logo, main with the posts, footer with the copyright.",
+    "remember": "Head, body, feet: header on top, main in the middle, footer at the bottom.",
+    "mastered": false
+  },
+  {
+    "id": "seed-3",
+    "category": "Page structure",
+    "what": "div: a plain box to group things",
+    "syntax": "<div class=\"card\">\n  <h2>Title</h2>\n  <p>Text</p>\n</div>",
+    "result": "a title and a text, held together in one box",
+    "parts": [
+      [
+        "<div class=\"card\">",
+        "a box with the class card, so CSS can style it"
+      ],
+      [
+        "<h2>, <p>",
+        "the things inside the box"
+      ]
+    ],
+    "use": "grouping things so CSS can style them together",
+    "explain": "div is a plain box for grouping things, usually so CSS can style the group.",
+    "example": "Wrapping each product on a shop page in a card.",
+    "remember": "div = a plain cardboard box. It means nothing; it just holds things.",
+    "mastered": false
+  },
+  {
+    "id": "html-34",
+    "category": "Page structure",
+    "what": "nav and main: the menu and the main content",
+    "syntax": "<nav><a href=\"/\">Home</a> <a href=\"/about\">About</a></nav>\n<main>The main content</main>",
+    "result": "a row of links (Home, About), then the main content",
+    "parts": [
+      [
+        "<nav>",
+        "the main links to move around the site"
+      ],
+      [
+        "<main>",
+        "the page's main content; one per page"
+      ]
+    ],
+    "use": "site menus and the page's main part",
+    "explain": "nav holds the main links. main holds the page's main content (only one per page).",
+    "example": "The menu at the top of a website.",
+    "remember": "nav = navigation: the signposts.",
+    "mastered": false
+  },
+  {
+    "id": "html-35",
+    "category": "Page structure",
+    "what": "section, article, aside: parts of a page",
+    "syntax": "<section><h2>News</h2></section>\n<article><h2>Post title</h2></article>\n<aside>Related links</aside>",
+    "result": "three blocks: News, Post title, Related links",
+    "parts": [
+      [
+        "<section>",
+        "one part of the page"
+      ],
+      [
+        "<article>",
+        "something that makes sense on its own, like a post"
+      ],
+      [
+        "<aside>",
+        "extra info on the side"
+      ]
+    ],
+    "use": "posts, page sections and sidebars",
+    "explain": "section is a part of the page, article is something that stands alone, aside is extra info on the side.",
+    "example": "A blog: posts are articles, the sidebar is an aside.",
+    "remember": "article = it could be printed on its own. aside = said on the side.",
+    "mastered": false
+  },
+  {
+    "id": "html-53",
+    "category": "Page structure",
+    "what": "aria-current: \"you are here\" in a menu",
+    "syntax": "<nav class=\"footer-nav\">\n  <a href=\"/\" aria-current=\"page\">Home</a>\n  <a href=\"/planner.html\">Planner</a>\n</nav>",
+    "result": "Home and Planner links; Home is marked as the page you're on",
+    "parts": [
+      [
+        "<nav>",
+        "a group of links to move around the site"
+      ],
+      [
+        "aria-current=\"page\"",
+        "\"you are here\", for screen readers and for CSS"
+      ]
+    ],
+    "use": "marking the page you are on in a menu",
+    "explain": "<nav> holds a group of links to move around the site. aria-current=\"page\" marks the link to the page you are on, for screen readers and for CSS.",
+    "example": "po.wor: the icons in the footer of every page.",
+    "builtFrom": "element nesting elements + attributes",
+    "remember": "aria-current=\"page\" = the red dot on the map.",
+    "mastered": false
+  },
+  {
+    "id": "html-54",
+    "category": "Page structure",
+    "what": "a class on body: styles for one page",
+    "syntax": "<body class=\"planner-page\">",
+    "result": "CSS can now style only the planner with .planner-page",
+    "parts": [
+      [
+        "<body class=\"...\">",
+        "a name for the whole page"
+      ]
+    ],
+    "use": "giving one page its own look",
+    "explain": "A class on <body> lets one page get its own styles while sharing the same CSS file.",
+    "example": "po.wor: the planner is plain white.",
+    "builtFrom": "element + attribute",
+    "remember": "Class on body = a name tag for the whole page.",
+    "mastered": false
+  },
+  {
+    "id": "html-36",
+    "category": "Head",
+    "what": "meta: the text type and the phone screen size",
+    "syntax": "<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+    "result": "every language shows right, and the page fits a phone screen",
+    "parts": [
+      [
+        "charset=\"UTF-8\"",
+        "show every letter: Thai, Japanese, emoji"
+      ],
+      [
+        "name=\"viewport\"",
+        "about the screen size"
+      ],
+      [
+        "width=device-width",
+        "as wide as the phone, not a desktop squeezed small"
+      ],
+      [
+        "initial-scale=1",
+        "start not zoomed in or out"
+      ]
+    ],
+    "use": "the first lines in every page's head",
+    "explain": "charset lets the page show any language. viewport makes it fit phone screens.",
+    "example": "The first lines of every page's head.",
+    "remember": "viewport = the window you look through. Make it the phone's size.",
+    "mastered": false
+  },
+  {
+    "id": "html-37",
+    "category": "Head",
+    "what": "title: the tab name, description and icon",
+    "syntax": "<title>My page</title>\n<meta name=\"description\" content=\"What this page is about\">\n<link rel=\"icon\" href=\"logo.png\">",
+    "result": "the tab says My page, Google shows the description, the tab has a small logo",
+    "parts": [
+      [
+        "<title>",
+        "the tab text"
+      ],
+      [
+        "meta description",
+        "the line under your link in search results"
+      ],
+      [
+        "link rel=\"icon\"",
+        "the little picture on the tab"
+      ]
+    ],
+    "use": "how a page looks in tabs and in Google",
+    "explain": "title shows on the browser tab, description shows in search results, icon is the tab's little picture.",
+    "example": "Making a page look good in Google and in tabs.",
+    "remember": "title = the tab, description = the search result, icon = the tab's picture.",
+    "mastered": false
+  },
+  {
+    "id": "html-38",
+    "category": "Head",
+    "what": "link and script: connect CSS and JavaScript files",
+    "syntax": "<link rel=\"stylesheet\" href=\"style.css\">\n<script src=\"app.js\" defer></script>",
+    "result": "the page gets style.css's styles and runs app.js after it's built",
+    "parts": [
+      [
+        "rel=\"stylesheet\"",
+        "this link is a CSS file"
+      ],
+      [
+        "<script src>",
+        "load a JavaScript file"
+      ],
+      [
+        "defer",
+        "wait until the page is built, then run"
+      ]
+    ],
+    "use": "joining a page to its style and code",
+    "explain": "link loads a CSS file. script loads JavaScript; defer runs it after the page is built.",
+    "example": "Connecting your CSS and JS files.",
+    "remember": "link = CSS goes in the head. script defer = JS waits for the page.",
+    "mastered": false
+  },
+  {
+    "id": "html-73",
+    "category": "Head",
+    "what": "defer and type=\"module\": load scripts without blocking",
+    "syntax": "<script src=\"app.js\" defer></script>\n<script type=\"module\" src=\"main.js\"></script>",
+    "result": "both scripts run after the page is read, in order",
+    "parts": [
+      [
+        "defer",
+        "download now, run after the HTML is ready"
+      ],
+      [
+        "type=\"module\"",
+        "a modern script that can use import (deferred too)"
+      ]
+    ],
+    "use": "scripts in the head that need the page's elements",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "defer = \"do it later\".",
+    "mastered": false
+  },
+  {
+    "id": "html-44",
+    "category": "Head",
+    "what": "favicon: the picture in the browser tab",
+    "syntax": "<link rel=\"icon\" href=\"images/logo.png\">",
+    "result": "the logo shows on the page's tab",
+    "parts": [
+      [
+        "rel=\"icon\"",
+        "this link is the tab icon"
+      ],
+      [
+        "href=\"images/logo.png\"",
+        "the picture file"
+      ]
+    ],
+    "use": "the little picture in the browser tab",
+    "explain": "The small picture in the browser tab (the favicon).",
+    "example": "po.wor: every page shows the logo in its tab.",
+    "remember": "Same <link> as the stylesheet, just rel=\"icon\".",
+    "mastered": false
+  },
+  {
+    "id": "html-76",
+    "category": "Head",
+    "what": "og meta tags: the preview when a link is shared",
+    "syntax": "<meta property=\"og:title\" content=\"po.wor\">\n<meta property=\"og:image\" content=\"https://example.com/card.png\">",
+    "result": "chat apps show the title and picture when someone shares the link",
+    "parts": [
+      [
+        "property=\"og:title\"",
+        "the title in the preview"
+      ],
+      [
+        "og:image",
+        "the picture in the preview"
+      ],
+      [
+        "content",
+        "the value"
+      ]
+    ],
+    "use": "pages people share in chats and social media",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "og = Open Graph: how your page looks when shared.",
+    "mastered": false
+  },
+  {
+    "id": "html-60",
+    "category": "Head",
+    "what": "meta refresh: send people to the new page",
+    "syntax": "<head>\n  <meta http-equiv=\"refresh\" content=\"0; url=life.html\">\n</head>\n<p>This page moved: <a href=\"life.html\">open life.html</a>.</p>",
+    "result": "the browser goes to life.html at once",
+    "parts": [
+      [
+        "http-equiv=\"refresh\"",
+        "reload or go somewhere"
+      ],
+      [
+        "content=\"0; ...\"",
+        "after 0 seconds"
+      ],
+      [
+        "url=life.html",
+        "go here"
+      ],
+      [
+        "the <a>",
+        "a normal link, for anything that ignores it"
+      ]
+    ],
+    "use": "sending people from an old address to the new page",
+    "explain": "In the head, this sends the browser to another page after the number of seconds before the ; (0 = at once). It works even with JavaScript turned off. Add a normal link too, for anything that ignores it.",
+    "example": "po.wor: the old planner.html sends you on to life.html, so old links and bookmarks still work.",
+    "builtFrom": "a meta tag with http-equiv and content",
+    "remember": "refresh, 0 seconds, url = the new page.",
+    "mastered": false
+  },
+  {
+    "id": "html-61",
+    "category": "Head",
+    "what": "script order: make it first, use it after",
+    "syntax": "<script src=\"js/japanese-data.js\"></script>   <!-- makes const SAMPLES -->\n<script src=\"js/note.js\"></script>            <!-- uses SAMPLES at once -->",
+    "result": "note.js can use SAMPLES, because japanese-data.js already ran",
+    "parts": [
+      [
+        "first <script>",
+        "runs first and makes const SAMPLES"
+      ],
+      [
+        "second <script>",
+        "runs after, so SAMPLES is ready"
+      ],
+      [
+        "the other way round",
+        "\"ReferenceError: SAMPLES is not defined\""
+      ]
+    ],
+    "use": "making sure one script's code exists before another uses it",
+    "explain": "Scripts run in the order they are on the page. A file that uses another file's const must come after it. The other way round gives \"ReferenceError: SAMPLES is not defined\", because SAMPLES does not exist yet when note.js runs.",
+    "example": "life.html loads japanese-data.js before note.js.",
+    "builtFrom": "two script tags",
+    "remember": "Scripts run top to bottom: make it above, use it below.",
+    "mastered": false
+  },
+  {
+    "id": "html-42",
+    "category": "Accessibility",
+    "what": "aria-label: names for screen readers",
+    "syntax": "<html lang=\"en\">\n<button aria-label=\"Close\">×</button>",
+    "result": "screen readers speak English, and say \"Close\" for the × button",
+    "parts": [
+      [
+        "lang=\"en\"",
+        "the page language, for the right voice"
+      ],
+      [
+        "aria-label=\"Close\"",
+        "a name for a button that only has a symbol"
+      ]
+    ],
+    "use": "making a page work with a screen reader",
+    "explain": "lang tells screen readers the language. aria-label names a button that has no words.",
+    "example": "Making a site usable with a screen reader.",
+    "remember": "aria-label = a name tag for buttons that only have an icon.",
+    "mastered": false
+  },
+  {
+    "id": "html-50",
+    "category": "Accessibility",
+    "what": "lang on one tag: words in another language",
+    "syntax": "<a href=\"japanese.html\" lang=\"ja\">あ</a>",
+    "result": "the あ link is read and shown as Japanese",
+    "parts": [
+      [
+        "lang=\"ja\"",
+        "this part is Japanese (ja), so the right font and voice are used"
+      ]
+    ],
+    "use": "a word in Japanese inside an English page",
+    "explain": "lang works on any tag, not only <html>. It marks one part as another language, so the right font and voice are used.",
+    "example": "po.wor homepage: the あ icon is marked as Japanese.",
+    "remember": "lang on <html> = the whole page. lang on a tag = just that part.",
+    "mastered": false
+  },
+  {
+    "id": "html-74",
+    "category": "Accessibility",
+    "what": "tabindex: who gets keyboard focus",
+    "syntax": "<div tabindex=\"0\">I can be focused with Tab</div>\n<button tabindex=\"-1\">Skipped by Tab</button>",
+    "result": "Tab stops on the div; the button is skipped",
+    "parts": [
+      [
+        "tabindex=\"0\"",
+        "joins the Tab order"
+      ],
+      [
+        "tabindex=\"-1\"",
+        "left out of Tab, but code can still focus it"
+      ]
+    ],
+    "use": "custom controls that keyboard users must reach",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "0 = in the line, -1 = out of the line.",
+    "mastered": false
+  },
+  {
     "id": "html-46",
-    "category": "Attributes",
-    "what": "hide a repeated link from screen readers and Tab",
+    "category": "Accessibility",
+    "what": "aria-hidden: hide a repeated link from screen readers",
     "syntax": "<a class=\"icon\" href=\"planner.html\" aria-hidden=\"true\" tabindex=\"-1\">•</a>",
     "result": "a • link you can click, but screen readers and Tab skip it",
     "parts": [
@@ -1603,7 +2093,7 @@
         "Tab jumps over it"
       ]
     ],
-    "use": "the • and あ icons before project names on the po.wor homepage",
+    "use": "decorative icons that repeat a link next to them",
     "explain": "aria-hidden=\"true\" hides it from screen readers; tabindex=\"-1\" skips it when you press Tab. Use it for a decoration that repeats a link next to it.",
     "example": "po.wor homepage: the • and あ icons before the project names.",
     "remember": "aria-hidden = invisible to screen readers. tabindex -1 = skipped by Tab.",
@@ -1611,7 +2101,7 @@
   },
   {
     "id": "html-47",
-    "category": "Attributes",
+    "category": "Accessibility",
     "what": "aria-pressed and aria-expanded: on/off and open/closed",
     "syntax": "<button aria-pressed=\"false\">view</button>\n<button aria-expanded=\"false\">Show example</button>",
     "result": "two buttons that tell screen readers their state; JavaScript flips \"false\" to \"true\"",
@@ -1629,7 +2119,7 @@
         "CSS can style the \"on\" look"
       ]
     ],
-    "use": "the planner's view button; お手本を見る on the Japanese page",
+    "use": "buttons that switch on/off or open/close something",
     "explain": "aria-pressed says an on/off button is on. aria-expanded says the thing it opens is open. JavaScript switches them to \"true\"; CSS can style [aria-pressed=\"true\"].",
     "example": "po.wor: the planner's \"view\" button; お手本を見る on the Japanese page.",
     "remember": "pressed = a light switch. expanded = a door.",
@@ -1637,8 +2127,8 @@
   },
   {
     "id": "html-48",
-    "category": "Interactive",
-    "what": "tabs that screen readers understand",
+    "category": "Accessibility",
+    "what": "role=\"tablist\": tabs screen readers understand",
     "syntax": "<div role=\"tablist\">\n  <button role=\"tab\" aria-controls=\"practice\" aria-selected=\"true\">Practice</button>\n  <button role=\"tab\" aria-controls=\"good\" aria-selected=\"false\">Examples</button>\n</div>\n<section id=\"practice\" role=\"tabpanel\">Practice here</section>\n<section id=\"good\" role=\"tabpanel\" hidden>Examples here</section>",
     "result": "Practice and Examples tabs; Practice is chosen, its panel shows",
     "parts": [
@@ -1663,230 +2153,117 @@
         "the content of one tab"
       ]
     ],
-    "use": "the 練習 / お手本 tabs on the Japanese page",
+    "use": "tab bars that work with a screen reader",
     "explain": "Tabs that screen readers understand. role says what each part is, aria-controls points at the panel's id, aria-selected marks the chosen tab. JavaScript shows one panel and hides the others.",
     "example": "po.wor: the 練習 / お手本 tabs on the Japanese page.",
     "remember": "list → tab → panel: the tablist holds tabs, each tab controls a panel.",
     "mastered": false
   },
   {
-    "id": "html-49",
-    "category": "Attributes",
-    "what": "title: a tooltip",
-    "syntax": "<button title=\"view mode (v)\">view</button>",
-    "result": "hover over view: a small box says \"view mode (v)\"",
+    "id": "html-core-8",
+    "category": "Interactive",
+    "what": "data-*: your own attribute",
+    "syntax": "<div data-tip=\"Hello\">…</div>",
+    "result": "a div that carries the text Hello for JavaScript or CSS to use",
     "parts": [
       [
-        "title=\"...\"",
-        "the text that pops up when the mouse rests on it"
-      ]
-    ],
-    "use": "the planner's view button tells you its key is v",
-    "explain": "title shows a small tooltip when you hold the mouse over the element.",
-    "example": "po.wor: the planner's view button tells you its key is v.",
-    "remember": "title = the name tag that pops up on hover.",
-    "mastered": false
-  },
-  {
-    "id": "html-50",
-    "category": "Attributes",
-    "what": "lang on one tag",
-    "syntax": "<a href=\"japanese.html\" lang=\"ja\">あ</a>",
-    "result": "the あ link is read and shown as Japanese",
-    "parts": [
-      [
-        "lang=\"ja\"",
-        "this part is Japanese (ja), so the right font and voice are used"
-      ]
-    ],
-    "use": "the あ icon on the po.wor homepage",
-    "explain": "lang works on any tag, not only <html>. It marks one part as another language, so the right font and voice are used.",
-    "example": "po.wor homepage: the あ icon is marked as Japanese.",
-    "remember": "lang on <html> = the whole page. lang on a tag = just that part.",
-    "mastered": false
-  },
-  {
-    "id": "html-51",
-    "category": "Text",
-    "what": "s: cross out text",
-    "syntax": "<s>old price</s>",
-    "result": "old price, with a line through it",
-    "parts": [
-      [
-        "<s>",
-        "strikethrough: no longer true"
-      ]
-    ],
-    "use": "the planner: ~~crossed~~ becomes <s>crossed</s>",
-    "explain": "Draws a line through text that is no longer true.",
-    "example": "po.wor planner: ~~crossed~~ turns into <s>crossed</s>.",
-    "remember": "s = strike.",
-    "mastered": false
-  },
-  {
-    "id": "html-52",
-    "category": "Forms",
-    "what": "textarea settings: rows, spellcheck, placeholder",
-    "syntax": "<textarea rows=\"1\" spellcheck=\"false\" placeholder=\"• start writing…\"></textarea>",
-    "result": "a one-line box, no red squiggles, with a grey \"• start writing…\" hint",
-    "parts": [
-      [
-        "rows=\"1\"",
-        "starts one line tall"
+        "data-",
+        "the start every own-made attribute needs"
       ],
       [
-        "spellcheck=\"false\"",
-        "no red squiggles"
+        "tip",
+        "a name you invent"
       ],
       [
-        "placeholder",
-        "grey hint that goes away when you type"
+        "\"Hello\"",
+        "the value you store"
       ]
     ],
-    "use": "the planner: the line you're typing on is a one-row textarea",
-    "explain": "rows sets the starting height in lines. spellcheck=\"false\" turns off the red squiggles. placeholder is grey hint text that goes away when you type.",
-    "example": "po.wor planner: the line you are typing on is a one-row textarea.",
-    "remember": "placeholder = keeps the spot until you type.",
+    "use": "keeping your own data on an element for JavaScript to read",
+    "explain": "data-* attributes are normal attributes with a name you invent. JavaScript and CSS can read them.",
+    "example": "po.wor: the speech bubbles.",
+    "builtFrom": "attribute (name you choose after data-)",
+    "remember": "data- = a sticky note on a tag, for your code to read.",
     "mastered": false
   },
   {
-    "id": "html-53",
-    "category": "Navigation",
-    "what": "nav with \"you are here\"",
-    "syntax": "<nav class=\"footer-nav\">\n  <a href=\"/\" aria-current=\"page\">Home</a>\n  <a href=\"/planner.html\">Planner</a>\n</nav>",
-    "result": "Home and Planner links; Home is marked as the page you're on",
+    "id": "html-41",
+    "category": "Interactive",
+    "what": "data-id and hidden: a button that knows its item",
+    "syntax": "<button data-id=\"42\" hidden>Delete</button>",
+    "result": "a Delete button you can't see yet, that knows it belongs to item 42",
     "parts": [
       [
-        "<nav>",
-        "a group of links to move around the site"
-      ],
-      [
-        "aria-current=\"page\"",
-        "\"you are here\", for screen readers and for CSS"
-      ]
-    ],
-    "use": "the icons in the footer of every po.wor page",
-    "explain": "<nav> holds a group of links to move around the site. aria-current=\"page\" marks the link to the page you are on, for screen readers and for CSS.",
-    "example": "po.wor: the icons in the footer of every page.",
-    "builtFrom": "element nesting elements + attributes",
-    "remember": "aria-current=\"page\" = the red dot on the map.",
-    "mastered": false
-  },
-  {
-    "id": "html-54",
-    "category": "Page",
-    "what": "a class on body: styles for one page",
-    "syntax": "<body class=\"planner-page\">",
-    "result": "CSS can now style only the planner with .planner-page",
-    "parts": [
-      [
-        "<body class=\"...\">",
-        "a name for the whole page"
-      ]
-    ],
-    "use": "the po.wor planner is plain white, the other pages aren't",
-    "explain": "A class on <body> lets one page get its own styles while sharing the same CSS file.",
-    "example": "po.wor: the planner is plain white.",
-    "builtFrom": "element + attribute",
-    "remember": "Class on body = a name tag for the whole page.",
-    "mastered": false
-  },
-  {
-    "id": "html-55",
-    "category": "Forms",
-    "what": "a hidden input with a hint",
-    "syntax": "<input class=\"move\" placeholder=\"fri, 11-30, tomorrow\" hidden>",
-    "result": "nothing yet; when JavaScript shows it, a box with grey \"fri, 11-30, tomorrow\"",
-    "parts": [
-      [
-        "placeholder",
-        "grey hint text, not a value"
+        "data-id=\"42\"",
+        "your own note: which item this button is for"
       ],
       [
         "hidden",
-        "out of sight until JavaScript shows it"
+        "not shown until JavaScript removes hidden"
       ]
     ],
-    "use": "the planner's Ctrl+M \"move to a day\" box",
-    "explain": "placeholder is grey hint text that goes away when you type. hidden keeps the input out of sight until JavaScript shows it.",
-    "example": "po.wor: the Ctrl+M \"move to a day\" box in the planner.",
-    "builtFrom": "void element + attributes (one with no value)",
-    "remember": "placeholder = a hint, not a value.",
+    "use": "buttons that act on one item in a list",
+    "explain": "data-* stores your own info for JavaScript. hidden hides the element.",
+    "example": "Remembering which item a button belongs to.",
+    "remember": "data- = your own notes on a tag. hidden = there, but not shown.",
     "mastered": false
   },
   {
-    "id": "html-56",
-    "category": "Text",
-    "what": "kbd: a key to press",
-    "syntax": "<button data-view=\"month\">month <kbd>⌥m</kbd></button>",
-    "result": "month ⌥m, with ⌥m in a keyboard-style font",
+    "id": "html-39",
+    "category": "Interactive",
+    "what": "details: click to show more",
+    "syntax": "<details>\n  <summary>Show answer</summary>\n  42\n</details>",
+    "result": "▸ Show answer; click it and 42 appears",
     "parts": [
       [
-        "<kbd>",
-        "keyboard: keys someone presses"
+        "<details>",
+        "a box that starts closed"
+      ],
+      [
+        "<summary>",
+        "the line you click"
+      ],
+      [
+        "42",
+        "shown only when open"
       ]
     ],
-    "use": "the planner's views menu shows ⌥d, ⌥w, ⌥m",
-    "explain": "<kbd> marks keys someone presses. Browsers show it in a monospace font, and screen readers know it is a key.",
-    "example": "po.wor planner: the views menu shows ⌥d, ⌥w, ⌥m next to each view.",
-    "builtFrom": "an element inside the text of another element",
-    "remember": "kbd = keyboard.",
+    "use": "click-to-open answers with no JavaScript",
+    "explain": "details hides content until you click its summary. No JavaScript needed.",
+    "example": "FAQs and spoilers.",
+    "remember": "summary = the cover, details = what's under it.",
     "mastered": false
   },
   {
-    "id": "html-57",
-    "category": "Text",
-    "what": "two tags around the same words",
-    "syntax": "<strong><em>bold and italic</em></strong>",
-    "result": "bold and italic, both bold and in italics",
+    "id": "html-40",
+    "category": "Interactive",
+    "what": "dialog: a pop-up box",
+    "syntax": "<dialog open>Hello! <form method=\"dialog\"><button>Close</button></form></dialog>",
+    "result": "a box saying Hello! with a Close button that closes it",
     "parts": [
       [
-        "<strong><em>",
-        "opened: strong first, then em"
+        "<dialog open>",
+        "the pop-up, shown at the start"
       ],
       [
-        "</em></strong>",
-        "closed in the opposite order: em first"
+        "method=\"dialog\"",
+        "sending this form closes the dialog"
+      ],
+      [
+        "<button>",
+        "sends the form, so it closes"
       ]
     ],
-    "use": "the planner: ***text*** shows as bold and italic",
-    "explain": "Tags can nest: em inside strong makes text both bold and italic. Close them in the opposite order you opened them.",
-    "example": "po.wor planner: ***text*** (three stars, as in Markdown) shows as <strong><em>text</em></strong>.",
-    "builtFrom": "one element inside another",
-    "remember": "Last opened, first closed.",
-    "mastered": false
-  },
-  {
-    "id": "html-58",
-    "category": "SVG",
-    "what": "svg polyline: a line through points",
-    "syntax": "<svg width=\"180\" height=\"24\" fill=\"none\" stroke=\"currentColor\">\n  <polyline points=\"0,20 30,8 60,14 90,4\"/>\n  <circle cx=\"90\" cy=\"4\" r=\"3\" fill=\"currentColor\"/>\n</svg>",
-    "result": "a zig-zag line with a dot on its last point",
-    "parts": [
-      [
-        "<polyline points=\"x,y x,y …\">",
-        "one line through all the points; 0,0 is the top left"
-      ],
-      [
-        "fill=\"none\" stroke",
-        "draw a line, don't fill a shape"
-      ],
-      [
-        "<circle cx cy r>",
-        "a dot: center and radius"
-      ]
-    ],
-    "use": "the habit page's sleep line, one point per day",
-    "explain": "polyline draws one line through all its points; points is \"x,y x,y …\", counted from the top left. Give it fill=\"none\" and a stroke, or it fills the shape in. circle needs its centre (cx, cy) and radius r.",
-    "example": "Habit page: the sleep line is a polyline through one point per day, with a circle on each day.",
-    "builtFrom": "svg, attributes with numbers",
-    "remember": "points = \"x,y x,y\". fill none + stroke = a line.",
+    "use": "pop-up boxes and confirms",
+    "explain": "dialog is a pop-up box. A form with method=\"dialog\" closes it.",
+    "example": "Confirm boxes and pop-up forms.",
+    "remember": "method=\"dialog\" = the form's job is to close the box.",
     "mastered": false
   },
   {
     "id": "html-59",
-    "category": "Dialogs",
-    "what": "dialog with showModal()",
+    "category": "Interactive",
+    "what": "showModal(): open a dialog on top",
     "syntax": "<dialog id=\"picker\">\n  <form method=\"dialog\">\n    <input name=\"icon\">\n    <button>OK</button>\n  </form>\n</dialog>\n<script>\n  const picker = document.getElementById(\"picker\");\n  picker.showModal();          // over the page; the rest can't be clicked\n  console.log(picker.open);    // true while it shows\n  picker.addEventListener(\"close\", () => console.log(\"closed\"));\n</script>",
     "result": "the picker opens over the page; prints true, then \"closed\" when you press OK or Esc",
     "parts": [
@@ -1907,7 +2284,7 @@
         "runs when it closes, either way"
       ]
     ],
-    "use": "the box where you pick a habit's icon",
+    "use": "pickers and forms that cover the page",
     "explain": "showModal() opens the dialog over the page and blocks the rest. A form with method=\"dialog\" closes it when sent (Enter or a button). Esc closes it too, without sending. .open is true while it shows, and the close event fires either way.",
     "example": "Habit page: the box where you pick a habit's icon.",
     "builtFrom": "a dialog element, a form, a method call",
@@ -1915,61 +2292,72 @@
     "mastered": false
   },
   {
-    "id": "html-60",
-    "category": "Pages",
-    "what": "meta refresh: send people to the new page",
-    "syntax": "<head>\n  <meta http-equiv=\"refresh\" content=\"0; url=life.html\">\n</head>\n<p>This page moved: <a href=\"life.html\">open life.html</a>.</p>",
-    "result": "the browser goes to life.html at once",
+    "id": "html-70",
+    "category": "Interactive",
+    "what": "progress and meter: bars that show an amount",
+    "syntax": "<progress value=\"70\" max=\"100\"></progress>\n<meter value=\"0.3\" low=\"0.4\">30%</meter>",
+    "result": "a bar 70% full, and a gauge coloured as \"low\"",
     "parts": [
       [
-        "http-equiv=\"refresh\"",
-        "reload or go somewhere"
+        "<progress>",
+        "how far along a task is"
       ],
       [
-        "content=\"0; ...\"",
-        "after 0 seconds"
+        "<meter>",
+        "a measurement in a range, like disk space"
       ],
       [
-        "url=life.html",
-        "go here"
-      ],
-      [
-        "the <a>",
-        "a normal link, for anything that ignores it"
+        "value / max",
+        "how much, out of how much"
       ]
     ],
-    "use": "the old planner.html sends you on to life.html",
-    "explain": "In the head, this sends the browser to another page after the number of seconds before the ; (0 = at once). It works even with JavaScript turned off. Add a normal link too, for anything that ignores it.",
-    "example": "po.wor: the old planner.html sends you on to life.html, so old links and bookmarks still work.",
-    "builtFrom": "a meta tag with http-equiv and content",
-    "remember": "refresh, 0 seconds, url = the new page.",
+    "use": "upload progress, quiz progress, battery or storage levels",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "progress = how far; meter = how much.",
     "mastered": false
   },
   {
-    "id": "html-61",
-    "category": "Pages",
-    "what": "script order: make it first, use it after",
-    "syntax": "<script src=\"js/japanese-data.js\"></script>   <!-- makes const SAMPLES -->\n<script src=\"js/note.js\"></script>            <!-- uses SAMPLES at once -->",
-    "result": "note.js can use SAMPLES, because japanese-data.js already ran",
+    "id": "html-71",
+    "category": "Interactive",
+    "what": "template: HTML kept for later",
+    "syntax": "<template id=\"row\">\n  <li class=\"task\"></li>\n</template>",
+    "result": "nothing shows; JavaScript can copy it with row.content.cloneNode(true)",
     "parts": [
       [
-        "first <script>",
-        "runs first and makes const SAMPLES"
+        "<template>",
+        "HTML the page doesn't draw"
       ],
       [
-        "second <script>",
-        "runs after, so SAMPLES is ready"
-      ],
-      [
-        "the other way round",
-        "\"ReferenceError: SAMPLES is not defined\""
+        ".content.cloneNode(true)",
+        "how JavaScript makes a copy to use"
       ]
     ],
-    "use": "life.html loads japanese-data.js before note.js",
-    "explain": "Scripts run in the order they are on the page. A file that uses another file's const must come after it. The other way round gives \"ReferenceError: SAMPLES is not defined\", because SAMPLES does not exist yet when note.js runs.",
-    "example": "life.html loads japanese-data.js before note.js.",
-    "builtFrom": "two script tags",
-    "remember": "Scripts run top to bottom: make it above, use it below.",
+    "use": "rows and cards that JavaScript adds many times",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "A template is a cookie cutter: it isn't a cookie until you use it.",
+    "mastered": false
+  },
+  {
+    "id": "html-75",
+    "category": "Interactive",
+    "what": "contenteditable: let people type on the page",
+    "syntax": "<p contenteditable=\"true\">Click and type here</p>",
+    "result": "a paragraph you can edit like a text box",
+    "parts": [
+      [
+        "contenteditable=\"true\"",
+        "turns any element into an editor"
+      ]
+    ],
+    "use": "notes and rich text editors",
+    "explain": "",
+    "example": "",
+    "builtFrom": "",
+    "remember": "content + editable: the content is editable.",
     "mastered": false
   }
 ]

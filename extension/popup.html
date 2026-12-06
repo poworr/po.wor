@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- The .life Chrome extension: the popup shows the website's popup.html inside it.
+     That page is on poworr.github.io, so it reads and writes the same notes as .life in Chrome
+     (host_permissions in manifest.json lets it use the site's saved data, not a separate copy).
+     Install: chrome://extensions → turn on Developer mode → Load unpacked → pick this extension folder. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    html, body { margin: 0; }
+    iframe { display: block; width: 480px; height: 540px; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe src="https://poworr.github.io/po.wor/popup.html" allow="clipboard-write"></iframe>
+</body>
+</html>

@@ -13,7 +13,7 @@
 let pages = [];
 let pageId = null;   // the page that is open
 
-const pagesReady = fetch('/api/learn').then((r) => r.json()).then((data) => { pages = data; });   // app.js waits for it
+const pagesReady = fetch('api/learn').then((r) => r.json()).then((data) => { pages = data; });   // app.js waits for it
 
 // Make an element with some text in it. textContent, so the text is never run as HTML.
 function el(tag, text, className) {
