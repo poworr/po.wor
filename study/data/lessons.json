@@ -3273,6 +3273,34 @@
     }
   },
   {
+    "id": "cpp-9",
+    "lang": "cpp",
+    "level": "Advanced",
+    "title": "Moving art in the Terminal",
+    "task": "Draw 3 frames of a moving wave, 30 wide and 9 tall. For each frame print \"frame N\", then 9 rows of 30 characters: '#' where std::abs(y - wave) < 1 and '.' everywhere else, with wave = std::sin(x * 0.4 + frame * 0.8) * 3 + 4. Wait 50 ms after each frame with std::this_thread::sleep_for. The output box only shows the finished output, so the frames come out one under another. To see the real motion, run the full version in Terminal (see the walkthrough).",
+    "solution": "#include <iostream>\n#include <cmath>\n#include <thread>\n#include <chrono>\n\nint main() {\n    for (int frame = 0; frame < 3; frame++) {\n        std::cout << \"frame \" << frame << \"\\n\";\n        for (int y = 0; y < 9; y++) {\n            for (int x = 0; x < 30; x++) {\n                double wave = std::sin(x * 0.4 + frame * 0.8) * 3 + 4;\n                std::cout << (std::abs(y - wave) < 1 ? '#' : '.');\n            }\n            std::cout << '\\n';\n        }\n        std::this_thread::sleep_for(std::chrono::milliseconds(50));\n    }\n    return 0;\n}\n",
+    "expected": "frame 0\n..............................\n..........####............####\n.........######..........#####\n........##....##........##....\n#.......#......##......##.....\n.#.....#........##....##......\n.#######.........######.......\n..#####...........####........\n..............................\nframe 1\n..............................\n........####............####..\n.......######..........######.\n......##....##........##....##\n......#......##......##......#\n.....#........##....##........\n######.........######.........\n#####...........####..........\n..............................\nframe 2\n..............................\n......####............####....\n.....######..........######...\n....##....##........##....##..\n....#......##......##......##.\n...#........##....##........##\n####.........######..........#\n###...........####............\n..............................",
+    "remember": "Draw, wait, repeat: movement is just many pictures.",
+    "walkthrough": "Step 1, one frame: two loops, y for the rows and x for the columns inside it. For each spot, work out how high the wave is at that x, and print '#' if y is within 1 of it, otherwise '.'. After each row print '\\n'.\nstd::sin(x * 0.4) goes between -1 and 1. * 3 makes it 3 rows tall each way, and + 4 moves its middle to row 4, so it fits in rows 0 to 8. (y counts down from the top, so the wave is drawn upside down compared with maths class.)\nStep 2, make it move: add frame into the sine, as std::sin(x * 0.4 + frame * 0.8). Each frame the whole wave slides along a little. Wrap the drawing in for (int frame = 0; frame < 3; frame++).\nStep 3, redraw on top: in a real Terminal, print \"\\x1b[H\" at the start of each frame. That escape code moves the cursor to the top left, so each frame draws over the last instead of below it. Leave it out here: the output box would show it as junk.\nStep 4, slow it down: std::this_thread::sleep_for(std::chrono::milliseconds(50)) waits 50 ms, so you get 20 frames a second. It needs #include <thread> and <chrono>.\nThe real thing: save this as art.cpp, with \"\\x1b[H\" at the start of each frame, 200 frames, a 60 × 20 grid, wave = std::sin(x * 0.2 + frame * 0.15) * 6 + 10 and ' ' instead of '.'. Then run it in Terminal: g++ art.cpp -o art && ./art (add -std=c++17 if it complains). Ctrl+C stops it.\nCommon mistake: std::abs(y - wave) needs <cmath>, and the plain abs() from C can round the double to an int, which makes the wave look jagged.",
+    "learn": [
+      "cpp-54",
+      "cpp-56",
+      "cpp-55",
+      "cpp-53"
+    ],
+    "useIt": "Terminal animations like the ones on social media, loading spinners, and the main loop of every game.",
+    "challenge": {
+      "task": "Make a dot go round in a circle. Draw 4 frames of an 11-row by 21-column grid. In frame f the angle is f * PI / 2, and the dot is at x = round(10 + 8 * cos(angle)) and y = round(5 + 4 * sin(angle)). Print \"frame N\", then the grid with 'o' at the dot and '.' everywhere else.",
+      "setup": "#include <iostream>\n#include <cmath>\n\nint main() {\n    const double PI = 3.14159265358979;\n    for (int frame = 0; frame < 4; frame++) {\n        // work out the dot's x and y from the angle, then draw the grid\n    }\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <cmath>\n\nint main() {\n    const double PI = 3.14159265358979;\n    for (int frame = 0; frame < 4; frame++) {\n        double angle = frame * PI / 2;\n        int dx = (int)std::round(10 + 8 * std::cos(angle));\n        int dy = (int)std::round(5 + 4 * std::sin(angle));\n        std::cout << \"frame \" << frame << \"\\n\";\n        for (int y = 0; y < 11; y++) {\n            for (int x = 0; x < 21; x++) {\n                std::cout << (x == dx && y == dy ? 'o' : '.');\n            }\n            std::cout << '\\n';\n        }\n    }\n    return 0;\n}\n",
+      "expected": "frame 0\n.....................\n.....................\n.....................\n.....................\n.....................\n..................o..\n.....................\n.....................\n.....................\n.....................\n.....................\nframe 1\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n..........o..........\n.....................\nframe 2\n.....................\n.....................\n.....................\n.....................\n.....................\n..o..................\n.....................\n.....................\n.....................\n.....................\n.....................\nframe 3\n.....................\n..........o..........\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................\n.....................",
+      "hints": [
+        "Work out dx and dy once per frame, before the two drawing loops, with (int)std::round(…).",
+        "Inside the loops print 'o' when x == dx && y == dy, else '.'."
+      ]
+    }
+  },
+  {
     "id": "terminal-core-1",
     "lang": "terminal",
     "level": "Core",
