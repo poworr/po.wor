@@ -2359,5 +2359,36 @@
     "builtFrom": "",
     "remember": "content + editable: the content is editable.",
     "mastered": false
+  },
+  {
+    "id": "html-78",
+    "category": "Media",
+    "what": "svg rect and stroke-linecap: boxes with round corners, lines with round ends",
+    "syntax": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\">\n  <path d=\"M4 12 H20\"/>\n  <rect x=\"5.5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1\"/>\n  <rect x=\"15.5\" y=\"6\" width=\"3\" height=\"12\" rx=\"1\"/>\n</svg>",
+    "result": "a dumbbell: a bar with a plate on each side",
+    "parts": [
+      [
+        "<rect x y width height>",
+        "a box: its top-left corner, then its size"
+      ],
+      [
+        "rx=\"1\"",
+        "rounds the corners by 1"
+      ],
+      [
+        "stroke-linecap=\"round\"",
+        "the ends of every line are round, not cut flat"
+      ],
+      [
+        "H20",
+        "in a path: a straight line across to x = 20"
+      ]
+    ],
+    "use": "small line icons drawn by hand",
+    "explain": "rect is the shortcut for a box instead of drawing four lines with a path. rx rounds it. stroke-linecap sets how open line ends look: butt (flat, the default), round or square.",
+    "example": "js/footer.js and index.html: the gym icon.",
+    "builtFrom": "rect, rx, stroke-linecap",
+    "remember": "rx = radius on x: the corner. linecap = the cap on the end of a line.",
+    "mastered": false
   }
 ]

@@ -1771,3 +1771,17 @@ footer > span {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== gym.html: the gym app in a frame ===== */
+.text .icon svg { vertical-align: -3px; }   /* an icon drawn in lines sits on the text line */
+.demo-line { margin: 0 0 12px; }
+.demo-line a { text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
+.demo {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  height: max(600px, calc(100dvh - 170px));   /* fills the screen under the header and the line; never so short the figure hides */
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000;
+}

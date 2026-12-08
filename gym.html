@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gym — po.wor</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Same header as the homepage -->
+  <header>
+    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
+    <a class="plan" href="life.html" aria-label=".life" data-tip=".life"><span>•</span></a>
+    <a class="box" href="box.html" aria-label="The box" data-tip="Inside the box">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
+        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
+        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
+      </svg>
+    </a>
+  </header>
+
+  <main>
+    <!-- The gym app, a demo copy in gym/ (no photos, no cloud): sets save in this browser only. -->
+    <p class="muted demo-line">A workout log with moving figures. Try it: your sets stay in this browser only.
+      <a href="gym/index.html">open full screen</a></p>
+    <iframe class="demo" src="gym/index.html" title="gym app"></iframe>
+  </main>
+
+  <footer>
+    <nav class="footer-nav" id="footer-nav"></nav>
+    <span>&copy; 2026 po.wor</span>
+  </footer>
+  <script src="js/footer.js"></script>   <!-- fills the footer with the icons -->
+
+</body>
+</html>

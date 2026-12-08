@@ -3201,5 +3201,55 @@
     "builtFrom": "cursor, touch-action, user-select",
     "remember": "grab = a hand. touch-action none = the finger is mine.",
     "mastered": false
+  },
+  {
+    "id": "css-114",
+    "category": "Responsive",
+    "what": "max() and dvh: fill the screen, but never too small",
+    "syntax": ".demo {\n  height: max(600px, calc(100dvh - 170px));\n}",
+    "result": "the gym frame fills the screen under the header, but is never shorter than 600px",
+    "parts": [
+      [
+        "100dvh",
+        "the whole screen height, measured after the phone's address bar moves"
+      ],
+      [
+        "calc(100dvh - 170px)",
+        "the screen minus the header and the line above"
+      ],
+      [
+        "max(a, b)",
+        "the bigger of the two"
+      ]
+    ],
+    "use": "a box that fills the screen yet stays big enough on short phones",
+    "explain": "dvh is like vh but follows the real visible height on phones, where the address bar grows and shrinks. max() picks the larger value, so 600px is the floor.",
+    "example": "gym.html: the gym app's frame.",
+    "builtFrom": "max(), calc(), dvh",
+    "remember": "max = at least. d in dvh = dynamic: it moves with the address bar.",
+    "mastered": false
+  },
+  {
+    "id": "css-115",
+    "category": "Text",
+    "what": "vertical-align: nudge an icon onto the text line",
+    "syntax": ".text .icon svg {\n  vertical-align: -3px;\n}",
+    "result": "the little dumbbell before \"gym\" sits level with the word instead of floating high",
+    "parts": [
+      [
+        "vertical-align",
+        "moves an inline thing (icon, image) up or down inside a line of text"
+      ],
+      [
+        "-3px",
+        "3px lower than the text's baseline"
+      ]
+    ],
+    "use": "lining up icons and images with the words next to them",
+    "explain": "Inline images and SVGs sit on the text baseline, so they look too high. A small negative vertical-align pulls them down to the middle of the letters.",
+    "example": "index.html: the gym icon in the work log.",
+    "builtFrom": "vertical-align",
+    "remember": "vertical-align only works inline: it moves the icon on the line, not the box on the page.",
+    "mastered": false
   }
 ]

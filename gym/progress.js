@@ -1,0 +1,107 @@
+// Review of one exercise from the logs, and when to add weight.
+// Rules (docs/design.md, Phase 5): rep band from my own sets, 2-for-2 at the top of the
+// band, +5% upper body / +7.5% legs rounded to the gym's steps.
+(function () {
+const Logic = typeof module !== 'undefined' ? require('./logic.js') : globalThis.Logic;
+const BANDS = [[4, 6], [6, 10], [8, 12], [10, 15], [15, 20], [20, 30]];
+const RANGE = { '6–10': [6, 10], '10–15': [10, 15] };
+
+function bandFor(reps, planRange) {
+  const plan = RANGE[planRange] || [6, 10];
+  const mid = [...reps].sort((x, y) => x - y)[Math.floor((reps.length - 1) / 2)];
+  if (mid >= plan[0] && mid <= plan[1] + 1) return plan; // on target, or just beating it
+  let best = null, n = -1;
+  for (const b of BANDS) {
+    const c = reps.filter(r => r >= b[0] && r <= b[1]).length;
+    if (c > n || (c === n && b[0] === plan[0] && b[1] === plan[1])) { best = b; n = c; }
+  }
+  return n > 0 ? best : plan;
+}
+
+function nextWeight(kg, entry) {
+  const step = entry.eq === 'db' ? 2 : 2.5;
+  const want = kg * (entry.day === 'legs' ? 1.075 : 1.05);
+  return Math.max(Math.round(want / step) * step, Math.round(kg / step) * step + step);
+}
+
+function sessions(sets, ex, before) {
+  const by = new Map();
+  for (const s of sets) if (s.ex === ex && s.date < before) (by.get(s.date) || by.set(s.date, []).get(s.date)).push(s);
+  return [...by.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, xs]) => ({ date, sets: xs.sort((a, b) => a.t - b.t) }));
+}
+
+const most = (xs, test) => xs.length > 0 && xs.filter(test).length > xs.length / 2;
+const work = ss => Math.max(...ss.sets.map(s => s.kg || 0));
+const kgTxt = v => String(Math.round(v * 10) / 10);
+
+const toDate = d => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x); };
+const addDays = (d, n) => { const t = toDate(d); t.setDate(t.getDate() + n); return Logic.localDay(t); };
+const weekStart = d => addDays(d, -((toDate(d).getDay() + 6) % 7));
+const BETTER = {
+  kg: (a, b) => a.kg > b.kg || (a.kg === b.kg && a.reps > b.reps),
+  assist: (a, b) => a.assist < b.assist || (a.assist === b.assist && a.reps > b.reps),
+  reps: (a, b) => a.reps > b.reps,
+};
+// no set in the last 3 weeks beats the best set from before them
+function stuck(past, entry, day, catalog) {
+  const from = addDays(day, -21), better = BETTER[entry.k];
+  if (!better || !past.length || past[0].date > from) return null;
+  const old = past.filter(s => s.date < from).flatMap(s => s.sets), now = past.filter(s => s.date >= from).flatMap(s => s.sets);
+  if (!old.length || !now.length) return null;
+  const best = old.reduce((b, s) => (better(s, b) ? s : b));
+  if (now.some(s => better(s, best))) return null;
+  const sim = (catalog || []).find(e => e.day === entry.day && e.eq !== entry.eq && e.k === entry.k && Logic.primary(e) === Logic.primary(entry));
+  return { kind: 'stuck', text: `No progress in 3 weeks — try ${sim ? sim.n : 'a similar exercise'} or drop 10% and build back up.` };
+}
+
+function weeklyHard(sets, catalog, day) {
+  const start = weekStart(day), end = addDays(start, 6), byName = new Map(catalog.map(e => [e.n, e]));
+  const groups = { ...Logic.GROUPS.push, ...Logic.GROUPS.pull, ...Logic.GROUPS.legs, abs: Logic.GROUPS.abs };
+  const out = {};
+  for (const s of sets) {
+    const e = byName.get(s.ex);
+    if (!e || e.k === 'cardio' || s.e === 'easy' || s.date < start || s.date > end) continue;
+    for (const [g, slugs] of Object.entries(groups)) if (slugs.some(m => (e.f[m] || 0) >= 0.5)) out[g] = (out[g] || 0) + 1;
+  }
+  return out;
+}
+
+// today's heaviest against the heaviest of the last session before today, and against every earlier one
+function beat(sets, ex, day) {
+  const mine = sets.filter(s => s.ex === ex && s.date <= day), heavy = xs => (xs.length ? Math.max(...xs.map(s => s.kg || 0)) : null);
+  const before = mine.filter(s => s.date < day), lastDate = before.reduce((m, s) => (s.date > m ? s.date : m), '');
+  const last = heavy(before.filter(s => s.date === lastDate)), today = heavy(mine.filter(s => s.date === day)), best = heavy(before);
+  const up = today !== null && last !== null && today > last;
+  return { last, today, best, up, diff: today !== null && last !== null ? Math.round((today - last) * 10) / 10 : 0, newBest: up && today > best };
+}
+
+function review(sets, entry, day, catalog) {
+  if (!entry || entry.k === 'cardio') return { stage: 'none', count: 0, lines: [] };
+  const past = sessions(sets, entry.n, day);
+  if (past.length < 2) return { stage: 'logging', count: past.length, lines: [{ kind: 'logging', text: 'Logging — review after 2 sessions.' }] };
+  const last2 = past.slice(-2), recent = last2.flatMap(s => s.sets);
+  const band = bandFor(past.slice(-3).flatMap(s => s.sets.map(x => x.reps)), entry.role === 'compound' ? '6–10' : '10–15');
+  const [lo, hi] = band, lines = [];
+  if (most(recent, s => s.reps < 6)) lines.push({ kind: 'reps', text: "That's strength work — for size, go a bit lighter and aim for 6–15." });
+  else if (most(recent, s => s.reps > 30)) lines.push({ kind: 'reps', text: 'Very light — add weight.' });
+  const rated = recent.filter(s => s.e);
+  if (most(rated, s => s.e === 'easy')) lines.push({ kind: 'effort', text: 'Sets feel easy — add weight sooner.' });
+  else if (most(rated, s => s.e === 'max')) lines.push({ kind: 'effort', text: 'Fine for muscle — for steady progress stop 1–2 reps short.' });
+  const out = { stage: 'review', count: past.length, band, lines };
+  const st = stuck(past, entry, day, catalog);
+  if (st) lines.push(st);
+  if (entry.k !== 'kg') return out;
+  const [a, b] = last2, wa = work(a), wb = work(b);
+  const topAll = ss => ss.sets.filter(s => s.kg === work(ss)).every(s => s.reps >= hi);
+  if (wa === wb && topAll(a) && topAll(b)) {
+    out.next = nextWeight(wb, entry);
+    lines.push({ kind: 'push', text: `Suggestion: go to ${kgTxt(out.next)} kg next time — every set hit ${hi}, two sessions running.` });
+  } else if (wb > wa) lines.push({ kind: 'built', text: `New weight — build the reps back up to ${hi}.` });
+  else lines.push({ kind: 'keep', text: `Keep ${kgTxt(wb)} kg — add a rep when you can (aim ${lo}–${hi}).` });
+  return out;
+}
+
+const api = { BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard };
+globalThis.Progress = api;
+if (typeof module !== 'undefined') module.exports = api;
+})();

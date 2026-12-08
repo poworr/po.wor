@@ -1,0 +1,109 @@
+// Pure workout logic: days, set summaries, formatting, Push/Pull/Legs generator.
+(function () {
+const pad = n => String(n).padStart(2, '0');
+const localDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+let counter = 0;
+const newId = () => Date.now().toString(36) + (counter++ % 1296).toString(36).padStart(2, '0') +
+  Math.random().toString(36).slice(2, 6);
+
+const FIELDS = {
+  kg: [['kg', 'kg', 2.5], ['reps', 'reps', 1]],
+  assist: [['assist', 'assist kg', 2.5], ['reps', 'reps', 1]],
+  reps: [['reps', 'reps', 1]],
+  cardio: [['min', 'min', 1], ['km', 'km', 0.1], ['lvl', 'level', 1]],
+};
+const fieldsFor = kind => FIELDS[kind].map(([key, label, step]) => ({ key, label, step }));
+
+const step = (value, size, dir) => Math.max(0, Math.round((value + size * dir) * 10) / 10);
+
+const num = v => String(Math.round(v * 10) / 10);
+function formatSet(s, kind) {
+  if (kind === 'cardio') return `${num(s.min)} min · ${(+s.km).toFixed(1)} km · L${num(s.lvl)}`;
+  if (kind === 'assist') return `−${num(s.assist)} kg × ${s.reps}`;
+  if (kind === 'reps') return `${s.reps} reps`;
+  return `${num(s.kg)} kg × ${s.reps}`;
+}
+
+// how much better a is than b (positive = a is better)
+const BETTER = {
+  kg: (a, b) => (a.kg - b.kg) || (a.reps - b.reps),
+  assist: (a, b) => (b.assist - a.assist) || (a.reps - b.reps),
+  reps: (a, b) => a.reps - b.reps,
+  cardio: (a, b) => (a.km - b.km) || (a.min - b.min),
+};
+
+function summarize(sets, ex, kind, today) {
+  const mine = sets.filter(s => s.ex === ex).sort((a, b) => a.t - b.t);
+  const before = mine.filter(s => s.date < today);
+  const lastDate = before.length ? before.reduce((m, s) => (s.date > m ? s.date : m), before[0].date) : null;
+  const better = BETTER[kind];
+  return {
+    today: mine.filter(s => s.date === today),
+    last: lastDate ? { date: lastDate, sets: before.filter(s => s.date === lastDate) } : null,
+    best: mine.reduce((b, s) => (!b || better(s, b) > 0 ? s : b), null),
+  };
+}
+
+const primary = e => Object.entries(e.f).sort((a, b) => b[1] - a[1])[0][0];
+
+// Muscle groups the owner can tick, by the exercise's main muscle (body-map slug).
+const GROUPS = {
+  push: { chest: ['chest'], shoulders: ['deltoids'], triceps: ['triceps'] },
+  pull: { back: ['upper-back', 'lower-back', 'trapezius'], reardelts: ['deltoids'], biceps: ['biceps'], forearms: ['forearm'] },
+  legs: { quads: ['quadriceps', 'adductors'], hamstrings: ['hamstring'], glutes: ['gluteal'], calves: ['calves'] },
+  abs: ['abs', 'obliques'],
+};
+const BIG = ['chest', 'shoulders', 'back', 'quads', 'hamstrings', 'glutes']; // may take heavy (compound) lifts
+const WARMUP = 5;
+const comp = e => e.role === 'compound';
+const cost = e => (comp(e) ? 4 * 3 : 3 * 2); // sets × minutes per set, rest included
+const item = e => ({ n: e.n, sets: comp(e) ? 4 : 3, reps: comp(e) ? '6–10' : '10–15' });
+
+function planMinutes(items, catalog) {
+  return WARMUP + items.reduce((t, it) => {
+    const e = catalog.find(x => x.n === it.n);
+    return t + it.sets * (e && comp(e) ? 3 : 2);
+  }, 0);
+}
+
+// Round after round, each ticked group adds one exercise while it fits the minutes.
+function generateDay(type, catalog, rand = Math.random, { muscles = Object.keys(GROUPS[type]), minutes = 60 } = {}) {
+  const used = new Set();
+  const pick = (pool, test) => {
+    const xs = pool.filter(e => !used.has(e.n) && test(e));
+    return xs.length ? xs[Math.floor(rand() * xs.length)] : null;
+  };
+  const groups = [...Object.keys(GROUPS[type]), 'abs'].filter(g => muscles.includes(g)).map(g => {
+    const slugs = g === 'abs' ? GROUPS.abs : GROUPS[type][g];
+    const pool = catalog.filter(e => e.day === (g === 'abs' ? 'core' : type) && slugs.includes(primary(e)));
+    return { g, pool, big: BIG.includes(g), n: 0, done: false };
+  });
+  const out = [];
+  let left = minutes - WARMUP;
+  for (let added = true; added;) {
+    added = false;
+    for (const G of groups) {
+      if (G.done) continue;
+      if (G.n >= (G.big ? 4 : 3)) { G.done = true; continue; }
+      const heavy = G.big && G.n % 4 < 2; // big groups: heavy, heavy, light, light
+      let want = heavy ? comp : e => !comp(e);
+      if (heavy && type === 'pull' && G.g === 'back') { const re = G.n === 0 ? /pulldown|pull-up|chin/i : /row|deadlift/i; want = e => comp(e) && re.test(e.n); }
+      if (G.g === 'quads' && G.n === 0) want = e => comp(e) && primary(e) === 'quadriceps';
+      let e = pick(G.pool, want) || pick(G.pool, heavy ? comp : e => !comp(e)) || pick(G.pool, () => true);
+      if (e && cost(e) > left) e = pick(G.pool, x => !comp(x) && cost(x) <= left);
+      if (!e) { G.done = true; continue; }
+      used.add(e.n); out.push(e); G.n++; left -= cost(e); added = true;
+      if (G.n === 1 && type === 'pull' && G.g === 'back') { // a pull day needs its row too, before the small muscles
+        const row = pick(G.pool, x => comp(x) && /row|deadlift/i.test(x.n) && cost(x) <= left);
+        if (row) { used.add(row.n); out.push(row); G.n++; left -= cost(row); }
+      }
+    }
+  }
+  return [...out.filter(comp), ...out.filter(e => !comp(e))].map(item);
+}
+
+const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item };
+globalThis.Logic = api;
+if (typeof module !== 'undefined') module.exports = api;
+})();
