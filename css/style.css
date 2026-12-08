@@ -1785,3 +1785,6 @@ footer > span {
   border-radius: 12px;
   background: #000;
 }
+@media (max-width: 520px) {
+  .demo { height: max(360px, calc(100dvh - 165px)); }   /* phones: exactly the screen left under the header; "open full screen" gives it all */
+}
