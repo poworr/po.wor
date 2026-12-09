@@ -99,7 +99,7 @@
   .grow .gname b { display:block; font-size:15px; } .grow .gname small { color:var(--dim); }
   .grow .ghandle { font-size:24px; text-align:center; color:var(--dim); touch-action:none; cursor:grab; padding:10px 0; } .grow.lift { transition:none; position:relative; z-index:2; border-color:var(--fg); }
   .gundo { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding:8px 10px; border:1px solid var(--line); font-size:13px; } .gundo button { height:32px; padding:0 12px; }
-  .gbtns { display:flex; gap:8px; margin-top:12px; } .gbtns button { flex:1; height:48px; }
+  .gbtns { display:flex; gap:8px; margin-top:12px; align-items:stretch; } .gbtns button { flex:1; height:48px; margin:0; padding:0 12px; font-size:16px; border-radius:0; box-sizing:border-box; } /* OK keeps its green, not the add button's size */
   .prow .etools { display:flex; gap:4px; margin-top:auto; } .prow .etools button { flex:1; height:30px; padding:0; }
   #plan .ptitle { min-width:100px; } #plan .phead .sheat { flex-wrap:nowrap; } #plan .phead .sheat::after { display:none; } /* Mac: the title keeps its room; the small map is still tappable */
   #plan .phead { flex-wrap:nowrap; gap:6px; } #plan .phead .sheat { order:0; flex-basis:auto; margin:0; } #plan .sheat svg { height:56px; } #plan .prow .tile { flex-basis:96px; } /* Mac: the day fits its panel */
@@ -671,7 +671,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 34;
+const APP_V = 35;
 function checkVersion() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
     const n = parseInt(t, 10), tried = 'gym.v.tried';
