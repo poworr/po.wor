@@ -75,14 +75,13 @@
   /* the day as a list (phone): small moving figure left, name, sets and best right; tap one for the big view */
   /* the list view: the day's exercises take the place of the figure and the log */
   .daylist { flex:1; min-height:0; overflow:auto; padding:10px; } .daylist[hidden] { display:none; }
-  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; text-align:right; } .dledit { flex:none; height:32px; padding:0 12px; }
+  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; text-align:right; }
+  .daylist { overflow-x:hidden; } #dayList .prow.vlist { overflow-x:clip !important; overflow-y:visible; } /* Delete hides past the row's edge until swiped */
+  #dayList .prow.vlist > .tile { position:relative; touch-action:pan-y; } #dayList .prow.vlist > .tile.swiping { transition:none; }
+  .swdel { position:absolute; top:-1px; bottom:-1px; right:-97px; width:88px; padding:0; border:0; border-radius:0; background:#e5484d; color:#fff; font-weight:700; font-size:15px; }
   #dayList :is(.prow.vlist > .tile, .dlrow) { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; }
   #dayList.dragging :is(.prow.vlist > .tile, .dlrow).lift { transition:none; position:relative; z-index:2; border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.6); }
   .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
-  .dlorder { display:flex; flex-direction:column; gap:6px; }
-  .dlrow { display:grid; grid-template-columns:56px 1fr 40px; gap:6px; align-items:center; border:1px solid var(--line); padding:4px; }
-  .dlrow .art { width:56px; height:56px; } .dlrow .art canvas { width:100%; height:100%; display:block; } .dlrow b { font-size:14px; min-width:0; overflow-wrap:anywhere; }
-  .dlrow button { height:40px; padding:0; font-size:16px; } .dlrow button:disabled { opacity:.3; } .dlrow .dldel { border-color:#e5484d; color:#ff8a8d; }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
   .pkview[hidden] { display:none; }
   :is(#sheet, #dayList) .prow.vlist { flex-direction:column; overflow-x:visible; scroll-snap-type:none; gap:8px; }
@@ -1462,34 +1461,37 @@ function dayTile(i, n, full, best) {
 }
 // the main page, two ways: the big view (one exercise, its figure and the log) or the list (every exercise of
 // the day, small figures, + i ▶): pick whichever machine is free, tap it for the big view. Remembered here.
-let listEdit = false; // the list's Edit: ↑ ↓ ✕ on each row
 let listView = (() => { try { return store.getItem('gym.view') === 'list'; } catch { return false; } })();
 function setView(list) { listView = list; try { store.setItem('gym.view', list ? 'list' : 'big'); } catch { /* this time only */ } draw(); }
 function dayListHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
-  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${listEdit ? 'hold and drag to move' : `${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done`}</span><button class="dledit" data-ledit>${listEdit ? 'Done' : 'Edit'}</button></div>`;
+  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done</span></div>`;
   const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
-  if (listEdit) return head + `<div class="dlorder">${items.map((i, k) => `<div class="dlrow"><div class="art"><canvas class="amini" data-pv="${esc(i.n)}"></canvas></div><b>${esc(i.n)}</b>` +
-    `<button class="dldel" data-ldel="${k}" aria-label="remove">✕</button></div>`).join('')}</div>` + add;
-  return head + `<div class="prow vlist">${items.map(i => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)); }).join('')}</div>` + add;
+  return head + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
 }
+let openRow = null; // the list row swiped open on Delete
+function closeSwipe() { if (openRow) { openRow.style.transform = ''; openRow = null; } }
+const rowOpen = () => !!openRow && document.contains(openRow);
 $('viewBtn').onclick = () => setView(!listView);
 $('dayList').onclick = e => {
   if (Date.now() - lastDrop < 400) return; // the end of a drag, not a tap
   if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   const c = k => e.target.closest(`[data-${k}]`);
-  if (c('ledit')) { listEdit = !listEdit; return draw(); }
-  if (c('ldel')) return removeFromDay(+c('ldel').dataset.ldel);
-  if (c('ladd')) { const p = planNow(); listEdit = false; return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
+  if (c('ldel')) { // swiped open, Delete: ask first
+    const k = +c('ldel').dataset.ldel, p = planNow(), it = p.items.filter(i => byName[i.n])[k], x = presetOf(p); if (!it) return;
+    return ask(`Delete ${it.n}${x ? ` from ${x.name}` : ' from today'}?`, { ok: 'Delete' }).then(yes => { if (yes) removeFromDay(k); else closeSwipe(); });
+  }
+  if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
+  if (c('ladd')) { const p = planNow(); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
   const li = e.target.closest('[data-ainfo]'); if (li) return showInfo(li.dataset.ainfo);
   const row = e.target.closest('.tile[data-n]'); if (row) { listView = false; try { store.setItem('gym.view', 'big'); } catch { /* this time only */ } select(byName[row.dataset.n]); }
 };
 // hold a row of the list a moment, then drag it up or down: the day's new order (its preset keeps it too)
 {
-  const box = $('dayList'); let wait = null, d = null, raf = 0;
-  const ROWS = '.prow.vlist > .tile[data-n], .dlorder > .dlrow';
+  const box = $('dayList'); let wait = null, d = null, raf = 0, sw = null;
+  const ROWS = '.prow.vlist > .tile[data-n]', OPEN = -96; // swiped left: Delete shows behind the row
   const place = () => {
     const dy = d.y - d.y0 + (box.scrollTop - d.s0), c = d.mid[d.from] + dy;
     let to = 0, best = Infinity; d.mid.forEach((m, i) => { if (Math.abs(m - c) < best) { best = Math.abs(m - c); to = i; } });
@@ -1516,16 +1518,28 @@ $('dayList').onclick = e => {
   box.addEventListener('pointerdown', e => {
     const t = e.target.closest(ROWS); if (!t || e.target.closest('button, a') || e.button > 0) return;
     const y = e.clientY, x = e.clientX, id = e.pointerId;
-    wait = { x, y, timer: setTimeout(() => { wait = null; lift(t, y, id); }, HOLD_MS) };
+    wait = { t, x, y, id, timer: setTimeout(() => { wait = null; if (!rowOpen()) lift(t, y, id); }, HOLD_MS) };
   });
   box.addEventListener('pointermove', e => {
-    if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 8) { clearTimeout(wait.timer); wait = null; } // a swipe: let it scroll
+    if (wait) {
+      const dx = e.clientX - wait.x, dy = e.clientY - wait.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { // sideways: swipe the row
+        clearTimeout(wait.timer); const t = wait.t, was = openRow === t; if (!was) closeSwipe();
+        sw = { t, x0: wait.x, base: was ? OPEN : 0, off: was ? OPEN : 0 }; t.classList.add('swiping'); try { t.setPointerCapture(wait.id); } catch { /* fine */ } wait = null;
+      } else if (Math.hypot(dx, dy) > 8) { clearTimeout(wait.timer); wait = null; } // up or down: let it scroll
+    }
+    if (sw) { sw.off = Math.max(OPEN - 24, Math.min(0, sw.base + e.clientX - sw.x0)); sw.t.style.transform = `translateX(${sw.off}px)`; }
     if (d) { d.y = e.clientY; place(); }
   });
-  box.addEventListener('touchmove', e => { if (d) e.preventDefault(); }, { passive: false }); // lifted: the finger drags it, not the list
+  box.addEventListener('touchmove', e => { if (d || sw) e.preventDefault(); }, { passive: false }); // lifted or swiping: the finger moves the row, not the list
   box.addEventListener('contextmenu', e => { if (e.target.closest(ROWS)) e.preventDefault(); });
   const drop = () => {
     if (wait) { clearTimeout(wait.timer); wait = null; }
+    if (sw) { // past halfway: stays open on Delete; else back
+      const { t, off } = sw; sw = null; t.classList.remove('swiping'); lastDrop = Date.now();
+      if (off < OPEN / 2) { t.style.transform = `translateX(${OPEN}px)`; openRow = t; } else { t.style.transform = ''; if (openRow === t) openRow = null; }
+      return;
+    }
     if (!d) return;
     cancelAnimationFrame(raf); const { from, to, rows } = d; d = null;
     rows.forEach(r => { r.style.transform = ''; r.classList.remove('lift'); }); box.classList.remove('dragging'); lastDrop = Date.now();
