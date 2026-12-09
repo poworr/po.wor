@@ -65,7 +65,8 @@ const EQUIP = [
   ['legraise', 'Leg raise station', 'レッグレイズ', 1, 'machine'],
 ].map(([id, n, jp, x, g]) => ({ id, n, jp, x, g }));
 
-// muscle presets
+// muscle presets (checked against the research, v34: squats and leg presses grow the adductors and glutes, barely the
+// hamstrings, Kubo 2019; hinges use the adductor magnus; pulldowns and pull-ups work the middle traps too)
 const CHEST = { chest: 1, triceps: .55, deltoids: .45 };
 const INCL = { chest: 1, deltoids: .65, triceps: .5 };
 const FLY = { chest: 1, deltoids: .35 };
@@ -73,15 +74,15 @@ const SHP = { deltoids: 1, triceps: .55, trapezius: .3 };
 const SIDE = { deltoids: 1, trapezius: .35 };
 const REAR = { deltoids: 1, 'upper-back': .5, trapezius: .5 };
 const TRI = { triceps: 1 };
-const PULLDN = { 'upper-back': 1, biceps: .55, deltoids: .35, forearm: .25 };
+const PULLDN = { 'upper-back': 1, biceps: .55, deltoids: .35, trapezius: .35, forearm: .25 };
 const ROW = { 'upper-back': 1, trapezius: .65, biceps: .45, deltoids: .4 };
 const BI = { biceps: 1, forearm: .5 };
 const BRACH = { forearm: 1, biceps: .6 };
-const SQUAT = { quadriceps: 1, gluteal: .8, adductors: .45, hamstring: .3 };
-const PRESS = { quadriceps: 1, gluteal: .7, hamstring: .35 };
+const SQUAT = { quadriceps: 1, gluteal: .8, adductors: .6, hamstring: .2 };
+const PRESS = { quadriceps: 1, gluteal: .7, adductors: .5, hamstring: .2 };
 const LUNGE = { quadriceps: 1, gluteal: .85, hamstring: .4, adductors: .35 };
-const HINGE = { hamstring: 1, gluteal: .85, 'lower-back': .6, forearm: .3 };
-const GLUTE = { gluteal: 1, hamstring: .5 };
+const HINGE = { hamstring: 1, gluteal: .85, adductors: .45, 'lower-back': .6, forearm: .3 };
+const GLUTE = { gluteal: 1, hamstring: .5, quadriceps: .3 };
 const HAM = { hamstring: 1, calves: .3 };
 const CALF = { calves: 1 };
 const ABS = { abs: 1, obliques: .4 };
@@ -93,20 +94,20 @@ const C = 'compound', I = 'isolation';
 
 // ---- machines ----
 X('Lat pulldown', 'latpd', 'back', 'pull', C, PULLDN);
-X('Close-grip lat pulldown', 'latpd', 'back', 'pull', C, { 'upper-back': 1, biceps: .65, forearm: .3 });
-X('Reverse-grip lat pulldown', 'latpd', 'back', 'pull', C, { 'upper-back': 1, biceps: .75, forearm: .3 });
+X('Close-grip lat pulldown', 'latpd', 'back', 'pull', C, { 'upper-back': 1, biceps: .65, trapezius: .35, forearm: .3 });
+X('Reverse-grip lat pulldown', 'latpd', 'back', 'pull', C, { 'upper-back': 1, biceps: .75, trapezius: .35, forearm: .3 });
 X('Lat pulldown (pulley)', 'latlow', 'back', 'pull', C, PULLDN);
 X('Low row (pulley)', 'latlow', 'back', 'pull', C, ROW);
 X('Front lat pulldown', 'frontlat', 'back', 'pull', C, PULLDN);
 X('Iso-lateral row', 'isorow', 'back', 'pull', C, ROW);
 X('Seated row', 'seatedrow', 'back', 'pull', C, ROW);
-X('Assisted chin-up', 'assist', 'back', 'pull', C, { 'upper-back': 1, biceps: .7, forearm: .35 }, 'assist');
+X('Assisted chin-up', 'assist', 'back', 'pull', C, { 'upper-back': 1, biceps: .7, trapezius: .35, forearm: .35 }, 'assist');
 X('Assisted dip', 'assist', 'chest', 'push', C, { triceps: 1, chest: .8, deltoids: .4 }, 'assist');
 X('T-bar row', 'tbar', 'back', 'pull', C, { 'upper-back': 1, trapezius: .7, 'lower-back': .4, biceps: .4 });
 X('Iso-lateral D.Y. row', 'dyrow', 'back', 'pull', C, ROW);
 X('Back extension', 'backext', 'back', 'pull', I, { 'lower-back': 1, gluteal: .6, hamstring: .5 }, 'reps');
 X('Chest press', 'chestpress', 'chest', 'push', C, CHEST);
-X('Decline chest press', 'declinepress', 'chest', 'push', C, { chest: 1, triceps: .55 });
+X('Decline chest press', 'declinepress', 'chest', 'push', C, { chest: 1, triceps: .55, deltoids: .3 });
 X('Horizontal bench press', 'horizbench', 'chest', 'push', C, CHEST);
 X('Dual axis chest press', 'dualchest', 'chest', 'push', C, CHEST);
 X('Iso-lateral incline press', 'isoincline', 'chest', 'push', C, INCL);
@@ -119,15 +120,15 @@ X('Iso-lateral shoulder press', 'isoshoulder', 'shoulders', 'push', C, SHP);
 X('Arc leg press', 'arcleg', 'legs', 'legs', C, PRESS);
 X('Hip abduction', 'hipab', 'glutes', 'legs', I, { gluteal: 1 });
 X('Hip adduction', 'hipab', 'legs', 'legs', I, { adductors: 1 });
-X('Pendulum squat', 'pendulum', 'legs', 'legs', C, { quadriceps: 1, gluteal: .6 });
+X('Pendulum squat', 'pendulum', 'legs', 'legs', C, { quadriceps: 1, gluteal: .6, adductors: .5 });
 X('Hip thrust (Booty Builder)', 'booty', 'glutes', 'legs', C, { gluteal: 1, hamstring: .5, quadriceps: .3 });
 X('Leg extension', 'legext', 'legs', 'legs', I, { quadriceps: 1 });
 X('Seated leg curl', 'seatedcurl', 'legs', 'legs', I, HAM);
 X('Lying leg curl', 'lyingcurl', 'legs', 'legs', I, { hamstring: 1, calves: .35, gluteal: .3 });
 X('Linear leg press', 'linearleg', 'legs', 'legs', C, PRESS);
-X('V squat', 'vsquat', 'legs', 'legs', C, { quadriceps: 1, gluteal: .75 });
+X('V squat', 'vsquat', 'legs', 'legs', C, { quadriceps: 1, gluteal: .75, adductors: .5 });
 X('Standing calf raise', 'calf', 'legs', 'legs', I, CALF);
-X('Hack squat', 'hack', 'legs', 'legs', C, { quadriceps: 1, gluteal: .6 });
+X('Hack squat', 'hack', 'legs', 'legs', C, { quadriceps: 1, gluteal: .6, adductors: .5 });
 X('Ab crunch (MTS)', 'abcrunch', 'core', 'core', I, ABS);
 X('Torso rotation', 'torso', 'core', 'core', I, OBL);
 X('Decline sit-up', 'abbench', 'core', 'core', I, ABS, 'reps');
@@ -135,14 +136,14 @@ X('Leg raise', 'legraise', 'core', 'core', I, { abs: 1, obliques: .5, forearm: .
 
 // ---- free weights: barbell ----
 X('Barbell back squat', 'rack', 'legs', 'legs', C, { ...SQUAT, 'lower-back': .4 });
-X('Barbell front squat', 'rack', 'legs', 'legs', C, { quadriceps: 1, gluteal: .7, abs: .4, 'upper-back': .3 });
+X('Barbell front squat', 'rack', 'legs', 'legs', C, { quadriceps: 1, gluteal: .7, adductors: .5, abs: .4, 'upper-back': .3 });
 X('Barbell bench press', 'rack', 'chest', 'push', C, CHEST);
 X('Barbell overhead press', 'rack', 'shoulders', 'push', C, { ...SHP, abs: .3 });
 X('Barbell row', 'rack', 'back', 'pull', C, { ...ROW, 'lower-back': .45 });
 X('Smith machine squat', 'smith', 'legs', 'legs', C, SQUAT);
 X('Smith incline press', 'smith', 'chest', 'push', C, INCL);
 X('Smith split squat', 'smith', 'legs', 'legs', C, LUNGE);
-X('Deadlift', 'platform', 'back', 'pull', C, { 'lower-back': .9, gluteal: .9, hamstring: .8, trapezius: .5, quadriceps: .4, forearm: .4 });
+X('Deadlift', 'platform', 'back', 'pull', C, { 'lower-back': .9, gluteal: .9, hamstring: .8, adductors: .45, trapezius: .5, quadriceps: .4, forearm: .4 });
 X('Romanian deadlift', 'platform', 'legs', 'legs', C, HINGE);
 X('Barbell hip thrust', 'platform', 'glutes', 'legs', C, GLUTE);
 X('Bench dip', 'bench', 'arms', 'push', I, { triceps: 1, chest: .4, deltoids: .35 }, 'reps');
@@ -162,7 +163,7 @@ X('Dumbbell front raise', 'db', 'shoulders', 'push', I, { deltoids: 1, chest: .3
 X('Dumbbell overhead triceps extension', 'db', 'arms', 'push', I, TRI);
 X('Dumbbell skull crusher', 'db', 'arms', 'push', I, TRI);
 X('Dumbbell triceps kickback', 'db', 'arms', 'push', I, TRI);
-X('Dumbbell close-grip press', 'db', 'arms', 'push', C, { triceps: 1, chest: .6 });
+X('Dumbbell close-grip press', 'db', 'arms', 'push', C, { triceps: 1, chest: .6, deltoids: .3 });
 X('One-arm dumbbell row', 'db', 'back', 'pull', C, ROW);
 X('Chest-supported dumbbell row', 'db', 'back', 'pull', C, ROW);
 X('Dumbbell rear delt fly', 'db', 'shoulders', 'pull', I, REAR);
@@ -180,7 +181,7 @@ X('Dumbbell reverse lunge', 'db', 'legs', 'legs', C, LUNGE);
 X('Dumbbell step-up', 'db', 'legs', 'legs', C, LUNGE);
 X('Dumbbell sumo squat', 'db', 'legs', 'legs', C, { quadriceps: .8, adductors: 1, gluteal: .8 });
 X('Dumbbell Romanian deadlift', 'db', 'legs', 'legs', C, HINGE);
-X('Single-leg dumbbell RDL', 'db', 'legs', 'legs', I, { hamstring: 1, gluteal: .9 });
+X('Single-leg dumbbell RDL', 'db', 'legs', 'legs', I, { hamstring: 1, gluteal: .9, adductors: .4 });
 X('Dumbbell hip thrust', 'db', 'glutes', 'legs', I, GLUTE);
 X('Dumbbell calf raise', 'db', 'legs', 'legs', I, CALF);
 X('Dumbbell side bend', 'db', 'core', 'core', I, { obliques: 1 });
@@ -212,8 +213,8 @@ X('Single-arm cable row', 'pulley', 'back', 'pull', C, ROW);
 X('Cable crunch', 'pulley', 'core', 'core', I, ABS);
 
 // ---- cables: 72" pulley rig (pull-up bar, more room) ----
-X('Pull-up', 'pulley72', 'back', 'pull', C, { 'upper-back': 1, biceps: .6, forearm: .4 }, 'reps');
-X('Chin-up', 'pulley72', 'back', 'pull', C, { 'upper-back': 1, biceps: .8, forearm: .4 }, 'reps');
+X('Pull-up', 'pulley72', 'back', 'pull', C, { 'upper-back': 1, biceps: .6, trapezius: .4, deltoids: .3, forearm: .4 }, 'reps');
+X('Chin-up', 'pulley72', 'back', 'pull', C, { 'upper-back': 1, biceps: .8, trapezius: .35, deltoids: .3, forearm: .4 }, 'reps');
 X('Cable shrug', 'pulley72', 'back', 'pull', I, { trapezius: 1, forearm: .4 });
 X('Cable pull-through', 'pulley72', 'glutes', 'legs', C, GLUTE);
 X('Cable glute kickback', 'pulley72', 'glutes', 'legs', I, { gluteal: 1, hamstring: .3 });

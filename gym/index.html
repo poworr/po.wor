@@ -416,6 +416,9 @@
   .hist .mo .g .wk.short { outline:1.5px solid #ff453a; outline-offset:1px; border-radius:3px; }
   .hist .cal { row-gap:10px; }
   .tml { font-size:13px; color:var(--dim); margin:2px 0 6px; }
+  .pvtip { border:2px solid #ff9f0a; padding:10px 12px; font-size:15px; line-height:1.4; } .pvtip b { color:#ff9f0a; margin-right:6px; }
+  .pvtip button { display:block; margin-top:8px; padding:8px 10px; font-size:14px; }
+  .stypes { margin:0; font-size:14px; line-height:1.45; } .stypes dt { color:#ff9f0a; font-weight:700; margin-top:10px; } .stypes dd { margin:2px 0 0; }
   .mrt .settip { display:block; margin-top:3px; font-size:13px; color:#ff9f0a; }
   .wks { display:flex; flex-wrap:wrap; gap:6px; } .wkb { border:2px solid #ff453a; color:#fff; padding:8px 12px; font-size:14px; }
   .key i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 8px; } .key .x { background:var(--ex); } .key .r { background:linear-gradient(to top right, var(--rest) 50%, #2c2c2e 50%); }
@@ -550,6 +553,20 @@
 <div class="sheet" id="askSheet"><div class="inner ask" id="askIn"></div></div>
 <div class="sheet" id="setSheet"><div class="inner sets" id="setIn"></div></div>
 <div class="sheet" id="pvSheet"><div class="inner pvcard" id="pvIn"></div></div>
+<template id="setsTpl"><!-- Set types: shown in Settings; each exercise says which one to use -->
+  <dl class="stypes">
+    <dt>HARD SET</dt>
+    <dd>One normal set, pushed until you could only do 1–2 more reps. This is what builds muscle: count only these, not warm-ups.
+      <br><b>Best for:</b> heavy lifts where failing is risky or the weight is slow to change: barbell, Smith machine, plate-loaded machines (hack squat, pendulum, iso-lateral row), dumbbell presses, squats and lunges, pull-ups and dips. Rest 2–3 minutes.</dd>
+    <dt>DROP SET</dt>
+    <dd>Do your last set to failure, take about 25% off at once, and keep going to failure again. Studies find the same muscle growth as normal sets in a third to half the time, but it tires you more, so use it only on the last set.
+      <br><b>Best for:</b> pin-loaded machines and cables where the weight changes in seconds and failing is safe (chest press, lat pulldown, seated row, leg press, shoulder press).</dd>
+    <dt>SUPERSET</dt>
+    <dd>Two exercises back to back with no rest between them, then rest. Same growth as normal sets in less time. Pair <i>opposite</i> muscles (biceps + triceps, chest + rear delts, quads + hamstrings): that even adds reps. Pairing the <i>same</i> muscle loses work, so the app never does that.
+      <br><b>Best for:</b> isolation exercises, at the same station when possible (cable curl + cable pushdown, pec fly + rear delt fly, leg extension + leg curl).</dd>
+  </dl>
+  <div class="dim" style="font-size:11px">Tap any exercise: it says which one to use. Research: Sødal 2023 and Coleman 2022 (drop sets), Zhang 2025 (supersets), Schoenfeld 2017 (10–20 hard sets a muscle a week).</div>
+</template>
 <template id="helpTpl"><!-- How to use: shown at the end of Settings -->
   <ol>
     <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Edit</i>: press and hold a tile, then drag it (or use ← →) to move it, and ✕ takes one out (the preset keeps it). The <i>+</i> at the end of the row adds exercises (and has Rename, Delete, Muscles and Shuffle). <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
@@ -560,7 +577,7 @@
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
-    <li><b>Drop set or hard sets.</b> Under each exercise: <i>DROP SET</i> on the last set (machines, cables, dumbbell isolation: take ~25% off and go again to failure) or <i>HARD SETS</i> (barbell, Smith, plate-loaded and dumbbell compound lifts: stop 1–2 reps before failure).</li>
+    <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ at the end of the row adds them; Edit: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
@@ -608,8 +625,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byName = Object.fromEntries(CATALOG.map(e => [e.n, e]));
-// how to do the sets of this exercise (Logic.setStyle: drop set or hard sets)
-const SET_TIP = { drop: 'Last set: DROP SET: −25% weight, go again to failure', hard: 'All sets: HARD SETS: stop 1–2 reps before failure, no drop set' };
+// how to do the sets of this exercise (Logic.setPlan): a superset, a drop set or hard sets
+const setTip = n => { const p = byName[n] ? Logic.setPlan(byName[n], CATALOG) : {};
+  return p.kind === 'superset' ? { k: 'SUPERSET', t: `with ${p.with}: one set of each back to back, then rest`, with: p.with }
+    : p.kind === 'drop' ? { k: 'DROP SET', t: 'on your last set: take ~25% off and go again to failure' }
+    : p.kind === 'hard' ? { k: 'HARD SETS', t: 'stop 1–2 reps before failure, rest 2–3 min; no drop set or superset' } : null; };
 const eqById = Object.fromEntries(EQUIP.map(q => [q.id, q]));
 const MUSCLE = { 'upper-back': 'lats / upper back', 'lower-back': 'lower back', gluteal: 'glutes', hamstring: 'hamstrings', quadriceps: 'quads', deltoids: 'shoulders', trapezius: 'traps', forearm: 'forearms', adductors: 'inner thighs' };
 const HOW = { 'Lat pulldown': ['Grip wide, thighs under the pad', 'Pull elbows down to your sides', 'Squeeze 1 s, return slowly'] };
@@ -1266,6 +1286,7 @@ function pvHTML() {
     (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
       `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
+      (t => t ? `<div class="pvtip"><b>${t.k}</b> ${esc(t.t)}${t.with ? `<button data-pvsee="${esc(t.with)}">See ${esc(t.with)} ›</button>` : ''}</div>` : '')(setTip(n)) +
       `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
     `<a class="pvform" href="${formURL(n)}" target="_blank" rel="noopener">Watch correct form ↗</a>` +
     (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
@@ -1277,6 +1298,7 @@ function openPv(n, from, k) {
 function closePv() { if (pv && pv.fig) pv.fig.destroy(); pv = null; $('pvSheet').classList.remove('open'); }
 $('pvSheet').onclick = e => {
   if (e.target.id === 'pvSheet' || e.target.closest('[data-close]')) return closePv();
+  const see = e.target.closest('[data-pvsee]'); if (see) { closePv(); return openPv(see.dataset.pvsee, 'edit'); } // the superset partner, to look at
   if (!e.target.closest('[data-pvgo]')) return;
   const { n, from, k } = pv; closePv();
   if (from === 'stretch') { $('sheet').classList.remove('open'); player.jump(ST.findIndex(s => s.idx === k)); return draw(); }
@@ -1660,7 +1682,7 @@ function setHTML() {
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     syncHTML() +
-    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
+    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>Set types: hard set, drop set, superset</h3>${$('setsTpl').innerHTML}<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
 }
 $('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
 $('setSheet').onclick = async e => {
@@ -1724,7 +1746,7 @@ function draw() {
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
   $('mrName').textContent = q.n; $('mrSub').textContent = `${q.jp} · at ${gym.name}`;
-  $('mrSet').textContent = SET_TIP[Logic.setStyle(byName[cur.n])] || ''; $('mrForm').href = formURL(cur.n);
+  $('mrSet').textContent = (t => t ? `${t.k} ${t.t}` : '')(setTip(cur.n)); $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;
   const done = countToday();
   const dayList = dayItems(), at = dayList.findIndex(i => byName[i.n] === cur); // ‹ › step through today's exercises

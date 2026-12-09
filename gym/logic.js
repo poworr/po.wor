@@ -114,7 +114,27 @@ function setStyle(e) {
   return 'drop';
 }
 
-const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle };
+// the whole recommendation for an exercise: a superset, a drop set or hard sets.
+// Supersets (two exercises back to back, then one rest) grow muscle like normal sets in less time, and pairing
+// opposite muscles even adds reps; pairing the same muscle loses work (Zhang 2025 meta-analysis). So isolation
+// work is paired with the opposite or a non-competing muscle, at the same station when there is one.
+const CLASS = e => /rear delt|face pull/i.test(e.n) ? 'rear' : primary(e) === 'deltoids' ? 'side' : primary(e);
+const PARTNER = { triceps: ['biceps', 'forearm'], biceps: ['triceps'], forearm: ['triceps'], chest: ['rear'], rear: ['chest'], side: ['rear'],
+  'upper-back': ['chest'], quadriceps: ['hamstring'], hamstring: ['quadriceps'], gluteal: ['adductors'], adductors: ['gluteal'],
+  calves: ['abs'], abs: ['calves'], obliques: ['calves'] };
+const CABLE = new Set(['pulley', 'pulley72']);
+const near = (a, b) => a.eq === b.eq ? 0 : CABLE.has(a.eq) && CABLE.has(b.eq) ? 1 : (a.eq === 'db') === (b.eq === 'db') && !CABLE.has(a.eq) && !CABLE.has(b.eq) ? 2 : 3;
+const pairable = e => e.role === 'isolation' && e.k === 'kg' && setStyle(e) === 'drop';
+function setPlan(e, catalog) {
+  const kind = setStyle(e);
+  if (kind !== 'drop' || !pairable(e)) return { kind };
+  const want = PARTNER[CLASS(e)] || [];
+  const w = catalog.filter(x => x.n !== e.n && pairable(x) && want.includes(CLASS(x)))
+    .map((x, i) => ({ x, r: near(e, x) * 1000 + i })).sort((a, b) => a.r - b.r)[0];
+  return w ? { kind: 'superset', with: w.x.n } : { kind };
+}
+
+const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
