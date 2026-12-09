@@ -140,13 +140,13 @@ function setPlan(e, catalog) {
   return w ? { kind: 'superset', with: w.x.n } : { kind };
 }
 
-// how to do it, step by step. Warm-ups: 1–2 sets, the last one heavy (~75%) matters most (Sousa 2024,
+// how to do it, step by step. Warm-ups: 1–2 sets, the last one heavy (~85% of the working weight, a few reps) matters most (Sousa 2024,
 // Korakakis 2025); big lifts get two, isolation one light set. Working sets: the item's (compound 4 × 6–10,
 // isolation 3 × 10–15), each 1–2 reps short of failure; a drop set takes ~25% off once, on the last set.
 function howTo(e, catalog) {
   const p = setPlan(e, catalog); if (!p.kind) return null;
   const it = item(e), big = comp(e);
-  return { ...p, warm: big ? [{ pct: 50, reps: 8 }, { pct: 75, reps: 3 }] : [{ pct: 50, reps: 10 }], sets: it.sets, reps: it.reps, ...(p.kind === 'drop' ? { drop: 25 } : {}) };
+  return { ...p, warm: big ? [{ pct: 50, reps: 8 }, { pct: 85, reps: 3 }] : [{ pct: 50, reps: 10 }], sets: it.sets, reps: it.reps, ...(p.kind === 'drop' ? { drop: 25 } : {}) };
 }
 
 // a full-body day (Free → Generate): one big lift per pattern first (squat-type, chest press, back pull, hinge,

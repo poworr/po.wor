@@ -138,7 +138,7 @@
   /* the small pop-ups (set type, i card, gym, names): a card in the middle, closed on all four sides, not a bottom sheet */
   #askSheet .inner.ask { width:calc(100% - 32px); max-width:380px; max-height:80dvh; margin:auto; padding:16px; border:3px double var(--line); border-radius:0; gap:14px; }
   #askSheet .inner.ask > b:first-child { font-size:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
-  .stbody .stex { padding:8px 10px; border:1px solid #ff9f0a; color:#ff9f0a; font-weight:700; }
+  .stypes ol { padding-left:1.4em; margin:6px 0; } .stypes .stex { margin:8px 0; } :is(.stbody, .stypes) .stex { padding:8px 10px; border:1px solid #ff9f0a; color:#ff9f0a; font-weight:700; }
   .stbody p { margin:0; } .stbody .stex + p { margin-top:10px; } .stbody p + ol, .stbody ol + p { margin-top:10px; } .stbody ol { margin:0; padding-left:1.4em; } .stbody .dim { font-size:13px; }
   #askSheet .askb button { height:44px; min-height:0; padding:0 12px; font-size:15px; } #askSheet .askb button:only-child { flex:none; width:100%; }
   .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; min-width:0; }
@@ -594,20 +594,26 @@
 <div class="sheet" id="pvSheet"><div class="inner pvcard" id="pvIn"></div></div>
 <template id="setsTpl"><!-- Set types: shown in Settings; each exercise says which one to use -->
   <dl class="stypes">
-    <dt>HARD SET</dt>
-    <dd>One normal set, pushed until you could only do 1–2 more reps. This is what builds muscle: count only these, not warm-ups.
-      <br><b>Best for:</b> heavy lifts where failing is risky or the weight is slow to change: barbell, Smith machine, plate-loaded machines (hack squat, pendulum, iso-lateral row), dumbbell presses, squats and lunges, pull-ups and dips. Rest 2–3 minutes.
-      <br><b>Example:</b> hack squat at 50 kg. Set 1: 9 reps, and you could have done about 2 more: stop. Rest 3 min. Sets 2–4: same weight, 8, 8, 7 reps. That's 4 hard sets.</dd>
-    <dt>DROP SET</dt>
-    <dd>Do your last set to failure, take about 25% off at once, and keep going to failure again. Studies find the same muscle growth as normal sets in a third to half the time, but it tires you more, so use it only on the last set.
-      <br><b>Best for:</b> pin-loaded machines and cables where the weight changes in seconds and failing is safe (chest press, lat pulldown, seated row, leg press, shoulder press).
-      <br><b>Example:</b> chest press at 50 kg. Sets 1–3 normal (8, 8, 7 reps). Last set: 50 kg until you can't push one more (7), move the pin to 37.5 kg with no rest, and push to failure again (5 more). Done: 12 reps in one set.</dd>
-    <dt>SUPERSET</dt>
-    <dd>Two exercises back to back with no rest between them, then rest. Same growth as normal sets in less time. Pair <i>opposite</i> muscles (biceps + triceps, chest + rear delts, quads + hamstrings): that even adds reps. Pairing the <i>same</i> muscle loses work, so the app never does that.
-      <br><b>Best for:</b> isolation exercises, at the same station when possible (cable curl + cable pushdown, pec fly + rear delt fly, leg extension + leg curl).
-      <br><b>Example:</b> leg extension 50 kg × 12 → get off, sit on the leg curl, 40 kg × 12 → rest 90 s. That's one round; do 3. Six sets in the time of three.</dd>
     <dt>WARM-UP</dt>
-    <dd>1–2 sets before your first working set, the last one heavier: big lifts 50% × 8 then 75% × 3, small ones one set of 50% × 10. The heavy one matters most; skip it if the muscle is already warm from the exercise before.</dd>
+    <dd><b>1–2 easy sets before your first real set, so the heavy one feels lighter.</b> Use your working weight (what you'll lift for your real sets):
+      <ol><li>About half of it × 8: gets the movement going.</li><li>About 85% of it × 3: <b>the important one</b>. Heavy, but only a few reps, so you don't get tired.</li><li>Rest 1–2 min, then your real sets.</li></ol>
+      <p class="stex">Working weight 60 kg: 30 kg × 8 → 50 kg × 3 → rest → 60 kg × 6</p>
+      Small exercises (curls, raises, leg extension): one set of half × 10. Same muscle already warm from the exercise before? Skip it. Warm-ups don't count as sets.</dd>
+    <dt>HARD SET</dt>
+    <dd><b>A normal set, stopped when you could do only 1–2 more reps.</b> This is the set that builds muscle.
+      <ol><li>Same weight every set.</li><li>Stop with 1–2 reps still in you, not at failure.</li><li>Rest 2–3 min between sets.</li></ol>
+      <p class="stex">Hack squat 50 kg: 9 reps (2 left) → rest 3 min → 8 → rest → 8 → rest → 7 = 4 hard sets</p>
+      <b>Best for</b> heavy lifts where failing is risky or the weight is slow to change: barbell, Smith, plate-loaded machines, dumbbell presses, squats, pull-ups and dips.</dd>
+    <dt>DROP SET</dt>
+    <dd><b>One set where you lower the weight halfway, with no rest.</b> Lowering the weight is the "drop".
+      <ol><li>Sets before it: normal, with rest.</li><li>Last set: your weight until you can't do one more rep.</li><li><b>No rest</b>, just move the pin (5–10 s): about a quarter lighter.</li><li>Again until you can't (often 3–6). Now rest. All of that is <b>1 set</b>.</li></ol>
+      <p class="stex">60 kg × 6 → straight to 45 kg × 4 = one drop set</p>
+      <b>Not</b> a drop set: 60 kg, rest 2 min, then 45 kg. With rest, those are just lighter sets. Same muscle as normal sets in less time, but very tiring: once, on the last set. <b>Best for</b> pin machines and cables (chest press, pulldown, row, leg press), not a barbell without a spotter.</dd>
+    <dt>SUPERSET</dt>
+    <dd><b>Two exercises back to back with no rest between them, then rest.</b>
+      <ol><li>Exercise A, your reps.</li><li>Straight to exercise B, your reps.</li><li>Rest 1–2 min. That's one round; do 3.</li></ol>
+      <p class="stex">Leg extension 50 kg × 12 → leg curl 40 kg × 12 → rest 90 s = 1 round</p>
+      Pair <i>opposite</i> muscles (biceps + triceps, chest + rear delts, quads + hamstrings): the other one rests while one works, so you lose nothing and save half the time. Never the same muscle twice. <b>Best for</b> small exercises at the same station.</dd>
     <dt>HOW HEAVY</dt>
     <dd>The heaviest weight you can lift for the bottom of your range (6 or 10 reps) with 1–2 reps still left. Got more than the top (10 or 15)? Go heavier next set; fewer than the bottom? Lighter. When every set hits the top two sessions running, the app tells you to go up.</dd>
     <dt>HOW MANY SETS</dt>
