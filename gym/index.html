@@ -450,15 +450,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=21"></script>
-<script src="catalog.js?v=21"></script>
-<script src="logic.js?v=21"></script>
-<script src="sync.js?v=21"></script>
-<script src="progress.js?v=21"></script>
-<script src="history.js?v=21"></script>
-<script src="stretch.js?v=21"></script>
-<script src="figure.js?v=21"></script>
-<script src="poses.js?v=21"></script>
+<script src="bodymap.js?v=22"></script>
+<script src="catalog.js?v=22"></script>
+<script src="logic.js?v=22"></script>
+<script src="sync.js?v=22"></script>
+<script src="progress.js?v=22"></script>
+<script src="history.js?v=22"></script>
+<script src="stretch.js?v=22"></script>
+<script src="figure.js?v=22"></script>
+<script src="poses.js?v=22"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -629,6 +629,11 @@ function onChoose(e) {
   if (e.target.closest('.phead .sheat')) { $('dbIn').innerHTML = dayBodyHTML(); $('dbSheet').classList.add('open'); return; }
   const pv = e.target.closest('canvas.mini');
   if (pv) { showPreview(byName[pv.dataset.pv]); return; }
+  const ot = e.target.closest('.prow .tile.drag');
+  if (ot && !e.target.closest('button')) { // Order mode: a tap (not a drag) shows it big
+    if (Date.now() - lastDrop < 400) return;
+    return stOrdering && stretching ? openPv(ROUT[+ot.dataset.k].n, 'stretch', +ot.dataset.k) : openPv(planNow().items.filter(i => byName[i.n])[+ot.dataset.k].n, 'day');
+  }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.alert) return setAlert(b.dataset.alert);
   if (b.dataset.pdone !== undefined) { ordering = false; $('sheet').classList.remove('open'); return draw(); }
@@ -637,7 +642,7 @@ function onChoose(e) {
   if (b.dataset.odel) return removeFromDay(+b.dataset.odel);
   if (b.dataset.pedit !== undefined) { $('sheet').classList.remove('open'); return openEdit(planNow()); }
   if (b.dataset.pfree !== undefined) { $('sheet').classList.remove('open'); return openAlbum('free'); }
-  if (b.dataset.stGo) { player.jump(ST.findIndex(s => s.idx === +b.dataset.stGo)); return draw(); }
+  if (b.dataset.stGo) return openPv(ROUT[+b.dataset.stGo].n, 'stretch', +b.dataset.stGo); // big figure first; Start here jumps
   if (b.dataset.stOrder !== undefined) { stOrdering = !stOrdering; return draw(); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
   if (b.dataset.stReset !== undefined) return setRoutine(Stretch.pick());
@@ -1011,7 +1016,7 @@ function pvHTML() {
   const n = pv.n, r = Stretch.LIBRARY.find(x => x.n === n), e = byName[n];
   const f = r ? r.f : e.f, eq = e && EQUIP.find(q => q.id === e.eq);
   const inIt = pv.from === 'album' && albumPicked().includes(n);
-  const act = pv.from === 'day' ? 'Do this now'
+  const act = pv.from === 'day' ? 'Do this now' : pv.from === 'stretch' ? 'Start here'
     : pv.from === 'edit' ? null
     : album.mode === 'change' ? 'Do this now'
     : inIt ? { edit: `Remove from ${edit && edit.name}`, free: 'Remove from today', stretch: 'Remove from my stretches' }[album.mode]
@@ -1026,15 +1031,16 @@ function pvHTML() {
     `<a class="pvform" href="${formURL(n)}" target="_blank" rel="noopener">Watch correct form ↗</a>` +
     (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
 }
-function openPv(n, from) {
-  pv = { n, from }; $('pvIn').innerHTML = pvHTML(); fillPhotos($('pvIn')); $('pvSheet').classList.add('open');
+function openPv(n, from, k) {
+  pv = { n, from, k }; $('pvIn').innerHTML = pvHTML(); fillPhotos($('pvIn')); $('pvSheet').classList.add('open');
   pv.fig = Fig.createFigure($('pvFig'), { solid: true }); pv.fig.setPose(Poses.poseFor(n));
 }
 function closePv() { if (pv && pv.fig) pv.fig.destroy(); pv = null; $('pvSheet').classList.remove('open'); }
 $('pvSheet').onclick = e => {
   if (e.target.id === 'pvSheet' || e.target.closest('[data-close]')) return closePv();
   if (!e.target.closest('[data-pvgo]')) return;
-  const { n, from } = pv; closePv();
+  const { n, from, k } = pv; closePv();
+  if (from === 'stretch') { $('sheet').classList.remove('open'); player.jump(ST.findIndex(s => s.idx === k)); return draw(); }
   if (from === 'day') { $('sheet').classList.remove('open'); return select(byName[n]); }
   albumPick(n);
 };
@@ -1082,6 +1088,7 @@ for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose
 // the way, and the row scrolls by itself near its edges. A quick swipe still scrolls the row.
 // Only transforms move, so it stays smooth.
 const HOLD_MS = 280;
+let lastDrop = 0; // when a lifted tile was let go
 function dragToOrder(box) {
   let d = null, raf = 0, wait = null; // wait: a press that is not a drag yet
   const place = () => {
@@ -1127,7 +1134,7 @@ function dragToOrder(box) {
     if (wait) { clearTimeout(wait.timer); wait = null; }
     if (!d) return;
     cancelAnimationFrame(raf);
-    const { from, to, stretch, tiles, row } = d; d = null;
+    const { from, to, stretch, tiles, row } = d; d = null; lastDrop = Date.now();
     row.classList.remove('dragging');
     tiles.forEach(t => { t.classList.remove('lift'); t.style.transform = ''; });
     if (to !== from) (stretch ? moveStretchTo : moveDayTo)(from, to);
