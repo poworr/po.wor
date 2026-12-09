@@ -6482,5 +6482,28 @@
     ],
     "builtFrom": "Date.parse",
     "example": "gym/trainer.js: days (how long until 4 full weeks)"
+  },
+  {
+    "id": "javascript-238",
+    "category": "Events",
+    "what": "setPointerCapture: keep the finger's moves while it drags",
+    "syntax": "row.setPointerCapture(e.pointerId);",
+    "result": "pointermove and pointerup keep coming to row even when the finger slides off it",
+    "parts": [
+      [
+        "row",
+        "the element being dragged or swiped"
+      ],
+      [
+        "e.pointerId",
+        "which finger or mouse (from the pointerdown event)"
+      ],
+      [
+        "setPointerCapture(...)",
+        "send that pointer's next events to row until it lifts"
+      ]
+    ],
+    "builtFrom": "Element.setPointerCapture",
+    "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
   }
 ]
