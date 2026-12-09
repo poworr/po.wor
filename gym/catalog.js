@@ -1,3 +1,10 @@
+// A page from before the update check (APP_V) that Safari or a Home Screen icon kept: this file is
+// always the newest, so it moves that page once to the newest one, at a new address. Saved data stays.
+if (typeof document !== 'undefined' && typeof APP_V === 'undefined') {
+  try {
+    if (sessionStorage.getItem('gym.v.old') !== '1') { sessionStorage.setItem('gym.v.old', '1'); location.replace(location.pathname + '?v=' + Date.now() + location.hash); }
+  } catch { /* no sessionStorage: stay */ }
+}
 // The gym's equipment (from the owner's photos of the Shimoigusa gym) and every exercise it supports.
 // EQUIP: id, n = English name, jp = name at the gym, x = how many, g = group.
 // CATALOG: n = exercise, eq = equipment id, c = category, day = push|pull|legs|core|cardio,
