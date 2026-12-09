@@ -67,6 +67,7 @@
   .prow .tile { flex:0 0 128px; scroll-snap-align:start; }
   .prow .tile.now .art { border:2px solid var(--fg); }
   .prow .tile.full b { color:var(--ok); }
+  .prow .tile.addt .art { display:flex; align-items:center; justify-content:center; border-style:dashed; background:none; } .prow .tile.addt .art span { font-size:40px; color:var(--dim); } /* + : add one */
   .tile .best { color:var(--fg); }
   .phead button.on { background:var(--fg); color:var(--bg); }
   .prow .tile.drag { touch-action:pan-x; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; will-change:transform; }
@@ -453,14 +454,14 @@
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you press and hold a tile, then drag it (or use ← →) to move them, and ✕ takes one out earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Edit</i>: press and hold a tile, then drag it (or use ← →) to move it, and ✕ takes one out (the preset keeps it). The <i>+</i> at the end of the row adds exercises (and has Rename, Delete, Muscles and Shuffle). <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
-    <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
+    <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ at the end of the row adds them; Edit: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </div></div>
@@ -479,7 +480,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 28;
+const APP_V = 29;
 function checkVersion() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
     const n = parseInt(t, 10), tried = 'gym.v.tried';
@@ -491,17 +492,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=28"></script>
-<script src="catalog.js?v=28"></script>
-<script src="logic.js?v=28"></script>
-<script src="sync.js?v=28"></script>
-<script src="cloud.js?v=28"></script>
-<script src="progress.js?v=28"></script>
-<script src="history.js?v=28"></script>
-<script src="trainer.js?v=28"></script>
-<script src="stretch.js?v=28"></script>
-<script src="figure.js?v=28"></script>
-<script src="poses.js?v=28"></script>
+<script src="bodymap.js?v=29"></script>
+<script src="catalog.js?v=29"></script>
+<script src="logic.js?v=29"></script>
+<script src="sync.js?v=29"></script>
+<script src="cloud.js?v=29"></script>
+<script src="progress.js?v=29"></script>
+<script src="history.js?v=29"></script>
+<script src="trainer.js?v=29"></script>
+<script src="stretch.js?v=29"></script>
+<script src="figure.js?v=29"></script>
+<script src="poses.js?v=29"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -760,8 +761,7 @@ function onChoose(e) {
   if (b.dataset.order !== undefined) { ordering = !ordering; return draw(); }
   if (b.dataset.omv) return moveInDay(+b.dataset.omv, +b.dataset.by);
   if (b.dataset.odel) return removeFromDay(+b.dataset.odel);
-  if (b.dataset.pedit !== undefined) { $('sheet').classList.remove('open'); return openEdit(planNow()); }
-  if (b.dataset.pfree !== undefined) { $('sheet').classList.remove('open'); return openAlbum('free'); }
+  if (b.dataset.padd !== undefined) { const p = planNow(); $('sheet').classList.remove('open'); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // + : add (a preset: its editor)
   if (b.dataset.stGo) return openPv(ROUT[+b.dataset.stGo].n, 'stretch', +b.dataset.stGo); // big figure first; Start here jumps
   if (b.dataset.stOrder !== undefined) { stOrdering = !stOrdering; return draw(); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
@@ -928,17 +928,18 @@ function stretchHTML() {
   const st = player.state(), running = !st.paused && st.phase !== 'done';
   if (running) stOrdering = false;
   const head = `<div class="phead"><span class="dim ptitle"><b>MY STRETCHING</b><small>${NSTRETCH} stretches · ~${NSTRETCH ? Math.round(Stretch.totalSeconds(ROUT) / 60) : 0} min</small></span>` +
-    heatHTML(ROUT, 'what this routine stretches: darker orange = more') + (running || NSTRETCH < 2 ? '' : `<button data-st-order class="${stOrdering ? 'on' : ''}">${stOrdering ? 'Order ✓' : 'Order'}</button>`) + '</div>' +
+    heatHTML(ROUT, 'what this routine stretches: darker orange = more') + (running || !NSTRETCH ? '' : `<button data-st-order class="${stOrdering ? 'on' : ''}">${stOrdering ? 'Edit ✓' : 'Edit'}</button>`) + '</div>' +
     `<div class="salert"><span class="dim">when a stretch ends</span>${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-alert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    (running ? '' : `<div class="sedit"><button data-st-add>+ Choose stretches</button><button data-st-reset>Default</button></div>`);
-  if (!NSTRETCH) return head + '<div class="dim">no stretches chosen yet</div>';
-  // an album row like the exercise days: tap a stretch to start there; Order shows ← → ✕
+    (stOrdering ? `<div class="sedit"><button data-st-reset>Back to the default stretches</button></div>` : '');
+  const plus = running ? '' : '<button class="tile addt" data-st-add aria-label="add a stretch"><div class="art"><span>+</span></div><b>Add</b></button>';
+  if (!NSTRETCH) return head + `<div class="prow">${plus}</div>`;
+  // an album row like the exercise days: tap a stretch to start there; Edit shows ← → ✕; + adds
   return head + '<div class="prow">' + ROUT.map((r, k) => {
     const cls = st.phase === 'done' || k < ST[st.i].idx ? 'done' : k === ST[st.i].idx ? 'on' : '';
     const time = r.sides === 2 ? `${r.secs} s × 2` : `${r.secs} s`;
     if (stOrdering) return `<div class="tile drag" data-k="${k}">${exTile(r.n)}<small>${time}</small><span class="etools"><button data-st-up="${k}" aria-label="earlier"${k ? '' : ' disabled'}>←</button><button data-st-down="${k}" aria-label="later"${k < NSTRETCH - 1 ? '' : ' disabled'}>→</button><button data-st-del="${k}" aria-label="remove">✕</button></span></div>`;
     return `<button class="tile ${cls === 'on' ? 'now' : ''} ${cls === 'done' ? 'full' : ''}" data-st-go="${k}">${exTile(r.n, cls === 'done' ? '<i>✓</i>' : '')}<small>${k + 1} · ${time}</small></button>`;
-  }).join('') + '</div>';
+  }).join('') + plus + '</div>';
 }
 // day row: Muscles (tap the body), Shuffle, Edit day
 const dayGroups = type => ({ ...Logic.GROUPS[type], abs: Logic.GROUPS.abs });
@@ -1174,7 +1175,7 @@ $('pvSheet').onchange = e => { if (e.target.dataset.gym !== undefined) { setGym(
 // reorder today: the preset keeps the new order too
 let ordering = false;
 const moveInDay = (k, by) => moveDayTo(k, k + by);
-function removeFromDay(k) { // ✕ in Order: take exercise k out of today (and out of its preset)
+function removeFromDay(k) { // ✕ in Edit: take exercise k out of today (and out of its preset)
   const p = planNow(), items = p.items.filter(i => byName[i.n]); if (!items[k]) return;
   const gone = items.splice(k, 1)[0];
   sync.setPlan(day(), { ...p, items });
@@ -1206,9 +1207,8 @@ function planHTML() {
     return `<button class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small><small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small></button>`;
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
-  const canEdit = !(p.type === 'free' && !p.preset);
-  return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length > 1 ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Order ✓' : 'Order'}</button>` : ''}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
-    trainerHTML(p) + (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
+  return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Edit ✓' : 'Edit'}</button>` : ''}<button data-pdone>Done</button></div>` +
+    trainerHTML(p) + `<div class="prow">${tiles}<button class="tile addt" data-padd aria-label="add an exercise"><div class="art"><span>+</span></div><b>Add</b></button></div>`;
 }
 // ---- the trainer: on Push, Pull and Legs, a suggestion from your last 4 weeks; you edit it, then Apply ----
 const TR_KEY = 'gym.trainer.v1'; // { no: {push: [names]}, keep: {push: [names]}, later: {push: what was put off} }
