@@ -69,7 +69,7 @@
   .prow .tile.full b { color:var(--ok); }
   .tile .best { color:var(--fg); }
   .phead button.on { background:var(--fg); color:var(--bg); }
-  .prow .tile.drag { touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; transition:transform .18s ease; will-change:transform; }
+  .prow .tile.drag { touch-action:pan-x; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; will-change:transform; }
   .prow.dragging .tile.drag.lift { transition:none; z-index:2; cursor:grabbing; } .prow .tile.drag.lift .art { border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.55); }
   .prow.dragging { scroll-snap-type:none; } /* the row scrolls freely while a tile is dragged */
   .prow .etools { display:flex; gap:4px; margin-top:auto; } .prow .etools button { flex:1; height:30px; padding:0; }
@@ -92,6 +92,7 @@
   #pickerSub { flex:none; white-space:nowrap; margin-left:8px; }
   #setSheet { z-index:8; }
   .sets h3 { margin:14px 0 6px; font-size:13px; }
+  #setIn { flex-wrap:nowrap; } #setIn > * { flex:none; } /* one column that scrolls (the .sets chip row wraps) */
   .sopt { display:flex; flex-direction:column; gap:6px; } .sopt.row { flex-direction:row; flex-wrap:wrap; }
   .sopt button { min-height:44px; padding:0 14px; text-align:left; } .sopt.row button { flex:1; text-align:center; }
   .sopt button.on { background:var(--fg); color:var(--bg); } .sopt button span { font-size:11px; opacity:.7; margin-left:6px; }
@@ -426,14 +427,14 @@
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you drag them (or ← →) to move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you press and hold a tile, then drag it (or use ← →) to move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Phone and Mac.</b> Your workouts go in the same backup file as your planner (iCloud Drive/po.wor/po.wor-autosave.json): the po.wor Mac app and Chrome autosave into it; on the phone use ⚙ Settings → Export / Import.</li>
-    <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
+    <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </div></div>
@@ -449,15 +450,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=19"></script>
-<script src="catalog.js?v=19"></script>
-<script src="logic.js?v=19"></script>
-<script src="sync.js?v=19"></script>
-<script src="progress.js?v=19"></script>
-<script src="history.js?v=19"></script>
-<script src="stretch.js?v=19"></script>
-<script src="figure.js?v=19"></script>
-<script src="poses.js?v=19"></script>
+<script src="bodymap.js?v=20"></script>
+<script src="catalog.js?v=20"></script>
+<script src="logic.js?v=20"></script>
+<script src="sync.js?v=20"></script>
+<script src="progress.js?v=20"></script>
+<script src="history.js?v=20"></script>
+<script src="stretch.js?v=20"></script>
+<script src="figure.js?v=20"></script>
+<script src="poses.js?v=20"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1067,10 +1068,12 @@ function planHTML() {
     (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
 }
 for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose);
-// Order: hold a tile and drag it sideways. It follows the finger, the others slide out of the way,
-// and the row scrolls by itself near its edges. Only transforms move, so it stays smooth.
+// Order: press and hold a tile, then drag it sideways. It follows the finger, the others slide out of
+// the way, and the row scrolls by itself near its edges. A quick swipe still scrolls the row.
+// Only transforms move, so it stays smooth.
+const HOLD_MS = 280;
 function dragToOrder(box) {
-  let d = null, raf = 0;
+  let d = null, raf = 0, wait = null; // wait: a press that is not a drag yet
   const place = () => {
     const dx = d.x - d.x0 + (d.row.scrollLeft - d.s0), mid = d.mid[d.from] + dx;
     let to = d.from;
@@ -1088,18 +1091,30 @@ function dragToOrder(box) {
     if (v) { d.row.scrollLeft += v; place(); }
     raf = requestAnimationFrame(edge);
   };
-  box.addEventListener('pointerdown', e => {
-    const t = e.target.closest('.prow .tile.drag'); if (!t || e.target.closest('button') || e.button > 0) return;
+  const lift = (t, x, id) => {
     const row = t.parentElement, tiles = [...row.querySelectorAll(':scope > .tile.drag')];
     const rects = tiles.map(x => x.getBoundingClientRect());
-    d = { t, row, tiles, from: tiles.indexOf(t), to: tiles.indexOf(t), x: e.clientX, x0: e.clientX, s0: row.scrollLeft,
+    d = { t, row, tiles, from: tiles.indexOf(t), to: tiles.indexOf(t), x, x0: x, s0: row.scrollLeft,
       mid: rects.map(r => r.left + r.width / 2), step: rects.length > 1 ? rects[1].left - rects[0].left : rects[0].width,
       stretch: !!t.closest('.prow').querySelector('[data-st-up]') };
-    try { t.setPointerCapture(e.pointerId); } catch { /* the moves still reach the box */ } row.classList.add('dragging'); t.classList.add('lift');
-    raf = requestAnimationFrame(edge); e.preventDefault();
+    try { t.setPointerCapture(id); } catch { /* the moves still reach the box */ } row.classList.add('dragging'); t.classList.add('lift');
+    if (navigator.vibrate) navigator.vibrate(10);
+    raf = requestAnimationFrame(edge);
+  };
+  box.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.prow .tile.drag'); if (!t || e.target.closest('button') || e.button > 0) return;
+    const x = e.clientX, y = e.clientY, id = e.pointerId;
+    wait = { x, y, timer: setTimeout(() => { wait = null; lift(t, x, id); }, HOLD_MS) };
   });
-  box.addEventListener('pointermove', e => { if (d) { d.x = e.clientX; place(); } });
+  box.addEventListener('pointermove', e => {
+    if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 8) { clearTimeout(wait.timer); wait = null; } // a swipe: let it scroll
+    if (d) { d.x = e.clientX; place(); }
+  });
+  // once a tile is lifted, the finger drags it instead of scrolling the row
+  box.addEventListener('touchmove', e => { if (d) e.preventDefault(); }, { passive: false });
+  box.addEventListener('contextmenu', e => { if (e.target.closest('.prow .tile.drag')) e.preventDefault(); });
   const drop = () => {
+    if (wait) { clearTimeout(wait.timer); wait = null; }
     if (!d) return;
     cancelAnimationFrame(raf);
     const { from, to, stretch, tiles, row } = d; d = null;
