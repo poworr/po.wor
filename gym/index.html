@@ -77,13 +77,18 @@
   .rest.over { background:var(--hot); color:#111; } .rest.over .dim { color:#111; } .rest.over button { display:none; }
   #pvSheet { z-index:8; } /* the preview sits above the album and the editor */
   #plan [data-pdone] { display:none; } /* Mac: the day panel doesn't close */
+  #askSheet { z-index:9; align-items:center; }
+  .ask { max-width:360px; margin:0 auto; border-radius:14px; display:flex; flex-direction:column; gap:12px; }
+  .ask input { font:inherit; font-size:16px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .askb { display:flex; gap:8px; } .askb button { flex:1; height:40px; }
+  .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; }
   .pvcard { display:flex; flex-direction:column; gap:8px; }
   .pvtop { display:grid; grid-template-columns:1fr 92px; gap:8px; align-items:center; }
   .pvtop canvas { width:100%; height:min(38dvh, 300px); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
   .pvfeel { display:flex; flex-direction:column; gap:4px; } .pvfeel svg { width:100%; height:auto; max-height:120px; }
   .pvgym { font-size:12px; display:flex; gap:6px; align-items:center; }
   .pvgym select { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
-  .pvmach { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:center; }
+  .pvmach { display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; }
   .pvmach img { width:110px; border-radius:8px; background:#fff; border:1px solid var(--line); }
   .pvmach div { display:flex; flex-direction:column; gap:2px; font-size:12.5px; }
   .pvcard .add.rm { background:none; color:var(--fg); }
@@ -385,6 +390,7 @@
 </div>
 <div class="hist" id="hist" hidden></div>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="askSheet"><div class="inner ask" id="askIn"></div></div>
 <div class="sheet" id="pvSheet"><div class="inner pvcard" id="pvIn"></div></div>
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
@@ -409,15 +415,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=12"></script>
-<script src="catalog.js?v=12"></script>
-<script src="logic.js?v=12"></script>
-<script src="sync.js?v=12"></script>
-<script src="progress.js?v=12"></script>
-<script src="history.js?v=12"></script>
-<script src="stretch.js?v=12"></script>
-<script src="figure.js?v=12"></script>
-<script src="poses.js?v=12"></script>
+<script src="bodymap.js?v=13"></script>
+<script src="catalog.js?v=13"></script>
+<script src="logic.js?v=13"></script>
+<script src="sync.js?v=13"></script>
+<script src="progress.js?v=13"></script>
+<script src="history.js?v=13"></script>
+<script src="stretch.js?v=13"></script>
+<script src="figure.js?v=13"></script>
+<script src="poses.js?v=13"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -483,10 +489,21 @@ function showFigure(e) {
   $('ph').textContent = pose ? '' : `Moving figure for “${e.n}” is coming soon.`;
   $('cue').textContent = ''; $('rep').textContent = '';
   $('feel').innerHTML = svgFor('male-back', e.f) + svgFor('male-front', e.f);
-  $('photo').classList.remove('big'); $('photo').hidden = false;
-  $('photoImg').src = `${gym.photos}${e.eq}.jpg`;
+  $('photo').classList.remove('big'); $('photo').hidden = true; // shown once the photo has loaded
+  const img = $('photoImg'); img.dataset.eq = e.eq;
+  photoURL(e.eq).then(u => { if (u && img.dataset.eq === e.eq) { img.src = u; $('photo').hidden = false; } });
 }
-$('photoImg').onerror = () => { $('photo').hidden = true; };
+// machine photos: claude.ai lets a page show only data: and blob: images, so each photo
+// file is fetched once and shown through a blob: URL (no photo: nothing shows)
+const photoCache = new Map();
+function photoURL(eq) {
+  const k = `${gym.photos}${eq}.jpg`;
+  if (!photoCache.has(k)) photoCache.set(k, fetch(k).then(r => (r.ok ? r.blob() : null)).then(b => (b ? URL.createObjectURL(b) : null)).catch(() => null));
+  return photoCache.get(k);
+}
+function fillPhotos(root) { // <img data-photo="equipment id" hidden> → the photo, when there is one
+  for (const i of root.querySelectorAll('img[data-photo]')) { const eq = i.dataset.photo; photoURL(eq).then(u => { if (u && i.dataset.photo === eq) { i.src = u; i.hidden = false; } }); }
+}
 $('photo').onclick = () => $('photo').classList.toggle('big');
 // ---------- preview: look at a plan exercise without changing what you log ----------
 let preview = null;
@@ -806,8 +823,20 @@ function loadDay(type) { // FREE: pick anything, today only
   const p = planNow(); if (!p || p.type !== 'free' || p.preset) sync.setPlan(day(), { type: 'free', items: [] });
   if (emptyDay()) goEmpty(); return draw();
 }
-function newPreset() {
-  const name = (prompt('Name of the new preset (e.g. Arms + Abs)') || '').trim().slice(0, 24); if (!name) return;
+// a small question in the page: claude.ai blocks the browser's prompt() and confirm().
+// value: a starting text (asks for a name) or undefined (yes / no). Resolves the text, true, or null.
+function ask(title, { value, ok = 'OK' } = {}) {
+  return new Promise(res => {
+    const input = value !== undefined;
+    $('askIn').innerHTML = `<b>${esc(title)}</b>${input ? `<input id="askV" maxlength="24" value="${esc(value)}">` : ''}<div class="askb"><button data-no>Cancel</button><button class="add" data-yes>${esc(ok)}</button></div>`;
+    const done = yes => { $('askSheet').classList.remove('open'); $('askSheet').onclick = null; res(!yes ? null : input ? $('askV').value.trim() : true); };
+    $('askSheet').onclick = e => { if (e.target.id === 'askSheet' || e.target.closest('[data-no]')) done(false); else if (e.target.closest('[data-yes]')) done(true); };
+    $('askSheet').classList.add('open');
+    if (input) { const i = $('askV'); i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); }; }
+  });
+}
+async function newPreset() {
+  const name = ((await ask('Name of the new preset', { value: '', ok: 'Create' })) || '').slice(0, 24); if (!name) return;
   const x = { id: 'p' + Date.now().toString(36), name, kind: 'free', names: [] };
   savePresets([...presetList(), x]); loadPreset(x.id); $('sheet').classList.remove('open'); openEdit(planNow());
 }
@@ -844,7 +873,7 @@ function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
   if (album.mode === 'stretch') return Stretch.LIBRARY.map(r => `<button class="tile ${picked.has(r.n) ? 'on' : ''}" data-pick-ex="${esc(r.n)}"><div class="art"><canvas class="amini" data-pv="${esc(r.n)}"></canvas>${picked.has(r.n) ? '<i>✓</i>' : ''}</div><b>${esc(r.n)}</b><small>${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</small></button>`).join('');
   const list = CATALOG.filter(e => c === 'all' || (c === 'day' ? e.day === edit.type : e.c === c));
-  return list.map(e => `<button class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img src="${gym.photos}${e.eq}.jpg" alt="" loading="lazy">`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small></button>`).join('');
+  return list.map(e => `<button class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small></button>`).join('');
 }
 function albumHTML() {
   const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
@@ -865,7 +894,7 @@ function watchTiles(root) {
   root.querySelectorAll('canvas.amini').forEach(c => root._obs.observe(c));
 }
 function dropAlbum() { dropTiles($('albumIn')); }
-function drawAlbum() { dropAlbum(); $('albumIn').innerHTML = albumHTML(); watchTiles($('albumIn')); if ($('etop')) watchTiles($('etop')); }
+function drawAlbum() { dropAlbum(); $('albumIn').innerHTML = albumHTML(); fillPhotos($('albumIn')); watchTiles($('albumIn')); if ($('etop')) watchTiles($('etop')); }
 function openAlbum(mode) {
   album.mode = mode;
   album.chip = mode === 'edit' ? (Logic.GROUPS[edit.type] ? 'day' : 'all') : mode === 'change' ? cur.c : 'all';
@@ -884,8 +913,16 @@ $('albumSheet').onclick = e => {
     if (d.erm) { edit.names.splice(+d.erm, 1); return redrawEdit(); }
     if (d.eshuffle !== undefined) { edit.names = genNames(edit.type); return redrawEdit(); }
     if (d.emuscles !== undefined) return openBody(edit.type);
-    if (d.erename !== undefined) { const nm = (prompt('New name', edit.name) || '').trim().slice(0, 24); if (nm) { edit.name = nm; b.closest('.inner').querySelector('.bhead b').textContent = nm; } return; }
-    if (d.edelete !== undefined) { if (!confirm(`Delete the preset "${edit.name}"? Sets you logged stay.`)) return; const id = edit.id, p = planNow(); edit = null; savePresets(presetList().filter(y => y.id !== id)); if (p && p.preset === id) sync.setPlan(day(), { type: 'free', items: p.items }); return closeAlbum(); } // today keeps its exercises as a FREE day
+    if (d.erename !== undefined) { ask('New name', { value: edit.name, ok: 'Rename' }).then(v => { const nm = (v || '').slice(0, 24); if (nm && edit) { edit.name = nm; $('albumIn').querySelector('.bhead b').textContent = nm; } }); return; }
+    if (d.edelete !== undefined) { // today keeps its exercises as a FREE day
+      ask(`Delete the preset "${edit.name}"? Sets you logged stay.`, { ok: 'Delete' }).then(y => {
+        if (!y || !edit) return;
+        const id = edit.id, p = planNow(); edit = null; savePresets(presetList().filter(x => x.id !== id));
+        if (p && p.preset === id) sync.setPlan(day(), { type: 'free', items: p.items });
+        closeAlbum();
+      });
+      return;
+    }
   }
   const n = b.dataset.pickEx; if (n) openPv(n, 'album');
 };
@@ -918,16 +955,16 @@ function pvHTML() {
     : inIt ? { edit: `Remove from ${edit && edit.name}`, free: 'Remove from today', stretch: 'Remove from my stretches' }[album.mode]
     : { edit: `Add to ${edit && edit.name}`, free: 'Add to today', stretch: 'Add to my stretches' }[album.mode];
   const best = e ? bestOf(n) : '';
-  return `<div class="bhead"><b>${esc(n)}</b><button data-close>Back</button></div>` +
+  return `<div class="bhead pvhead"><button data-close>‹ Back</button><b>${esc(n)}</b></div>` +
     `<div class="pvtop"><canvas id="pvFig"></canvas><div class="pvfeel">${svgFor('male-back', f)}${svgFor('male-front', f)}</div></div>` +
     (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
-      `<div class="pvmach"><img src="${gym.photos}${esc(e.eq)}.jpg" alt="" onerror="this.hidden=true"><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
+      `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
       `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
     (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
 }
 function openPv(n, from) {
-  pv = { n, from }; $('pvIn').innerHTML = pvHTML(); $('pvSheet').classList.add('open');
+  pv = { n, from }; $('pvIn').innerHTML = pvHTML(); fillPhotos($('pvIn')); $('pvSheet').classList.add('open');
   pv.fig = Fig.createFigure($('pvFig'), { solid: true }); pv.fig.setPose(Poses.poseFor(n));
 }
 function closePv() { if (pv && pv.fig) pv.fig.destroy(); pv = null; $('pvSheet').classList.remove('open'); }
@@ -938,7 +975,7 @@ $('pvSheet').onclick = e => {
   if (from === 'day') { $('sheet').classList.remove('open'); return select(byName[n]); }
   albumPick(n);
 };
-$('pvSheet').onchange = e => { if (e.target.dataset.gym !== undefined) { setGym(e.target.value); $('pvIn').querySelector('.pvmach img').src = `${gym.photos}${byName[pv.n].eq}.jpg`; } };
+$('pvSheet').onchange = e => { if (e.target.dataset.gym !== undefined) { setGym(e.target.value); const i = $('pvIn').querySelector('.pvmach img'); i.hidden = true; fillPhotos($('pvIn')); } };
 // reorder today: the preset keeps the new order too
 let ordering = false;
 function moveInDay(k, by) {
