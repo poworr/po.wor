@@ -206,7 +206,8 @@
   .today .row { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed var(--line); font-size:12px; }
   .picker, .phone-only, .trhint { display:none; }
   .dates { display:flex; gap:6px; align-items:center; }
-  .datebtn { background:none; border:none; color:var(--dim); font:inherit; padding:2px 4px; cursor:pointer; text-decoration:underline dotted; }
+  .datebtn { background:none; border:none; color:var(--dim); font:inherit; font-size:15px; min-height:40px; padding:6px 6px; white-space:nowrap; cursor:pointer; text-decoration:underline dotted; }
+  .clock { color:var(--fg); font-variant-numeric:tabular-nums; font-size:14px; padding:0 4px; white-space:nowrap; }
   .datebtn.other { color:rgb(255,106,61); font-weight:700; }
   .todaybtn { height:26px; padding:0 8px; font-size:12px; }
   .hist { position:fixed; inset:0; z-index:6; background:var(--bg); overflow:auto; padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); }
@@ -214,9 +215,10 @@
   .hist .in { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
   .hist .top, .hist .nav { display:flex; gap:6px; align-items:center; }
   .hist .top .sw { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .hist .top button { min-height:52px; font-size:17px; }
   .hist .top button.on { background:var(--fg); color:var(--bg); }
-  .hist .nav b { flex:1; text-align:center; font-size:16px; }
-  .hist .nav button { width:40px; }
+  .hist .nav b { flex:1; text-align:center; font-size:18px; }
+  .hist .nav button { width:72px; min-height:52px; font-size:22px; }
   .hist .day { padding:8px 10px; border:1px solid var(--line); border-radius:10px; text-align:left; width:100%; background:var(--panel); color:var(--fg); }
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
@@ -248,7 +250,8 @@
   .hist .stt { font-size:12px; color:var(--dim); font-weight:400; }
   .hist .st-active .stt { color:#4cd04c; }
   .hist .mks { display:flex; gap:4px; } .hist .day .mks { margin:2px 0; }
-  .hist .mk { width:40px; padding:0; font-size:15px; min-height:38px; }
+  .hist .mk { padding:0 12px; font-size:13px; min-height:40px; }
+  .hist .goal { font-size:14px; } .hist .goal.ok { color:#4cd04c; } .hist .goal.warn { color:#e8a33a; }
   .hist .mk.on { background:var(--fg); color:var(--bg); }
   .hist .ah { margin:10px 0 0; font-size:15px; }
   .hist .an { font-size:13px; line-height:1.5; } .hist .an b { font-size:13px; }
@@ -385,7 +388,7 @@
 <body>
 <div class="app">
   <div class="col">
-    <div class="panel brand"><b>gym</b><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="helpBtn" aria-label="how to use">?</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
+    <div class="panel brand"><b>gym</b><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="helpBtn" aria-label="how to use">?</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
     <div class="panel ppl-panel"><div class="ppl" id="ppl">
       <!-- filled by pplHTML(): my presets, + New, FREE, STRETCH -->
     </div><div class="gen" id="gen" hidden></div></div>
@@ -480,7 +483,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 31;
+const APP_V = 32;
 function checkVersion() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
     const n = parseInt(t, 10), tried = 'gym.v.tried';
@@ -492,17 +495,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=31"></script>
-<script src="catalog.js?v=31"></script>
-<script src="logic.js?v=31"></script>
-<script src="sync.js?v=31"></script>
-<script src="cloud.js?v=31"></script>
-<script src="progress.js?v=31"></script>
-<script src="history.js?v=31"></script>
-<script src="trainer.js?v=31"></script>
-<script src="stretch.js?v=31"></script>
-<script src="figure.js?v=31"></script>
-<script src="poses.js?v=31"></script>
+<script src="bodymap.js?v=32"></script>
+<script src="catalog.js?v=32"></script>
+<script src="logic.js?v=32"></script>
+<script src="sync.js?v=32"></script>
+<script src="cloud.js?v=32"></script>
+<script src="progress.js?v=32"></script>
+<script src="history.js?v=32"></script>
+<script src="trainer.js?v=32"></script>
+<script src="stretch.js?v=32"></script>
+<script src="figure.js?v=32"></script>
+<script src="poses.js?v=32"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1413,7 +1416,18 @@ function dayInfo() {
   const all = sync.all(), mk = marks(), setDays = new Set(all.map(s => s.date)), start = Hist.startDay(all, mk);
   return { all, mk, setDays, start, st: d => Hist.dayStatus(d, setDays, mk, today(), start) };
 }
-const ST_TEXT = { active: '● Active', rest: '◣ Rest', missed: "Didn't exercise", '': '' };
+const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
+// month: each tap goes blank → exercise → rest → blank
+function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
+// the goal: 3 exercise days a week; a finished week under it gets a warning
+function goalHTML(days, I) {
+  const g = Hist.weekGoal(days, I.st, today());
+  if (g.short) return `<div class="goal warn">⚠ Only ${g.n} exercise day${g.n === 1 ? '' : 's'} this week: the goal is ${g.goal}</div>`;
+  return `<div class="goal ${g.n >= g.goal ? 'ok' : ''}">Exercise days: <b>${g.n}</b> of ${g.goal}${g.n >= g.goal ? ' ✓' : ''}</div>`;
+}
+const streakHTML = I => { const k = Hist.streak(I.start, today(), I.st); return `<div class="goal">Streak: <b>${k.run}</b> day${k.run === 1 ? '' : 's'} in a row · best ${k.best}</div>`; };
+// the weeks of these days that ended under the goal
+const shortWeeks = (dates, I) => [...new Set(dates.map(d => Hist.weekDays(d)[0]))].map(Hist.weekDays).filter(w => Hist.weekGoal(w, I.st, today()).short);
 // the body map always shows, all grey when nothing was trained
 function mapHTML(sets) {
   const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
@@ -1424,7 +1438,7 @@ function mapHTML(sets) {
 function marksHTML(d, I) {
   if (d > today() || I.setDays.has(d)) return '';
   const s = I.mk[d] && I.mk[d].s;
-  return `<span class="mks"><button class="mk ${s === 'x' ? 'on' : ''}" data-mark="x" data-d="${d}" aria-label="active" title="active">■</button><button class="mk ${s === 'r' ? 'on' : ''}" data-mark="r" data-d="${d}" aria-label="rest" title="rest">◣</button></span>`;
+  return `<span class="mks"><button class="mk ${s === 'x' ? 'on' : ''}" data-mark="x" data-d="${d}" ">Exercise</button><button class="mk ${s === 'r' ? 'on' : ''}" data-mark="r" data-d="${d}">Rest</button></span>`;
 }
 function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
@@ -1457,7 +1471,7 @@ function bestsIn(all, from, to) {
   }
   return out;
 }
-const counts = c => `<div class="stat dim"><span><b>${c.active}</b>active</span><span><b>${c.rest}</b>rest</span><span><b>${c.missed}</b>didn't exercise</span>${c.sets != null ? `<span><b>${c.sets}</b>sets</span>` : ''}</div>`;
+const counts = c => `<div class="stat dim"><span><b>${c.active}</b>exercise</span><span><b>${c.rest}</b>rest</span><span><b>${c.missed}</b>skipped</span>${c.sets != null ? `<span><b>${c.sets}</b>sets</span>` : ''}</div>`;
 function histHTML() {
   const I = dayInfo(), all = I.all, at = hist.at || day(), v = hist.view;
   const top = `<div class="top"><div class="sw">${['week', 'month', 'year'].map(k => `<button data-view="${k}" class="${v === k ? 'on' : ''}">${{ week: 'Week', month: 'Month', year: 'Year' }[k]}</button>`).join('')}</div><button data-close aria-label="close history">✕</button></div>`;
@@ -1468,9 +1482,9 @@ function histHTML() {
     const days = Hist.weekDays(at), from = days[0], to = days[6], lw = Hist.weekDays(Hist.addDays(from, -7));
     const sets = inRange(from, to), per = Hist.groupSets(all, CATALOG, from, to), before = Hist.groupSets(all, CATALOG, lw[0], lw[6]);
     const lastSets = inRange(lw[0], lw[6]).length, top3 = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g, n]) => ({ g, v: n })), bests = bestsIn(all, from, to);
-    body = nav(`${fmtD(from, { day: 'numeric', month: 'short' })} – ${fmtD(to, { day: 'numeric', month: 'short' })}`) +
+    body = nav(`${fmtD(from, { day: 'numeric', month: 'short' })} – ${fmtD(to, { day: 'numeric', month: 'short' })}`) + goalHTML(days, I) + streakHTML(I) +
       days.map(d => d === hist.sel ? dayHTML(d, I)
-        : `<div class="drow st-${I.st(d) || 'none'}"><button class="pk" data-pick="${d}"><b>${fmtD(d, { weekday: 'short', day: 'numeric' })}</b><span class="stt">${ST_TEXT[I.st(d)]}</span></button>${marksHTML(d, I)}</div>`).join('') +
+        : `<div class="drow st-${I.st(d) || 'none'}"><button class="pk" data-pick="${d}"><b>${fmtD(d, { weekday: 'short', day: 'numeric' })}</b>${marksHTML(d, I) ? '' : `<span class="stt">${ST_TEXT[I.st(d)]}</span>`}</button>${marksHTML(d, I)}</div>`).join('') +
       `<h3 class="ah">This week</h3>` + counts({ ...Hist.countStatus(days, I.setDays, I.mk, today(), I.start), sets: sets.length }) + mapHTML(sets) +
       (sets.length ? (top3.length ? `<div class="an">Trained most: ${groupList(top3)}</div>` : '') + improveHTML(per, 1) +
         `<div class="an">Sets: <b>${sets.length}</b> (last week ${lastSets}, ${signed(sets.length - lastSets)})</div>` + vsHTML(per, before, 'last week') +
@@ -1484,8 +1498,10 @@ function histHTML() {
     const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(y, m - 6 + i, 1), ds = Hist.monthGrid(d.getFullYear(), d.getMonth() + 1).flat().filter(Boolean); return { name: fmtD(Logic.localDay(d), { month: 'short' }), n: Hist.countStatus(ds, I.setDays, I.mk, today(), I.start).active }; });
     const most = Math.max(1, ...months.map(x => x.n));
     body = nav(fmtD(at, { month: 'long', year: 'numeric' })) + counts({ ...c, sets: sets.length }) +
-      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${grid.flat().map(d => d ? `<button data-pick="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>').join('')}</div>` +
-      (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '<div class="dim">tap a day to see it</div>') +
+      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${grid.flat().map(d => d ? `<button data-cyc="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>').join('')}</div>` +
+      '<div class="dim">tap a day: exercise, again: rest, again: blank</div>' +
+      (sw => sw.length ? `<div class="goal warn">⚠ Weeks under 3 exercise days: ${sw.map(w => `${fmtD(w[0], { day: 'numeric', month: 'short' })} – ${fmtD(w[6], { day: 'numeric', month: 'short' })} (${Hist.weekGoal(w, I.st, today()).n})`).join(' · ')}</div>` : '')(shortWeeks(dates, I)) +
+      (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '') +
       `<h3 class="ah">This month</h3>` + mapHTML(sets) +
       `<div class="an ${c.active >= pc.active ? 'up' : 'dn'}">Active days: <b>${c.active}</b> (last month ${pc.active}, ${signed(c.active - pc.active)})</div>` +
       (sets.length ? vsHTML(per, before, 'last month') + improveHTML(per, dates.length / 7) : '<div class="dim">Log sets this month to see your muscles here.</div>') +
@@ -1494,16 +1510,19 @@ function histHTML() {
     const y = +at.slice(0, 4), s = Hist.since(I.start, today(), d => I.st(d) === 'active');
     const yd = Array.from({ length: 12 }, (_, i) => Hist.monthGrid(y, i + 1).flat().filter(Boolean)).flat();
     const c = Hist.countStatus(yd, I.setDays, I.mk, today(), I.start);
-    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span><span>${s.run} weeks in a row now · best ${s.best}</span></div>` : '<div class="dim">Tick a day active to start counting.</div>') +
+    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span></div>` + streakHTML(I) + (n => n ? `<div class="goal warn">⚠ ${n} week${n === 1 ? '' : 's'} under 3 exercise days this year</div>` : '')(shortWeeks(yd.filter(d => d >= I.start && d <= today()), I).length) : '<div class="dim">Mark a day Exercise to start counting.</div>') +
       counts({ ...c, sets: all.filter(x => x.date.startsWith(y + '-')).length }) +
       `<div class="yr">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => { const ds = Hist.monthGrid(y, mo).flat(), n = ds.filter(d => d && I.st(d) === 'active').length, first = `${y}-${String(mo).padStart(2, '0')}-01`;
         return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${n || ''}</span><div class="g">${ds.map(d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`).join('')}</div></button>`; }).join('')}</div>` +
-      `<div class="dim">■ active · ◣ rest</div>`;
+      `<div class="dim">■ exercise · ◣ rest</div>`;
   }
   return `<div class="in">${top}${body}</div>`;
 }
 function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = day(); $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); }
 $('date').onclick = openHist;
+// the time now, to the second
+const tick = () => { $('clock').textContent = new Date().toTimeString().slice(0, 8); };
+tick(); setInterval(tick, 1000);
 $('helpBtn').onclick = () => $('helpSheet').classList.add('open');
 // another device's changes came in (po.wor's backup file): read everything saved again
 function gymReload() {
@@ -1564,6 +1583,7 @@ $('hist').onclick = e => {
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
   else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
+  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
   else if (b.dataset.log) { activeDay = b.dataset.log === today() ? null : b.dataset.log; $('hist').hidden = true; startValues(); draw(); return; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }

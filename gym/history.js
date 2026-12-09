@@ -104,8 +104,24 @@ function since(start, today, isActive) {
   return { start, days, weeks: Math.floor(days / 7), run, best };
 }
 
+// days in a row marked active or rest: only a past day left blank breaks it (today can still be filled)
+function streak(start, today, st) {
+  let run = 0, best = 0;
+  if (start) for (let d = start; d <= today; d = addDays(d, 1)) {
+    const k = st(d);
+    if (k === 'active' || k === 'rest') run++; else if (d < today) run = 0;
+    best = Math.max(best, run);
+  }
+  return { run, best };
+}
+// the goal of a week: at least `goal` active days. short: the week is over and fell under it
+function weekGoal(days, st, today, goal = 3) {
+  const n = days.filter(d => st(d) === 'active').length, over = days[6] < today;
+  return { n, goal, over, short: over && n < goal };
+}
+
 const api = { weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
-  startDay, dayStatus, countStatus, groupSets, compareGroups, underAim, since };
+  startDay, dayStatus, countStatus, groupSets, compareGroups, underAim, since, streak, weekGoal };
 globalThis.Hist = api; // not "History": that name is the browser's own
 if (typeof module !== 'undefined') module.exports = api;
 })();
