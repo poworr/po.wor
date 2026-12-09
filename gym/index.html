@@ -558,13 +558,16 @@
   <dl class="stypes">
     <dt>HARD SET</dt>
     <dd>One normal set, pushed until you could only do 1–2 more reps. This is what builds muscle: count only these, not warm-ups.
-      <br><b>Best for:</b> heavy lifts where failing is risky or the weight is slow to change: barbell, Smith machine, plate-loaded machines (hack squat, pendulum, iso-lateral row), dumbbell presses, squats and lunges, pull-ups and dips. Rest 2–3 minutes.</dd>
+      <br><b>Best for:</b> heavy lifts where failing is risky or the weight is slow to change: barbell, Smith machine, plate-loaded machines (hack squat, pendulum, iso-lateral row), dumbbell presses, squats and lunges, pull-ups and dips. Rest 2–3 minutes.
+      <br><b>Example:</b> hack squat at 50 kg. Set 1: 9 reps, and you could have done about 2 more: stop. Rest 3 min. Sets 2–4: same weight, 8, 8, 7 reps. That's 4 hard sets.</dd>
     <dt>DROP SET</dt>
     <dd>Do your last set to failure, take about 25% off at once, and keep going to failure again. Studies find the same muscle growth as normal sets in a third to half the time, but it tires you more, so use it only on the last set.
-      <br><b>Best for:</b> pin-loaded machines and cables where the weight changes in seconds and failing is safe (chest press, lat pulldown, seated row, leg press, shoulder press).</dd>
+      <br><b>Best for:</b> pin-loaded machines and cables where the weight changes in seconds and failing is safe (chest press, lat pulldown, seated row, leg press, shoulder press).
+      <br><b>Example:</b> chest press at 50 kg. Sets 1–3 normal (8, 8, 7 reps). Last set: 50 kg until you can't push one more (7), move the pin to 37.5 kg with no rest, and push to failure again (5 more). Done: 12 reps in one set.</dd>
     <dt>SUPERSET</dt>
     <dd>Two exercises back to back with no rest between them, then rest. Same growth as normal sets in less time. Pair <i>opposite</i> muscles (biceps + triceps, chest + rear delts, quads + hamstrings): that even adds reps. Pairing the <i>same</i> muscle loses work, so the app never does that.
-      <br><b>Best for:</b> isolation exercises, at the same station when possible (cable curl + cable pushdown, pec fly + rear delt fly, leg extension + leg curl).</dd>
+      <br><b>Best for:</b> isolation exercises, at the same station when possible (cable curl + cable pushdown, pec fly + rear delt fly, leg extension + leg curl).
+      <br><b>Example:</b> leg extension 50 kg × 12 → get off, sit on the leg curl, 40 kg × 12 → rest 90 s. That's one round; do 3. Six sets in the time of three.</dd>
     <dt>WARM-UP</dt>
     <dd>1–2 sets before your first working set, the last one heavier: big lifts 50% × 8 then 75% × 3, small ones one set of 50% × 10. The heavy one matters most; skip it if the muscle is already warm from the exercise before.</dd>
     <dt>HOW HEAVY</dt>
@@ -1552,11 +1555,13 @@ function howHTML(n) {
   const [lo, hi] = h.reps.split('–'), big = h.warm.length > 1, T = Progress.target(sync.all(), e, day(), CATALOG), kg = T.kg;
   const at = share => `${Progress.kgAt(kg, share, e)} kg`, w = kg ? ` at <b>${kg} kg</b>` : '';
   const find = !kg ? `the heaviest you can lift for ${lo} reps with 1–2 more left in you. Got more than ${hi}? Go heavier next set. Under ${lo}? Lighter. The app remembers it for next time.`
+    : T.why === 'range' ? `<b>${T.range[0]}–${T.range[1]} kg</b>; start at <b>${kg} kg</b>. Not sure yet: from your ${T.last.kg} kg × ${T.last.reps}. Too easy (over ${hi} reps)? Go up. Can't reach ${lo}? Go down.`
     : T.why === 'up' ? `<b>go up to ${kg} kg</b> today: last time ${T.last.kg} kg × ${T.last.reps}, and every set hit ${hi} two sessions running.`
     : `<b>${kg} kg</b>, your last working weight (${T.last.kg} kg × ${T.last.reps}). Add a rep when you can; at ${hi} on every set two sessions running, the app tells you to go up.`;
-  const last = h.kind === 'drop' ? `<b>DROP SET</b> on the last set: ${kg ? `${kg} kg` : 'your weight'} to failure, then right away ${kg ? at(1 - h.drop / 100) : `~${h.drop}% less`} to failure again (usually 4–8 more reps). One drop.`
-    : h.kind === 'superset' ? `<b>SUPERSET</b> with ${esc(h.with)}: ${h.sets} rounds of ${lo}–${hi} reps of each, back to back, then rest 1–2 min.`
-    : `<b>HARD SETS</b>: all ${h.sets} sets the same way; no drop set or superset, heavy and steady is safer here.`;
+  const W = kg ? `${kg} kg` : 'your weight';
+  const last = h.kind === 'drop' ? `<b>DROP SET</b> on the last set only: ${W} until you can't do one more rep, put the pin ${kg ? `on ${at(1 - h.drop / 100)}` : `~${h.drop}% lighter`} straight away (no rest), and go to failure again (usually 4–8 more reps). Then you're done.`
+    : h.kind === 'superset' ? `<b>SUPERSET</b> with ${esc(h.with)}: ${esc(n)} ${lo}–${hi} reps → walk straight to ${esc(h.with)} ${lo}–${hi} reps → rest 1–2 min. That's one round; do ${h.sets}.`
+    : `<b>HARD SETS</b>: all ${h.sets} sets at ${W}, each ending 1–2 reps before you'd fail, full rest between. No drop set or superset: heavy and steady is safer here.`;
   return `<div class="pvtip"><div class="pvth">HOW TO DO IT</div><ol>` +
     `<li><b>Warm up:</b> ${h.warm.map(x => `${kg ? at(x.pct / 100) : x.pct + '%'} × ${x.reps}`).join(', then ')}${kg ? '' : ' (of your working weight)'}.${big ? ' The heavier one matters most.' : ''}</li>` +
     `<li><b>Weight:</b> ${find}</li>` +

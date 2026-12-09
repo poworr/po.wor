@@ -101,15 +101,22 @@ function review(sets, entry, day, catalog) {
   return out;
 }
 
-// the weight to use today, from what you logged: the next weight when the review says go up, else your last
-// working weight; nothing before the first session (find it on the day)
+// the weight to use today, from what you logged. Sure (2+ sessions, reps inside the range, or the review
+// says go up): that weight. Unsure (one session, or reps well outside the range): a range from your best
+// set, by Epley's estimate (max = kg × (1 + reps/30)), for the bottom and top of the range; kg is the middle.
+// Nothing before the first session.
 function target(sets, entry, day, catalog) {
   if (!entry || entry.k !== 'kg') return { kg: null, why: 'first' };
   const past = sessions(sets, entry.n, day);
   if (!past.length) return { kg: null, why: 'first' };
   const l = past[past.length - 1], kg = work(l), top = l.sets.filter(s => s.kg === kg).reduce((m, s) => Math.max(m, s.reps || 0), 0);
+  const last = { kg, reps: top }, [lo, hi] = RANGE[Logic.item(entry).reps];
+  if (past.length < 2 || top < lo || top > hi + 1) {
+    const max = kg * (1 + top / 30), at = r => kgAt(max / (1 + r / 30), 1, entry);
+    return { kg: at(Math.round((lo + hi) / 2)), why: 'range', range: [at(hi), at(lo)], last };
+  }
   const r = review(sets, entry, day, catalog);
-  return r.next ? { kg: r.next, why: 'up', last: { kg, reps: top } } : { kg, why: 'keep', last: { kg, reps: top } };
+  return r.next ? { kg: r.next, why: 'up', last } : { kg, why: 'keep', last };
 }
 // a share of the working weight (warm-ups, the drop), rounded to the gym's step
 function kgAt(kg, share, entry) { const step = entry.eq === 'db' ? 2 : 2.5; return Math.max(step, Math.round(kg * share / step) * step); }
