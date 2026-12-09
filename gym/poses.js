@@ -809,6 +809,26 @@ Object.assign(MOVES, {
     const j = STAND({});
     return arms(j, [at(j, -1, [16, 4, 10]), at(j, 1, [34, 56, -36 - 3 * p])], [dirAt(j, -1, [1, 0, -.4]), dirAt(j, 1, [0, -1, 0])]);
   }),
+  // glutes: sit tall, one leg long, the other foot crossed over it; hug the knee and turn toward it
+  seatTwist: hmv('TURN · BREATHE', 1.2, 0.3, p => {
+    const j = { pel: [0, 12, 0], lean: 0.05, twist: 0.55 + 0.15 * p, feet: [[-10, 6, 83], [-22, 6, 36]], knees: [[-.05, 1, 0], [0, 1, .4]], toes: [[0, 12, 2], [0, -4, 12]] };
+    return arms(j, [[4, 36, 28], [26, 4, -24]], [[-.4, -.3, 1], [1, 0, -.4]]);
+  }),
+  // glutes: front shin across the body, back leg long behind; fold forward over the front leg
+  pigeon: hmv('SINK · BREATHE', 1.0, 0.3, p => {
+    const j = { pel: [0, 16, 0], lean: 0.25 + 0.45 * p, feet: [[-10, 5, -80], [-18, 5, 26]], knees: [[0, -1, 0], [1, 0, .4]], toes: [[0, -1, -11], [-11, -2, 2]] };
+    return arms(j, SIDES.map(s => [s * 16, 4, 44 + 10 * p]), SIDES.map(s => [s, 0, -.3]));
+  }),
+  // glutes: on your back, pull one knee across toward the other shoulder
+  kneeShoulder: hmv('PULL ACROSS · BREATHE', 0.35, 0.9, p => {
+    const j = { pel: [0, 18, 0], lean: UP, feet: [[-10, 6, 82], [-18 - 3 * p, 20, 10]], knees: [[-.05, 1, 0], [-.1, .65, -.75]], toes: [[0, 12, 2], [-11, -2, 2]] };
+    return arms(j, [[-8 - 3 * p, 48, -18], [-2 - 3 * p, 46, -26]], [[-1, .3, 0], [1, .3, 0]]);
+  }),
+  // glutes: front leg bent 90° in front, back leg bent 90° to the side; lean over the front shin
+  ninety: hmv('LEAN · BREATHE', 0.9, 0.5, p => {
+    const j = { pel: [0, 14, 0], lean: 0.2 + 0.35 * p, feet: [[-40, 5, -34], [-14, 5, 42]], knees: [[-1, 0, .3], [1, 0, .5]], toes: [[-2, -1, -11], [-11, -2, 2]] };
+    return arms(j, SIDES.map(s => [s * 14, 4, 46 + 6 * p]), SIDES.map(s => [s, 0, -.3]));
+  }),
   backHug: hmv('HUG · BREATHE', 0.7, 0.15, p => {
     const j = STAND({ lean: 0.15 + 0.05 * p });
     return arms(j, SIDES.map(s => at(j, s, [-22, 58, 10])), SIDES.map(s => dirAt(j, s, [0, -.3, 1])));
@@ -846,6 +866,10 @@ const EX = {
   'Doorway chest stretch': E('doorway', []),
   'Biceps wall stretch': E('bicepsWall', []),
   'Upper-back hug': E('backHug', []),
+  'Seated twist': E('seatTwist', ['mat']),
+  'Pigeon pose': E('pigeon', ['mat']),
+  'Knee to opposite shoulder': E('kneeShoulder', ['mat']),
+  '90/90 hip stretch': E('ninety', ['mat']),
   // push: chest
   'Assisted dip': E('dip', ['dipFrame']),
   'Chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, labels: ['PUSH →', 'SLOW BACK ←'] }),

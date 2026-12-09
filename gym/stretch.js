@@ -36,6 +36,11 @@ const MORE = [
   S('Doorway chest stretch', 30, 1, { chest: 1, deltoids: 0.6 }),
   S('Biceps wall stretch', 30, 2, { biceps: 1, chest: 0.4, deltoids: 0.3 }),
   S('Upper-back hug', 30, 1, { 'upper-back': 1, trapezius: 0.6, deltoids: 0.4 }),
+  // more glute stretches
+  S('Seated twist', 30, 2, { gluteal: 1, obliques: 0.8, 'lower-back': 0.6 }),
+  S('Pigeon pose', 45, 2, { gluteal: 1, quadriceps: 0.4, 'lower-back': 0.3 }),
+  S('Knee to opposite shoulder', 30, 2, { gluteal: 1, 'lower-back': 0.4 }),
+  S('90/90 hip stretch', 30, 2, { gluteal: 1, adductors: 0.5 }),
 ];
 const LIBRARY = [...ROUTINE, ...MORE];
 const byName = Object.fromEntries(LIBRARY.map(r => [r.n, r]));
