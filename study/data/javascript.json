@@ -6401,5 +6401,32 @@
     ],
     "builtFrom": "Object.fromEntries",
     "example": "gym/cloud.js: mergeDays"
+  },
+  {
+    "id": "javascript-235",
+    "category": "Storage, files and pages",
+    "what": "FileReader: read a picked file as text",
+    "syntax": "const r = new FileReader(); r.onload = () => use(r.result); r.readAsText(file);",
+    "result": "use() gets the file's text once it has been read",
+    "parts": [
+      [
+        "new FileReader()",
+        "a reader for one file"
+      ],
+      [
+        "r.onload = () => ...",
+        "runs when reading is done"
+      ],
+      [
+        "r.result",
+        "the text that was read"
+      ],
+      [
+        "r.readAsText(file)",
+        "start reading the file as text"
+      ]
+    ],
+    "builtFrom": "FileReader",
+    "example": "gym/index.html: readFile (phone Sync)"
   }
 ]
