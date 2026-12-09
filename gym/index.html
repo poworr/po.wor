@@ -110,7 +110,8 @@
   .ask { max-width:360px; margin:0 auto; border-radius:14px; display:flex; flex-direction:column; gap:12px; }
   .ask input { font:inherit; font-size:16px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; }
   .askb { display:flex; gap:8px; } .askb button { flex:1; height:40px; }
-  .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; }
+  .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; min-width:0; }
+  .bhead.pvhead .pvbest { display:block; font-weight:400; font-size:12px; color:var(--dim, #8e8e93); margin-top:2px; } /* your best, under the name */
   .bhead.pvhead .pvicon { flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center; font-size:18px; font-weight:700; border:2px solid var(--line); color:var(--fg); text-decoration:none; background:none; }
   .bhead.pvhead .pvadd { background:#30d158; border-color:#30d158; color:#000; font-size:26px; } .bhead.pvhead .pvadd.rm { background:#ff453a; border-color:#ff453a; }
   .pvcard { display:flex; flex-direction:column; gap:8px; }
@@ -1295,15 +1296,14 @@ function pvHTML() {
   const best = e ? bestOf(n) : '';
   // the two actions sit top right as icons: ▶ watch the form, + add (− remove, ✓ do it now); the full words are their labels
   const icon = !act ? '' : inIt ? '−' : /^(Do this now|Start here)$/.test(act) ? '✓' : '+';
-  return `<div class="bhead pvhead"><button data-close>‹ Back</button><b>${esc(n)}</b>` +
+  return `<div class="bhead pvhead"><button data-close>‹ Back</button><b>${esc(n)}${e ? `<small class="pvbest">${best ? 'best ' + esc(best) : 'no best yet'}</small>` : ''}</b>` +
     `<a class="pvicon" href="${formURL(n)}" target="_blank" rel="noopener" title="Watch correct form" aria-label="Watch correct form">▶</a>` +
     (act ? `<button class="pvicon pvadd ${inIt ? 'rm' : ''}" data-pvgo title="${esc(act)}" aria-label="${esc(act)}">${icon}</button>` : '') + `</div>` +
     `<div class="pvtop"><canvas id="pvFig"></canvas><div class="pvfeel">${svgFor('male-back', f)}${svgFor('male-front', f)}</div></div>` +
     (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
       `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
-      howHTML(n) +
-      `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
+      howHTML(n)) +
     '';
 }
 function openPv(n, from, k) {
