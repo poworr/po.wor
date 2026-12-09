@@ -3320,5 +3320,32 @@
     ],
     "builtFrom": "linear-gradient",
     "example": "gym/index.html: rest days in the Month and Year calendars (.st-rest)"
+  },
+  {
+    "id": "css-119",
+    "category": "Effects and animation",
+    "what": "stroke-dasharray: a ring that fills up",
+    "syntax": "<circle r=\"30\" stroke-dasharray=\"${c * part} ${c}\"/>  /* c = 2 * Math.PI * 30 */",
+    "result": "only part of the circle's outline is drawn: 2 of 3 days draws two thirds of the ring",
+    "parts": [
+      [
+        "c = 2πr",
+        "the length of the whole circle"
+      ],
+      [
+        "c * part",
+        "how much to draw"
+      ],
+      [
+        "c",
+        "then a gap as long as the circle, so nothing repeats"
+      ],
+      [
+        "transform:rotate(-90deg)",
+        "start at the top, like Apple Fitness"
+      ]
+    ],
+    "builtFrom": "stroke-dasharray",
+    "example": "gym/index.html: ringHTML (the weekly goal)"
   }
 ]

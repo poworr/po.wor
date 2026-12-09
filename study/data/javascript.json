@@ -6428,5 +6428,32 @@
     ],
     "builtFrom": "FileReader",
     "example": "gym/index.html: readFile (phone Sync)"
+  },
+  {
+    "id": "javascript-236",
+    "category": "DOM",
+    "what": "MutationObserver: run code when the page changes",
+    "syntax": "new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });",
+    "result": "update() runs whenever any element's hidden or class changes",
+    "parts": [
+      [
+        "new MutationObserver(update)",
+        "a watcher that calls update"
+      ],
+      [
+        ".observe(document.body, ...)",
+        "what to watch: the whole page"
+      ],
+      [
+        "subtree: true",
+        "the elements inside too"
+      ],
+      [
+        "attributeFilter: [...]",
+        "only these attributes count"
+      ]
+    ],
+    "builtFrom": "MutationObserver",
+    "example": "gym/index.html: tabOn (the lit tab follows what is open)"
   }
 ]
