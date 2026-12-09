@@ -429,6 +429,7 @@
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
+    <li><b>Phone and Mac.</b> Your workouts go in the same backup file as your planner (iCloud Drive/po.wor/po.wor-autosave.json): the po.wor Mac app and Chrome autosave into it; on the phone use ⚙ Settings → Export / Import.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches, ↑ ↓ ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
@@ -445,15 +446,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=15"></script>
-<script src="catalog.js?v=15"></script>
-<script src="logic.js?v=15"></script>
-<script src="sync.js?v=15"></script>
-<script src="progress.js?v=15"></script>
-<script src="history.js?v=15"></script>
-<script src="stretch.js?v=15"></script>
-<script src="figure.js?v=15"></script>
-<script src="poses.js?v=15"></script>
+<script src="bodymap.js?v=16"></script>
+<script src="catalog.js?v=16"></script>
+<script src="logic.js?v=16"></script>
+<script src="sync.js?v=16"></script>
+<script src="progress.js?v=16"></script>
+<script src="history.js?v=16"></script>
+<script src="stretch.js?v=16"></script>
+<script src="figure.js?v=16"></script>
+<script src="poses.js?v=16"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -463,7 +464,8 @@ const eqById = Object.fromEntries(EQUIP.map(q => [q.id, q]));
 const MUSCLE = { 'upper-back': 'lats / upper back', 'lower-back': 'lower back', gluteal: 'glutes', hamstring: 'hamstrings', quadriceps: 'quads', deltoids: 'shoulders', trapezius: 'traps', forearm: 'forearms', adductors: 'inner thighs' };
 const HOW = { 'Lat pulldown': ['Grip wide, thighs under the pad', 'Pull elbows down to your sides', 'Squeeze 1 s, return slowly'] };
 const DEFAULTS = { kg: 20, reps: 10, assist: 30, min: 20, km: 3, lvl: 5 };
-const store = (() => { try { return localStorage; } catch { return { getItem: () => null, setItem() {} }; } })();
+// every save also tells the page around it (po.wor's js/backup.js puts it in the iCloud backup file)
+const store = (() => { try { const ls = localStorage; return { getItem: k => ls.getItem(k), setItem(k, v) { ls.setItem(k, v); if (window.onGymSaved) window.onGymSaved(k); } }; } catch { return { getItem: () => null, setItem() {} }; } })();
 
 let mode = 'muscle', cat = 'back', machine = null, cur = byName['Lat pulldown'], askDel = null;
 let touched = false; // the user picked, changed or logged something: stop moving things under them
@@ -607,14 +609,15 @@ function bindChoose(listEl, catsEl, modeEl) {
   watchTiles(listEl);
 }
 function dayBodyHTML() { // each muscle the day trains: how hard, how many sets, by which exercises
-  const p = planNow(), items = ((p && p.items) || []).filter(i => byName[i.n]);
-  const h = Stretch.heat(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })));
+  const p = planNow(), items = stretching ? ROUT.map(r => ({ n: r.n, f: r.f, sets: 0 }))
+    : ((p && p.items) || []).filter(i => byName[i.n]).map(i => ({ n: i.n, f: byName[i.n].f, sets: +i.sets || 0 }));
+  const h = Stretch.heat(items.map(i => ({ f: i.f, sides: i.sets || 1 })));
   const rows = Object.entries(h).sort((a, b) => b[1] - a[1]).map(([m, v]) => {
-    const ex = items.filter(i => (byName[i.n].f[m] || 0) >= 0.4), sets = ex.reduce((t, i) => t + (+i.sets || 0), 0);
-    const how = v >= 0.66 ? 'works hard' : v >= 0.33 ? 'works' : 'helps a little';
+    const ex = items.filter(i => (i.f[m] || 0) >= 0.4), sets = ex.reduce((t, i) => t + i.sets, 0);
+    const how = stretching ? (v >= 0.66 ? 'stretched a lot' : v >= 0.33 ? 'stretched' : 'a little') : v >= 0.66 ? 'works hard' : v >= 0.33 ? 'works' : 'helps a little';
     return `<div class="dbrow"><span class="dot" style="background:${heatColor(v)}"></span><div><b>${esc((MUSCLE[m] || m).replace(/^./, c => c.toUpperCase()))}</b> <span class="dim">${how}${sets ? ` · ${sets} sets` : ''}</span><small>${ex.length ? esc(ex.map(i => i.n).join(', ')) : 'helped by the other exercises'}</small></div></div>`;
   }).join('');
-  return `<div class="bhead"><b>${esc(String((p && (p.name || p.type)) || '').toUpperCase())} · what it trains</b><button data-close>✕</button></div>` +
+  return `<div class="bhead"><b>${stretching ? 'MY STRETCHING · what it stretches' : esc(String((p && (p.name || p.type)) || '').toUpperCase()) + ' · what it trains'}</b><button data-close>✕</button></div>` +
     `<div class="dbmap">${svgFor('male-front', h)}${svgFor('male-back', h)}</div><div class="dim" style="text-align:center;font-size:11px;margin:4px 0 6px">darker orange = more work</div>` + (rows || '<div class="dim">no exercises yet</div>');
 }
 $('dbSheet').onclick = e => { if (e.target.id === 'dbSheet' || e.target.closest('[data-close]')) $('dbSheet').classList.remove('open'); };
@@ -629,6 +632,8 @@ function onChoose(e) {
   if (b.dataset.omv) return moveInDay(+b.dataset.omv, +b.dataset.by);
   if (b.dataset.pedit !== undefined) { $('sheet').classList.remove('open'); return openEdit(planNow()); }
   if (b.dataset.pfree !== undefined) { $('sheet').classList.remove('open'); return openAlbum('free'); }
+  if (b.dataset.stGo) { player.jump(ST.findIndex(s => s.idx === +b.dataset.stGo)); return draw(); }
+  if (b.dataset.stOrder !== undefined) { stOrdering = !stOrdering; return draw(); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
   if (b.dataset.stReset !== undefined) return setRoutine(Stretch.pick());
   if (b.dataset.stUp) return moveStretch(+b.dataset.stUp, -1);
@@ -777,18 +782,22 @@ $('sExit').onclick = () => leaveStretch();
 $('sList').onclick = () => { $('sheet').classList.add('open'); draw(); };
 let tickAt = Date.now();
 setInterval(() => { const now = Date.now(); player.tick((now - tickAt) / 1000); tickAt = now; if (stretching) showStretchBar(); }, 250);
+let stOrdering = false;
 function stretchHTML() {
   const st = player.state(), running = !st.paused && st.phase !== 'done';
-  const head = `<div class="dim">MY STRETCHING · ${NSTRETCH} stretches · ~${NSTRETCH ? Math.round(Stretch.totalSeconds(ROUT) / 60) : 0} min</div>` +
-    heatHTML(ROUT, 'what this routine stretches: darker orange = more') +
+  if (running) stOrdering = false;
+  const head = `<div class="phead"><span class="dim ptitle"><b>MY STRETCHING</b><small>${NSTRETCH} stretches · ~${NSTRETCH ? Math.round(Stretch.totalSeconds(ROUT) / 60) : 0} min</small></span>` +
+    heatHTML(ROUT, 'what this routine stretches: darker orange = more') + (running || NSTRETCH < 2 ? '' : `<button data-st-order class="${stOrdering ? 'on' : ''}">${stOrdering ? 'Order ✓' : 'Order'}</button>`) + '</div>' +
     `<div class="salert"><span class="dim">when a stretch ends</span>${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-alert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     (running ? '' : `<div class="sedit"><button data-st-add>+ Choose stretches</button><button data-st-reset>Default</button></div>`);
   if (!NSTRETCH) return head + '<div class="dim">no stretches chosen yet</div>';
-  return head + ROUT.map((r, k) => {
+  // an album row like the exercise days: tap a stretch to start there; Order shows ← → ✕
+  return head + '<div class="prow">' + ROUT.map((r, k) => {
     const cls = st.phase === 'done' || k < ST[st.i].idx ? 'done' : k === ST[st.i].idx ? 'on' : '';
-    const tools = running ? '' : `<span class="stools"><button data-st-up="${k}" aria-label="move up"${k ? '' : ' disabled'}>↑</button><button data-st-down="${k}" aria-label="move down"${k < NSTRETCH - 1 ? '' : ' disabled'}>↓</button><button data-st-del="${k}" aria-label="remove">✕</button></span>`;
-    return `<div class="srow ${cls}"><span>${k + 1}. ${esc(r.n)}</span><span class="dim">${r.sides === 2 ? `${r.secs} s × 2` : `${r.secs} s`}</span>${tools}</div>`;
-  }).join('');
+    const time = r.sides === 2 ? `${r.secs} s × 2` : `${r.secs} s`;
+    if (stOrdering) return `<div class="tile">${exTile(r.n)}<small>${time}</small><span class="etools"><button data-st-up="${k}" aria-label="earlier"${k ? '' : ' disabled'}>←</button><button data-st-down="${k}" aria-label="later"${k < NSTRETCH - 1 ? '' : ' disabled'}>→</button><button data-st-del="${k}" aria-label="remove">✕</button></span></div>`;
+    return `<button class="tile ${cls === 'on' ? 'now' : ''} ${cls === 'done' ? 'full' : ''}" data-st-go="${k}">${exTile(r.n, cls === 'done' ? '<i>✓</i>' : '')}<small>${k + 1} · ${time}</small></button>`;
+  }).join('') + '</div>';
 }
 // day row: Muscles (tap the body), Shuffle, Edit day
 const dayGroups = type => ({ ...Logic.GROUPS[type], abs: Logic.GROUPS.abs });
@@ -1182,6 +1191,14 @@ function histHTML() {
 function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = day(); $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); }
 $('date').onclick = openHist;
 $('helpBtn').onclick = () => $('helpSheet').classList.add('open');
+// another device's changes came in (po.wor's backup file): read everything saved again
+function gymReload() {
+  sync = Sync.createSync({ db: null, uid: null, storage: store, onChange: draw });
+  if (!stretching) { ROUT = loadRoutine(); ST = Stretch.steps(ROUT); NSTRETCH = ROUT.length; player = makePlayer(); }
+  try { gym = GYMS.find(g => g.id === store.getItem('gym.gym')) || gym; const r = +store.getItem('gym.rest'); if (RESTS.includes(r)) restSecs = r; } catch { /* keep these */ }
+  draw();
+}
+window.gymReload = gymReload;
 // ---------- settings: gym, rest length, alert, presets ----------
 function setHTML() {
   const ps = presetList();
@@ -1189,6 +1206,7 @@ function setHTML() {
     `<h3>Gym</h3><div class="sopt">${GYMS.map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
+    (typeof exportAll === 'function' ? `<h3>Sync</h3><div class="dim" style="font-size:12px;margin-bottom:6px">Your workouts go in the same backup file as your planner (iCloud Drive/po.wor/po.wor-autosave.json).</div><div class="sopt row">${canAutosave ? `<button data-sauto>${inApp ? 'Autosave: on (app)' : 'Autosave to the file'}</button>` : ''}<button data-sexport>Export</button><button data-simport>Import</button></div><div class="dim" id="syncMsg" style="font-size:12px;margin-top:4px"></div>` : '') +
     `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>');
 }
 $('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
@@ -1198,6 +1216,9 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
+  else if (d.sexport !== undefined) return exportAll();
+  else if (d.simport !== undefined) return importAll(msg => { gymReload(); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; });
+  else if (d.sauto !== undefined) return setUpAutosave(msg => { gymReload(); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; });
   else if (d.sup || d.sdown) { const l = presetList().slice(), i = +(d.sup || d.sdown), k = d.sup ? i - 1 : i + 1; [l[i], l[k]] = [l[k], l[i]]; savePresets(l); draw(); }
   else if (d.sren) { const l = presetList().slice(), i = +d.sren, v = await ask('New name', { value: l[i].name, ok: 'Rename' }); if (!v) return; l[i] = { ...l[i], name: v.slice(0, 24) }; savePresets(l); draw(); }
   else if (d.sdel) {
@@ -1308,5 +1329,7 @@ showExercise(); if (!nextInPlan()) goEmpty(); draw();
 })().catch(() => {});
 }
 </script>
+<script src="../js/backup.js"></script>
+<script src="powor.js"></script>
 </body>
 </html>

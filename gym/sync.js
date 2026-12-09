@@ -56,17 +56,17 @@ function createSync({ db, uid, storage, onChange = () => {}, autoRetry = true })
     const s = all().find(x => x.id === id);
     if (s) queue({ op: 'del', id, date: s.date });
   }
-  function setPlan(date, plan) { queue({ op: 'plan', date, plan }); }
+  function setPlan(date, plan) { queue({ op: 'plan', date, plan, at: Date.now() }); } // at: the newest wins when two devices merge
   function update(id, patch) {
     const s = all().find(x => x.id === id);
-    if (s) queue({ op: 'set', set: { ...s, ...patch } });
+    if (s) queue({ op: 'set', set: { ...s, ...patch, u: Date.now() } }); // u: when it was changed
   }
   function presets() {
     const out = { ...prefs };
     for (const p of pending) if (p.op === 'preset') out[p.type] = p.names;
     return out;
   }
-  function setPreset(type, names) { queue({ op: 'preset', type, names }); }
+  function setPreset(type, names) { queue({ op: 'preset', type, names, at: Date.now() }); }
 
   async function write(date, body, path = `${DAYS_PATH(uid)}/${date}`, first = { date }) {
     const ref = db.doc(path);

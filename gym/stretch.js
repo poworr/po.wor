@@ -75,6 +75,7 @@ function createPlayer(list, { onChange = () => {} } = {}) {
     skip() { if (phase !== 'done') go(i === list.length - 1 ? i : i + 1, i === list.length - 1 ? 'done' : 'hold'); },
     back() { go(phase === 'hold' && list[i].secs - left < 2 && i > 0 ? i - 1 : i, 'hold'); }, // restart this one, or the one before if it just began
     restart() { paused = true; go(0, 'hold'); },
+    jump(ni) { if (ni >= 0 && ni < list.length) go(ni, 'hold'); }, // tap a stretch to start there
   };
 }
 
