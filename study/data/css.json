@@ -3297,5 +3297,28 @@
     "remember": "Only works if the font has tabular figures; most system fonts do.",
     "use": "timers, scores, prices in columns",
     "mastered": false
+  },
+  {
+    "id": "css-118",
+    "category": "Colours and backgrounds",
+    "what": "linear-gradient to top right: a triangle in a square",
+    "syntax": ".st-rest {\n  background: linear-gradient(to top right, #1f6b1f 50%, transparent 50%);\n}",
+    "result": "the square is green below its diagonal and empty above: a rest day, like in Everyday",
+    "parts": [
+      [
+        "to top right",
+        "the colours go from the bottom-left corner to the top-right one"
+      ],
+      [
+        "#1f6b1f 50%",
+        "green up to halfway, the diagonal"
+      ],
+      [
+        "transparent 50%",
+        "then nothing at once: a hard edge, not a fade"
+      ]
+    ],
+    "builtFrom": "linear-gradient",
+    "example": "gym/index.html: rest days in the Month and Year calendars (.st-rest)"
   }
 ]

@@ -203,7 +203,7 @@
   .effort button { flex:1; height:30px; font-size:12px; }
   .effort button.on { background:var(--fg); color:var(--bg); }
   .today .row { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed var(--line); font-size:12px; }
-  .picker, .phone-only { display:none; }
+  .picker, .phone-only, .trhint { display:none; }
   .dates { display:flex; gap:6px; align-items:center; }
   .datebtn { background:none; border:none; color:var(--dim); font:inherit; padding:2px 4px; cursor:pointer; text-decoration:underline dotted; }
   .datebtn.other { color:rgb(255,106,61); font-weight:700; }
@@ -236,6 +236,28 @@
   .hist .mo .g i.no { background:none; }
   .hist .stat { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; }
   .hist .stat b { font-size:18px; display:block; }
+  .trainer { border:1px solid #2a9d2a; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; margin:6px 0; font-size:13px; }
+  .trainer.dim { border-color:var(--line); font-size:12px; }
+  .trainer .thead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .trainer .thead small { color:var(--dim); }
+  .trainer .trow { display:flex; justify-content:space-between; align-items:center; gap:8px; } .trainer .trow span { display:flex; flex-direction:column; min-width:0; }
+  .trainer .trow small { color:var(--dim); font-size:11px; } .trainer .trow button { flex:none; min-width:40px; min-height:36px; padding:0 10px; }
+  .trainer .tbtn { display:flex; gap:6px; } .trainer .tbtn button { flex:1; min-height:42px; }
+  .hist .drow { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 0; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+  .hist .drow .pk { flex:1; display:flex; flex-direction:row; justify-content:space-between; min-height:44px; align-items:center; gap:8px; background:none; border:0; padding:8px 10px; color:var(--fg); text-align:left; font-size:13px; }
+  .hist .stt { font-size:12px; color:var(--dim); font-weight:400; }
+  .hist .st-active .stt { color:#4cd04c; }
+  .hist .mks { display:flex; gap:4px; } .hist .day .mks { margin:2px 0; }
+  .hist .mk { width:40px; padding:0; font-size:15px; min-height:38px; }
+  .hist .mk.on { background:var(--fg); color:var(--bg); }
+  .hist .ah { margin:10px 0 0; font-size:15px; }
+  .hist .an { font-size:13px; line-height:1.5; } .hist .an b { font-size:13px; }
+  .hist .an.up { color:#4cd04c; } .hist .an.dn { color:#e8a33a; }
+  .hist .cal button.st-active, .hist .mo .g i.st-active { background:#2a9d2a; color:#fff; }
+  .hist .cal button.st-rest, .hist .mo .g i.st-rest { background:linear-gradient(to top right, #1f6b1f 50%, var(--panel) 50%); }
+  .hist .cal button.st-active small { color:#dfd; }
+  .hist .since { display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--dim); } .hist .since b { color:var(--fg); font-size:16px; }
+  .hist .bars { display:flex; flex-direction:column; gap:4px; font-size:12px; }
+  .hist .bar { display:grid; grid-template-columns:34px 1fr 24px; align-items:center; gap:6px; } .hist .bar i { height:10px; background:#2a9d2a; border-radius:3px; min-width:2px; } .hist .bar b { text-align:right; }
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; z-index:5; }
   .sheet.open { display:flex; }
   .sheet .inner { width:100%; max-height:78dvh; background:var(--panel); border-top:1px solid var(--line); border-radius:14px 14px 0 0; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
@@ -256,7 +278,8 @@
     #sheetPlan { flex:none; max-height:30dvh; overflow:auto; }
     .hasplan #sheetPlan { max-height:none; }
     .hasplan:not(.stretching) #sheetAlbum, .hasplan:not(.stretching) #sheetMode, .hasplan:not(.stretching) #sheetCats, .hasplan:not(.stretching) #sheetList { display:none !important; } /* a day is loaded: the sheet shows just the day */
-    .picker { order:2; display:flex; gap:6px; }
+    .picker { order:2; display:flex; flex-wrap:wrap; gap:6px; }
+    .trhint:not([hidden]) { flex:1 1 100%; display:block; text-align:left; padding:10px 12px; border:1px solid #2a9d2a; color:#4cd04c; font-size:13px; min-height:44px; }
     .pkbtn { flex:1; min-width:0; display:flex; justify-content:space-between; align-items:center; padding:10px 12px; font-size:15px; font-weight:700; min-height:44px; }
     .pkstep { flex:none; width:44px; min-height:44px; padding:0; font-size:22px; } .pkstep:disabled { opacity:.3; }
     .picker .dim { font-weight:400; font-size:12px; }
@@ -372,7 +395,7 @@
     </div>
     <div class="panel list list-panel" id="list"></div>
   </div>
-  <div class="picker"><button class="pkstep" id="exPrev" aria-label="previous exercise">‹</button><button class="pkbtn" id="picker"><span class="pk"><span id="pickerName"></span></span><span class="dim" id="pickerSub">▾ change</span></button><button class="pkstep" id="exNext" aria-label="next exercise">›</button></div>
+  <div class="picker"><button class="pkstep" id="exPrev" aria-label="previous exercise">‹</button><button class="pkbtn" id="picker"><span class="pk"><span id="pickerName"></span></span><span class="dim" id="pickerSub">▾ change</span></button><button class="pkstep" id="exNext" aria-label="next exercise">›</button><button class="trhint" id="trHint" hidden></button></div>
 
   <div class="col">
     <div class="title"><h1 id="name"></h1></div>
@@ -453,16 +476,17 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=26"></script>
-<script src="catalog.js?v=26"></script>
-<script src="logic.js?v=26"></script>
-<script src="sync.js?v=26"></script>
-<script src="cloud.js?v=26"></script>
-<script src="progress.js?v=26"></script>
-<script src="history.js?v=26"></script>
-<script src="stretch.js?v=26"></script>
-<script src="figure.js?v=26"></script>
-<script src="poses.js?v=26"></script>
+<script src="bodymap.js?v=27"></script>
+<script src="catalog.js?v=27"></script>
+<script src="logic.js?v=27"></script>
+<script src="sync.js?v=27"></script>
+<script src="cloud.js?v=27"></script>
+<script src="progress.js?v=27"></script>
+<script src="history.js?v=27"></script>
+<script src="trainer.js?v=27"></script>
+<script src="stretch.js?v=27"></script>
+<script src="figure.js?v=27"></script>
+<script src="poses.js?v=27"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -715,6 +739,7 @@ function onChoose(e) {
     return stOrdering && stretching ? openPv(ROUT[+ot.dataset.k].n, 'stretch', +ot.dataset.k) : openPv(planNow().items.filter(i => byName[i.n])[+ot.dataset.k].n, 'day');
   }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('.trainer')) return trainerTap(b);
   if (b.dataset.alert) return setAlert(b.dataset.alert);
   if (b.dataset.pdone !== undefined) { ordering = false; $('sheet').classList.remove('open'); return draw(); }
   if (b.dataset.order !== undefined) { ordering = !ordering; return draw(); }
@@ -738,6 +763,7 @@ function onChoose(e) {
 }
 for (const id of ['list', 'cats', 'mode', 'sheetList', 'sheetCats', 'sheetMode']) $(id).addEventListener('click', onChoose);
 $('picker').onclick = () => { $('sheet').classList.add('open'); draw(); };
+$('trHint').onclick = () => { $('sheet').classList.add('open'); draw(); const t = $('sheet').querySelector('.trainer'); if (t) t.scrollIntoView({ block: 'center' }); };
 // today's exercises in order (the ones in the catalog)
 function dayItems() { const p = planNow(); return p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]) : []; }
 function stepExercise(by) { const l = dayItems(), k = l.findIndex(i => byName[i.n] === cur) + by; if (k >= 0 && k < l.length) select(byName[l[k].n]); }
@@ -1135,9 +1161,10 @@ let ordering = false;
 const moveInDay = (k, by) => moveDayTo(k, k + by);
 function removeFromDay(k) { // ✕ in Order: take exercise k out of today (and out of its preset)
   const p = planNow(), items = p.items.filter(i => byName[i.n]); if (!items[k]) return;
-  items.splice(k, 1);
+  const gone = items.splice(k, 1)[0];
   sync.setPlan(day(), { ...p, items });
-  const x = presetOf(p); if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
+  const x = presetOf(p); if (x && ['push', 'pull', 'legs'].includes(x.id)) trEdit(t => { t.no[x.id] = [...new Set([...(t.no[x.id] || []), gone.n])]; }); // the trainer won't suggest it again
+  if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
   if (!items.length) { goEmpty(); return draw(); }
   if (!items.some(i => byName[i.n] === cur)) return select(byName[items[0].n]);
   draw();
@@ -1166,7 +1193,44 @@ function planHTML() {
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   const canEdit = !(p.type === 'free' && !p.preset);
   return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length > 1 ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Order ✓' : 'Order'}</button>` : ''}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
-    (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
+    trainerHTML(p) + (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
+}
+// ---- the trainer: on Push, Pull and Legs, a suggestion from your last 4 weeks; you edit it, then Apply ----
+const TR_KEY = 'gym.trainer.v1'; // { no: {push: [names]}, keep: {push: [names]}, later: {push: what was put off} }
+const trStore = () => { try { return JSON.parse(store.getItem(TR_KEY)) || {}; } catch { return {}; } };
+function trEdit(f) { const t = trStore(); for (const k of ['no', 'keep', 'later']) t[k] = t[k] || {}; f(t); store.setItem(TR_KEY, JSON.stringify(t)); }
+const trList = (t, k, id) => ((t[k] || {})[id] || []);
+function trainerFor(p) {
+  const x = presetOf(p); if (!x || !['push', 'pull', 'legs'].includes(x.id)) return null;
+  const t = trStore();
+  return { x, r: Trainer.suggest(x.id, sync.all(), CATALOG, today(), { current: x.names, no: trList(t, 'no', x.id), keep: trList(t, 'keep', x.id) }), later: (t.later || {})[x.id] };
+}
+const trSig = r => r.items.map(i => i.n).join('|');
+const trainerShows = T => !!T && !T.r.learning && !T.r.same && T.later !== trSig(T.r); // a suggestion you haven't put off
+function trainerHTML(p) {
+  const T = trainerFor(p); if (!T) return '';
+  const { r } = T;
+  if (r.learning) return `<div class="trainer dim">Trainer: still learning: ${r.workouts} workout${r.workouts === 1 ? '' : 's'} in the last 4 weeks (needs ${r.need})</div>`;
+  if (!trainerShows(T)) return '';
+  const row = (i, mark, k) => `<div class="trow"><span><b>${mark} ${esc(i.n)}</b><small>${i.g ? esc(LABEL[i.g]) + ': ' : ''}${esc(i.why)}</small></span>${k}</div>`;
+  return `<div class="trainer"><div class="thead"><b>Trainer suggests</b><small>from your last 4 weeks: ${r.workouts} workouts</small></div>` +
+    r.added.map(i => row(i, i.tag === 'gap' ? '+' : '♥', `<button data-tno="${esc(i.n)}" aria-label="not this one">✕</button>`)).join('') +
+    r.dropped.map(i => row(i, '−', i.why === 'you took it out' ? '' : `<button data-tkeep="${esc(i.n)}">Keep</button>`)).join('') +
+    `<div class="tbtn"><button class="add" data-tapply>Apply</button><button data-tlater>Not now</button></div></div>`;
+}
+function trainerTap(b) {
+  const T = trainerFor(planNow()); if (!T || T.r.learning) return;
+  const id = T.x.id, add = (k, n) => trEdit(t => { t[k][id] = [...new Set([...(t[k][id] || []), n])]; });
+  if (b.dataset.tno) { add('no', b.dataset.tno); trEdit(t => { t.keep[id] = (t.keep[id] || []).filter(n => n !== b.dataset.tno); }); }
+  else if (b.dataset.tkeep) add('keep', b.dataset.tkeep);
+  else if (b.dataset.tlater !== undefined) trEdit(t => { t.later[id] = trSig(T.r); });
+  else if (b.dataset.tapply !== undefined) {
+    const names = T.r.items.map(i => i.n), p = planNow();
+    savePresets(presetList().map(y => y.id === id ? { ...y, names } : y));
+    sync.setPlan(day(), { ...p, items: presetItems(names) });
+    if (!names.includes(cur && cur.n)) return select(byName[names[0]]);
+  }
+  draw();
 }
 for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose);
 // Order: press and hold a tile, then drag it sideways. It follows the finger, the others slide out of
@@ -1316,43 +1380,100 @@ const kindOf = n => (byName[n] ? byName[n].k : 'kg');
 const hist = { view: 'week', at: null, sel: null };
 let histShown = '';
 const fmtD = (d, o) => toDate(d).toLocaleDateString('en-GB', o);
-// the body map of what was trained in these sets: darker orange = more sets
-function trainedHTML(sets) {
-  const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
-  return heatHTML(Object.entries(n).map(([e, k]) => ({ f: byName[e].f, sides: k })), 'what you trained: darker orange = more sets');
+// ---------- active / rest days: your ticks (synced through gym.json), and any day you logged a set ----------
+const DAYS_KEY = 'gym.days.v1';
+const marks = () => { try { return JSON.parse(store.getItem(DAYS_KEY)) || {}; } catch { return {}; } };
+function setMark(d, s) { const m = marks(); m[d] = { s: m[d] && m[d].s === s ? '' : s, t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); } // tap again: off
+function dayInfo() {
+  const all = sync.all(), mk = marks(), setDays = new Set(all.map(s => s.date)), start = Hist.startDay(all, mk);
+  return { all, mk, setDays, start, st: d => Hist.dayStatus(d, setDays, mk, today(), start) };
 }
-function dayHTML(d) {
-  const lines = Hist.dayLines(sync.all(), d, kindOf), mark = Hist.typeMark(sync.planFor(d));
+const ST_TEXT = { active: '● Active', rest: '◣ Rest', missed: "Didn't exercise", '': '' };
+// the body map always shows, all grey when nothing was trained
+function mapHTML(sets) {
+  const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
+  const h = Stretch.heat(Object.entries(n).map(([e, k]) => ({ f: byName[e].f, sides: k })));
+  return `<div class="sheat" title="what you trained: darker orange = more sets">${svgFor('male-back', h)}${svgFor('male-front', h)}</div>`;
+}
+// the Active / Rest ticks for a day (none for the future, or when sets already make it active)
+function marksHTML(d, I) {
+  if (d > today() || I.setDays.has(d)) return '';
+  const s = I.mk[d] && I.mk[d].s;
+  return `<span class="mks"><button class="mk ${s === 'x' ? 'on' : ''}" data-mark="x" data-d="${d}" aria-label="active" title="active">■</button><button class="mk ${s === 'r' ? 'on' : ''}" data-mark="r" data-d="${d}" aria-label="rest" title="rest">◣</button></span>`;
+}
+function dayHTML(d, I) {
+  const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : d === day() ? `<button class="logday" data-log="${d}">Back to logging ${d === today() ? 'today' : name} →</button>`
-    : `<button class="logday" data-log="${d}">Log ${d === today() ? 'today' : name} →</button>`;
-  return `<div class="day sel"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b></div>` + trainedHTML(sync.all().filter(x => x.date === d)) +
+    : `<button class="logday" data-log="${d}">${d === day() ? 'Back to logging' : 'Log'} ${d === today() ? 'today' : name} →</button>`;
+  return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${ST_TEXT[I.st(d)]}</span></div>` +
+    marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
+const signed = n => (n > 0 ? `+${n}` : String(n));
+const groupList = xs => xs.map(x => `${LABEL[x.g]} <b>${x.v}</b>`).join(' · ');
+// what changed per muscle against the period before: up and down
+function vsHTML(now, before, what) {
+  const c = Hist.compareGroups(now, before).filter(x => x.diff);
+  if (!c.length) return '';
+  const up = c.filter(x => x.diff > 0).map(x => ({ g: x.g, v: signed(x.diff) })), down = c.filter(x => x.diff < 0).map(x => ({ g: x.g, v: signed(x.diff) }));
+  return (up.length ? `<div class="an up">Better than ${what}: ${groupList(up)}</div>` : '') + (down.length ? `<div class="an dn">Less than ${what}: ${groupList(down)}</div>` : '');
+}
+function improveHTML(per, weeks) {
+  const u = Hist.underAim(per, weeks).slice(0, 4); // the four least trained
+  return u.length ? `<div class="an dn">Where to improve (under 10 sets a week): ${groupList(u.map(x => ({ g: x.g, v: x.week })))}</div>` : '';
+}
+// the heaviest set of an exercise in these days beat everything before them
+function bestsIn(all, from, to) {
+  const out = [];
+  for (const ex of new Set(all.filter(s => s.date >= from && s.date <= to && kindOf(s.ex) === 'kg').map(s => s.ex))) {
+    const kg = xs => Math.max(...xs.map(s => s.kg || 0)), now = all.filter(s => s.ex === ex && s.date >= from && s.date <= to), was = all.filter(s => s.ex === ex && s.date < from);
+    if (was.length && kg(now) > kg(was)) out.push(`${esc(ex)} ${kg(now)} kg`);
+  }
+  return out;
+}
+const counts = c => `<div class="stat dim"><span><b>${c.active}</b>active</span><span><b>${c.rest}</b>rest</span><span><b>${c.missed}</b>didn't exercise</span>${c.sets != null ? `<span><b>${c.sets}</b>sets</span>` : ''}</div>`;
 function histHTML() {
-  const all = sync.all(), at = hist.at || day(), v = hist.view;
+  const I = dayInfo(), all = I.all, at = hist.at || day(), v = hist.view;
   const top = `<div class="top"><div class="sw">${['week', 'month', 'year'].map(k => `<button data-view="${k}" class="${v === k ? 'on' : ''}">${{ week: 'Week', month: 'Month', year: 'Year' }[k]}</button>`).join('')}</div><button data-close aria-label="close history">✕</button></div>`;
   const nav = t => `<div class="nav"><button data-go="-1" aria-label="back">‹</button><b>${t}</b><button data-go="1" aria-label="forward">›</button></div>`;
-  const stat = t => `<div class="stat dim"><span><b>${t.days}</b>days trained</span><span><b>${t.sets}</b>sets</span></div>`;
+  const inRange = (a, b) => all.filter(x => x.date >= a && x.date <= b);
   let body;
   if (v === 'week') {
-    const days = Hist.weekDays(at), wh = Progress.weeklyHard(all, CATALOG, at);
-    const p = planNow(), mine = p && Logic.GROUPS[p.type] ? Object.keys(Logic.GROUPS[p.type]) : [];
-    const groups = Object.keys(LABEL).filter(g => (wh[g] || 0) > 0 || mine.includes(g));
-    body = nav(`${fmtD(days[0], { day: 'numeric', month: 'short' })} – ${fmtD(days[6], { day: 'numeric', month: 'short' })}`) + stat(Hist.totals(all, days)) + trainedHTML(all.filter(x => days.includes(x.date))) +
-      (groups.length ? `<div class="stat">${groups.map(g => `<span class="${(wh[g] || 0) < 10 ? 'dim' : ''}">${LABEL[g]} <b style="display:inline;font-size:14px">${wh[g] || 0}</b>${(wh[g] || 0) < 10 ? ' · aim 10+' : ''}</span>`).join('')}</div>` : '') +
-      days.map(d => d === hist.sel ? dayHTML(d) : `<button class="day" data-pick="${d}"><div class="ln"><b>${fmtD(d, { weekday: 'short', day: 'numeric' })}</b><span class="dim">${Hist.typeMark(sync.planFor(d)) || ''} ${Hist.totals(all, [d]).sets || ''}</span></div></button>`).join('');
+    const days = Hist.weekDays(at), from = days[0], to = days[6], lw = Hist.weekDays(Hist.addDays(from, -7));
+    const sets = inRange(from, to), per = Hist.groupSets(all, CATALOG, from, to), before = Hist.groupSets(all, CATALOG, lw[0], lw[6]);
+    const lastSets = inRange(lw[0], lw[6]).length, top3 = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g, n]) => ({ g, v: n })), bests = bestsIn(all, from, to);
+    body = nav(`${fmtD(from, { day: 'numeric', month: 'short' })} – ${fmtD(to, { day: 'numeric', month: 'short' })}`) +
+      days.map(d => d === hist.sel ? dayHTML(d, I)
+        : `<div class="drow st-${I.st(d) || 'none'}"><button class="pk" data-pick="${d}"><b>${fmtD(d, { weekday: 'short', day: 'numeric' })}</b><span class="stt">${ST_TEXT[I.st(d)]}</span></button>${marksHTML(d, I)}</div>`).join('') +
+      `<h3 class="ah">This week</h3>` + counts({ ...Hist.countStatus(days, I.setDays, I.mk, today(), I.start), sets: sets.length }) + mapHTML(sets) +
+      (sets.length ? (top3.length ? `<div class="an">Trained most: ${groupList(top3)}</div>` : '') + improveHTML(per, 1) +
+        `<div class="an">Sets: <b>${sets.length}</b> (last week ${lastSets}, ${signed(sets.length - lastSets)})</div>` + vsHTML(per, before, 'last week') +
+        (bests.length ? `<div class="an up">New bests: ${bests.join(' · ')}</div>` : '')
+        : '<div class="dim">Log sets this week to see your muscles here.</div>');
   } else if (v === 'month') {
-    const [y, m] = at.split('-').map(Number), grid = Hist.monthGrid(y, m), dates = grid.flat().filter(Boolean);
-    body = nav(fmtD(at, { month: 'long', year: 'numeric' })) + stat(Hist.totals(all, dates)) + trainedHTML(all.filter(x => dates.includes(x.date))) +
-      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${grid.flat().map(d => d ? `<button data-pick="${d}" class="${Hist.totals(all, [d]).sets ? 'tr' : ''} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>').join('')}</div>` +
-      (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel) : '<div class="dim">tap a day to see its sets</div>');
+    const [y, m] = at.split('-').map(Number), grid = Hist.monthGrid(y, m), dates = grid.flat().filter(Boolean), from = dates[0], to = dates[dates.length - 1];
+    const pf = Logic.localDay(new Date(y, m - 2, 1)), pt = Hist.addDays(from, -1);
+    const sets = inRange(from, to), per = Hist.groupSets(all, CATALOG, from, to), before = Hist.groupSets(all, CATALOG, pf, pt);
+    const c = Hist.countStatus(dates, I.setDays, I.mk, today(), I.start), pd = new Date(y, m - 2, 1), pc = Hist.countStatus(Hist.monthGrid(pd.getFullYear(), pd.getMonth() + 1).flat().filter(Boolean), I.setDays, I.mk, today(), I.start);
+    const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(y, m - 6 + i, 1), ds = Hist.monthGrid(d.getFullYear(), d.getMonth() + 1).flat().filter(Boolean); return { name: fmtD(Logic.localDay(d), { month: 'short' }), n: Hist.countStatus(ds, I.setDays, I.mk, today(), I.start).active }; });
+    const most = Math.max(1, ...months.map(x => x.n));
+    body = nav(fmtD(at, { month: 'long', year: 'numeric' })) + counts({ ...c, sets: sets.length }) +
+      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${grid.flat().map(d => d ? `<button data-pick="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>').join('')}</div>` +
+      (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '<div class="dim">tap a day to see it</div>') +
+      `<h3 class="ah">This month</h3>` + mapHTML(sets) +
+      `<div class="an ${c.active >= pc.active ? 'up' : 'dn'}">Active days: <b>${c.active}</b> (last month ${pc.active}, ${signed(c.active - pc.active)})</div>` +
+      (sets.length ? vsHTML(per, before, 'last month') + improveHTML(per, dates.length / 7) : '<div class="dim">Log sets this month to see your muscles here.</div>') +
+      `<h3 class="ah">The past months</h3><div class="bars">${months.map(x => `<div class="bar"><span>${x.name}</span><i style="width:${x.n / most * 100}%"></i><b>${x.n}</b></div>`).join('')}</div>`;
   } else {
-    const y = +at.slice(0, 4), t = Hist.yearTotals(all, y, d => sync.planFor(d)), ms = Hist.yearMonths(all, y);
-    const trained = new Set(all.map(s => s.date));
-    body = nav(String(y)) + `<div class="stat dim"><span><b>${t.days}</b>days trained</span><span><b>${t.sets}</b>sets</span><span><b>${t.P}</b>push</span><span><b>${t.G}</b>pull</span><span><b>${t.L}</b>legs</span><span><b>${t.F}</b>free</span></div>` + trainedHTML(all.filter(x => x.date.startsWith(y + '-'))) +
-      `<div class="yr">${ms.map(mo => `<button class="mo" data-month="${y}-${String(mo.month).padStart(2, '0')}-01"><b>${fmtD(`${y}-${String(mo.month).padStart(2, '0')}-01`, { month: 'short' })}</b> <span class="dim">${mo.days || ''}</span><div class="g">${Hist.monthGrid(y, mo.month).flat().map(d => `<i class="${!d ? 'no' : trained.has(d) ? 'tr' : ''}"></i>`).join('')}</div></button>`).join('')}</div>`;
+    const y = +at.slice(0, 4), s = Hist.since(I.start, today(), d => I.st(d) === 'active');
+    const yd = Array.from({ length: 12 }, (_, i) => Hist.monthGrid(y, i + 1).flat().filter(Boolean)).flat();
+    const c = Hist.countStatus(yd, I.setDays, I.mk, today(), I.start);
+    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span><span>${s.run} weeks in a row now · best ${s.best}</span></div>` : '<div class="dim">Tick a day active to start counting.</div>') +
+      counts({ ...c, sets: all.filter(x => x.date.startsWith(y + '-')).length }) +
+      `<div class="yr">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => { const ds = Hist.monthGrid(y, mo).flat(), n = ds.filter(d => d && I.st(d) === 'active').length, first = `${y}-${String(mo).padStart(2, '0')}-01`;
+        return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${n || ''}</span><div class="g">${ds.map(d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`).join('')}</div></button>`; }).join('')}</div>` +
+      `<div class="dim">■ active · ◣ rest</div>`;
   }
   return `<div class="in">${top}${body}</div>`;
 }
@@ -1416,7 +1537,8 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.pick) { hist.sel = b.dataset.pick; }
+  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
+  else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
   else if (b.dataset.log) { activeDay = b.dataset.log === today() ? null : b.dataset.log; $('hist').hidden = true; startValues(); draw(); return; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
@@ -1449,6 +1571,8 @@ function draw() {
   $('pickerName').textContent = cur.n;
   const done = countToday();
   const dayList = dayItems(), at = dayList.findIndex(i => byName[i.n] === cur); // ‹ › step through today's exercises
+  const TR = trainerFor(p); $('trHint').hidden = !trainerShows(TR) || stretching;
+  if (trainerShows(TR)) $('trHint').textContent = `Trainer suggests: ${TR.r.added.length} in${TR.r.dropped.length ? `, ${TR.r.dropped.length} out` : ''} ›`;
   $('exPrev').hidden = $('exNext').hidden = at < 0; $('exPrev').disabled = at <= 0; $('exNext').disabled = at < 0 || at >= dayList.length - 1;
   $('pickerSub').textContent = p && Array.isArray(p.items) ? `${p.items.filter(i => (done[i.n] || 0) >= i.sets).length}/${p.items.length} done ▾` : '▾ change';
   const prim = Object.entries(cur.f).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([m]) => MUSCLE[m] || m).join(' + ');

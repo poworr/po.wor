@@ -2,7 +2,8 @@
 // planner. Each device keeps working in localStorage; the file is where they meet. The workout log
 // from both sides is joined, each setting takes the newest.
 (function () {
-const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert'];
+const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert', 'gym.days.v1', 'gym.trainer.v1'];
+const DAYS = 'gym.days.v1'; // active / rest ticks: each day keeps its newest
 const LOG = 'gym.pending.v1', STAMPS = 'gym.sync.stamps'; // STAMPS: when each key last changed here
 
 // the workout log from two devices: every set once (the newest edit wins), a deleted set stays deleted,
@@ -22,6 +23,11 @@ function mergeLog(mine, theirs) {
     ...[...gone.values()].sort(by(c => c.id))];
 }
 
+function mergeDays(a, b) { // the active / rest ticks of two devices: each day keeps its newest
+  const out = { ...a };
+  for (const [d, m] of Object.entries(b)) if (!out[d] || (m.t || 0) > (out[d].t || 0)) out[d] = m;
+  return Object.fromEntries(Object.entries(out).sort(([x], [y]) => (x < y ? -1 : 1)));
+}
 // two saved states {data: {key: text}, stamps: {key: when it changed}}: the log is joined, each setting the newest
 function mergeState(a, b) {
   const data = {}, stamps = {};
@@ -30,6 +36,12 @@ function mergeState(a, b) {
     if (k === LOG) {
       const p = t => { try { return JSON.parse(t) || []; } catch { return []; } };
       data[k] = JSON.stringify(mergeLog(ha ? p(a.data[k]) : [], hb ? p(b.data[k]) : []));
+      stamps[k] = Math.max(a.stamps[k] || 0, b.stamps[k] || 0);
+      continue;
+    }
+    if (k === DAYS) {
+      const p = t => { try { return JSON.parse(t) || {}; } catch { return {}; } };
+      data[k] = JSON.stringify(mergeDays(ha ? p(a.data[k]) : {}, hb ? p(b.data[k]) : {}));
       stamps[k] = Math.max(a.stamps[k] || 0, b.stamps[k] || 0);
       continue;
     }
@@ -100,7 +112,7 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
   return { sync, changed, exportText, importText, loadText, setFile(f) { file = f; if (!f) say(true, ''); }, hasFile: () => !!file, status: () => status };
 }
 
-const api = { KEYS, mergeLog, mergeState, createFileSync };
+const api = { KEYS, mergeLog, mergeDays, mergeState, createFileSync };
 globalThis.Cloud = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

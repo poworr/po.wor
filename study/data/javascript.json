@@ -6378,5 +6378,28 @@
     "remember": "Open = an existing file, Save = a new one.",
     "use": "a page that keeps one file of yours up to date",
     "mastered": false
+  },
+  {
+    "id": "javascript-234",
+    "category": "Objects and arrays",
+    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
+    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
+    "result": "the same days, in date order: both devices write the same text",
+    "parts": [
+      [
+        "Object.entries(days)",
+        "the object as [key, value] pairs"
+      ],
+      [
+        ".sort(([a], [b]) => ...)",
+        "sort the pairs by key"
+      ],
+      [
+        "Object.fromEntries(...)",
+        "turn the pairs back into an object"
+      ]
+    ],
+    "builtFrom": "Object.fromEntries",
+    "example": "gym/cloud.js: mergeDays"
   }
 ]

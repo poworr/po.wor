@@ -48,7 +48,64 @@ function dayLines(sets, day, kindOf) {
   });
 }
 
-const api = { weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark };
+
+// ---------- days you were active or rested: ticks you make, plus any day you logged a set ----------
+// marks = { 'YYYY-MM-DD': { s: 'x' (active) | 'r' (rest) | '' (cleared), t: when it was set } }
+// the first day you have anything for: before it, days are blank rather than missed
+function startDay(sets, marks) {
+  const ds = [...sets.map(s => s.date), ...Object.keys(marks).filter(d => marks[d].s)].sort();
+  return ds[0] || null;
+}
+// 'active' | 'rest' | 'missed' (a past day with nothing) | '' (today with nothing, the future, before you started)
+function dayStatus(d, setDays, marks, today, start) {
+  const m = marks[d] && marks[d].s;
+  if (setDays.has(d) || m === 'x') return 'active';
+  if (m === 'r') return 'rest';
+  return start && d >= start && d < today ? 'missed' : '';
+}
+function countStatus(dates, ...args) {
+  const out = { active: 0, rest: 0, missed: 0 };
+  for (const d of dates) { const k = dayStatus(d, ...args); if (k) out[k]++; }
+  return out;
+}
+// hard sets per muscle group between two days (easy sets and cardio left out), as the weekly count does
+const GROUPS = () => ({ ...Logic.GROUPS.push, ...Logic.GROUPS.pull, ...Logic.GROUPS.legs, abs: Logic.GROUPS.abs });
+function groupSets(sets, catalog, from, to) {
+  const byName = new Map(catalog.map(e => [e.n, e])), out = {};
+  for (const s of sets) {
+    const e = byName.get(s.ex);
+    if (!e || e.k === 'cardio' || s.e === 'easy' || s.date < from || s.date > to) continue;
+    for (const [g, slugs] of Object.entries(GROUPS())) if (slugs.some(m => (e.f[m] || 0) >= 0.5)) out[g] = (out[g] || 0) + 1;
+  }
+  return out;
+}
+// each group against the one before: [{ g, now, before, diff }], biggest change first
+function compareGroups(now, before) {
+  return Object.keys(GROUPS()).filter(g => now[g] || before[g])
+    .map(g => ({ g, now: now[g] || 0, before: before[g] || 0, diff: (now[g] || 0) - (before[g] || 0) }))
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+}
+// groups under the weekly aim (10 hard sets a week), least first; only once something was logged
+function underAim(per, weeks, aim = 10) {
+  if (!Object.keys(per).length) return [];
+  return Object.keys(GROUPS()).map(g => ({ g, week: Math.round((per[g] || 0) / weeks * 10) / 10 }))
+    .filter(x => x.week < aim).sort((a, b) => a.week - b.week);
+}
+// how long you've been going: since the first day, how many weeks, and weeks in a row with an active day
+function since(start, today, isActive) {
+  if (!start) return null;
+  const days = Math.round((toDate(today) - toDate(start)) / 864e5) + 1;
+  let run = 0, best = 0, w = weekDays(start)[0];
+  while (w <= today) {
+    const wk = Array.from({ length: 7 }, (_, i) => addDays(w, i));
+    if (wk.some(isActive)) { run++; best = Math.max(best, run); } else if (wk[6] < today) run = 0;
+    w = addDays(w, 7);
+  }
+  return { start, days, weeks: Math.floor(days / 7), run, best };
+}
+
+const api = { weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
+  startDay, dayStatus, countStatus, groupSets, compareGroups, underAim, since };
 globalThis.Hist = api; // not "History": that name is the browser's own
 if (typeof module !== 'undefined') module.exports = api;
 })();
