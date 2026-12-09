@@ -111,6 +111,7 @@
   .ask input { font:inherit; font-size:16px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; }
   .askb { display:flex; gap:8px; } .askb button { flex:1; height:40px; }
   .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; min-width:0; }
+  .gymbtn { background:none; border:0; padding:4px 0; font:inherit; font-weight:700; color:var(--fg); text-decoration:underline dotted; cursor:pointer; }
   .bhead.pvhead .pvbest { display:block; font-weight:400; font-size:12px; color:var(--dim, #8e8e93); margin-top:2px; } /* your best, under the name */
   .bhead.pvhead .pvicon { flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center; font-size:18px; font-weight:700; border:2px solid var(--line); color:var(--fg); text-decoration:none; background:none; }
   .bhead.pvhead .pvadd { background:#30d158; border-color:#30d158; color:#000; font-size:26px; } .bhead.pvhead .pvadd.rm { background:#ff453a; border-color:#ff453a; }
@@ -798,6 +799,7 @@ function showFigure(e) {
 // file is fetched once and shown through a blob: URL (no photo: nothing shows)
 const photoCache = new Map();
 function photoURL(eq) {
+  if (!gym.photos) return Promise.resolve(null); // a gym you added: no photos yet
   const k = `${gym.photos}${eq}.jpg`;
   if (!photoCache.has(k)) photoCache.set(k, fetch(k).then(r => (r.ok ? r.blob() : null)).then(b => (b ? URL.createObjectURL(b) : null)).catch(() => null));
   return photoCache.get(k);
@@ -1279,10 +1281,30 @@ function albumPick(n) { // add or remove (or do now), from the preview
   if (on && !tick) art.insertAdjacentHTML('beforeend', '<i>✓</i>'); else if (!on && tick) tick.remove();
 }
 // ---------- preview card: look at an exercise (figure, muscles, the gym's machine) before it goes anywhere ----------
-let gym = (() => { try { return GYMS.find(g => g.id === store.getItem('gym.gym')) || GYMS[0]; } catch { return GYMS[0]; } })();
-const gymPick = () => GYMS.length < 2 ? `<b>${esc(gym.name)}</b>` : `<select data-gym aria-label="which gym">${GYMS.map(g => `<option value="${esc(g.id)}"${g === gym ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>`;
+// gyms: the built-in ones (catalog.js, with machine photos and counts) and the ones you add (just a name, this browser)
+const myGyms = () => { try { return JSON.parse(store.getItem('gym.gyms.v1')) || []; } catch { return []; } };
+const allGyms = () => [...GYMS, ...myGyms()];
+let gym = (() => { try { return allGyms().find(g => g.id === store.getItem('gym.gym')) || GYMS[0]; } catch { return GYMS[0]; } })();
+const gymPick = () => `<button class="gymbtn" data-gymopen aria-label="change or add a gym">${esc(gym.name)} ▾</button>`;
+// tap the gym name: pick one, or add one by name (the new gym is added, the current one stays)
+function chooseGym() {
+  $('askIn').innerHTML = `<b>Which gym</b><div class="sopt">${allGyms().map(g => `<button data-pick="${esc(g.id)}" class="${g.id === gym.id ? 'on' : ''}">${g.id === gym.id ? '✓ ' : ''}${esc(g.name)}</button>`).join('')}` +
+    `<button data-addgym>+ Add a gym</button></div><div class="askb"><button data-no>Close</button></div>`;
+  $('askSheet').onclick = async e => {
+    const close = () => { $('askSheet').classList.remove('open'); $('askSheet').onclick = null; };
+    if (e.target.id === 'askSheet' || e.target.closest('[data-no]')) return close();
+    const pick = e.target.closest('[data-pick]');
+    if (pick) { close(); setGym(pick.dataset.pick); if (pv) { pv.fig.destroy(); $('pvIn').innerHTML = pvHTML(); fillPhotos($('pvIn')); pv.fig = Fig.createFigure($('pvFig'), { solid: true }); pv.fig.setPose(Poses.poseFor(pv.n)); } return; }
+    if (e.target.closest('[data-addgym]')) {
+      close(); const name = ((await ask('Name of the gym', { value: '', ok: 'Add' })) || '').slice(0, 24); if (!name) return;
+      try { store.setItem('gym.gyms.v1', JSON.stringify([...myGyms(), { id: 'g' + Date.now().toString(36), name, photos: null }])); } catch { /* full storage: not added */ }
+      chooseGym();
+    }
+  };
+  $('askSheet').classList.add('open');
+}
 const formURL = n => `https://www.youtube.com/results?search_query=${encodeURIComponent(n + ' proper form')}`; // a search for this exercise done right
-function setGym(id) { gym = GYMS.find(g => g.id === id) || GYMS[0]; try { store.setItem('gym.gym', gym.id); } catch { /* this time only */ } if (!noEx && !stretching) showFigure(cur); draw(); }
+function setGym(id) { gym = allGyms().find(g => g.id === id) || GYMS[0]; try { store.setItem('gym.gym', gym.id); } catch { /* this time only */ } if (!noEx && !stretching) showFigure(cur); draw(); }
 let pv = null; // {n, from: 'album' | 'day' | 'edit', fig}
 function pvHTML() {
   const n = pv.n, r = Stretch.LIBRARY.find(x => x.n === n), e = byName[n];
@@ -1302,7 +1324,7 @@ function pvHTML() {
     `<div class="pvtop"><canvas id="pvFig"></canvas><div class="pvfeel">${svgFor('male-back', f)}${svgFor('male-front', f)}</div></div>` +
     (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
-      `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
+      `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span>${gym.photos ? `<span class="dim">${eq.x} at this gym</span>` : ''}` : ''}</div></div>` +
       howHTML(n)) +
     '';
 }
@@ -1313,6 +1335,7 @@ function openPv(n, from, k) {
 function closePv() { if (pv && pv.fig) pv.fig.destroy(); pv = null; $('pvSheet').classList.remove('open'); }
 $('pvSheet').onclick = e => {
   if (e.target.id === 'pvSheet' || e.target.closest('[data-close]')) return closePv();
+  if (e.target.closest('[data-gymopen]')) return chooseGym();
   const see = e.target.closest('[data-pvsee]'); if (see) { closePv(); return openPv(see.dataset.pvsee, 'edit'); } // the superset partner, to look at
   if (!e.target.closest('[data-pvgo]')) return;
   const { n, from, k } = pv; closePv();
@@ -1697,7 +1720,7 @@ tabOn();
 function gymReload() {
   sync = Sync.createSync({ db: null, uid: null, storage: store, onChange: draw });
   if (!stretching) { ROUT = loadRoutine(); ST = Stretch.steps(ROUT); NSTRETCH = ROUT.length; player = makePlayer(); }
-  try { gym = GYMS.find(g => g.id === store.getItem('gym.gym')) || gym; const r = +store.getItem('gym.rest'); if (RESTS.includes(r)) restSecs = r; } catch { /* keep these */ }
+  try { gym = allGyms().find(g => g.id === store.getItem('gym.gym')) || gym; const r = +store.getItem('gym.rest'); if (RESTS.includes(r)) restSecs = r; } catch { /* keep these */ }
   draw();
 }
 window.gymReload = gymReload;
@@ -1713,7 +1736,7 @@ function syncHTML() {
 function setHTML() {
   const ps = presetList();
   return `<div class="bhead"><b>Settings</b><button data-close>✕</button></div>` +
-    `<h3>Gym</h3><div class="sopt">${GYMS.map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
+    `<h3>Gym</h3><div class="sopt">${allGyms().map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     syncHTML() +
