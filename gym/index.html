@@ -323,7 +323,7 @@
   .gen button.on { border-color:var(--hot); color:var(--hot); }
   .gen .gwhat { flex-basis:100%; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bhead { display:flex; justify-content:space-between; align-items:center; }
-  .bhead button { width:36px; height:32px; }
+  .bhead button { min-width:36px; height:32px; padding:0 12px; flex:none; white-space:nowrap; } /* fits ✕ and the word Done */
   .bodies { display:grid; grid-template-columns:1fr 1fr; gap:8px; height:min(46dvh, 420px); }
   .bodies svg { width:100%; height:100%; }
   .bodies path[data-g] { cursor:pointer; }
