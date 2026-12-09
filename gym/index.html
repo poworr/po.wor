@@ -58,6 +58,11 @@
   .list .sub { color:var(--dim); font-size:11px; }
   .list .done { color:var(--ok); font-size:11px; white-space:nowrap; }
   .list .head { color:var(--dim); font-size:11px; padding:6px 2px 2px; }
+  .list.tiles { display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:max-content; gap:10px; align-content:start; } /* exercises: album tiles */
+  .list.tiles .head, .list.tiles [data-back] { grid-column:1 / -1; }
+  .list .tile { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:0; border:none; background:none; }
+  .list .tile .art { flex:none; } /* the square keeps its size */
+  .tile small .done { color:var(--ok); }
   .title { display:flex; flex-direction:column; gap:2px; }
   .title h1 { margin:0; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .title #machine { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -462,8 +467,9 @@ function catsHTML() {
 }
 function listHTML() {
   const done = countToday();
-  const row = (e, sub) => `<button data-n="${esc(e.n)}" class="${e === cur ? 'on' : ''}"><span>${esc(e.n)}${sub ? `<br><span class="sub">${esc(sub)}</span>` : ''}</span>${done[e.n] ? `<span class="done">✓ ${done[e.n]}</span>` : ''}</button>`;
-  if (mode === 'muscle') return CATALOG.filter(e => e.c === cat).map(e => row(e, eqById[e.eq].n)).join('');
+  // an exercise is an album tile: the moving figure, the name, the machine, ✓ sets done today
+  const row = e => `<button data-n="${esc(e.n)}" class="tile ${e === cur ? 'on' : ''}"><div class="art"><canvas class="amini" data-pv="${esc(e.n)}"></canvas></div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}${done[e.n] ? ` · <span class="done">✓ ${done[e.n]}</span>` : ''}</small></button>`;
+  if (mode === 'muscle') return CATALOG.filter(e => e.c === cat).map(row).join('');
   if (machine) {
     const q = eqById[machine];
     return `<button data-back="1">‹ all machines</button><div class="head">${esc(q.n)} · ${esc(q.jp)}${q.x > 1 ? ` · ×${q.x}` : ''}</div>` +
@@ -479,7 +485,11 @@ function bindChoose(listEl, catsEl, modeEl) {
   modeEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   catsEl.style.display = mode === 'muscle' ? '' : 'none';
   catsEl.innerHTML = catsHTML();
-  listEl.innerHTML = listHTML();
+  const html = listHTML();
+  if (listEl._html === html) return;
+  dropTiles(listEl); listEl.innerHTML = html; listEl._html = html;
+  listEl.classList.toggle('tiles', !!listEl.querySelector('.tile'));
+  watchTiles(listEl);
 }
 function onChoose(e) {
   const pv = e.target.closest('canvas.mini');
@@ -692,18 +702,18 @@ function albumHTML() {
     `<div class="achips">${chips.map(([k, l]) => `<button data-chip="${k}" class="${album.chip === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     `<div class="agrid" id="agrid">${albumTiles()}</div>`;
 }
-let albumObs = null;
-function dropAlbum() { if (albumObs) albumObs.disconnect(); for (const c of $('albumIn').querySelectorAll('canvas.amini')) if (c._fig) { c._fig.destroy(); c._fig = null; } }
-function drawAlbum() {
-  dropAlbum(); $('albumIn').innerHTML = albumHTML();
-  // a moving figure only while its tile is on screen
-  albumObs = new IntersectionObserver(es => { for (const x of es) {
+// tiles (album and exercise list): a moving figure only while its tile is on screen
+function dropTiles(root) { if (root._obs) root._obs.disconnect(); for (const c of root.querySelectorAll('canvas.amini')) if (c._fig) { c._fig.destroy(); c._fig = null; } }
+function watchTiles(root) {
+  root._obs = new IntersectionObserver(es => { for (const x of es) {
     const c = x.target;
     if (x.isIntersecting && !c._fig) { c._fig = Fig.createFigure(c, { mini: true }); c._fig.setPose(Poses.poseFor(c.dataset.pv)); }
     else if (!x.isIntersecting && c._fig) { c._fig.destroy(); c._fig = null; }
-  } }, { root: $('albumIn'), rootMargin: '60px' });
-  $('albumIn').querySelectorAll('canvas.amini').forEach(c => albumObs.observe(c));
+  } }, { root, rootMargin: '60px' });
+  root.querySelectorAll('canvas.amini').forEach(c => root._obs.observe(c));
 }
+function dropAlbum() { dropTiles($('albumIn')); }
+function drawAlbum() { dropAlbum(); $('albumIn').innerHTML = albumHTML(); watchTiles($('albumIn')); }
 function openAlbum(mode) {
   album.mode = mode;
   album.chip = mode === 'edit' ? 'day' : mode === 'change' ? cur.c : 'all';
