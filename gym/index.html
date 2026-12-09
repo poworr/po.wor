@@ -122,7 +122,14 @@
   .spre button { height:40px; padding:0 10px; } .spre button:disabled { opacity:.3; }
   .machrow { display:flex; align-items:center; gap:8px; padding:6px 10px; }
   .stchip { flex:none; height:36px; padding:0 10px; border:2px solid #ff9f0a; background:none; color:#ff9f0a; font-weight:700; font-size:13px; white-space:nowrap; }
-  .stchip[hidden] { display:none; } .mrkg { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stchip[hidden], .mrswap[hidden], .mrkg[hidden] { display:none; }
+  .mrswap { flex:1; min-width:0; height:36px; padding:0 8px; font-size:13px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-color:#ff9f0a; color:#ff9f0a; }
+  .sslist { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+  .ssopt { display:grid; grid-template-columns:76px 1fr; gap:10px; align-items:center; border:1px solid var(--line); padding:6px; }
+  .ssopt .art { width:76px; height:76px; } .ssopt .art canvas { width:100%; height:100%; display:block; }
+  .ssname { display:flex; flex-direction:column; gap:2px; min-width:0; } .ssname .dim { font-size:12px; }
+  .sstools { display:flex; gap:6px; margin-top:4px; } .sstools > * { height:34px; min-width:34px; padding:0 8px; display:grid; place-items:center; font-size:13px; }
+  .sstools .ssadd { border-color:#2a9d2a; color:#4cd04c; } .sstools a { border:1px solid var(--line); color:var(--fg); text-decoration:none; } .sstools [data-ssgo], .sstools .ssadd { flex:1; white-space:nowrap; } .mrkg { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stbody { font-size:14px; line-height:1.45; } .stbody ol { padding-left:20px; margin:6px 0; display:flex; flex-direction:column; gap:4px; }
   .mrinfo { flex:none; width:36px; height:36px; padding:0; font-size:18px; font-weight:700; font-style:italic; border:2px solid #ff9f0a; color:#ff9f0a; background:none; }
   .mrinfo[hidden] { display:none; } #askIn { max-height:85vh; overflow:auto; } .itips { margin:8px 0 0; padding-left:18px; font-size:14px; line-height:1.45; }
@@ -556,7 +563,7 @@
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
     </div>
-    <div class="panel machrow" id="machrow"><button class="stchip" id="mrSet" aria-label="how to do this set type"></button><span class="mrkg" id="mrKg"></span><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></div>
+    <div class="panel machrow" id="machrow"><button class="stchip" id="mrSet" aria-label="how to do this set type"></button><span class="mrkg" id="mrKg"></span><button class="mrswap" id="mrSwap" hidden></button><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></div>
     <div class="cues" id="cues"></div>
     <div class="credit desk-only" id="credit"></div>
   </div>
@@ -1733,6 +1740,7 @@ function showInfo(n) {
 }
 $('mrInfo').onclick = () => showInfo(cur.n);
 $('mrSet').onclick = () => showSetType(cur.n);
+$('mrSwap').onclick = () => { const x = byName[$('mrSwap').dataset.n]; if (x) select(x); };
 // the slim bar and the list: the set type, and the kilos. Until the Trainer says go up: your heaviest from last
 // time (and the drop from it); with no log yet: find your weight
 function kgLine(n) {
@@ -1753,11 +1761,44 @@ function showSetType(n) {
   const body = p.kind === 'drop'
     ? `<p><b>One set where you lower the weight halfway, with no rest.</b> Lowering the weight is the "drop".</p><ol><li>Sets 1–${h.sets - 1}: normal. ${A} × ${lo}–${hi}, stop with 1–2 reps left in you. Rest 2–3 min.</li><li>Last set: ${A} until you can't do one more rep.</li><li><b>No rest</b>, just move the pin (5–10 s): <b>${B}</b>, about a quarter lighter.</li><li>Again until you can't, however many that is (often 3–6). Now rest. All of that counts as <b>1 set</b>.</li></ol><p class="stex">${kg ? '' : 'e.g. '}${A} × ${lo} → straight to ${B} × 4 = one drop set</p><p class="dim">Not a drop set: ${A}, rest 2 min, then ${B}. With rest, those are just lighter sets. Best on a machine (move the pin) or dumbbells, not a barbell without a spotter. Same muscle as normal sets in less time, but very tiring, so once is enough.</p>`
     : p.kind === 'superset'
-    ? `<p>Two exercises back to back, then rest.</p><ol><li>${esc(n)}: ${lo}–${hi} reps${kg ? ` at ${kg} kg` : ''}.</li><li>Walk straight to <b>${esc(p.with)}</b>: ${lo}–${hi} reps.</li><li>Rest 1–2 min. That's one round; do ${h.sets}.</li></ol><p class="dim">Opposite muscles rest while the other works: same growth, half the time.</p>`
+    ? `<p><b>Two exercises back to back, no rest between them, then rest.</b></p><ol><li>${esc(n)}: ${lo}–${hi} reps${kg ? ` at ${kg} kg` : ''}.</li><li>Straight to the partner, one of these (the opposite muscle, so you lose nothing):</li></ol>` +
+      `<div class="sslist">${p.options.map(ssOption).join('')}</div>` +
+      `<ol start="3"><li>Rest 1–2 min. That's one round; do ${h.sets}.</li></ol><p class="dim">Log each one on its own: ⇄ on the bar under the figure jumps between the two.</p>`
     : `<p>Normal sets, heavy and steady.</p><ol><li>${h.sets} sets at ${W}, ${lo}–${hi} reps.</li><li>End each set with 1–2 reps still left in you.</li><li>Rest 2–3 min between sets. No drop set or superset.</li></ol><p class="dim">Safer for heavy, free or plate-loaded lifts where failing is risky.</p>`;
+  dropTiles($('askIn'));
   $('askIn').innerHTML = `<b>${esc(L.k)} · ${esc(n)}</b><div class="stbody">${body}</div><div class="askb"><button data-no>Close</button></div>`;
-  $('askSheet').onclick = ev => { if (ev.target.id === 'askSheet' || ev.target.closest('[data-no]')) { $('askSheet').classList.remove('open'); $('askSheet').onclick = null; } };
+  watchTiles($('askIn'));
+  const close = () => { dropTiles($('askIn')); $('askSheet').classList.remove('open'); $('askSheet').onclick = null; };
+  $('askSheet').onclick = ev => {
+    const t = ev.target, x = k => t.closest(`[data-${k}]`)?.dataset[k];
+    if (t.closest('.sstools a')) return; // ▶: the video opens in a new tab
+    if (x('ssadd')) { // the partner goes right after this exercise in today's plan
+      const pl = planNow() || { type: 'free', items: [] }, items = pl.items.filter(i => i.n !== x('ssadd')), k = items.findIndex(i => i.n === n);
+      items.splice(k < 0 ? items.length : k + 1, 0, Logic.item(byName[x('ssadd')]));
+      sync.setPlan(day(), { ...pl, items }); draw(); return showSetType(n);
+    }
+    if (x('ssgo')) { close(); return select(byName[x('ssgo')]); }
+    if (x('ssinfo')) { dropTiles($('askIn')); return showInfo(x('ssinfo')); }
+    if (t.id === 'askSheet' || t.closest('[data-no]')) close();
+  };
   $('askSheet').classList.add('open');
+}
+// a superset partner in the pop-up: its moving figure, name, machine (and its name at the gym), i ▶, and
+// + Add after this one (or Go to it, when it's already in today's plan)
+function ssOption(o) {
+  const x = byName[o], q = x && eqById[x.eq]; if (!x) return '';
+  const inDay = ((planNow() || {}).items || []).some(i => i.n === o);
+  return `<div class="ssopt"><div class="art"><canvas class="amini" data-pv="${esc(o)}"></canvas></div><div class="ssname"><b>${esc(o)}</b>` +
+    `<span class="dim">${q ? esc(q.n) + ' · ' + esc(q.jp) : ''}</span><span class="sstools"><button data-ssinfo="${esc(o)}" aria-label="how to do it">i</button>` +
+    `<a href="${formURL(o)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a>` +
+    (inDay ? `<button data-ssgo="${esc(o)}">Go to it ›</button>` : `<button class="ssadd" data-ssadd="${esc(o)}" aria-label="add it after this exercise">+ Add</button>`) + `</span></div></div>`;
+}
+// today's superset partner of n: an exercise in today's plan that pairs with it (either way round), the nearest one
+function ssPartner(n) {
+  const p = planNow(); if (!p || !Array.isArray(p.items) || !byName[n]) return null;
+  const names = p.items.map(i => i.n), opts = m => (byName[m] && Logic.setPlan(byName[m], CATALOG).options) || [], k = names.indexOf(n);
+  const c = names.filter(m => m !== n && (opts(n).includes(m) || opts(m).includes(n)));
+  return c.sort((a, b) => Math.abs(names.indexOf(a) - k) - Math.abs(names.indexOf(b) - k))[0] || null;
 }
 // ---------- Free → ⚡ Generate full body: a list to trim and order, then OK makes it today's plan ----------
 // swipe a row right: removed (Undo for a few seconds); drag ≡ up or down: move it; ↻ Again: a new one
@@ -2014,7 +2055,8 @@ function draw() {
 
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
-  { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; } // the slim bar
+  { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; // the slim bar
+    const sw = ssPartner(cur.n); $('mrSwap').hidden = !sw; $('mrKg').hidden = !!sw; $('mrSwap').textContent = sw ? '⇄ ' + sw : ''; $('mrSwap').dataset.n = sw || ''; } // superset partner in today's plan: jump to it
   $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
   $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;

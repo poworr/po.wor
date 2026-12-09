@@ -136,8 +136,8 @@ function setPlan(e, catalog) {
   if (kind !== 'drop' || !pairable(e)) return { kind };
   const want = PARTNER[CLASS(e)] || [];
   const w = catalog.filter(x => x.n !== e.n && pairable(x) && want.includes(CLASS(x)))
-    .map((x, i) => ({ x, r: near(e, x) * 1000 + i })).sort((a, b) => a.r - b.r)[0];
-  return w ? { kind: 'superset', with: w.x.n } : { kind };
+    .map((x, i) => ({ x, r: near(e, x) * 1000 + i })).sort((a, b) => a.r - b.r).slice(0, 3).map(o => o.x.n); // the 3 nearest
+  return w.length ? { kind: 'superset', with: w[0], options: w } : { kind };
 }
 
 // how to do it, step by step. Warm-ups: 1–2 sets, the last one heavy (~85% of the working weight, a few reps) matters most (Sousa 2024,
