@@ -2417,5 +2417,24 @@
     "remember": "Keep it short; for anything longer, set img.onerror in JavaScript instead.",
     "use": "optional pictures that may not exist",
     "mastered": false
+  },
+  {
+    "id": "html-80",
+    "category": "Head",
+    "what": "viewport: stop the page from zooming",
+    "syntax": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">",
+    "result": "pinching doesn't zoom the page (most browsers; iPhone Safari also needs the gesturestart trick)",
+    "parts": [
+      [
+        "maximum-scale=1",
+        "never zoom in past normal size"
+      ],
+      [
+        "user-scalable=no",
+        "turn off pinch zoom"
+      ]
+    ],
+    "builtFrom": "meta viewport",
+    "example": "gym/index.html: the page is locked, only the figure zooms"
   }
 ]

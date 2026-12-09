@@ -6505,5 +6505,28 @@
     ],
     "builtFrom": "Element.setPointerCapture",
     "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
+  },
+  {
+    "id": "javascript-239",
+    "category": "Events",
+    "what": "gesturestart: stop iPhone Safari's pinch zoom",
+    "syntax": "document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });",
+    "result": "a two-finger pinch no longer zooms the page on iPhone, which ignores user-scalable=no",
+    "parts": [
+      [
+        "'gesturestart'",
+        "Safari-only event when two fingers start pinching or rotating"
+      ],
+      [
+        "e.preventDefault()",
+        "don't do the browser's own zoom"
+      ],
+      [
+        "{ passive: false }",
+        "allows preventDefault in this listener"
+      ]
+    ],
+    "builtFrom": "GestureEvent (Safari)",
+    "example": "gym/index.html: under const APP_V"
   }
 ]

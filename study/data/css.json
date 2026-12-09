@@ -3347,5 +3347,24 @@
     ],
     "builtFrom": "stroke-dasharray",
     "example": "gym/index.html: ringHTML (the weekly goal)"
+  },
+  {
+    "id": "css-120",
+    "category": "Box model and sizing",
+    "what": "overflow-x: clip: hide what sticks out sideways, without a scroll box",
+    "syntax": "#dayList .prow.vlist { overflow-x: clip; overflow-y: visible; }",
+    "result": "the Delete button parked past each row's right edge can't be seen until the row is swiped",
+    "parts": [
+      [
+        "overflow-x: clip",
+        "cut off anything wider than the box, and never scroll it"
+      ],
+      [
+        "overflow-y: visible",
+        "up and down still shows everything (hidden would force a scroll box)"
+      ]
+    ],
+    "builtFrom": "overflow: clip",
+    "example": "gym/index.html: swipe a list row left for Delete"
   }
 ]
