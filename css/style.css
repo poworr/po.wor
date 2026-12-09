@@ -1786,6 +1786,34 @@ footer > span {
   border-radius: 12px;
   background: #000;
 }
+.demo-title, .demo-what, .demo-list { display: none; }   /* phones: just the line, then the app */
+
+/* computers: the write-up on the left, the app at phone size on the right, centered together */
+@media (min-width: 900px) {
+  .demo-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 72px;
+    min-height: calc(100dvh - 160px);
+  }
+  .demo-about { max-width: 360px; }
+  .demo-title { display: block; margin: 0 0 6px; font-size: 24px; font-weight: 700; }
+  .demo-what { display: block; margin: 0 0 18px; font-size: 16px; }
+  .demo-list { display: block; margin: 0 0 22px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .demo-short { display: none; }   /* the write-up above says it */
+  .demo-line { text-align: left; }
+  .demo-line a { display: inline-block; margin: 6px 0 0; }
+  .demo {
+    flex: none;
+    box-sizing: content-box;
+    width: 390px;                                /* an iPhone's width: the app uses its phone layout */
+    height: min(844px, calc(100dvh - 190px));    /* a phone's height, or what fits under the header */
+    margin: 0;
+    border: 10px solid #1D1D1F;                  /* the phone's edge */
+    border-radius: 40px;
+  }
+}
 @media (max-width: 520px) {
   .demo { height: max(360px, calc(100dvh - 165px)); }   /* phones: exactly the screen left under the header; "open full screen" gives it all */
 }
