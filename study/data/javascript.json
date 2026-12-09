@@ -845,6 +845,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-231",
+    "category": "Strings and regex",
+    "what": "encodeURIComponent: put any text safely into a link",
+    "syntax": "const q = encodeURIComponent(name + ' proper form');\nlink.href = `https://www.youtube.com/results?search_query=${q}`;",
+    "result": "\"Dumbbell incline press proper form\" becomes Dumbbell%20incline%20press%20proper%20form, so the search link works for every exercise",
+    "parts": [
+      [
+        "encodeURIComponent(text)",
+        "turns spaces, &, ?, / and other special characters into %-codes"
+      ],
+      [
+        "search_query=",
+        "the part of a YouTube address that holds what to search for"
+      ],
+      [
+        "${q}",
+        "drops the safe text into the address"
+      ]
+    ],
+    "builtFrom": "encodeURIComponent",
+    "example": "gym/index.html: pvHTML(), the Watch correct form link in the preview.",
+    "explain": "A link can't hold raw spaces or symbols like & and ?; encoding turns them into %-codes the browser reads back as the original text.",
+    "remember": "Encode only the piece you insert (the search words), not the whole address, or the https:// gets mangled too.",
+    "use": "search links, sharing text in a URL, building query strings",
+    "mastered": false
+  },
+  {
     "id": "javascript-32",
     "category": "Numbers, Math and dates",
     "what": "Number and parseInt: text → number",
@@ -1427,6 +1454,33 @@
     "builtFrom": "new + method + comparison",
     "remember": "If the month moved, the day didn't exist.",
     "mastered": false
+  },
+  {
+    "id": "javascript-237",
+    "category": "Numbers, Math and dates",
+    "what": "Date.parse: days between two dates",
+    "syntax": "const days = Math.round((Date.parse(b) - Date.parse(a)) / 864e5);",
+    "result": "days('2026-12-01', '2026-12-09') gives 8",
+    "parts": [
+      [
+        "Date.parse('2026-12-09')",
+        "milliseconds since 1970 for that day"
+      ],
+      [
+        "b - a",
+        "the gap in milliseconds"
+      ],
+      [
+        "864e5",
+        "86,400,000: the milliseconds in one day"
+      ],
+      [
+        "Math.round(...)",
+        "a whole number of days"
+      ]
+    ],
+    "builtFrom": "Date.parse",
+    "example": "gym/trainer.js: days (how long until 4 full weeks)"
   },
   {
     "id": "seed-23",
@@ -2247,6 +2301,60 @@
     "mastered": false
   },
   {
+    "id": "javascript-232",
+    "category": "Functions, classes and errors",
+    "what": "share a file from the page: new File, navigator.canShare, navigator.share",
+    "syntax": "const f = new File([text], 'gym.json', { type: 'application/json' });\nif (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });",
+    "result": "the phone's share sheet opens with gym.json, so you can Save to Files → iCloud Drive",
+    "parts": [
+      [
+        "new File([text], name, { type })",
+        "makes a file in memory from text, with a name"
+      ],
+      [
+        "navigator.canShare({ files })",
+        "true if this browser can share files (phones can, most computers can't)"
+      ],
+      [
+        "navigator.share({ files })",
+        "opens the share sheet; it throws if you close it"
+      ]
+    ],
+    "builtFrom": "navigator.share",
+    "example": "gym/index.html: Save to iCloud on the phone.",
+    "explain": "A web page on the iPhone can't write into iCloud Drive by itself. It can make a file in memory and hand it to the share sheet, where Save to Files puts it anywhere, iCloud Drive included.",
+    "remember": "Ask canShare first; share must run from a tap.",
+    "use": "letting the phone save or send a file the page made",
+    "mastered": false
+  },
+  {
+    "id": "javascript-233",
+    "category": "Functions, classes and errors",
+    "what": "open a file and keep it: showOpenFilePicker, requestPermission",
+    "syntax": "const [h] = await showOpenFilePicker({ types: [{ description: 'gym file', accept: { 'application/json': ['.json'] } }] });\nawait h.requestPermission({ mode: 'readwrite' });",
+    "result": "you pick gym.json once; the page can then read and write it by itself (Chrome)",
+    "parts": [
+      [
+        "showOpenFilePicker(...)",
+        "the open dialog; gives back a list of file handles"
+      ],
+      [
+        "const [h] = ...",
+        "takes the first handle out of the list"
+      ],
+      [
+        "requestPermission({ mode: 'readwrite' })",
+        "asks to also write the file, not only read it"
+      ]
+    ],
+    "builtFrom": "showOpenFilePicker",
+    "example": "gym/index.html: on the Mac in Chrome, Pick gym.json in Settings.",
+    "explain": "showSaveFilePicker makes or replaces a file; showOpenFilePicker picks one that is already there, like the gym.json the phone saved. Keep the handle in IndexedDB to use it again next visit.",
+    "remember": "Open = an existing file, Save = a new one.",
+    "use": "a page that keeps one file of yours up to date",
+    "mastered": false
+  },
+  {
     "id": "seed-21",
     "category": "Arrays",
     "what": "map and filter: change items, keep some",
@@ -3058,6 +3166,29 @@
     "example": "po.wor habit page (js/habit.js): removing a habit: for (const name of Object.keys(data.marks)) if (name.endsWith(' ' + id)) delete data.marks[name];",
     "builtFrom": "for...of over Object.keys( ), an if, then delete obj[name]",
     "remember": "delete obj[key] = rip out the page.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-240",
+    "category": "Objects and data",
+    "what": "computed key { [key] }: a property name from a variable",
+    "syntax": "const FILE = \"life.json\";\nconst body = { files: { [FILE]: { content: \"hi\" } } };\nconsole.log(JSON.stringify(body));",
+    "result": "{\"files\":{\"life.json\":{\"content\":\"hi\"}}}",
+    "parts": [
+      [
+        "[FILE]",
+        "use the value of FILE as the key, not the word \"FILE\""
+      ],
+      [
+        "{ FILE: … }",
+        "without brackets the key would be \"FILE\""
+      ]
+    ],
+    "use": "API bodies and objects whose keys come from data",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Square brackets mean \"work out the name first\".",
     "mastered": false
   },
   {
@@ -4117,6 +4248,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-241",
+    "category": "DOM",
+    "what": "() => matchMedia(…).matches: ask again every time",
+    "syntax": "const small = () => matchMedia(\"(max-width: 700px)\").matches;\nconsole.log(typeof small, typeof small());\n// later, in a click: if (small()) openAsSheet(); else openAsPopup();",
+    "result": "function boolean",
+    "parts": [
+      [
+        "const small = matchMedia(…).matches",
+        "asked once, when the page loads: wrong after the window is resized"
+      ],
+      [
+        "const small = () => …",
+        "a function: small() asks again each time you call it"
+      ]
+    ],
+    "use": "doing different things on a phone and a computer, even after rotating or resizing",
+    "explain": "",
+    "example": "the .life settings pop-up and note side panel",
+    "builtFrom": "",
+    "remember": "A value is a photo; a function is a live camera.",
+    "mastered": false
+  },
+  {
     "id": "javascript-86",
     "category": "DOM",
     "what": "visualViewport: the part you can see",
@@ -4313,6 +4467,68 @@
     "example": "po.wor: the P that gets tossed into the box.",
     "remember": "A list of poses, then how long.",
     "mastered": false
+  },
+  {
+    "id": "javascript-230",
+    "category": "DOM",
+    "what": "IntersectionObserver: do work only while something is on screen",
+    "syntax": "const obs = new IntersectionObserver(entries => {\n  for (const e of entries) {\n    if (e.isIntersecting) start(e.target);\n    else stop(e.target);\n  }\n}, { root: grid, rootMargin: '60px' });\ngrid.querySelectorAll('canvas').forEach(c => obs.observe(c));",
+    "result": "the gym album animates only the tiles you can see, so a grid of 100 figures stays smooth",
+    "parts": [
+      [
+        "new IntersectionObserver(fn, options)",
+        "calls fn whenever a watched element comes into or leaves view"
+      ],
+      [
+        "e.isIntersecting",
+        "true while the element is visible"
+      ],
+      [
+        "root",
+        "the scrolling box to watch inside (default: the window)"
+      ],
+      [
+        "rootMargin: '60px'",
+        "count things 60px outside the box as visible, so they start just before you scroll to them"
+      ],
+      [
+        "obs.observe(el)",
+        "start watching el; obs.disconnect() stops watching all"
+      ]
+    ],
+    "builtFrom": "IntersectionObserver",
+    "example": "gym/index.html: watchTiles(), the album's moving figures.",
+    "explain": "Instead of checking positions on every scroll, the browser tells you when a watched element enters or leaves view.",
+    "remember": "Stop the expensive work when isIntersecting goes false, and disconnect() the observer when the tiles are removed.",
+    "use": "lazy loading, starting animations only when visible",
+    "mastered": false
+  },
+  {
+    "id": "javascript-236",
+    "category": "DOM",
+    "what": "MutationObserver: run code when the page changes",
+    "syntax": "new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });",
+    "result": "update() runs whenever any element's hidden or class changes",
+    "parts": [
+      [
+        "new MutationObserver(update)",
+        "a watcher that calls update"
+      ],
+      [
+        ".observe(document.body, ...)",
+        "what to watch: the whole page"
+      ],
+      [
+        "subtree: true",
+        "the elements inside too"
+      ],
+      [
+        "attributeFilter: [...]",
+        "only these attributes count"
+      ]
+    ],
+    "builtFrom": "MutationObserver",
+    "example": "gym/index.html: tabOn (the lit tab follows what is open)"
   },
   {
     "id": "javascript-core-7",
@@ -4712,6 +4928,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-242",
+    "category": "Events",
+    "what": "event delegation: one click listener for a whole list",
+    "syntax": "document.body.innerHTML = '<ul id=\"menu\"><li>Dark</li><li><b>Light</b></li></ul>';\nconst menu = document.getElementById(\"menu\");\nmenu.addEventListener(\"click\", (event) => {\n  const item = event.target.closest(\"li, button\");\n  if (!item || !menu.contains(item)) return;\n  console.log(\"picked\", item.textContent);\n});\ndocument.querySelector(\"b\").click();",
+    "result": "picked Light",
+    "parts": [
+      [
+        "menu.addEventListener(\"click\", …)",
+        "one listener on the parent, not one per item"
+      ],
+      [
+        "event.target.closest(\"li, button\")",
+        "the nearest li or button around what was clicked (or the thing itself)"
+      ],
+      [
+        "menu.contains(item)",
+        "make sure it is inside this menu"
+      ]
+    ],
+    "use": "lists and menus whose items are added or redrawn later",
+    "explain": "Clicks bubble up from the item to its parents, so the parent hears every item's click. New items work without adding listeners.",
+    "example": "the .life settings list and habit rows",
+    "builtFrom": "",
+    "remember": "Listen on the parent, ask closest() which child.",
+    "mastered": false
+  },
+  {
     "id": "javascript-103",
     "category": "Events",
     "what": "stopPropagation: the click stays here",
@@ -5005,6 +5248,52 @@
     "builtFrom": "an object property (location.hash) set with =, then addEventListener with an event name and a function",
     "remember": "hash = a bookmark inside the page.",
     "mastered": false
+  },
+  {
+    "id": "javascript-238",
+    "category": "Events",
+    "what": "setPointerCapture: keep the finger's moves while it drags",
+    "syntax": "row.setPointerCapture(e.pointerId);",
+    "result": "pointermove and pointerup keep coming to row even when the finger slides off it",
+    "parts": [
+      [
+        "row",
+        "the element being dragged or swiped"
+      ],
+      [
+        "e.pointerId",
+        "which finger or mouse (from the pointerdown event)"
+      ],
+      [
+        "setPointerCapture(...)",
+        "send that pointer's next events to row until it lifts"
+      ]
+    ],
+    "builtFrom": "Element.setPointerCapture",
+    "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
+  },
+  {
+    "id": "javascript-239",
+    "category": "Events",
+    "what": "gesturestart: stop iPhone Safari's pinch zoom",
+    "syntax": "document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });",
+    "result": "a two-finger pinch no longer zooms the page on iPhone, which ignores user-scalable=no",
+    "parts": [
+      [
+        "'gesturestart'",
+        "Safari-only event when two fingers start pinching or rotating"
+      ],
+      [
+        "e.preventDefault()",
+        "don't do the browser's own zoom"
+      ],
+      [
+        "{ passive: false }",
+        "allows preventDefault in this listener"
+      ]
+    ],
+    "builtFrom": "GestureEvent (Safari)",
+    "example": "gym/index.html: under const APP_V"
   },
   {
     "id": "javascript-73",
@@ -5591,6 +5880,60 @@
     "mastered": false
   },
   {
+    "id": "javascript-243",
+    "category": "Async and timers",
+    "what": "fetch with a token: Authorization Bearer and PATCH",
+    "syntax": "const res = await fetch(\"https://api.github.com/gists/\" + id, {\n  method: \"PATCH\",\n  headers: { Authorization: \"Bearer \" + token },\n  body: JSON.stringify({ files: { \"life.json\": { content: text } } })\n});\nif (res.status === 401) console.log(\"token refused\");\nelse if (!res.ok) console.log(\"failed\", res.status);",
+    "result": "the gist is updated, or \"token refused\" when the token is wrong or expired",
+    "parts": [
+      [
+        "method: \"PATCH\"",
+        "change part of something that exists (POST makes new, PUT replaces)"
+      ],
+      [
+        "Authorization: \"Bearer \" + token",
+        "prove who you are with a token"
+      ],
+      [
+        "401",
+        "refused: no token or a bad one"
+      ],
+      [
+        "res.ok",
+        "true for 200 to 299"
+      ]
+    ],
+    "use": "saving to GitHub, Notion or your own API",
+    "explain": "Never put a token in code you push: keep it in localStorage or an .env file.",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Bearer = \"the bearer of this token is allowed in\".",
+    "mastered": false
+  },
+  {
+    "id": "javascript-244",
+    "category": "Async and timers",
+    "what": "cache \"no-store\": always ask the server",
+    "syntax": "const res = await fetch(url, { cache: \"no-store\" });",
+    "result": "a fresh answer every time, never one the browser kept",
+    "parts": [
+      [
+        "cache: \"no-store\"",
+        "don't use the browser's copy, and don't keep this one"
+      ],
+      [
+        "cache: \"no-cache\"",
+        "ask the server whether the copy is still good"
+      ]
+    ],
+    "use": "sync and anything that changes often",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "no-store = don't keep it, don't reuse it.",
+    "mastered": false
+  },
+  {
     "id": "javascript-149",
     "category": "Async and timers",
     "what": "if (await …): wait inside an if",
@@ -5668,6 +6011,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-245",
+    "category": "Async and timers",
+    "what": "busy and again: never run two at once",
+    "syntax": "let busy = false, again = false;\nconst wait = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function sync() {\n  if (busy) { again = true; return; }   // one is running: ask for one more\n  busy = true;\n  do {\n    again = false;\n    console.log(\"syncing\");\n    await wait(50);\n  } while (again);                      // something changed meanwhile: once more\n  busy = false;\n  console.log(\"done\");\n}\nsync(); sync(); sync();",
+    "result": "syncing\nsyncing\ndone",
+    "parts": [
+      [
+        "busy",
+        "true while one is running"
+      ],
+      [
+        "again",
+        "a call came in while busy: run one more time at the end"
+      ],
+      [
+        "do … while (again)",
+        "repeat until nothing new came in"
+      ]
+    ],
+    "use": "saving or syncing that is called often but must not overlap",
+    "explain": "Three quick calls make two runs, not three overlapping ones, and the last run still sees the newest data.",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Busy? Leave a note saying \"again\".",
+    "mastered": false
+  },
+  {
     "id": "javascript-195",
     "category": "Async and timers",
     "what": "a cache: load each file once",
@@ -5692,6 +6062,95 @@
     "example": ".life note view: the study cards for a language load the first time you open it, and come from studyCards after that.",
     "builtFrom": "an object, async / await, fetch, .then",
     "remember": "Check the box before you go to the shop.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-227",
+    "category": "Async and timers",
+    "what": "Web Audio: play a short tone with no sound file",
+    "syntax": "const ctx = new AudioContext();\nconst o = ctx.createOscillator(), g = ctx.createGain();\no.frequency.value = 880;\ng.gain.setValueAtTime(0.0001, ctx.currentTime);\ng.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.02);\ng.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);\no.connect(g).connect(ctx.destination);\no.start(); o.stop(ctx.currentTime + 0.45);",
+    "result": "a clear 0.4 s beep: the gym app's chime when a stretch ends",
+    "parts": [
+      [
+        "new AudioContext()",
+        "the page's sound engine; make it after a tap, or the browser keeps it silent"
+      ],
+      [
+        "createOscillator()",
+        "a tone maker; frequency in Hz (880 = a high A)"
+      ],
+      [
+        "createGain()",
+        "a volume knob between the tone and the speakers"
+      ],
+      [
+        "exponentialRampToValueAtTime(v, t)",
+        "slide the volume smoothly to v by time t (can't ramp to exactly 0, so 0.0001)"
+      ],
+      [
+        "connect(g).connect(ctx.destination)",
+        "tone → volume → speakers"
+      ],
+      [
+        "start() / stop(t)",
+        "play now, end at time t (seconds on ctx.currentTime's clock)"
+      ]
+    ],
+    "builtFrom": "AudioContext",
+    "example": "gym/index.html: tone() and chime(), the stretch timer's sounds.",
+    "explain": "Web Audio makes sound from code: an oscillator is the tone, a gain node is the volume, and the destination is the speakers. Ramping the volume up and down quickly avoids clicks.",
+    "remember": "Browsers keep audio silent until the person taps something, so create or resume the AudioContext in a click handler.",
+    "use": "beeps, chimes and alerts without sound files",
+    "mastered": false
+  },
+  {
+    "id": "javascript-228",
+    "category": "Async and timers",
+    "what": "navigator.vibrate: buzz the phone",
+    "syntax": "if (typeof navigator.vibrate === 'function') {\n  navigator.vibrate([250, 120, 250]);\n}",
+    "result": "Android buzzes, pauses, buzzes; iPhone Safari has no vibrate, so nothing happens",
+    "parts": [
+      [
+        "navigator.vibrate(ms)",
+        "buzz for ms milliseconds"
+      ],
+      [
+        "[250, 120, 250]",
+        "buzz 250, wait 120, buzz 250"
+      ],
+      [
+        "typeof … === 'function'",
+        "check first: the gym app hides its Vibrate button where this is missing"
+      ]
+    ],
+    "builtFrom": "navigator.vibrate",
+    "example": "gym/index.html: chime() buzzes when a stretch ends.",
+    "explain": "Asks the phone to vibrate for a number of milliseconds, or a pattern of buzz and pause times.",
+    "remember": "iPhone Safari doesn't have it; Android Chrome only allows it after the person has tapped the page.",
+    "use": "a buzz you can feel when the screen isn't in view",
+    "mastered": false
+  },
+  {
+    "id": "javascript-229",
+    "category": "Async and timers",
+    "what": "navigator.audioSession: let a web page's sound play like music",
+    "syntax": "if (navigator.audioSession) {\n  navigator.audioSession.type = 'playback';\n}",
+    "result": "on iPhone Safari the page's beeps play even with the silent switch on",
+    "parts": [
+      [
+        "navigator.audioSession",
+        "newer Safari only, so check it exists"
+      ],
+      [
+        "type = 'playback'",
+        "treat this page's sound like a music app's, not like a ringtone"
+      ]
+    ],
+    "builtFrom": "navigator.audioSession",
+    "example": "gym/index.html: the stretch Start button.",
+    "explain": "Tells Safari what kind of sound the page makes. 'playback' means it is meant to be heard, like music, so the silent switch doesn't mute it.",
+    "remember": "Only newer Safari has it, so wrap it in a check.",
+    "use": "timers and players that must be heard on an iPhone",
     "mastered": false
   },
   {
@@ -6175,232 +6634,139 @@
     "mastered": false
   },
   {
-    "id": "javascript-227",
-    "category": "Async and timers",
-    "what": "Web Audio: play a short tone with no sound file",
-    "syntax": "const ctx = new AudioContext();\nconst o = ctx.createOscillator(), g = ctx.createGain();\no.frequency.value = 880;\ng.gain.setValueAtTime(0.0001, ctx.currentTime);\ng.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.02);\ng.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);\no.connect(g).connect(ctx.destination);\no.start(); o.stop(ctx.currentTime + 0.45);",
-    "result": "a clear 0.4 s beep: the gym app's chime when a stretch ends",
+    "id": "javascript-246",
+    "category": "Storage, files and pages",
+    "what": "crypto.getRandomValues: random bytes you can trust",
+    "syntax": "const salt = crypto.getRandomValues(new Uint8Array(16));\nconsole.log(salt.length, salt.every((b) => b >= 0 && b <= 255));",
+    "result": "16 true",
     "parts": [
       [
-        "new AudioContext()",
-        "the page's sound engine; make it after a tap, or the browser keeps it silent"
+        "new Uint8Array(16)",
+        "16 bytes, each 0 to 255"
       ],
       [
-        "createOscillator()",
-        "a tone maker; frequency in Hz (880 = a high A)"
-      ],
-      [
-        "createGain()",
-        "a volume knob between the tone and the speakers"
-      ],
-      [
-        "exponentialRampToValueAtTime(v, t)",
-        "slide the volume smoothly to v by time t (can't ramp to exactly 0, so 0.0001)"
-      ],
-      [
-        "connect(g).connect(ctx.destination)",
-        "tone → volume → speakers"
-      ],
-      [
-        "start() / stop(t)",
-        "play now, end at time t (seconds on ctx.currentTime's clock)"
+        "crypto.getRandomValues(…)",
+        "fills them with secure random numbers"
       ]
     ],
-    "builtFrom": "AudioContext",
-    "example": "gym/index.html: tone() and chime(), the stretch timer's sounds.",
-    "explain": "Web Audio makes sound from code: an oscillator is the tone, a gain node is the volume, and the destination is the speakers. Ramping the volume up and down quickly avoids clicks.",
-    "remember": "Browsers keep audio silent until the person taps something, so create or resume the AudioContext in a click handler.",
-    "use": "beeps, chimes and alerts without sound files",
+    "use": "salts, ivs, ids and tokens (Math.random is not safe for secrets)",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Secrets need crypto, not Math.random.",
     "mastered": false
   },
   {
-    "id": "javascript-228",
-    "category": "Async and timers",
-    "what": "navigator.vibrate: buzz the phone",
-    "syntax": "if (typeof navigator.vibrate === 'function') {\n  navigator.vibrate([250, 120, 250]);\n}",
-    "result": "Android buzzes, pauses, buzzes; iPhone Safari has no vibrate, so nothing happens",
+    "id": "javascript-247",
+    "category": "Storage, files and pages",
+    "what": "TextEncoder and TextDecoder: text to bytes and back",
+    "syntax": "const bytes = new TextEncoder().encode(\"hé\");\nconsole.log([...bytes].join(\" \"));\nconsole.log(new TextDecoder().decode(bytes));",
+    "result": "104 195 169\nhé",
     "parts": [
       [
-        "navigator.vibrate(ms)",
-        "buzz for ms milliseconds"
+        "encode(text)",
+        "text → a Uint8Array of UTF-8 bytes (é takes 2)"
       ],
       [
-        "[250, 120, 250]",
-        "buzz 250, wait 120, buzz 250"
-      ],
-      [
-        "typeof … === 'function'",
-        "check first: the gym app hides its Vibrate button where this is missing"
+        "decode(bytes)",
+        "bytes → text"
       ]
     ],
-    "builtFrom": "navigator.vibrate",
-    "example": "gym/index.html: chime() buzzes when a stretch ends.",
-    "explain": "Asks the phone to vibrate for a number of milliseconds, or a pattern of buzz and pause times.",
-    "remember": "iPhone Safari doesn't have it; Android Chrome only allows it after the person has tapped the page.",
-    "use": "a buzz you can feel when the screen isn't in view",
+    "use": "encryption, hashing and files, which all work on bytes",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Encode to bytes, decode to text.",
     "mastered": false
   },
   {
-    "id": "javascript-229",
-    "category": "Async and timers",
-    "what": "navigator.audioSession: let a web page's sound play like music",
-    "syntax": "if (navigator.audioSession) {\n  navigator.audioSession.type = 'playback';\n}",
-    "result": "on iPhone Safari the page's beeps play even with the silent switch on",
+    "id": "javascript-248",
+    "category": "Storage, files and pages",
+    "what": "btoa and atob: bytes to base64 text and back",
+    "syntax": "const bytes = new Uint8Array([104, 105, 255]);\nconst b64 = btoa(String.fromCharCode(...bytes));\nconsole.log(b64);\nconsole.log([...Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))].join(\" \"));",
+    "result": "aGn/\n104 105 255",
     "parts": [
       [
-        "navigator.audioSession",
-        "newer Safari only, so check it exists"
+        "String.fromCharCode(...bytes)",
+        "one character per byte"
       ],
       [
-        "type = 'playback'",
-        "treat this page's sound like a music app's, not like a ringtone"
+        "btoa(…)",
+        "to base64: safe letters to keep in JSON"
+      ],
+      [
+        "atob(…)",
+        "back from base64"
+      ],
+      [
+        "Uint8Array.from(…, c => c.charCodeAt(0))",
+        "characters back to bytes"
       ]
     ],
-    "builtFrom": "navigator.audioSession",
-    "example": "gym/index.html: the stretch Start button.",
-    "explain": "Tells Safari what kind of sound the page makes. 'playback' means it is meant to be heard, like music, so the silent switch doesn't mute it.",
-    "remember": "Only newer Safari has it, so wrap it in a check.",
-    "use": "timers and players that must be heard on an iPhone",
+    "use": "storing salts, ivs and encrypted data inside JSON",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "b to a = bytes to ASCII; a to b = back.",
     "mastered": false
   },
   {
-    "id": "javascript-230",
-    "category": "DOM",
-    "what": "IntersectionObserver: do work only while something is on screen",
-    "syntax": "const obs = new IntersectionObserver(entries => {\n  for (const e of entries) {\n    if (e.isIntersecting) start(e.target);\n    else stop(e.target);\n  }\n}, { root: grid, rootMargin: '60px' });\ngrid.querySelectorAll('canvas').forEach(c => obs.observe(c));",
-    "result": "the gym album animates only the tiles you can see, so a grid of 100 figures stays smooth",
+    "id": "javascript-249",
+    "category": "Storage, files and pages",
+    "what": "PBKDF2 deriveKey: turn a passphrase into a key, slowly",
+    "syntax": "async function main() {\n  const enc = new TextEncoder();\n  const salt = crypto.getRandomValues(new Uint8Array(16));\n  const base = await crypto.subtle.importKey(\"raw\", enc.encode(\"blue whale\"), \"PBKDF2\", false, [\"deriveKey\"]);\n  const key = await crypto.subtle.deriveKey(\n    { name: \"PBKDF2\", salt, iterations: 200000, hash: \"SHA-256\" },\n    base, { name: \"AES-GCM\", length: 256 }, false, [\"encrypt\", \"decrypt\"]);\n  console.log(key.algorithm.name, key.algorithm.length);\n}\nmain();",
+    "result": "AES-GCM 256",
     "parts": [
       [
-        "new IntersectionObserver(fn, options)",
-        "calls fn whenever a watched element comes into or leaves view"
+        "importKey(\"raw\", …, \"PBKDF2\")",
+        "hand the passphrase to crypto"
       ],
       [
-        "e.isIntersecting",
-        "true while the element is visible"
+        "salt",
+        "random bytes, kept with the data, so equal passphrases give different keys"
       ],
       [
-        "root",
-        "the scrolling box to watch inside (default: the window)"
+        "iterations: 200000",
+        "repeat the work so each guess is slow for an attacker"
       ],
       [
-        "rootMargin: '60px'",
-        "count things 60px outside the box as visible, so they start just before you scroll to them"
-      ],
-      [
-        "obs.observe(el)",
-        "start watching el; obs.disconnect() stops watching all"
+        "{ name: \"AES-GCM\", length: 256 }",
+        "what kind of key to make"
       ]
     ],
-    "builtFrom": "IntersectionObserver",
-    "example": "gym/index.html: watchTiles(), the album's moving figures.",
-    "explain": "Instead of checking positions on every scroll, the browser tells you when a watched element enters or leaves view.",
-    "remember": "Stop the expensive work when isIntersecting goes false, and disconnect() the observer when the tiles are removed.",
-    "use": "lazy loading, starting animations only when visible",
+    "use": "encrypting with a passphrase someone types",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Same passphrase + same salt = same key, every time.",
     "mastered": false
   },
   {
-    "id": "javascript-231",
-    "category": "Strings and regex",
-    "what": "encodeURIComponent: put any text safely into a link",
-    "syntax": "const q = encodeURIComponent(name + ' proper form');\nlink.href = `https://www.youtube.com/results?search_query=${q}`;",
-    "result": "\"Dumbbell incline press proper form\" becomes Dumbbell%20incline%20press%20proper%20form, so the search link works for every exercise",
+    "id": "javascript-250",
+    "category": "Storage, files and pages",
+    "what": "AES-GCM encrypt and decrypt: lock and unlock bytes",
+    "syntax": "async function main() {\n  const key = await crypto.subtle.generateKey({ name: \"AES-GCM\", length: 256 }, false, [\"encrypt\", \"decrypt\"]);\n  const iv = crypto.getRandomValues(new Uint8Array(12));\n  const locked = await crypto.subtle.encrypt({ name: \"AES-GCM\", iv }, key, new TextEncoder().encode(\"hi\"));\n  const open = await crypto.subtle.decrypt({ name: \"AES-GCM\", iv }, key, locked);\n  console.log(locked.byteLength, new TextDecoder().decode(open));\n  const other = await crypto.subtle.generateKey({ name: \"AES-GCM\", length: 256 }, false, [\"decrypt\"]);\n  try { await crypto.subtle.decrypt({ name: \"AES-GCM\", iv }, other, locked); }\n  catch (e) { console.log(\"wrong key:\", e.name); }\n}\nmain();",
+    "result": "18 hi\nwrong key: OperationError",
     "parts": [
       [
-        "encodeURIComponent(text)",
-        "turns spaces, &, ?, / and other special characters into %-codes"
+        "iv",
+        "12 random bytes, new for every encrypt, kept with the data"
       ],
       [
-        "search_query=",
-        "the part of a YouTube address that holds what to search for"
+        "encrypt(…)",
+        "gives the locked bytes (16 bytes longer: a check tag)"
       ],
       [
-        "${q}",
-        "drops the safe text into the address"
+        "decrypt(…)",
+        "gives the bytes back, or throws if the key is wrong or the data was changed"
       ]
     ],
-    "builtFrom": "encodeURIComponent",
-    "example": "gym/index.html: pvHTML(), the Watch correct form link in the preview.",
-    "explain": "A link can't hold raw spaces or symbols like & and ?; encoding turns them into %-codes the browser reads back as the original text.",
-    "remember": "Encode only the piece you insert (the search words), not the whole address, or the https:// gets mangled too.",
-    "use": "search links, sharing text in a URL, building query strings",
+    "use": "keeping notes secret on a server that shouldn't read them",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "A new iv every time; a wrong key throws instead of giving junk.",
     "mastered": false
-  },
-  {
-    "id": "javascript-232",
-    "category": "Functions, classes and errors",
-    "what": "share a file from the page: new File, navigator.canShare, navigator.share",
-    "syntax": "const f = new File([text], 'gym.json', { type: 'application/json' });\nif (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });",
-    "result": "the phone's share sheet opens with gym.json, so you can Save to Files → iCloud Drive",
-    "parts": [
-      [
-        "new File([text], name, { type })",
-        "makes a file in memory from text, with a name"
-      ],
-      [
-        "navigator.canShare({ files })",
-        "true if this browser can share files (phones can, most computers can't)"
-      ],
-      [
-        "navigator.share({ files })",
-        "opens the share sheet; it throws if you close it"
-      ]
-    ],
-    "builtFrom": "navigator.share",
-    "example": "gym/index.html: Save to iCloud on the phone.",
-    "explain": "A web page on the iPhone can't write into iCloud Drive by itself. It can make a file in memory and hand it to the share sheet, where Save to Files puts it anywhere, iCloud Drive included.",
-    "remember": "Ask canShare first; share must run from a tap.",
-    "use": "letting the phone save or send a file the page made",
-    "mastered": false
-  },
-  {
-    "id": "javascript-233",
-    "category": "Functions, classes and errors",
-    "what": "open a file and keep it: showOpenFilePicker, requestPermission",
-    "syntax": "const [h] = await showOpenFilePicker({ types: [{ description: 'gym file', accept: { 'application/json': ['.json'] } }] });\nawait h.requestPermission({ mode: 'readwrite' });",
-    "result": "you pick gym.json once; the page can then read and write it by itself (Chrome)",
-    "parts": [
-      [
-        "showOpenFilePicker(...)",
-        "the open dialog; gives back a list of file handles"
-      ],
-      [
-        "const [h] = ...",
-        "takes the first handle out of the list"
-      ],
-      [
-        "requestPermission({ mode: 'readwrite' })",
-        "asks to also write the file, not only read it"
-      ]
-    ],
-    "builtFrom": "showOpenFilePicker",
-    "example": "gym/index.html: on the Mac in Chrome, Pick gym.json in Settings.",
-    "explain": "showSaveFilePicker makes or replaces a file; showOpenFilePicker picks one that is already there, like the gym.json the phone saved. Keep the handle in IndexedDB to use it again next visit.",
-    "remember": "Open = an existing file, Save = a new one.",
-    "use": "a page that keeps one file of yours up to date",
-    "mastered": false
-  },
-  {
-    "id": "javascript-234",
-    "category": "Objects and arrays",
-    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
-    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
-    "result": "the same days, in date order: both devices write the same text",
-    "parts": [
-      [
-        "Object.entries(days)",
-        "the object as [key, value] pairs"
-      ],
-      [
-        ".sort(([a], [b]) => ...)",
-        "sort the pairs by key"
-      ],
-      [
-        "Object.fromEntries(...)",
-        "turn the pairs back into an object"
-      ]
-    ],
-    "builtFrom": "Object.fromEntries",
-    "example": "gym/cloud.js: mergeDays"
   },
   {
     "id": "javascript-235",
@@ -6430,103 +6796,26 @@
     "example": "gym/index.html: readFile (phone Sync)"
   },
   {
-    "id": "javascript-236",
-    "category": "DOM",
-    "what": "MutationObserver: run code when the page changes",
-    "syntax": "new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });",
-    "result": "update() runs whenever any element's hidden or class changes",
+    "id": "javascript-234",
+    "category": "Objects and arrays",
+    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
+    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
+    "result": "the same days, in date order: both devices write the same text",
     "parts": [
       [
-        "new MutationObserver(update)",
-        "a watcher that calls update"
+        "Object.entries(days)",
+        "the object as [key, value] pairs"
       ],
       [
-        ".observe(document.body, ...)",
-        "what to watch: the whole page"
+        ".sort(([a], [b]) => ...)",
+        "sort the pairs by key"
       ],
       [
-        "subtree: true",
-        "the elements inside too"
-      ],
-      [
-        "attributeFilter: [...]",
-        "only these attributes count"
+        "Object.fromEntries(...)",
+        "turn the pairs back into an object"
       ]
     ],
-    "builtFrom": "MutationObserver",
-    "example": "gym/index.html: tabOn (the lit tab follows what is open)"
-  },
-  {
-    "id": "javascript-237",
-    "category": "Numbers, Math and dates",
-    "what": "Date.parse: days between two dates",
-    "syntax": "const days = Math.round((Date.parse(b) - Date.parse(a)) / 864e5);",
-    "result": "days('2026-12-01', '2026-12-09') gives 8",
-    "parts": [
-      [
-        "Date.parse('2026-12-09')",
-        "milliseconds since 1970 for that day"
-      ],
-      [
-        "b - a",
-        "the gap in milliseconds"
-      ],
-      [
-        "864e5",
-        "86,400,000: the milliseconds in one day"
-      ],
-      [
-        "Math.round(...)",
-        "a whole number of days"
-      ]
-    ],
-    "builtFrom": "Date.parse",
-    "example": "gym/trainer.js: days (how long until 4 full weeks)"
-  },
-  {
-    "id": "javascript-238",
-    "category": "Events",
-    "what": "setPointerCapture: keep the finger's moves while it drags",
-    "syntax": "row.setPointerCapture(e.pointerId);",
-    "result": "pointermove and pointerup keep coming to row even when the finger slides off it",
-    "parts": [
-      [
-        "row",
-        "the element being dragged or swiped"
-      ],
-      [
-        "e.pointerId",
-        "which finger or mouse (from the pointerdown event)"
-      ],
-      [
-        "setPointerCapture(...)",
-        "send that pointer's next events to row until it lifts"
-      ]
-    ],
-    "builtFrom": "Element.setPointerCapture",
-    "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
-  },
-  {
-    "id": "javascript-239",
-    "category": "Events",
-    "what": "gesturestart: stop iPhone Safari's pinch zoom",
-    "syntax": "document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });",
-    "result": "a two-finger pinch no longer zooms the page on iPhone, which ignores user-scalable=no",
-    "parts": [
-      [
-        "'gesturestart'",
-        "Safari-only event when two fingers start pinching or rotating"
-      ],
-      [
-        "e.preventDefault()",
-        "don't do the browser's own zoom"
-      ],
-      [
-        "{ passive: false }",
-        "allows preventDefault in this listener"
-      ]
-    ],
-    "builtFrom": "GestureEvent (Safari)",
-    "example": "gym/index.html: under const APP_V"
+    "builtFrom": "Object.fromEntries",
+    "example": "gym/cloud.js: mergeDays"
   }
 ]

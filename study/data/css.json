@@ -760,6 +760,29 @@
     "mastered": false
   },
   {
+    "id": "css-118",
+    "category": "Colours and backgrounds",
+    "what": "linear-gradient to top right: a triangle in a square",
+    "syntax": ".st-rest {\n  background: linear-gradient(to top right, #1f6b1f 50%, transparent 50%);\n}",
+    "result": "the square is green below its diagonal and empty above: a rest day, like in Everyday",
+    "parts": [
+      [
+        "to top right",
+        "the colours go from the bottom-left corner to the top-right one"
+      ],
+      [
+        "#1f6b1f 50%",
+        "green up to halfway, the diagonal"
+      ],
+      [
+        "transparent 50%",
+        "then nothing at once: a hard edge, not a fade"
+      ]
+    ],
+    "builtFrom": "linear-gradient",
+    "example": "gym/index.html: rest days in the Month and Year calendars (.st-rest)"
+  },
+  {
     "id": "seed-13",
     "category": "Text",
     "what": "font: typeface, size and line spacing",
@@ -1114,6 +1137,52 @@
     "mastered": false
   },
   {
+    "id": "css-115",
+    "category": "Text",
+    "what": "vertical-align: nudge an icon onto the text line",
+    "syntax": ".text .icon svg {\n  vertical-align: -3px;\n}",
+    "result": "the little dumbbell before \"gym\" sits level with the word instead of floating high",
+    "parts": [
+      [
+        "vertical-align",
+        "moves an inline thing (icon, image) up or down inside a line of text"
+      ],
+      [
+        "-3px",
+        "3px lower than the text's baseline"
+      ]
+    ],
+    "use": "lining up icons and images with the words next to them",
+    "explain": "Inline images and SVGs sit on the text baseline, so they look too high. A small negative vertical-align pulls them down to the middle of the letters.",
+    "example": "index.html: the gym icon in the work log.",
+    "builtFrom": "vertical-align",
+    "remember": "vertical-align only works inline: it moves the icon on the line, not the box on the page.",
+    "mastered": false
+  },
+  {
+    "id": "css-117",
+    "category": "Text",
+    "what": "font-variant-numeric: tabular-nums: digits that don't jiggle",
+    "syntax": ".rest b {\n  font-variant-numeric: tabular-nums;\n}",
+    "result": "the rest timer counts 1:59, 1:58 … without the text shifting left and right",
+    "parts": [
+      [
+        "font-variant-numeric",
+        "picks how the font draws numbers"
+      ],
+      [
+        "tabular-nums",
+        "every digit gets the same width, like in a table"
+      ]
+    ],
+    "builtFrom": "font-variant-numeric",
+    "example": "gym/index.html: the 2:00 rest timer (.rest b).",
+    "explain": "Most fonts make 1 narrower than 0, so a ticking clock wobbles. Tabular numbers are all the same width, so the clock stays still.",
+    "remember": "Only works if the font has tabular figures; most system fonts do.",
+    "use": "timers, scores, prices in columns",
+    "mastered": false
+  },
+  {
     "id": "css-core-4",
     "category": "Box model and sizing",
     "what": "box model: every element is a box",
@@ -1275,6 +1344,29 @@
     "explain": "block takes a full line, inline flows with text, inline-block flows but can have a width. none hides it.",
     "example": "Hiding a menu, sizing badges.",
     "remember": "block = a brick (own line). inline = a word. none = gone.",
+    "mastered": false
+  },
+  {
+    "id": "css-121",
+    "category": "Box model and sizing",
+    "what": "min-width and min-height 44px: buttons big enough for a finger",
+    "syntax": "@media (max-width: 700px) {\n  button {\n    min-width: 44px;\n    min-height: 44px;\n  }\n}",
+    "result": "on phones every button is at least 44 × 44, even a small ⋯ icon",
+    "parts": [
+      [
+        "min-width / min-height",
+        "never smaller than this, but can grow"
+      ],
+      [
+        "44px",
+        "Apple's guide for a finger tap (about 7 mm); 40px is the least to go to"
+      ]
+    ],
+    "use": "icon buttons, close buttons and menu items on phones",
+    "explain": "",
+    "example": "the .life ⋯ settings button and the phone layout",
+    "builtFrom": "",
+    "remember": "A fingertip is fatter than a mouse pointer: 44 at least.",
     "mastered": false
   },
   {
@@ -1497,6 +1589,25 @@
     "builtFrom": "rule + child rule",
     "remember": "Pad in, pull back.",
     "mastered": false
+  },
+  {
+    "id": "css-120",
+    "category": "Box model and sizing",
+    "what": "overflow-x: clip: hide what sticks out sideways, without a scroll box",
+    "syntax": "#dayList .prow.vlist { overflow-x: clip; overflow-y: visible; }",
+    "result": "the Delete button parked past each row's right edge can't be seen until the row is swiped",
+    "parts": [
+      [
+        "overflow-x: clip",
+        "cut off anything wider than the box, and never scroll it"
+      ],
+      [
+        "overflow-y: visible",
+        "up and down still shows everything (hidden would force a scroll box)"
+      ]
+    ],
+    "builtFrom": "overflow: clip",
+    "example": "gym/index.html: swipe a list row left for Delete"
   },
   {
     "id": "seed-11",
@@ -2410,6 +2521,33 @@
     "mastered": false
   },
   {
+    "id": "css-114",
+    "category": "Responsive",
+    "what": "max() and dvh: fill the screen, but never too small",
+    "syntax": ".demo {\n  height: max(600px, calc(100dvh - 170px));\n}",
+    "result": "the gym frame fills the screen under the header, but is never shorter than 600px",
+    "parts": [
+      [
+        "100dvh",
+        "the whole screen height, measured after the phone's address bar moves"
+      ],
+      [
+        "calc(100dvh - 170px)",
+        "the screen minus the header and the line above"
+      ],
+      [
+        "max(a, b)",
+        "the bigger of the two"
+      ]
+    ],
+    "use": "a box that fills the screen yet stays big enough on short phones",
+    "explain": "dvh is like vh but follows the real visible height on phones, where the address bar grows and shrinks. max() picks the larger value, so 600px is the floor.",
+    "example": "gym.html: the gym app's frame.",
+    "builtFrom": "max(), calc(), dvh",
+    "remember": "max = at least. d in dvh = dynamic: it moves with the address bar.",
+    "mastered": false
+  },
+  {
     "id": "css-core-5",
     "category": "Themes and variables",
     "what": "variables: name a value once, use it everywhere",
@@ -3024,6 +3162,33 @@
     "mastered": false
   },
   {
+    "id": "css-119",
+    "category": "Effects and animation",
+    "what": "stroke-dasharray: a ring that fills up",
+    "syntax": "<circle r=\"30\" stroke-dasharray=\"${c * part} ${c}\"/>  /* c = 2 * Math.PI * 30 */",
+    "result": "only part of the circle's outline is drawn: 2 of 3 days draws two thirds of the ring",
+    "parts": [
+      [
+        "c = 2πr",
+        "the length of the whole circle"
+      ],
+      [
+        "c * part",
+        "how much to draw"
+      ],
+      [
+        "c",
+        "then a gap as long as the circle, so nothing repeats"
+      ],
+      [
+        "transform:rotate(-90deg)",
+        "start at the top, like Apple Fitness"
+      ]
+    ],
+    "builtFrom": "stroke-dasharray",
+    "example": "gym/index.html: ringHTML (the weekly goal)"
+  },
+  {
     "id": "css-58",
     "category": "Forms, tables and dialogs",
     "what": "textarea reset: a box that looks like text",
@@ -3203,56 +3368,6 @@
     "mastered": false
   },
   {
-    "id": "css-114",
-    "category": "Responsive",
-    "what": "max() and dvh: fill the screen, but never too small",
-    "syntax": ".demo {\n  height: max(600px, calc(100dvh - 170px));\n}",
-    "result": "the gym frame fills the screen under the header, but is never shorter than 600px",
-    "parts": [
-      [
-        "100dvh",
-        "the whole screen height, measured after the phone's address bar moves"
-      ],
-      [
-        "calc(100dvh - 170px)",
-        "the screen minus the header and the line above"
-      ],
-      [
-        "max(a, b)",
-        "the bigger of the two"
-      ]
-    ],
-    "use": "a box that fills the screen yet stays big enough on short phones",
-    "explain": "dvh is like vh but follows the real visible height on phones, where the address bar grows and shrinks. max() picks the larger value, so 600px is the floor.",
-    "example": "gym.html: the gym app's frame.",
-    "builtFrom": "max(), calc(), dvh",
-    "remember": "max = at least. d in dvh = dynamic: it moves with the address bar.",
-    "mastered": false
-  },
-  {
-    "id": "css-115",
-    "category": "Text",
-    "what": "vertical-align: nudge an icon onto the text line",
-    "syntax": ".text .icon svg {\n  vertical-align: -3px;\n}",
-    "result": "the little dumbbell before \"gym\" sits level with the word instead of floating high",
-    "parts": [
-      [
-        "vertical-align",
-        "moves an inline thing (icon, image) up or down inside a line of text"
-      ],
-      [
-        "-3px",
-        "3px lower than the text's baseline"
-      ]
-    ],
-    "use": "lining up icons and images with the words next to them",
-    "explain": "Inline images and SVGs sit on the text baseline, so they look too high. A small negative vertical-align pulls them down to the middle of the letters.",
-    "example": "index.html: the gym icon in the work log.",
-    "builtFrom": "vertical-align",
-    "remember": "vertical-align only works inline: it moves the icon on the line, not the box on the page.",
-    "mastered": false
-  },
-  {
     "id": "css-116",
     "category": "Layout",
     "what": "margin-top: auto: push the last item to the bottom of a flex column",
@@ -3274,97 +3389,5 @@
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
     "mastered": false
-  },
-  {
-    "id": "css-117",
-    "category": "Text",
-    "what": "font-variant-numeric: tabular-nums: digits that don't jiggle",
-    "syntax": ".rest b {\n  font-variant-numeric: tabular-nums;\n}",
-    "result": "the rest timer counts 1:59, 1:58 … without the text shifting left and right",
-    "parts": [
-      [
-        "font-variant-numeric",
-        "picks how the font draws numbers"
-      ],
-      [
-        "tabular-nums",
-        "every digit gets the same width, like in a table"
-      ]
-    ],
-    "builtFrom": "font-variant-numeric",
-    "example": "gym/index.html: the 2:00 rest timer (.rest b).",
-    "explain": "Most fonts make 1 narrower than 0, so a ticking clock wobbles. Tabular numbers are all the same width, so the clock stays still.",
-    "remember": "Only works if the font has tabular figures; most system fonts do.",
-    "use": "timers, scores, prices in columns",
-    "mastered": false
-  },
-  {
-    "id": "css-118",
-    "category": "Colours and backgrounds",
-    "what": "linear-gradient to top right: a triangle in a square",
-    "syntax": ".st-rest {\n  background: linear-gradient(to top right, #1f6b1f 50%, transparent 50%);\n}",
-    "result": "the square is green below its diagonal and empty above: a rest day, like in Everyday",
-    "parts": [
-      [
-        "to top right",
-        "the colours go from the bottom-left corner to the top-right one"
-      ],
-      [
-        "#1f6b1f 50%",
-        "green up to halfway, the diagonal"
-      ],
-      [
-        "transparent 50%",
-        "then nothing at once: a hard edge, not a fade"
-      ]
-    ],
-    "builtFrom": "linear-gradient",
-    "example": "gym/index.html: rest days in the Month and Year calendars (.st-rest)"
-  },
-  {
-    "id": "css-119",
-    "category": "Effects and animation",
-    "what": "stroke-dasharray: a ring that fills up",
-    "syntax": "<circle r=\"30\" stroke-dasharray=\"${c * part} ${c}\"/>  /* c = 2 * Math.PI * 30 */",
-    "result": "only part of the circle's outline is drawn: 2 of 3 days draws two thirds of the ring",
-    "parts": [
-      [
-        "c = 2πr",
-        "the length of the whole circle"
-      ],
-      [
-        "c * part",
-        "how much to draw"
-      ],
-      [
-        "c",
-        "then a gap as long as the circle, so nothing repeats"
-      ],
-      [
-        "transform:rotate(-90deg)",
-        "start at the top, like Apple Fitness"
-      ]
-    ],
-    "builtFrom": "stroke-dasharray",
-    "example": "gym/index.html: ringHTML (the weekly goal)"
-  },
-  {
-    "id": "css-120",
-    "category": "Box model and sizing",
-    "what": "overflow-x: clip: hide what sticks out sideways, without a scroll box",
-    "syntax": "#dayList .prow.vlist { overflow-x: clip; overflow-y: visible; }",
-    "result": "the Delete button parked past each row's right edge can't be seen until the row is swiped",
-    "parts": [
-      [
-        "overflow-x: clip",
-        "cut off anything wider than the box, and never scroll it"
-      ],
-      [
-        "overflow-y: visible",
-        "up and down still shows everything (hidden would force a scroll box)"
-      ]
-    ],
-    "builtFrom": "overflow: clip",
-    "example": "gym/index.html: swipe a list row left for Delete"
   }
 ]
