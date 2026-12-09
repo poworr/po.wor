@@ -92,6 +92,8 @@
   #pickerSub { flex:none; white-space:nowrap; margin-left:8px; }
   #setSheet { z-index:8; }
   .sets h3 { margin:14px 0 6px; font-size:13px; }
+  .cloudtxt { font-size:12px; margin-bottom:6px; } .cloudtxt a { color:var(--fg); }
+  .cloudrow { display:flex; gap:6px; } .cloudrow input { flex:1; min-width:0; min-height:44px; padding:0 12px; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:999px; } .cloudrow button { min-height:44px; padding:0 16px; }
   #setIn { flex-wrap:nowrap; } #setIn > * { flex:none; } /* one column that scrolls (the .sets chip row wraps) */
   .sopt { display:flex; flex-direction:column; gap:6px; } .sopt.row { flex-direction:row; flex-wrap:wrap; }
   .sopt button { min-height:44px; padding:0 14px; text-align:left; } .sopt.row button { flex:1; text-align:center; }
@@ -433,7 +435,7 @@
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> Your workouts go in the same backup file as your planner (iCloud Drive/po.wor/po.wor-autosave.json): the po.wor Mac app and Chrome autosave into it; on the phone use ⚙ Settings → Export / Import.</li>
+    <li><b>Phone and Mac.</b> Turn on ⚙ Settings → Auto sync once on each device with the same GitHub token: every change then saves to your own private gist, and the other device gets it when it opens or comes back to the page. Export / Import makes a gym-only backup file.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
@@ -450,15 +452,16 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=22"></script>
-<script src="catalog.js?v=22"></script>
-<script src="logic.js?v=22"></script>
-<script src="sync.js?v=22"></script>
-<script src="progress.js?v=22"></script>
-<script src="history.js?v=22"></script>
-<script src="stretch.js?v=22"></script>
-<script src="figure.js?v=22"></script>
-<script src="poses.js?v=22"></script>
+<script src="bodymap.js?v=23"></script>
+<script src="catalog.js?v=23"></script>
+<script src="logic.js?v=23"></script>
+<script src="sync.js?v=23"></script>
+<script src="cloud.js?v=23"></script>
+<script src="progress.js?v=23"></script>
+<script src="history.js?v=23"></script>
+<script src="stretch.js?v=23"></script>
+<script src="figure.js?v=23"></script>
+<script src="poses.js?v=23"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -469,7 +472,7 @@ const MUSCLE = { 'upper-back': 'lats / upper back', 'lower-back': 'lower back', 
 const HOW = { 'Lat pulldown': ['Grip wide, thighs under the pad', 'Pull elbows down to your sides', 'Squeeze 1 s, return slowly'] };
 const DEFAULTS = { kg: 20, reps: 10, assist: 30, min: 20, km: 3, lvl: 5 };
 // every save also tells the page around it (po.wor's js/backup.js puts it in the iCloud backup file)
-const store = (() => { try { const ls = localStorage; return { getItem: k => ls.getItem(k), setItem(k, v) { ls.setItem(k, v); if (window.onGymSaved) window.onGymSaved(k); } }; } catch { return { getItem: () => null, setItem() {} }; } })();
+const store = (() => { try { const ls = localStorage; return { getItem: k => ls.getItem(k), setItem(k, v) { ls.setItem(k, v); if (window.onGymSaved) window.onGymSaved(k); if (window.gymCloud) window.gymCloud.changed(k); } }; } catch { return { getItem: () => null, setItem() {} }; } })();
 
 let mode = 'muscle', cat = 'back', machine = null, cur = byName['Lat pulldown'], askDel = null;
 let touched = false; // the user picked, changed or logged something: stop moving things under them
@@ -1282,6 +1285,37 @@ function gymReload() {
   draw();
 }
 window.gymReload = gymReload;
+// auto sync through a private GitHub gist (cloud.js): after every change, on opening and on coming back
+const cloud = (() => { try { return Cloud.createCloud({ storage: localStorage, fetch: (...a) => fetch(...a),
+  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
+  onStatus: st => { const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
+if (cloud) {
+  window.gymCloud = cloud;
+  cloud.sync();
+  window.addEventListener('focus', () => cloud.sync());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloud.sync(); });
+  setInterval(() => { if (!document.hidden) cloud.sync(); }, 30000);
+}
+const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=gym%20sync';
+function syncHTML() {
+  if (!cloud) return '';
+  const on = cloud.connected(), st = cloud.status();
+  return `<h3>Auto sync</h3>` + (on
+    ? `<div class="dim cloudtxt">On: every change goes to your private GitHub gist, and your other devices get it when they open or come back to the page.</div><div class="dim cloudtxt" id="cloudMsg">${esc(st.msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-coff>Turn off here</button></div>`
+    : `<div class="dim cloudtxt">Turn it on once on each device (phone and Mac): <a href="${TOKEN_URL}" target="_blank" rel="noopener">make a GitHub token ↗</a> with only <b>gist</b> ticked (choose “No expiration”), copy it, paste it here.</div><div class="cloudrow"><input id="cloudTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste the token"><button data-con>Turn on</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(st.msg)}</div>`) +
+    `<h3>Backup file</h3><div class="sopt row"><button data-sexport>Export</button><button data-simport>Import</button></div><div class="dim cloudtxt" id="syncMsg"></div>`;
+}
+function exportGym() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cloud.exportText()], { type: 'application/json' }));
+  a.download = 'gym-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importGym() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = async () => { const msg = cloud.importText(await i.files[0].text()); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; };
+  i.click();
+}
 // ---------- settings: gym, rest length, alert, presets ----------
 function setHTML() {
   const ps = presetList();
@@ -1289,7 +1323,7 @@ function setHTML() {
     `<h3>Gym</h3><div class="sopt">${GYMS.map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    (typeof exportAll === 'function' ? `<h3>Sync</h3><div class="dim" style="font-size:12px;margin-bottom:6px">Your workouts go in the same backup file as your planner (iCloud Drive/po.wor/po.wor-autosave.json).</div><div class="sopt row">${canAutosave ? `<button data-sauto>${inApp ? 'Autosave: on (app)' : 'Autosave to the file'}</button>` : ''}<button data-sexport>Export</button><button data-simport>Import</button></div><div class="dim" id="syncMsg" style="font-size:12px;margin-top:4px"></div>` : '') +
+    syncHTML() +
     `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>');
 }
 $('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
@@ -1299,9 +1333,11 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
-  else if (d.sexport !== undefined) return exportAll();
-  else if (d.simport !== undefined) return importAll(msg => { gymReload(); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; });
-  else if (d.sauto !== undefined) return setUpAutosave(msg => { gymReload(); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; });
+  else if (d.sexport !== undefined) return exportGym();
+  else if (d.simport !== undefined) return importGym();
+  else if (d.con !== undefined) { b.disabled = true; $('cloudMsg').textContent = 'connecting…'; const r = await cloud.connect($('cloudTok').value); $('setIn').innerHTML = setHTML(); $('cloudMsg').textContent = r.msg; return; }
+  else if (d.csync !== undefined) { $('cloudMsg').textContent = 'syncing…'; await cloud.sync(); $('cloudMsg').textContent = cloud.status().msg; return; }
+  else if (d.coff !== undefined) { cloud.disconnect(); $('setIn').innerHTML = setHTML(); return; }
   else if (d.sup || d.sdown) { const l = presetList().slice(), i = +(d.sup || d.sdown), k = d.sup ? i - 1 : i + 1; [l[i], l[k]] = [l[k], l[i]]; savePresets(l); draw(); }
   else if (d.sren) { const l = presetList().slice(), i = +d.sren, v = await ask('New name', { value: l[i].name, ok: 'Rename' }); if (!v) return; l[i] = { ...l[i], name: v.slice(0, 24) }; savePresets(l); draw(); }
   else if (d.sdel) {
@@ -1412,7 +1448,5 @@ showExercise(); if (!nextInPlan()) goEmpty(); draw();
 })().catch(() => {});
 }
 </script>
-<script src="../js/backup.js"></script>
-<script src="powor.js"></script>
 </body>
 </html>

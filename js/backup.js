@@ -26,25 +26,6 @@ function stamp(name, time = Date.now()) {
 // Every planner page, every writing, the habits, and when each changed:
 // { kind: 'po.wor', planner: { "planner:2026-11-27": "• call mum", ... }, writings: [ { id, title, text }, ... ],
 //   habit: { habits: [...], marks: {...} }, changed: { "planner:2026-11-27": 1764225900000, "habit": ..., ... } }
-// ===== The gym (gym/) =====
-// gym.pending.v1 is the workout log: a list of changes (a set added, changed or deleted, a day's plan,
-// a preset). Two devices' lists are joined, so a set logged on the phone and one on the Mac both stay.
-// The other keys are settings: the newest wins, like a planner page.
-const GYM_KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert'];
-function mergeGymLog(mine, theirs) {
-  const sets = new Map(), gone = new Set(), plans = new Map(), presets = new Map();
-  const newer = (a, b) => !a || (b.at || 0) >= (a.at || 0);   // changes from before times were kept count as oldest
-  for (const c of [...mine, ...theirs]) {
-    if (c.op === 'del') gone.add(c.id);
-    else if (c.op === 'set') { const had = sets.get(c.set.id); if (!had || (c.set.u || c.set.t) >= (had.u || had.t)) sets.set(c.set.id, c.set); }
-    else if (c.op === 'plan' && newer(plans.get(c.date), c)) plans.set(c.date, c);
-    else if (c.op === 'preset' && newer(presets.get(c.type), c)) presets.set(c.type, c);
-  }
-  return [...presets.values(), ...plans.values(),
-    ...[...sets.values()].filter((x) => !gone.has(x.id)).map((set) => ({ op: 'set', set })),
-    ...[...gone].map((id) => ({ op: 'del', id }))];   // a deleted set stays deleted on every device
-}
-
 function backupData() {
   const planner = {};
   for (const name of Object.keys(localStorage)) {
@@ -53,9 +34,7 @@ function backupData() {
   const writings = JSON.parse(localStorage.getItem('write')) || [];
   const habit = JSON.parse(localStorage.getItem('habit')) || null;   // js/habit.js
   const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/note.js: how well you know each card
-  const gym = {};   // gym/: the workout log and the gym settings, as the gym app saved them
-  for (const name of GYM_KEYS) { const v = localStorage.getItem(name); if (v !== null) gym[name] = v; }
-  return JSON.stringify({ kind: 'po.wor', planner, writings, habit, cards, gym, changed: stamps() }, null, 2);
+  return JSON.stringify({ kind: 'po.wor', planner, writings, habit, cards, changed: stamps() }, null, 2);
 }
 
 function exportAll() {
@@ -156,24 +135,10 @@ function merge(data) {
       if (theirTimes.cards) stamp('cards', theirTimes.cards);
       cards = true;
     }
-    // the gym: the log is joined, each setting the newest wins
-    let gym = false;
-    for (const [name, text] of Object.entries(data.gym || {})) {
-      if (!GYM_KEYS.includes(name)) continue;
-      const mine = localStorage.getItem(name);
-      if (name === 'gym.pending.v1') {
-        const joined = JSON.stringify(mergeGymLog(JSON.parse(mine || '[]'), JSON.parse(text || '[]')));
-        if (joined !== JSON.stringify(mergeGymLog(JSON.parse(mine || '[]'), []))) { localStorage.setItem(name, joined); gym = true; }
-      } else if (text !== mine && (newer('gym:' + name) || (!theirTimes['gym:' + name] && mine === null))) {
-        localStorage.setItem(name, text);
-        if (theirTimes['gym:' + name]) stamp('gym:' + name, theirTimes['gym:' + name]);
-        gym = true;
-      }
-    }
-    if (days || added || habits || cards || gym) autosave();   // something came in: the file gets it too
+    if (days || added || habits || cards) autosave();   // something came in: the file gets it too
 
     return 'imported: ' + days + ' planner ' + (days === 1 ? 'page' : 'pages') + ', ' +
-           added + (added === 1 ? ' writing' : ' writings') + (habits ? ', habits' : '') + (cards ? ', cards' : '') + (gym ? ', gym' : '');
+           added + (added === 1 ? ' writing' : ' writings') + (habits ? ', habits' : '') + (cards ? ', cards' : '');
   } catch (e) {
     return 'not saved: this browser blocked saving';   // like a private window
   }
