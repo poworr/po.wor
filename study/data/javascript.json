@@ -2301,6 +2301,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-251",
+    "category": "Functions, classes and errors",
+    "what": "NotAllowedError or AbortError: why did share fail?",
+    "syntax": "async function shareFile(share) {\n  try {\n    await share();\n    console.log(\"shared\");\n  } catch (e) {\n    if (e.name === \"AbortError\") console.log(\"closed the sheet: do nothing\");\n    else if (e.name === \"NotAllowedError\") console.log(\"needs a fresh tap: show a button\");\n    else console.log(\"failed:\", e.message);\n  }\n}\nasync function main() {\n  await shareFile(() => Promise.reject(new DOMException(\"closed\", \"AbortError\")));\n  await shareFile(() => Promise.reject(new DOMException(\"no tap\", \"NotAllowedError\")));\n}\nmain();",
+    "result": "closed the sheet: do nothing\nneeds a fresh tap: show a button",
+    "parts": [
+      [
+        "e.name",
+        "the kind of error, a fixed word you can compare"
+      ],
+      [
+        "\"AbortError\"",
+        "the person closed the share sheet: not a problem"
+      ],
+      [
+        "\"NotAllowedError\"",
+        "iOS wants navigator.share to come straight from a tap; after an await it is too late"
+      ]
+    ],
+    "use": "navigator.share, file pickers and other things the person can cancel",
+    "explain": "Compare e.name, not e.message: the message changes between browsers and languages, the name doesn't.",
+    "example": "the .life phone sync (js/backup.js phoneSync)",
+    "builtFrom": "",
+    "remember": "Abort = they said no; NotAllowed = ask again with a tap.",
+    "mastered": false
+  },
+  {
     "id": "javascript-232",
     "category": "Functions, classes and errors",
     "what": "share a file from the page: new File, navigator.canShare, navigator.share",
@@ -6383,6 +6410,33 @@
     "example": "po.wor importAll(): reads a backup .json file back in.",
     "builtFrom": "a made element with properties, an async arrow function as the listener, await on a method call",
     "remember": "Pick, then read with .text().",
+    "mastered": false
+  },
+  {
+    "id": "javascript-252",
+    "category": "Storage, files and pages",
+    "what": "reuse one file input: clear value before click",
+    "syntax": "<input type=\"file\" id=\"pick\" accept=\".json\" hidden>\n\nconst pick = document.getElementById(\"pick\");\npick.addEventListener(\"change\", async () => {\n  const text = await pick.files[0].text();\n  load(text);\n});\nopenButton.addEventListener(\"click\", () => {\n  pick.value = \"\";   // so picking the same file again still fires change\n  pick.click();\n});",
+    "result": "every pick loads, even when it is the same file as last time",
+    "parts": [
+      [
+        "hidden",
+        "the input stays in the page but isn't shown; your own button opens it"
+      ],
+      [
+        "pick.value = \"\"",
+        "forget the last file"
+      ],
+      [
+        "pick.click()",
+        "open the file picker from code (inside a click)"
+      ]
+    ],
+    "use": "import buttons you press more than once",
+    "explain": "change fires only when the chosen file is different. Without clearing value, picking the same file twice does nothing the second time. Some phones also need the input to be in the page, so it stays there instead of being made new each time.",
+    "example": "the .life phone sync (js/backup.js phoneSync)",
+    "builtFrom": "",
+    "remember": "Empty it, then click it.",
     "mastered": false
   },
   {
