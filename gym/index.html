@@ -412,7 +412,8 @@
   .sbar { position:absolute; left:8px; right:8px; top:8px; display:flex; flex-direction:column; gap:4px; padding:8px 10px; border:1px solid var(--hot); border-radius:10px; background:rgba(11,11,11,.9); }
   .sbar[hidden] { display:none; }
   .sbar .smode { margin-left:auto; display:flex; flex:none; } .sbar .smode button { height:26px; padding:0 8px; font-size:11px; border-radius:0; white-space:nowrap; } .sbar.notimer #sNext { display:none; }
-  .sbar .smode button.on { background:var(--fg); color:var(--bg); } .sbar.notimer .stime { font-size:18px; }
+  #sMode button { flex:none; width:auto; min-width:0; } #sMode button + button { border-left:0; } /* not the bar's stretchy buttons */
+  #sMode button.on { background:#fff; color:#000; border-color:#fff; font-weight:700; } #sMode button:not(.on) { color:var(--dim); } .sbar.notimer .stime { font-size:18px; }
   .sbar.notimer #sGo { border-color:#2a9d2a; color:#4cd04c; }
   .stretching .stage #fig { top:128px; height:calc(100% - 128px); } /* the figure starts below the timer bar */
   .sbar .srow { display:flex; align-items:center; gap:8px; min-width:0; }
@@ -698,7 +699,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 36;
+const APP_V = 37;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -712,17 +713,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=36"></script>
-<script src="catalog.js?v=36"></script>
-<script src="logic.js?v=36"></script>
-<script src="sync.js?v=36"></script>
-<script src="cloud.js?v=36"></script>
-<script src="progress.js?v=36"></script>
-<script src="history.js?v=36"></script>
-<script src="trainer.js?v=36"></script>
-<script src="stretch.js?v=36"></script>
-<script src="figure.js?v=36"></script>
-<script src="poses.js?v=36"></script>
+<script src="bodymap.js?v=37"></script>
+<script src="catalog.js?v=37"></script>
+<script src="logic.js?v=37"></script>
+<script src="sync.js?v=37"></script>
+<script src="cloud.js?v=37"></script>
+<script src="progress.js?v=37"></script>
+<script src="history.js?v=37"></script>
+<script src="trainer.js?v=37"></script>
+<script src="stretch.js?v=37"></script>
+<script src="figure.js?v=37"></script>
+<script src="poses.js?v=37"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
