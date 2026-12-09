@@ -423,7 +423,7 @@
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Its exercises show as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
@@ -446,15 +446,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=16"></script>
-<script src="catalog.js?v=16"></script>
-<script src="logic.js?v=16"></script>
-<script src="sync.js?v=16"></script>
-<script src="progress.js?v=16"></script>
-<script src="history.js?v=16"></script>
-<script src="stretch.js?v=16"></script>
-<script src="figure.js?v=16"></script>
-<script src="poses.js?v=16"></script>
+<script src="bodymap.js?v=17"></script>
+<script src="catalog.js?v=17"></script>
+<script src="logic.js?v=17"></script>
+<script src="sync.js?v=17"></script>
+<script src="progress.js?v=17"></script>
+<script src="history.js?v=17"></script>
+<script src="stretch.js?v=17"></script>
+<script src="figure.js?v=17"></script>
+<script src="poses.js?v=17"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -675,7 +675,11 @@ $('ppl').onclick = e => {
   if (b.dataset.d === 'stretch') return enterStretch();
   if (b.dataset.new !== undefined) { leaveStretch(); return newPreset(); }
   if (stretching) { leaveStretch(); const p = planNow(); if (p && (b.dataset.p ? presetOf(p) && presetOf(p).id === b.dataset.p : p.type === 'free' && !p.preset)) return; } // back to today's plan
-  if (b.dataset.p) return loadPreset(b.dataset.p);
+  if (b.dataset.p) { // first tap: that day is today; tap it again: its exercises pop up (phone)
+    const now = presetOf(planNow());
+    if (now && now.id === b.dataset.p) { if (matchMedia('(max-width: 760px)').matches) { $('sheet').classList.add('open'); draw(); } return; }
+    return loadPreset(b.dataset.p);
+  }
   loadDay(b.dataset.d);
 };
 
@@ -869,7 +873,6 @@ function loadPreset(id) {
   sync.setPlan(day(), { type: x.kind, items, preset: x.id, name: x.name });
   if (!items.length) { goEmpty(); return draw(); }
   select(byName[items[0].n]);
-  if (matchMedia('(max-width: 760px)').matches) { $('sheet').classList.add('open'); draw(); } // phone: show the day's tiles
 }
 function loadDay(type) { // FREE: pick anything, today only
   const p = planNow(); if (!p || p.type !== 'free' || p.preset) sync.setPlan(day(), { type: 'free', items: [] });
