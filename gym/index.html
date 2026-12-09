@@ -74,9 +74,10 @@
   .prow.dragging { scroll-snap-type:none; } /* the row scrolls freely while a tile is dragged */
   /* the day as a list (phone): small moving figure left, name, sets and best right; tap one for the big view */
   #sheet .prow.vlist { flex-direction:column; overflow-x:visible; scroll-snap-type:none; gap:8px; }
-  #sheet .prow.vlist .tile { flex:none; display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto auto 1fr; column-gap:12px; row-gap:2px; align-items:start; padding:6px; border:1px solid var(--line); }
-  #sheet .prow.vlist .tile .art { grid-row:1 / 4; width:88px; } #sheet .prow.vlist .tile b { font-size:16px; padding-top:4px; }
+  #sheet .prow.vlist .tile { flex:none; display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto auto auto 1fr; column-gap:12px; row-gap:2px; align-items:start; padding:6px; border:1px solid var(--line); }
+  #sheet .prow.vlist .tile .art { grid-row:1 / 5; width:88px; } #sheet .prow.vlist .tile b { font-size:16px; padding-top:4px; }
   #sheet .prow.vlist .tile.now { border:2px solid var(--fg); } #sheet .prow.vlist .tile.now .art { border:1px solid var(--line); }
+  #sheet .prow.vlist .tile small.lkg { color:#ff9f0a; } #sheet .prow.vlist .tile .atools { grid-column:2; max-width:200px; }
   #sheet .prow.vlist .tile.addt { grid-template-rows:auto; align-items:center; } #sheet .prow.vlist .tile.addt .art { width:88px; }
   .atools { display:flex; gap:4px; margin-top:auto; padding-top:4px; } /* the bottom of the tile: rows line up */ .atools button, .atools a { flex:1; height:34px; padding:0; display:grid; place-items:center; font-size:16px; font-weight:700; border:1px solid var(--line); background:none; color:var(--fg); text-decoration:none; }
   .atools .aadd { border-color:#30d158; color:#30d158; font-size:20px; } .tile.on .atools .aadd { border-color:#ff453a; color:#ff453a; } .atools [data-ainfo] { color:#ff9f0a; border-color:#ff9f0a; font-style:italic; }
@@ -114,11 +115,13 @@
   .sopt button.on { background:var(--fg); color:var(--bg); } .sopt button span { font-size:11px; opacity:.7; margin-left:6px; }
   .spre { display:flex; align-items:center; gap:6px; margin-bottom:6px; } .spre > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .spre button { height:40px; padding:0 10px; } .spre button:disabled { opacity:.3; }
-  .machrow { display:flex; align-items:center; gap:10px; padding:8px 12px; }
-  .mrt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; } .mrt b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; } .mrt span { font-size:11.5px; line-height:1.3; } /* the gym name wraps rather than hides */
-  .mrinfo { flex:none; width:40px; height:40px; padding:0; font-size:18px; font-weight:700; font-style:italic; border:2px solid #ff9f0a; color:#ff9f0a; background:none; }
+  .machrow { display:flex; align-items:center; gap:8px; padding:6px 10px; }
+  .stchip { flex:none; height:36px; padding:0 10px; border:2px solid #ff9f0a; background:none; color:#ff9f0a; font-weight:700; font-size:13px; white-space:nowrap; }
+  .stchip[hidden] { display:none; } .mrkg { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stbody { font-size:14px; line-height:1.45; } .stbody ol { padding-left:20px; margin:6px 0; display:flex; flex-direction:column; gap:4px; }
+  .mrinfo { flex:none; width:36px; height:36px; padding:0; font-size:18px; font-weight:700; font-style:italic; border:2px solid #ff9f0a; color:#ff9f0a; background:none; }
   .mrinfo[hidden] { display:none; } #askIn { max-height:85vh; overflow:auto; } .itips { margin:8px 0 0; padding-left:18px; font-size:14px; line-height:1.45; }
-  .mrform { flex:none; padding:10px 10px; border:1px solid var(--line); border-radius:8px; color:var(--fg); text-decoration:none; font-size:13px; white-space:nowrap; }
+  .mrform { flex:none; width:36px; height:36px; display:grid; place-items:center; padding:0; border:1px solid var(--line); border-radius:8px; color:var(--fg); text-decoration:none; font-size:13px; white-space:nowrap; }
   .noex .machrow, .stretching .machrow { display:none !important; }
   .pvform { display:block; text-align:center; padding:11px; border:1px solid var(--line); border-radius:8px; color:var(--fg); text-decoration:none; }
   #pvSheet { z-index:8; } /* the preview sits above the album and the editor */
@@ -442,7 +445,6 @@
   .pvth { color:#ff9f0a; font-weight:700; } .pvtip ol { margin:6px 0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
   .pvtip button { display:block; margin-top:8px; padding:8px 10px; font-size:14px; }
   .stypes { margin:0; font-size:14px; line-height:1.45; } .stypes dt { color:#ff9f0a; font-weight:700; margin-top:10px; } .stypes dd { margin:2px 0 0; }
-  .mrt .settip { display:block; margin-top:3px; font-size:13px; color:#ff9f0a; }
   .wks { display:flex; flex-wrap:wrap; gap:6px; } .wkb { border:2px solid #ff453a; color:#fff; padding:8px 12px; font-size:14px; }
   .key i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 8px; } .key .x { background:var(--ex); } .key .r { background:linear-gradient(to top right, var(--rest) 50%, #2c2c2e 50%); }
   /* the week's goal: a [██░] bar toward 3, the streak beside it */
@@ -541,7 +543,7 @@
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
     </div>
-    <div class="panel machrow" id="machrow"><div class="mrt"><b id="mrName"></b><span class="dim" id="mrSub"></span><span class="settip" id="mrSet"></span></div><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener">Correct form ↗</a></div>
+    <div class="panel machrow" id="machrow"><button class="stchip" id="mrSet" aria-label="how to do this set type"></button><span class="mrkg" id="mrKg"></span><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></div>
     <div class="cues" id="cues"></div>
     <div class="credit desk-only" id="credit"></div>
   </div>
@@ -933,6 +935,11 @@ function onChoose(e) {
     if (Date.now() - lastDrop < 400) return;
     return stOrdering && stretching ? openPv(ROUT[+ot.dataset.k].n, 'stretch', +ot.dataset.k) : openPv(planNow().items.filter(i => byName[i.n])[+ot.dataset.k].n, 'day');
   }
+  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
+  const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
+  const li = e.target.closest('[data-ainfo]'); if (li) return showInfo(li.dataset.ainfo);
+  const row = e.target.closest('.prow .tile[data-n]');
+  if (row && !e.target.closest('button')) return row.closest('#sheet .vlist') ? select(byName[row.dataset.n]) : openPv(row.dataset.n, 'day');
   const b = e.target.closest('button'); if (!b) return;
   if (b.closest('.trainer')) return trainerTap(b);
   if (b.dataset.alert) return setAlert(b.dataset.alert);
@@ -1417,7 +1424,10 @@ function planHTML() {
   const tiles = items.map((i, k) => {
     const n = done[i.n] || 0, full = n >= i.sets, best = bestOf(i.n);
     if (ordering) return `<div class="tile drag" data-k="${k}">${exTile(i.n)}<span class="etools"><button data-omv="${k}" data-by="-1" aria-label="earlier"${k ? '' : ' disabled'}>←</button><button data-omv="${k}" data-by="1" aria-label="later"${k < items.length - 1 ? '' : ' disabled'}>→</button><button data-odel="${k}" aria-label="remove">✕</button></span></div>`;
-    return `<button class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small><small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small></button>`;
+    const L = kgLine(i.n);
+    return `<div class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}" role="button" tabindex="0">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small>` +
+      (L ? `<small class="lkg">${esc(L.k)}${L.txt ? ' · ' + esc(L.txt) : ''}</small>` : `<small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small>`) +
+      `<span class="atools"><button class="aadd" data-lplus="${esc(i.n)}" aria-label="log a set">+</button><button data-ainfo="${esc(i.n)}" aria-label="how to do it">i</button><a href="${formURL(i.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`;
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Edit ✓' : 'Edit'}</button>` : ''}<button data-pdone>Done</button></div>` +
@@ -1567,6 +1577,16 @@ function showRest() {
 $('restMore').onclick = () => { if (restEnd) { restEnd += 30000; showRest(); } };
 $('restSkip').onclick = () => { restEnd = 0; restOverAt = 0; if (!stretching) keepAwake(false); showRest(); };
 setInterval(showRest, 250);
+// + on a row of the list: one set at today's last (or last time's, or the suggested) kilos × reps, without leaving
+// the list; no log yet for it: open it, to find the weight
+function quickSet(n) {
+  const e = byName[n]; if (!e) return;
+  const s = Logic.summarize(sync.all(), n, e.k, day()), from = s.today[s.today.length - 1] || (s.last && s.last.sets[0]);
+  if (!from) return select(e);
+  const fields = {}; for (const f of Logic.fieldsFor(e.k)) fields[f.key] = from[f.key];
+  const T = Progress.target(sync.all(), e, day(), CATALOG); if (!s.today.length && e.k === 'kg' && T.why === 'up') fields.kg = T.kg;
+  touched = true; sync.add(fields, n, day()); startRest(); draw();
+}
 $('add').onclick = () => {
   const fields = {}; for (const f of Logic.fieldsFor(cur.k)) fields[f.key] = val[f.key];
   const before = cur.k === 'kg' ? Progress.beat(sync.all(), cur.n, day()) : null;
@@ -1672,6 +1692,32 @@ function showInfo(n) {
   $('askSheet').classList.add('open');
 }
 $('mrInfo').onclick = () => showInfo(cur.n);
+$('mrSet').onclick = () => showSetType(cur.n);
+// the slim bar and the list: the set type, and the kilos. Until the Trainer says go up: your heaviest from last
+// time (and the drop from it); with no log yet: find your weight
+function kgLine(n) {
+  const e = byName[n], t = setTip(n); if (!e || !t) return null;
+  const T = Progress.target(sync.all(), e, day(), CATALOG);
+  if (e.k === 'assist') return { k: t.k, txt: T.load === undefined ? 'find your setting' : `${T.why === 'up' ? '↑ ' : 'last '}${Progress.loadTxt(T.load)}` };
+  if (e.k !== 'kg') return { k: t.k, txt: '' };
+  if (!T.last) return { k: t.k, txt: 'find your weight' };
+  const base = T.why === 'up' ? T.kg : T.last.kg, head = T.why === 'up' ? `↑ ${base} kg` : `last ${base} kg`;
+  return { k: t.k, base, txt: head + (setTipKind(n) === 'drop' ? ` → drop ${Progress.kgAt(base, 0.75, e)}` : '') };
+}
+const setTipKind = n => (byName[n] ? Logic.setPlan(byName[n], CATALOG).kind : null);
+// tap the set type: what it is and how, with your kilos
+function showSetType(n) {
+  const e = byName[n], p = Logic.setPlan(e, CATALOG), L = kgLine(n), h = Logic.howTo(e, CATALOG); if (!p.kind || !h) return;
+  const kg = L && L.base, W = kg ? `${kg} kg` : 'your weight', [lo, hi] = h.reps.split('–');
+  const body = p.kind === 'drop'
+    ? `<p>A normal set, then on the <b>last set</b> you keep going with less weight.</p><ol><li>Do sets 1–${h.sets - 1} at ${W}, ${lo}–${hi} reps each.</li><li>Last set: ${W} until you can't do one more rep.</li><li>Straight away, no rest: move the pin to <b>${kg ? Progress.kgAt(kg, 0.75, e) + ' kg' : 'about 25% less'}</b>.</li><li>Go to failure again (usually 4–8 more reps). Done.</li></ol><p class="dim">Same muscle growth in less time; it tires you more, so only once.</p>`
+    : p.kind === 'superset'
+    ? `<p>Two exercises back to back, then rest.</p><ol><li>${esc(n)}: ${lo}–${hi} reps${kg ? ` at ${kg} kg` : ''}.</li><li>Walk straight to <b>${esc(p.with)}</b>: ${lo}–${hi} reps.</li><li>Rest 1–2 min. That's one round; do ${h.sets}.</li></ol><p class="dim">Opposite muscles rest while the other works: same growth, half the time.</p>`
+    : `<p>Normal sets, heavy and steady.</p><ol><li>${h.sets} sets at ${W}, ${lo}–${hi} reps.</li><li>End each set with 1–2 reps still left in you.</li><li>Rest 2–3 min between sets. No drop set or superset.</li></ol><p class="dim">Safer for heavy, free or plate-loaded lifts where failing is risky.</p>`;
+  $('askIn').innerHTML = `<b>${esc(L.k)} · ${esc(n)}</b><div class="stbody">${body}</div><div class="askb"><button data-no>Close</button></div>`;
+  $('askSheet').onclick = ev => { if (ev.target.id === 'askSheet' || ev.target.closest('[data-no]')) { $('askSheet').classList.remove('open'); $('askSheet').onclick = null; } };
+  $('askSheet').classList.add('open');
+}
 // ---------- Free → ⚡ Generate full body: a list to trim and order, then OK makes it today's plan ----------
 // swipe a row right: removed (Undo for a few seconds); drag ≡ up or down: move it; ↻ Again: a new one
 let gen = null; // { items: [{n, sets, reps}], undo: {it, k} | null }
@@ -1923,9 +1969,9 @@ function draw() {
 
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
-  $('mrName').textContent = q.n; $('mrSub').textContent = `${q.jp} · at ${gym.name}`;
-  $('mrSet').textContent = (t => t ? `${t.k} ${t.t}` : '')(setTip(cur.n));
-  $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio $('mrForm').href = formURL(cur.n);
+  { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; } // the slim bar
+  $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
+  $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;
   const done = countToday();
   const dayList = dayItems(), at = dayList.findIndex(i => byName[i.n] === cur); // ‹ › step through today's exercises
