@@ -76,9 +76,11 @@
   /* the list view: the day's exercises take the place of the figure and the log */
   .daylist { flex:1; min-height:0; overflow:auto; padding:10px; } .daylist[hidden] { display:none; }
   .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; text-align:right; } .dledit { flex:none; height:32px; padding:0 12px; }
+  #dayList :is(.prow.vlist > .tile, .dlrow) { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; }
+  #dayList.dragging :is(.prow.vlist > .tile, .dlrow).lift { transition:none; position:relative; z-index:2; border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.6); }
   .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
   .dlorder { display:flex; flex-direction:column; gap:6px; }
-  .dlrow { display:grid; grid-template-columns:56px 1fr 40px 40px 40px; gap:6px; align-items:center; border:1px solid var(--line); padding:4px; }
+  .dlrow { display:grid; grid-template-columns:56px 1fr 40px; gap:6px; align-items:center; border:1px solid var(--line); padding:4px; }
   .dlrow .art { width:56px; height:56px; } .dlrow .art canvas { width:100%; height:100%; display:block; } .dlrow b { font-size:14px; min-width:0; overflow-wrap:anywhere; }
   .dlrow button { height:40px; padding:0; font-size:16px; } .dlrow button:disabled { opacity:.3; } .dlrow .dldel { border-color:#e5484d; color:#ff8a8d; }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
@@ -1464,24 +1466,71 @@ function setView(list) { listView = list; try { store.setItem('gym.view', list ?
 function dayListHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
-  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${listEdit ? 'move or remove' : `${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done`}</span><button class="dledit" data-ledit>${listEdit ? 'Done' : 'Edit'}</button></div>`;
+  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${listEdit ? 'hold and drag to move' : `${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done`}</span><button class="dledit" data-ledit>${listEdit ? 'Done' : 'Edit'}</button></div>`;
   const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
   if (listEdit) return head + `<div class="dlorder">${items.map((i, k) => `<div class="dlrow"><div class="art"><canvas class="amini" data-pv="${esc(i.n)}"></canvas></div><b>${esc(i.n)}</b>` +
-    `<button data-lmv="${k}" data-by="-1" aria-label="earlier"${k ? '' : ' disabled'}>↑</button><button data-lmv="${k}" data-by="1" aria-label="later"${k < items.length - 1 ? '' : ' disabled'}>↓</button><button class="dldel" data-ldel="${k}" aria-label="remove">✕</button></div>`).join('')}</div>` + add;
+    `<button class="dldel" data-ldel="${k}" aria-label="remove">✕</button></div>`).join('')}</div>` + add;
   return head + `<div class="prow vlist">${items.map(i => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)); }).join('')}</div>` + add;
 }
 $('viewBtn').onclick = () => setView(!listView);
 $('dayList').onclick = e => {
+  if (Date.now() - lastDrop < 400) return; // the end of a drag, not a tap
   if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   const c = k => e.target.closest(`[data-${k}]`);
   if (c('ledit')) { listEdit = !listEdit; return draw(); }
-  if (c('lmv')) return moveInDay(+c('lmv').dataset.lmv, +c('lmv').dataset.by);
   if (c('ldel')) return removeFromDay(+c('ldel').dataset.ldel);
   if (c('ladd')) { const p = planNow(); listEdit = false; return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
   const li = e.target.closest('[data-ainfo]'); if (li) return showInfo(li.dataset.ainfo);
   const row = e.target.closest('.tile[data-n]'); if (row) { listView = false; try { store.setItem('gym.view', 'big'); } catch { /* this time only */ } select(byName[row.dataset.n]); }
 };
+// hold a row of the list a moment, then drag it up or down: the day's new order (its preset keeps it too)
+{
+  const box = $('dayList'); let wait = null, d = null, raf = 0;
+  const ROWS = '.prow.vlist > .tile[data-n], .dlorder > .dlrow';
+  const place = () => {
+    const dy = d.y - d.y0 + (box.scrollTop - d.s0), c = d.mid[d.from] + dy;
+    let to = 0, best = Infinity; d.mid.forEach((m, i) => { if (Math.abs(m - c) < best) { best = Math.abs(m - c); to = i; } });
+    d.to = to;
+    d.rows.forEach((r, i) => {
+      if (i === d.from) { r.style.transform = `translateY(${dy}px) scale(1.02)`; return; }
+      const by = d.from < to && i > d.from && i <= to ? -d.step : to < d.from && i >= to && i < d.from ? d.step : 0;
+      r.style.transform = by ? `translateY(${by}px)` : '';
+    });
+  };
+  const edge = () => { // near the top or bottom: scroll that way
+    if (!d) return;
+    const r = box.getBoundingClientRect(), v = d.y > r.bottom - 56 ? 8 : d.y < r.top + 56 ? -8 : 0;
+    if (v) { box.scrollTop += v; place(); }
+    raf = requestAnimationFrame(edge);
+  };
+  const lift = (t, y, id) => {
+    const rows = [...box.querySelectorAll(ROWS)], rects = rows.map(r => r.getBoundingClientRect()), from = rows.indexOf(t);
+    d = { t, rows, from, to: from, y, y0: y, s0: box.scrollTop, mid: rects.map(r => r.top + r.height / 2), step: rects[from].height + 8 };
+    try { t.setPointerCapture(id); } catch { /* the moves still reach the list */ }
+    t.classList.add('lift'); box.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(10);
+    raf = requestAnimationFrame(edge);
+  };
+  box.addEventListener('pointerdown', e => {
+    const t = e.target.closest(ROWS); if (!t || e.target.closest('button, a') || e.button > 0) return;
+    const y = e.clientY, x = e.clientX, id = e.pointerId;
+    wait = { x, y, timer: setTimeout(() => { wait = null; lift(t, y, id); }, HOLD_MS) };
+  });
+  box.addEventListener('pointermove', e => {
+    if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 8) { clearTimeout(wait.timer); wait = null; } // a swipe: let it scroll
+    if (d) { d.y = e.clientY; place(); }
+  });
+  box.addEventListener('touchmove', e => { if (d) e.preventDefault(); }, { passive: false }); // lifted: the finger drags it, not the list
+  box.addEventListener('contextmenu', e => { if (e.target.closest(ROWS)) e.preventDefault(); });
+  const drop = () => {
+    if (wait) { clearTimeout(wait.timer); wait = null; }
+    if (!d) return;
+    cancelAnimationFrame(raf); const { from, to, rows } = d; d = null;
+    rows.forEach(r => { r.style.transform = ''; r.classList.remove('lift'); }); box.classList.remove('dragging'); lastDrop = Date.now();
+    if (to !== from) moveDayTo(from, to);
+  };
+  box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
+}
 function planHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
