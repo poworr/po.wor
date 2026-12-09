@@ -1279,7 +1279,7 @@ document.addEventListener('mousedown', (event) => { if (!menu.contains(event.tar
 window.addEventListener('scroll', () => { menu.hidden = true; });
 window.addEventListener('blur', () => { menu.hidden = true; });
 
-// ===== ⋯ settings: view mode, export, import and autosave in a small box =====
+// ===== ⋯ settings: view mode, export, import, autosave and sync in a small box =====
 
 function openSettings(on) {
   $('settings').classList.toggle('open', on);
@@ -1307,6 +1307,15 @@ function autosaveLabel(on) {
 $('autosave').hidden = !canAutosave;
 $('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(inApp ? 'app' : true); }));
 loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
+
+// Sync on the phone (and other browsers that can't autosave): pick the Mac's autosave file (js/backup.js phoneSync).
+// The box stays open, so the button can say "synced 14:31" or "tap to save ⇪".
+$('sync').hidden = canAutosave;
+$('sync').addEventListener('click', () => phoneSync((label, message) => {
+  $('sync').textContent = label;
+  render();
+  if (message) showNote(message);
+}));
 
 // Read the autosave file when the page opens, when you come back to it, and when you stop
 // typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
