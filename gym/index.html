@@ -1120,15 +1120,25 @@ function tone(f, at, len, vol) {
 const CAN_BUZZ = typeof navigator.vibrate === 'function'; // iPhone Safari can't vibrate from a web page
 let alertMode = (() => { try { const m = store.getItem('gym.alert'); return m === 'off' || (m === 'buzz' && CAN_BUZZ) ? m : 'sound'; } catch { return 'sound'; } })();
 const setAlert = m => { alertMode = m; try { store.setItem('gym.alert', m); } catch { /* this time only */ } draw(); };
+// sound over your music or YouTube: 'transient' is iPhone's mode for short alerts on top of other audio (it dips
+// for the beep, then carries on). 'playback' couldn't share: once other audio started, the page lost its sound
+// and never got it back. A tap wakes it (iPhone only lets sound start from a tap), and so does every beep.
+function audioOn() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'transient'; } catch { /* older Safari */ }
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); } catch { /* no sound */ }
+}
+document.addEventListener('pointerdown', audioOn, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running') try { actx.resume(); } catch { /* no sound */ } });
 function chime(phase) {
   const now = Date.now(); if (now - lastBeep < 500) return; lastBeep = now; // a woken phone catches up quietly
   if (alertMode === 'off') return;
-  if (alertMode === 'sound') try {
+  const play = () => { try {
     const t = actx.currentTime + 0.02;
     if (phase === 'gap') [660, 880, 1320].forEach((f, k) => tone(f, t + k * 0.2, 0.45, 0.9));
     else if (phase === 'done') [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, t + k * 0.22, 0.7, 0.9));
     else tone(988, t, 0.3, 0.7);
-  } catch { /* no sound */ }
+  } catch { /* no sound */ } };
+  if (alertMode === 'sound' && actx) try { if (actx.state === 'running') play(); else actx.resume().then(play, () => {}); } catch { /* no sound */ } // taken by other audio: wake it first
   try { CAN_BUZZ && navigator.vibrate(phase === 'hold' ? 120 : [250, 120, 250]); } catch { /* no buzz */ }
 }
 function showStretchFigure() {
@@ -1191,8 +1201,7 @@ $('sGo').onclick = () => {
     const d = stDone(); if (d.includes(ROUT[k].n)) { const nx = ROUT.findIndex((r, i) => i > k && !d.includes(r.n)); if (nx >= 0) return stGoTo(nx); }
     return draw();
   }
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older Safari */ } // iPhone: sound even with the silent switch on
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { /* no sound */ }
+  audioOn();
   const st = player.state();
   if (st.phase === 'done') { player.restart(); keepAwake(false); return; }
   if (st.paused) { player.resume(); keepAwake(true); } else { player.pause(); keepAwake(false); }
@@ -1769,8 +1778,7 @@ let restSecs = (() => { try { const v = +store.getItem('gym.rest'); return RESTS
 const setRest = v => { restSecs = v; try { store.setItem('gym.rest', v); } catch { /* this time only */ } };
 let restEnd = 0, restOverAt = 0;
 function startRest() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older Safari */ }
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { /* no sound */ } // made on this tap, so the end alert can play
+  audioOn(); // made on this tap, so the end alert can play
   restEnd = Date.now() + restSecs * 1000; restOverAt = 0; keepAwake(true); showRest();
 }
 function showRest() {
