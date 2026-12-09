@@ -101,7 +101,20 @@ function review(sets, entry, day, catalog) {
   return out;
 }
 
-const api = { BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard };
+// the weight to use today, from what you logged: the next weight when the review says go up, else your last
+// working weight; nothing before the first session (find it on the day)
+function target(sets, entry, day, catalog) {
+  if (!entry || entry.k !== 'kg') return { kg: null, why: 'first' };
+  const past = sessions(sets, entry.n, day);
+  if (!past.length) return { kg: null, why: 'first' };
+  const l = past[past.length - 1], kg = work(l), top = l.sets.filter(s => s.kg === kg).reduce((m, s) => Math.max(m, s.reps || 0), 0);
+  const r = review(sets, entry, day, catalog);
+  return r.next ? { kg: r.next, why: 'up', last: { kg, reps: top } } : { kg, why: 'keep', last: { kg, reps: top } };
+}
+// a share of the working weight (warm-ups, the drop), rounded to the gym's step
+function kgAt(kg, share, entry) { const step = entry.eq === 'db' ? 2 : 2.5; return Math.max(step, Math.round(kg * share / step) * step); }
+
+const api = { BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
 globalThis.Progress = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

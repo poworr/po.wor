@@ -416,7 +416,8 @@
   .hist .mo .g .wk.short { outline:1.5px solid #ff453a; outline-offset:1px; border-radius:3px; }
   .hist .cal { row-gap:10px; }
   .tml { font-size:13px; color:var(--dim); margin:2px 0 6px; }
-  .pvtip { border:2px solid #ff9f0a; padding:10px 12px; font-size:15px; line-height:1.4; } .pvtip b { color:#ff9f0a; margin-right:6px; }
+  .pvtip { border:2px solid #ff9f0a; padding:10px 12px; font-size:14px; line-height:1.45; } .pvtip b { color:#ff9f0a; }
+  .pvth { color:#ff9f0a; font-weight:700; } .pvtip ol { margin:6px 0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
   .pvtip button { display:block; margin-top:8px; padding:8px 10px; font-size:14px; }
   .stypes { margin:0; font-size:14px; line-height:1.45; } .stypes dt { color:#ff9f0a; font-weight:700; margin-top:10px; } .stypes dd { margin:2px 0 0; }
   .mrt .settip { display:block; margin-top:3px; font-size:13px; color:#ff9f0a; }
@@ -564,8 +565,14 @@
     <dt>SUPERSET</dt>
     <dd>Two exercises back to back with no rest between them, then rest. Same growth as normal sets in less time. Pair <i>opposite</i> muscles (biceps + triceps, chest + rear delts, quads + hamstrings): that even adds reps. Pairing the <i>same</i> muscle loses work, so the app never does that.
       <br><b>Best for:</b> isolation exercises, at the same station when possible (cable curl + cable pushdown, pec fly + rear delt fly, leg extension + leg curl).</dd>
+    <dt>WARM-UP</dt>
+    <dd>1–2 sets before your first working set, the last one heavier: big lifts 50% × 8 then 75% × 3, small ones one set of 50% × 10. The heavy one matters most; skip it if the muscle is already warm from the exercise before.</dd>
+    <dt>HOW HEAVY</dt>
+    <dd>The heaviest weight you can lift for the bottom of your range (6 or 10 reps) with 1–2 reps still left. Got more than the top (10 or 15)? Go heavier next set; fewer than the bottom? Lighter. When every set hits the top two sessions running, the app tells you to go up.</dd>
+    <dt>HOW MANY SETS</dt>
+    <dd>Big lifts 4 sets × 6–10, small ones 3 sets × 10–15. Aim for 10–20 hard sets for each muscle a week in total: the Trainer counts them for you.</dd>
   </dl>
-  <div class="dim" style="font-size:11px">Tap any exercise: it says which one to use. Research: Sødal 2023 and Coleman 2022 (drop sets), Zhang 2025 (supersets), Schoenfeld 2017 (10–20 hard sets a muscle a week).</div>
+  <div class="dim" style="font-size:11px">Tap any exercise: its HOW TO DO IT box gives these steps. Research: Sousa 2024 and Korakakis 2025 (warm-ups), Sødal 2023 and Coleman 2022 (drop sets), Zhang 2025 (supersets), Schoenfeld 2017 (10–20 hard sets a muscle a week).</div>
 </template>
 <template id="helpTpl"><!-- How to use: shown at the end of Settings -->
   <ol>
@@ -1286,7 +1293,7 @@ function pvHTML() {
     (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
       `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
-      (t => t ? `<div class="pvtip"><b>${t.k}</b> ${esc(t.t)}${t.with ? `<button data-pvsee="${esc(t.with)}">See ${esc(t.with)} ›</button>` : ''}</div>` : '')(setTip(n)) +
+      howHTML(n) +
       `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
     `<a class="pvform" href="${formURL(n)}" target="_blank" rel="noopener">Watch correct form ↗</a>` +
     (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
@@ -1539,6 +1546,24 @@ function dayInfo() {
   const all = sync.all(), mk = marks(), setDays = new Set(all.map(s => s.date)), start = Hist.startDay(all, mk);
   return { all, mk, setDays, start, st: d => Hist.dayStatus(d, setDays, mk, today(), start) };
 }
+// the exercise screen's step-by-step: warm up, find your weight, work sets, then the drop / superset / hard sets
+function howHTML(n) {
+  const e = byName[n], h = e && Logic.howTo(e, CATALOG); if (!h) return '';
+  const [lo, hi] = h.reps.split('–'), big = h.warm.length > 1, T = Progress.target(sync.all(), e, day(), CATALOG), kg = T.kg;
+  const at = share => `${Progress.kgAt(kg, share, e)} kg`, w = kg ? ` at <b>${kg} kg</b>` : '';
+  const find = !kg ? `the heaviest you can lift for ${lo} reps with 1–2 more left in you. Got more than ${hi}? Go heavier next set. Under ${lo}? Lighter. The app remembers it for next time.`
+    : T.why === 'up' ? `<b>go up to ${kg} kg</b> today: last time ${T.last.kg} kg × ${T.last.reps}, and every set hit ${hi} two sessions running.`
+    : `<b>${kg} kg</b>, your last working weight (${T.last.kg} kg × ${T.last.reps}). Add a rep when you can; at ${hi} on every set two sessions running, the app tells you to go up.`;
+  const last = h.kind === 'drop' ? `<b>DROP SET</b> on the last set: ${kg ? `${kg} kg` : 'your weight'} to failure, then right away ${kg ? at(1 - h.drop / 100) : `~${h.drop}% less`} to failure again (usually 4–8 more reps). One drop.`
+    : h.kind === 'superset' ? `<b>SUPERSET</b> with ${esc(h.with)}: ${h.sets} rounds of ${lo}–${hi} reps of each, back to back, then rest 1–2 min.`
+    : `<b>HARD SETS</b>: all ${h.sets} sets the same way; no drop set or superset, heavy and steady is safer here.`;
+  return `<div class="pvtip"><div class="pvth">HOW TO DO IT</div><ol>` +
+    `<li><b>Warm up:</b> ${h.warm.map(x => `${kg ? at(x.pct / 100) : x.pct + '%'} × ${x.reps}`).join(', then ')}${kg ? '' : ' (of your working weight)'}.${big ? ' The heavier one matters most.' : ''}</li>` +
+    `<li><b>Weight:</b> ${find}</li>` +
+    `<li><b>Work:</b> ${h.sets} sets × <b>${lo}–${hi} reps</b>${w}, each 1–2 reps short of failure${h.kind === 'superset' ? '' : `, rest ${big ? '2–3' : '1–2'} min`}.</li>` +
+    `<li>${last}</li></ol>` +
+    (h.with ? `<button data-pvsee="${esc(h.with)}">See ${esc(h.with)} ›</button>` : '') + '</div>';
+}
 const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
 // month: each tap goes blank → exercise → rest → blank
 function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
@@ -1682,7 +1707,7 @@ function setHTML() {
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     syncHTML() +
-    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>Set types: hard set, drop set, superset</h3>${$('setsTpl').innerHTML}<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
+    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>How to train: sets, warm-ups, weight</h3>${$('setsTpl').innerHTML}<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
 }
 $('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
 $('setSheet').onclick = async e => {
