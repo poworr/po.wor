@@ -78,6 +78,8 @@
   #sheet .prow.vlist .tile .art { grid-row:1 / 4; width:88px; } #sheet .prow.vlist .tile b { font-size:16px; padding-top:4px; }
   #sheet .prow.vlist .tile.now { border:2px solid var(--fg); } #sheet .prow.vlist .tile.now .art { border:1px solid var(--line); }
   #sheet .prow.vlist .tile.addt { grid-template-rows:auto; align-items:center; } #sheet .prow.vlist .tile.addt .art { width:88px; }
+  .atools { display:flex; gap:4px; margin-top:auto; padding-top:4px; } /* the bottom of the tile: rows line up */ .atools button, .atools a { flex:1; height:34px; padding:0; display:grid; place-items:center; font-size:16px; font-weight:700; border:1px solid var(--line); background:none; color:var(--fg); text-decoration:none; }
+  .atools .aadd { border-color:#30d158; color:#30d158; font-size:20px; } .tile.on .atools .aadd { border-color:#ff453a; color:#ff453a; } .atools [data-ainfo] { color:#ff9f0a; border-color:#ff9f0a; font-style:italic; }
   .gtip { font-size:12px; margin:2px 0 8px; } .glist { display:flex; flex-direction:column; gap:8px; }
   .grow { display:grid; grid-template-columns:72px 1fr 44px; gap:12px; align-items:center; padding:6px; border:1px solid var(--line); background:var(--panel); touch-action:pan-y; user-select:none; -webkit-user-select:none; transition:transform .15s; }
   .grow .art { position:relative; width:72px; aspect-ratio:1; background:#151515; border:1px solid var(--line); } .grow .art canvas { position:absolute; inset:0; width:100%; height:100%; }
@@ -1228,6 +1230,7 @@ function redrawEdit() { // the top row, the ticks in the album
   for (const b of document.querySelectorAll('#agrid .tile')) {
     const has = on.has(b.dataset.pickEx), art = b.querySelector('.art'), tick = art.querySelector('i');
     b.classList.toggle('on', has); if (has && !tick) art.insertAdjacentHTML('beforeend', '<i>✓</i>'); else if (!has && tick) tick.remove();
+    const ad = b.querySelector('.aadd'); if (ad) ad.textContent = has ? '−' : '+';
   }
 }
 function saveEdit() { // on close: keep the preset, load it for today
@@ -1244,7 +1247,9 @@ function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
   if (album.mode === 'stretch') return Stretch.LIBRARY.map(r => `<button class="tile ${picked.has(r.n) ? 'on' : ''}" data-pick-ex="${esc(r.n)}"><div class="art"><canvas class="amini" data-pv="${esc(r.n)}"></canvas>${picked.has(r.n) ? '<i>✓</i>' : ''}</div><b>${esc(r.n)}</b><small>${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</small></button>`).join('');
   const list = CATALOG.filter(e => c === 'all' || (c === 'day' ? e.day === edit.type : e.c === c));
-  return list.map(e => `<button class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small></button>`).join('');
+  // each tile: tap the picture for the big preview; + adds (− takes out), i the how-to card, ▶ the form video
+  return list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
+    `<span class="atools"><button class="aadd" data-aadd="${esc(e.n)}" aria-label="add or take out">${picked.has(e.n) ? '−' : '+'}</button><button data-ainfo="${esc(e.n)}" aria-label="how to do it">i</button><a href="${formURL(e.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`).join('');
 }
 function albumHTML() {
   const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
@@ -1275,6 +1280,10 @@ function closeAlbum() { dropAlbum(); if ($('etop')) dropTiles($('etop')); $('alb
 $('albumSheet').onclick = e => {
   if (e.target.id === 'albumSheet' || e.target.closest('[data-close]')) return closeAlbum();
   const st = e.target.closest('#etop .art'); if (st) return openPv(st.querySelector('canvas').dataset.pv, 'edit');
+  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
+  const ad = e.target.closest('[data-aadd]'); if (ad) return albumPick(ad.dataset.aadd);
+  const ai = e.target.closest('[data-ainfo]'); if (ai) return showInfo(ai.dataset.ainfo);
+  const tile = e.target.closest('#agrid [data-pick-ex]'); if (tile && !e.target.closest('button')) return openPv(tile.dataset.pickEx, 'album');
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.chip) { album.chip = b.dataset.chip; return drawAlbum(); }
   if (album.mode === 'edit') { // the editor's own buttons
@@ -1310,6 +1319,7 @@ function albumPick(n) { // add or remove (or do now), from the preview
   const on = albumPicked().includes(n); b.classList.toggle('on', on);
   const art = b.querySelector('.art'), tick = art.querySelector('i');
   if (on && !tick) art.insertAdjacentHTML('beforeend', '<i>✓</i>'); else if (!on && tick) tick.remove();
+  const ad = b.querySelector('.aadd'); if (ad) ad.textContent = on ? '−' : '+';
 }
 // ---------- preview card: look at an exercise (figure, muscles, the gym's machine) before it goes anywhere ----------
 // gyms: the built-in ones (catalog.js, with machine photos and counts) and the ones you add (just a name, this browser)
