@@ -760,6 +760,43 @@ Object.assign(MOVES, {
     const j = { pel: [0, 12, 0], lean: 0.1 + 0.15 * p, feet: [[-5, 6, 30], [5, 6, 30]], knees: [[-1, .4, 0], [1, .4, 0]], toes: [[3, -4, 11], [-3, -4, 11]] };
     return arms(j, SIDES.map(s => [s * 7, 12, 34]), SIDES.map(s => [s, -.3, 0]));
   }),
+  // more stretches to choose from
+  childPose: hmv('SINK BACK · BREATHE', 1.3, 0.3, p => {
+    const j = { pel: [0, 28, -16], lean: 1.4 + 0.05 * p, feet: [[-10, 5, -30], [10, 5, -30]], knees: [[-.1, 1, .6], [.1, 1, .6]], toes: [[0, -1, -11], [0, -1, -11]] };
+    return arms(j, SIDES.map(s => [s * 14, 9, 70 + 3 * p]), SIDES.map(s => [s * .3, 1, 0]));
+  }),
+  cobra: hmv('PRESS UP · BREATHE', 1.35, 0.2, p => {
+    const j = { pel: [0, 17, 0], lean: 1.15 - 0.15 * p, feet: [[-10, 5, -86], [10, 5, -86]], knees: [[0, 1, 0], [0, 1, 0]], toes: [[0, -1, -11], [0, -1, -11]] };
+    return arms(j, SIDES.map(s => [s * 18, 4, 38]), SIDES.map(s => [s * .3, 0, -1]));
+  }),
+  sideBend: hmv('HOLD · BREATHE', 0.15, 0.1, p => {
+    const j = STAND({}); j.side = 0.22 + 0.1 * p;
+    return arms(j, SIDES.map(s => at(j, s, [3, 100, 2])), SIDES.map(s => dirAt(j, s, [1, .3, 0])));
+  }),
+  forwardFold: hmv('HANG · BREATHE', 1.35, 0.1, p => {
+    const j = STAND({ lean: 1.3 + 0.15 * p });
+    return arms(j, SIDES.map(s => [s * 10, 12, 10]), SIDES.map(s => [s, 0, 0]));
+  }),
+  kneesChest: hmv('HUG · BREATHE', 1.2, 0.35, p => {
+    const j = { pel: [0, 18, 0], lean: UP, feet: [[-8, 32, 14 - 3 * p], [8, 32, 14 - 3 * p]], knees: [[-.2, .6, -1], [.2, .6, -1]] };
+    return arms(j, SIDES.map(s => [s * 10, 42, -6]), SIDES.map(s => [s, 0, 0]));
+  }),
+  straddle: hmv('REACH · BREATHE', 0.5, 0.45, p => {
+    const j = { pel: [0, 12, 0], lean: 0.4 + 0.2 * p, feet: [[-48, 6, 62], [48, 6, 62]], knees: [[-.3, 1, 0], [.3, 1, 0]], toes: [[0, 12, 2], [0, 12, 2]] };
+    return arms(j, SIDES.map(s => [s * 14, 10, 44 + 6 * p]), SIDES.map(s => [s * .5, -.4, 0]));
+  }),
+  doorway: hmv('LEAN IN · BREATHE', 0.6, 0.1, p => {
+    const j = STAND({}); j.pel = [0, 86, 3 * p];
+    return arms(j, SIDES.map(s => at(j, s, [40, 74, -10])), SIDES.map(s => dirAt(j, s, [1, -.3, 0])));
+  }),
+  bicepsWall: hmv('HOLD · BREATHE', 0.9, 0.1, p => {
+    const j = STAND({});
+    return arms(j, [at(j, -1, [16, 4, 10]), at(j, 1, [34, 56, -36 - 3 * p])], [dirAt(j, -1, [1, 0, -.4]), dirAt(j, 1, [0, -1, 0])]);
+  }),
+  backHug: hmv('HUG · BREATHE', 0.7, 0.15, p => {
+    const j = STAND({ lean: 0.15 + 0.05 * p });
+    return arms(j, SIDES.map(s => at(j, s, [-22, 58, 10])), SIDES.map(s => dirAt(j, s, [0, -.3, 1])));
+  }),
   wrist: hmv('HOLD · BREATHE', 0.9, 0.1, p => {
     const j = STAND({});
     return arms(j, [at(j, 1, [4, 50, 52]), at(j, 1, [4, 46, 54])], [dirAt(j, -1, [-1, -1, 0]), dirAt(j, 1, [0, -1, 0])]);
@@ -784,6 +821,15 @@ const EX = {
   'Cat-cow': E('catCow', ['mat']),
   'Butterfly stretch': E('butterfly', ['mat']),
   'Wrist and forearm stretch': E('wrist', []),
+  "Child's pose": E('childPose', ['mat']),
+  'Cobra': E('cobra', ['mat']),
+  'Standing side bend': E('sideBend', []),
+  'Standing forward fold': E('forwardFold', []),
+  'Knees to chest': E('kneesChest', ['mat']),
+  'Seated straddle': E('straddle', ['mat']),
+  'Doorway chest stretch': E('doorway', []),
+  'Biceps wall stretch': E('bicepsWall', []),
+  'Upper-back hug': E('backHug', []),
   // push: chest
   'Assisted dip': E('dip', ['dipFrame']),
   'Chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, labels: ['PUSH →', 'SLOW BACK ←'] }),
@@ -923,7 +969,7 @@ const EX = {
 
 // ---- exercise -> poseSet ----
 const SLUGS_OF = {};
-const catalogF = n => { const c = [...(globalThis.CATALOG || []), ...((globalThis.Stretch || {}).ROUTINE || [])].find(e => e.n === n); return c ? c.f : {}; };
+const catalogF = n => { const c = [...(globalThis.CATALOG || []), ...((globalThis.Stretch || {}).LIBRARY || [])].find(e => e.n === n); return c ? c.f : {}; };
 function makePose(name, ex) {
   const move = MOVES[ex.move], o = ex.o, labels = o.labels || move.labels, f = catalogF(name);
   const lying = Math.abs(move.joints(0, o).lean) > 1.2; // seen from the side so the body lies across the screen

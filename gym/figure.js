@@ -96,6 +96,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.font = `${font}px ui-monospace, Menlo, monospace`; ctx.textBaseline = 'top';
     const charW = W / cols, lineH = blocks ? charW : font * 1.15, fc = project([pivot[0], box.y0 + 4, 8]);
+    if (!(cols > 0 && rows > 0)) return; // the canvas is hidden or has no size yet: nothing to draw
     // blocks: one pixel per cell in a small image, then scaled up sharp
     if (blocks && (!img || img.width !== cols || img.height !== rows)) { off.width = cols; off.height = rows; img = new ImageData(cols, rows); }
     if (blocks) img.data.fill(0);

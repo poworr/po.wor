@@ -3251,5 +3251,28 @@
     "builtFrom": "vertical-align",
     "remember": "vertical-align only works inline: it moves the icon on the line, not the box on the page.",
     "mastered": false
+  },
+  {
+    "id": "css-116",
+    "category": "Layout",
+    "what": "margin-top: auto: push the last item to the bottom of a flex column",
+    "syntax": ".tile {\n  display: flex;\n  flex-direction: column;\n}\n.tile .tools { margin-top: auto; }",
+    "result": "the ← → ✕ buttons line up at the bottom of every tile, even when a name wraps to two lines",
+    "parts": [
+      [
+        "flex-direction: column",
+        "children stack top to bottom"
+      ],
+      [
+        "margin-top: auto",
+        "take all the spare space above, so this item sinks to the bottom"
+      ]
+    ],
+    "builtFrom": "margin-top",
+    "example": "gym/index.html: the preset editor's tiles (.etop .etools).",
+    "explain": "In a flex container an auto margin swallows all the free space on its side, so margin-top: auto pushes an item as far down as it can go.",
+    "remember": "It only works inside a flex (or grid) container with spare space.",
+    "use": "footers and buttons pinned to the bottom of cards of different heights",
+    "mastered": false
   }
 ]

@@ -6173,5 +6173,129 @@
     "builtFrom": "a JSON object: keys in \"double quotes\", no trailing commas",
     "remember": "action = the button. default_popup = what it opens.",
     "mastered": false
+  },
+  {
+    "id": "javascript-227",
+    "category": "Async and timers",
+    "what": "Web Audio: play a short tone with no sound file",
+    "syntax": "const ctx = new AudioContext();\nconst o = ctx.createOscillator(), g = ctx.createGain();\no.frequency.value = 880;\ng.gain.setValueAtTime(0.0001, ctx.currentTime);\ng.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.02);\ng.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);\no.connect(g).connect(ctx.destination);\no.start(); o.stop(ctx.currentTime + 0.45);",
+    "result": "a clear 0.4 s beep: the gym app's chime when a stretch ends",
+    "parts": [
+      [
+        "new AudioContext()",
+        "the page's sound engine; make it after a tap, or the browser keeps it silent"
+      ],
+      [
+        "createOscillator()",
+        "a tone maker; frequency in Hz (880 = a high A)"
+      ],
+      [
+        "createGain()",
+        "a volume knob between the tone and the speakers"
+      ],
+      [
+        "exponentialRampToValueAtTime(v, t)",
+        "slide the volume smoothly to v by time t (can't ramp to exactly 0, so 0.0001)"
+      ],
+      [
+        "connect(g).connect(ctx.destination)",
+        "tone → volume → speakers"
+      ],
+      [
+        "start() / stop(t)",
+        "play now, end at time t (seconds on ctx.currentTime's clock)"
+      ]
+    ],
+    "builtFrom": "AudioContext",
+    "example": "gym/index.html: tone() and chime(), the stretch timer's sounds.",
+    "explain": "Web Audio makes sound from code: an oscillator is the tone, a gain node is the volume, and the destination is the speakers. Ramping the volume up and down quickly avoids clicks.",
+    "remember": "Browsers keep audio silent until the person taps something, so create or resume the AudioContext in a click handler.",
+    "use": "beeps, chimes and alerts without sound files",
+    "mastered": false
+  },
+  {
+    "id": "javascript-228",
+    "category": "Async and timers",
+    "what": "navigator.vibrate: buzz the phone",
+    "syntax": "if (typeof navigator.vibrate === 'function') {\n  navigator.vibrate([250, 120, 250]);\n}",
+    "result": "Android buzzes, pauses, buzzes; iPhone Safari has no vibrate, so nothing happens",
+    "parts": [
+      [
+        "navigator.vibrate(ms)",
+        "buzz for ms milliseconds"
+      ],
+      [
+        "[250, 120, 250]",
+        "buzz 250, wait 120, buzz 250"
+      ],
+      [
+        "typeof … === 'function'",
+        "check first: the gym app hides its Vibrate button where this is missing"
+      ]
+    ],
+    "builtFrom": "navigator.vibrate",
+    "example": "gym/index.html: chime() buzzes when a stretch ends.",
+    "explain": "Asks the phone to vibrate for a number of milliseconds, or a pattern of buzz and pause times.",
+    "remember": "iPhone Safari doesn't have it; Android Chrome only allows it after the person has tapped the page.",
+    "use": "a buzz you can feel when the screen isn't in view",
+    "mastered": false
+  },
+  {
+    "id": "javascript-229",
+    "category": "Async and timers",
+    "what": "navigator.audioSession: let a web page's sound play like music",
+    "syntax": "if (navigator.audioSession) {\n  navigator.audioSession.type = 'playback';\n}",
+    "result": "on iPhone Safari the page's beeps play even with the silent switch on",
+    "parts": [
+      [
+        "navigator.audioSession",
+        "newer Safari only, so check it exists"
+      ],
+      [
+        "type = 'playback'",
+        "treat this page's sound like a music app's, not like a ringtone"
+      ]
+    ],
+    "builtFrom": "navigator.audioSession",
+    "example": "gym/index.html: the stretch Start button.",
+    "explain": "Tells Safari what kind of sound the page makes. 'playback' means it is meant to be heard, like music, so the silent switch doesn't mute it.",
+    "remember": "Only newer Safari has it, so wrap it in a check.",
+    "use": "timers and players that must be heard on an iPhone",
+    "mastered": false
+  },
+  {
+    "id": "javascript-230",
+    "category": "DOM",
+    "what": "IntersectionObserver: do work only while something is on screen",
+    "syntax": "const obs = new IntersectionObserver(entries => {\n  for (const e of entries) {\n    if (e.isIntersecting) start(e.target);\n    else stop(e.target);\n  }\n}, { root: grid, rootMargin: '60px' });\ngrid.querySelectorAll('canvas').forEach(c => obs.observe(c));",
+    "result": "the gym album animates only the tiles you can see, so a grid of 100 figures stays smooth",
+    "parts": [
+      [
+        "new IntersectionObserver(fn, options)",
+        "calls fn whenever a watched element comes into or leaves view"
+      ],
+      [
+        "e.isIntersecting",
+        "true while the element is visible"
+      ],
+      [
+        "root",
+        "the scrolling box to watch inside (default: the window)"
+      ],
+      [
+        "rootMargin: '60px'",
+        "count things 60px outside the box as visible, so they start just before you scroll to them"
+      ],
+      [
+        "obs.observe(el)",
+        "start watching el; obs.disconnect() stops watching all"
+      ]
+    ],
+    "builtFrom": "IntersectionObserver",
+    "example": "gym/index.html: watchTiles(), the album's moving figures.",
+    "explain": "Instead of checking positions on every scroll, the browser tells you when a watched element enters or leaves view.",
+    "remember": "Stop the expensive work when isIntersecting goes false, and disconnect() the observer when the tiles are removed.",
+    "use": "lazy loading, starting animations only when visible",
+    "mastered": false
   }
 ]

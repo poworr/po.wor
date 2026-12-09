@@ -1,5 +1,6 @@
-// The stretching routine: the same 17 stretches in the same order every time (~17 min, after the workout),
-// and a timer that holds each one, gives a short "next" gap, then moves on by itself.
+// Stretching: a library of stretches; you choose which ones and in what order (saved on the device).
+// ROUTINE is the default 17 when nothing is chosen yet. A timer holds each one, gives a short "next"
+// gap, then moves on by itself.
 (function () {
 const GAP = 5;
 const S = (n, secs, sides, f, pole) => ({ n, secs, sides, f, ...(pole ? { pole: true } : {}) });
@@ -24,6 +25,29 @@ const ROUTINE = [
   S('Butterfly stretch', 45, 1, { adductors: 1 }),
   S('Wrist and forearm stretch', 30, 1, { forearm: 1 }),
 ];
+// more to choose from (not in the default routine)
+const MORE = [
+  S("Child's pose", 45, 1, { 'upper-back': 1, 'lower-back': 0.8, gluteal: 0.3, deltoids: 0.3 }),
+  S('Cobra', 30, 1, { abs: 1, chest: 0.3, quadriceps: 0.3 }),
+  S('Standing side bend', 30, 2, { obliques: 1, 'upper-back': 0.6 }),
+  S('Standing forward fold', 45, 1, { hamstring: 1, 'lower-back': 0.6, calves: 0.4 }),
+  S('Knees to chest', 45, 1, { 'lower-back': 1, gluteal: 0.6 }),
+  S('Seated straddle', 45, 1, { adductors: 1, hamstring: 0.6, 'lower-back': 0.3 }),
+  S('Doorway chest stretch', 30, 1, { chest: 1, deltoids: 0.6 }),
+  S('Biceps wall stretch', 30, 2, { biceps: 1, chest: 0.4, deltoids: 0.3 }),
+  S('Upper-back hug', 30, 1, { 'upper-back': 1, trapezius: 0.6, deltoids: 0.4 }),
+];
+const LIBRARY = [...ROUTINE, ...MORE];
+const byName = Object.fromEntries(LIBRARY.map(r => [r.n, r]));
+// my routine from saved names, in my order; nothing saved yet → the default 17
+const pick = names => (Array.isArray(names) ? names.map(n => byName[n]).filter(Boolean) : ROUTINE.slice());
+// how much each body part gets stretched, added up over the routine; the most-stretched part is 1
+function heat(list) {
+  const sum = {};
+  for (const r of list) for (const [m, w] of Object.entries(r.f)) sum[m] = (sum[m] || 0) + w * r.sides;
+  const max = Math.max(0, ...Object.values(sum));
+  return Object.fromEntries(Object.entries(sum).map(([m, w]) => [m, w / max]));
+}
 
 function steps(routine) {
   return routine.flatMap((r, idx) => (r.sides === 2 ? ['LEFT', 'RIGHT'] : [null]).map(side => ({ n: r.n, side, secs: r.secs, idx })));
@@ -54,7 +78,7 @@ function createPlayer(list, { onChange = () => {} } = {}) {
   };
 }
 
-const api = { ROUTINE, steps, totalSeconds, createPlayer, GAP };
+const api = { ROUTINE, LIBRARY, pick, heat, steps, totalSeconds, createPlayer, GAP };
 globalThis.Stretch = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
