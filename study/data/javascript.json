@@ -6324,5 +6324,59 @@
     "remember": "Encode only the piece you insert (the search words), not the whole address, or the https:// gets mangled too.",
     "use": "search links, sharing text in a URL, building query strings",
     "mastered": false
+  },
+  {
+    "id": "javascript-232",
+    "category": "Functions, classes and errors",
+    "what": "share a file from the page: new File, navigator.canShare, navigator.share",
+    "syntax": "const f = new File([text], 'gym.json', { type: 'application/json' });\nif (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });",
+    "result": "the phone's share sheet opens with gym.json, so you can Save to Files → iCloud Drive",
+    "parts": [
+      [
+        "new File([text], name, { type })",
+        "makes a file in memory from text, with a name"
+      ],
+      [
+        "navigator.canShare({ files })",
+        "true if this browser can share files (phones can, most computers can't)"
+      ],
+      [
+        "navigator.share({ files })",
+        "opens the share sheet; it throws if you close it"
+      ]
+    ],
+    "builtFrom": "navigator.share",
+    "example": "gym/index.html: Save to iCloud on the phone.",
+    "explain": "A web page on the iPhone can't write into iCloud Drive by itself. It can make a file in memory and hand it to the share sheet, where Save to Files puts it anywhere, iCloud Drive included.",
+    "remember": "Ask canShare first; share must run from a tap.",
+    "use": "letting the phone save or send a file the page made",
+    "mastered": false
+  },
+  {
+    "id": "javascript-233",
+    "category": "Functions, classes and errors",
+    "what": "open a file and keep it: showOpenFilePicker, requestPermission",
+    "syntax": "const [h] = await showOpenFilePicker({ types: [{ description: 'gym file', accept: { 'application/json': ['.json'] } }] });\nawait h.requestPermission({ mode: 'readwrite' });",
+    "result": "you pick gym.json once; the page can then read and write it by itself (Chrome)",
+    "parts": [
+      [
+        "showOpenFilePicker(...)",
+        "the open dialog; gives back a list of file handles"
+      ],
+      [
+        "const [h] = ...",
+        "takes the first handle out of the list"
+      ],
+      [
+        "requestPermission({ mode: 'readwrite' })",
+        "asks to also write the file, not only read it"
+      ]
+    ],
+    "builtFrom": "showOpenFilePicker",
+    "example": "gym/index.html: on the Mac in Chrome, Pick gym.json in Settings.",
+    "explain": "showSaveFilePicker makes or replaces a file; showOpenFilePicker picks one that is already there, like the gym.json the phone saved. Keep the handle in IndexedDB to use it again next visit.",
+    "remember": "Open = an existing file, Save = a new one.",
+    "use": "a page that keeps one file of yours up to date",
+    "mastered": false
   }
 ]

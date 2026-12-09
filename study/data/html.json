@@ -2417,36 +2417,5 @@
     "remember": "Keep it short; for anything longer, set img.onerror in JavaScript instead.",
     "use": "optional pictures that may not exist",
     "mastered": false
-  },
-  {
-    "id": "html-80",
-    "category": "Forms",
-    "what": "a box for pasting a secret: type=\"password\", autocapitalize, spellcheck",
-    "syntax": "<input id=\"cloudTok\" type=\"password\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" placeholder=\"paste the token\">",
-    "result": "the pasted token shows as dots, and the phone doesn't capitalise or 'fix' it",
-    "parts": [
-      [
-        "type=\"password\"",
-        "shows dots instead of the letters"
-      ],
-      [
-        "autocomplete=\"off\"",
-        "the browser doesn't offer old entries"
-      ],
-      [
-        "autocapitalize=\"off\"",
-        "phones don't make the first letter a capital"
-      ],
-      [
-        "spellcheck=\"false\"",
-        "no red squiggles or autocorrect"
-      ]
-    ],
-    "builtFrom": "autocapitalize",
-    "example": "gym/index.html: Settings → Auto sync, where you paste the GitHub token.",
-    "explain": "A token must stay exactly as pasted. On a phone, the keyboard may capitalise the first letter or autocorrect it; autocapitalize=\"off\" and spellcheck=\"false\" stop that, and type=\"password\" hides it from anyone looking.",
-    "remember": "For codes and tokens: password, autocapitalize off, spellcheck false.",
-    "use": "any field for a code, token or key",
-    "mastered": false
   }
 ]

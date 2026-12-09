@@ -93,7 +93,6 @@
   #setSheet { z-index:8; }
   .sets h3 { margin:14px 0 6px; font-size:13px; }
   .cloudtxt { font-size:12px; margin-bottom:6px; } .cloudtxt a { color:var(--fg); }
-  .cloudrow { display:flex; gap:6px; } .cloudrow input { flex:1; min-width:0; min-height:44px; padding:0 12px; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:999px; } .cloudrow button { min-height:44px; padding:0 16px; }
   #setIn { flex-wrap:nowrap; } #setIn > * { flex:none; } /* one column that scrolls (the .sets chip row wraps) */
   .sopt { display:flex; flex-direction:column; gap:6px; } .sopt.row { flex-direction:row; flex-wrap:wrap; }
   .sopt button { min-height:44px; padding:0 14px; text-align:left; } .sopt.row button { flex:1; text-align:center; }
@@ -435,7 +434,7 @@
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> Turn on ⚙ Settings → Auto sync once on each device with the same GitHub token: every change then saves to your own private gist, and the other device gets it when it opens or comes back to the page. Export / Import makes a gym-only backup file.</li>
+    <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>Save to iCloud</i> (top right) after a workout and save it into that folder; <i>Load</i> in ⚙ Settings brings in what the Mac saved. On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
@@ -452,16 +451,16 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=23"></script>
-<script src="catalog.js?v=23"></script>
-<script src="logic.js?v=23"></script>
-<script src="sync.js?v=23"></script>
-<script src="cloud.js?v=23"></script>
-<script src="progress.js?v=23"></script>
-<script src="history.js?v=23"></script>
-<script src="stretch.js?v=23"></script>
-<script src="figure.js?v=23"></script>
-<script src="poses.js?v=23"></script>
+<script src="bodymap.js?v=24"></script>
+<script src="catalog.js?v=24"></script>
+<script src="logic.js?v=24"></script>
+<script src="sync.js?v=24"></script>
+<script src="cloud.js?v=24"></script>
+<script src="progress.js?v=24"></script>
+<script src="history.js?v=24"></script>
+<script src="stretch.js?v=24"></script>
+<script src="figure.js?v=24"></script>
+<script src="poses.js?v=24"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -479,9 +478,67 @@ let touched = false; // the user picked, changed or logged something: stop movin
 const val = { ...DEFAULTS };
 let sync = Sync.createSync({ db: null, uid: null, storage: store, onChange: draw });
 let synced = false, syncing = false, offline = false;
+// ---- iCloud: the gym file iCloud Drive/po.wor/gym.json (cloud.js), apart from the planner ----
+// Chrome on a Mac keeps it up to date by itself once you pick it. The phone (and Safari) can't write
+// files on their own, so there Save puts it in iCloud through the share sheet and Load reads it back.
+const CAN_PICK = 'showOpenFilePicker' in window;
+let fileHandle = null; // Chrome: the gym.json you picked
+const cloud = (() => { try { return Cloud.createFileSync({ storage: localStorage,
+  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
+  onStatus: st => { syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
+window.gymCloud = cloud;
+const fileOf = h => ({ read: async () => (await h.getFile()).text(),
+  write: async t => { const w = await h.createWritable(); await w.write(t); await w.close(); } });
+// IndexedDB keeps the picked file between visits (localStorage keeps only text)
+const handleStore = (mode, use) => new Promise(done => {
+  const o = indexedDB.open('gym', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('files'); o.onerror = () => done(null);
+  o.onsuccess = () => { let r; try { r = use(o.result.transaction('files', mode).objectStore('files')); } catch { return done(null); } r.onsuccess = () => done(r.result); r.onerror = () => done(null); };
+});
+const JSON_TYPE = [{ description: 'gym file', accept: { 'application/json': ['.json'] } }];
+async function pickFile(makeNew) { // Chrome: choose iCloud Drive → po.wor → gym.json once
+  try {
+    if (!makeNew && fileHandle && await fileHandle.queryPermission({ mode: 'readwrite' }) !== 'granted' &&
+        await fileHandle.requestPermission({ mode: 'readwrite' }) === 'granted') { cloud.setFile(fileOf(fileHandle)); await cloud.sync(); }
+    else {
+      const h = makeNew ? await showSaveFilePicker({ suggestedName: 'gym.json', types: JSON_TYPE })
+        : (await showOpenFilePicker({ types: JSON_TYPE }))[0];
+      if (await h.requestPermission({ mode: 'readwrite' }) !== 'granted') return;
+      fileHandle = h; await handleStore('readwrite', st => st.put(h, 'icloud'));
+      cloud.setFile(fileOf(h)); await cloud.sync();
+    }
+  } catch { /* closed the picker */ }
+  if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML();
+}
+async function saveToICloud() { // phone: the share sheet → Save to Files → iCloud Drive → po.wor
+  const f = new File([cloud.exportText()], 'gym.json', { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* closed */ } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'gym.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function loadFromICloud() { // phone: pick gym.json in Files, bring in what the Mac saved
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => { const msg = cloud.importText(await i.files[0].text()); const m = $('cloudMsg'); if (m) m.textContent = msg; };
+  i.click();
+}
+if (cloud) {
+  if (CAN_PICK) handleStore('readonly', st => st.get('icloud')).then(async h => {
+    if (!h) return; fileHandle = h;
+    if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { cloud.setFile(fileOf(h)); cloud.sync(); } else syncLabel();
+  });
+  window.addEventListener('focus', () => cloud.sync());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloud.sync(); });
+  setInterval(() => { if (!document.hidden) cloud.sync(); }, 5000); // what the phone saved comes in within seconds
+}
+function iCloudLabel() { // the top-right button when not on claude.ai
+  const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : 'Save to iCloud';
+  $('sync').className = 'sync' + (cloud && cloud.hasFile() && cloud.status().ok ? ' live' : '');
+  $('sync').lastElementChild.textContent = t; $('sync').title = t;
+}
 // ---- the sync button: says in words whether everything is saved in the cloud; a tap syncs now ----
 const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`; };
 function syncLabel() {
+  if (!synced) return iCloudLabel();
   const live = sync.isLive(), n = sync.pendingCount(), at = sync.lastSynced();
   if (live) offline = false;
   const [txt, more] = !synced ? ['this device', ''] : syncing ? ['syncing…', ''] : n ? [`${n} waiting`, offline ? 'offline' : '']
@@ -491,7 +548,8 @@ function syncLabel() {
   $('sync').title = more ? `${txt} · ${more}` : txt;
 }
 $('sync').onclick = async () => {
-  if (!synced || syncing) return;
+  if (!synced) { if (!cloud) return; return cloud.hasFile() ? cloud.sync() : CAN_PICK ? pickFile(false) : saveToICloud(); }
+  if (syncing) return;
   syncing = true; syncLabel();
   try { await Promise.all([sync.flush(), new Promise(r => setTimeout(r, 500))]); } finally { syncing = false; syncLabel(); }
 };
@@ -1285,36 +1343,13 @@ function gymReload() {
   draw();
 }
 window.gymReload = gymReload;
-// auto sync through a private GitHub gist (cloud.js): after every change, on opening and on coming back
-const cloud = (() => { try { return Cloud.createCloud({ storage: localStorage, fetch: (...a) => fetch(...a),
-  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
-  onStatus: st => { const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
-if (cloud) {
-  window.gymCloud = cloud;
-  cloud.sync();
-  window.addEventListener('focus', () => cloud.sync());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloud.sync(); });
-  setInterval(() => { if (!document.hidden) cloud.sync(); }, 30000);
-}
-const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=gym%20sync';
 function syncHTML() {
   if (!cloud) return '';
-  const on = cloud.connected(), st = cloud.status();
-  return `<h3>Auto sync</h3>` + (on
-    ? `<div class="dim cloudtxt">On: every change goes to your private GitHub gist, and your other devices get it when they open or come back to the page.</div><div class="dim cloudtxt" id="cloudMsg">${esc(st.msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-coff>Turn off here</button></div>`
-    : `<div class="dim cloudtxt">Turn it on once on each device (phone and Mac): <a href="${TOKEN_URL}" target="_blank" rel="noopener">make a GitHub token ↗</a> with only <b>gist</b> ticked (choose “No expiration”), copy it, paste it here.</div><div class="cloudrow"><input id="cloudTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste the token"><button data-con>Turn on</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(st.msg)}</div>`) +
-    `<h3>Backup file</h3><div class="sopt row"><button data-sexport>Export</button><button data-simport>Import</button></div><div class="dim cloudtxt" id="syncMsg"></div>`;
-}
-function exportGym() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([cloud.exportText()], { type: 'application/json' }));
-  a.download = 'gym-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-function importGym() {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
-  i.onchange = async () => { const msg = cloud.importText(await i.files[0].text()); $('setIn').innerHTML = setHTML(); $('syncMsg').textContent = msg; };
-  i.click();
+  const on = cloud.hasFile();
+  return `<h3>iCloud</h3>` + (CAN_PICK
+    ? (on ? `<div class="dim cloudtxt">This browser keeps <b>iCloud Drive/po.wor/gym.json</b> up to date by itself: every change goes in, and what your phone saves comes in within seconds.</div><div class="dim cloudtxt" id="cloudMsg">${esc(cloud.status().msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-cpick>Pick another file</button></div>`
+      : `<div class="dim cloudtxt">Pick <b>iCloud Drive → po.wor → gym.json</b> once (save it from your phone first) and this browser keeps it up to date by itself.</div><div class="sopt row"><button data-cpick>${fileHandle ? 'Turn iCloud on again' : 'Pick gym.json'}</button><button data-cnew>Make a new gym.json</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`)
+    : `<div class="dim cloudtxt"><b>Save to iCloud</b> after a workout: in the share sheet choose Save to Files → iCloud Drive → po.wor → Save (Replace if it asks). Your Mac picks it up by itself. <b>Load</b> brings in what the Mac saved.</div><div class="sopt row"><button data-csave>Save to iCloud</button><button data-cload>Load from iCloud</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`);
 }
 // ---------- settings: gym, rest length, alert, presets ----------
 function setHTML() {
@@ -1333,11 +1368,11 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
-  else if (d.sexport !== undefined) return exportGym();
-  else if (d.simport !== undefined) return importGym();
-  else if (d.con !== undefined) { b.disabled = true; $('cloudMsg').textContent = 'connecting…'; const r = await cloud.connect($('cloudTok').value); $('setIn').innerHTML = setHTML(); $('cloudMsg').textContent = r.msg; return; }
+  else if (d.csave !== undefined) return saveToICloud();
+  else if (d.cload !== undefined) return loadFromICloud();
+  else if (d.cpick !== undefined) return pickFile(false);
+  else if (d.cnew !== undefined) return pickFile(true);
   else if (d.csync !== undefined) { $('cloudMsg').textContent = 'syncing…'; await cloud.sync(); $('cloudMsg').textContent = cloud.status().msg; return; }
-  else if (d.coff !== undefined) { cloud.disconnect(); $('setIn').innerHTML = setHTML(); return; }
   else if (d.sup || d.sdown) { const l = presetList().slice(), i = +(d.sup || d.sdown), k = d.sup ? i - 1 : i + 1; [l[i], l[k]] = [l[k], l[i]]; savePresets(l); draw(); }
   else if (d.sren) { const l = presetList().slice(), i = +d.sren, v = await ask('New name', { value: l[i].name, ok: 'Rename' }); if (!v) return; l[i] = { ...l[i], name: v.slice(0, 24) }; savePresets(l); draw(); }
   else if (d.sdel) {
