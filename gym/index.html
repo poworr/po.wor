@@ -129,6 +129,7 @@
   .spre button { height:40px; padding:0 10px; } .spre button:disabled { opacity:.3; }
   .machrow { display:flex; align-items:center; gap:8px; padding:6px 10px; }
   .stchip { flex:none; height:36px; padding:0 10px; border:2px solid #ff9f0a; background:none; color:#ff9f0a; font-weight:700; font-size:13px; white-space:nowrap; }
+  .goal { font-size:14px; margin-bottom:6px; } .goal[hidden] { display:none; } .goal .dim { font-size:12px; }
   .stchip[hidden], .mrswap[hidden], .mrkg[hidden] { display:none; }
   .mrswap { flex:1; min-width:0; height:36px; padding:0 8px; font-size:13px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-color:#ff9f0a; color:#ff9f0a; }
   .sslist { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
@@ -580,6 +581,7 @@
     <div class="panel lastbest"><div><span class="dim">last time</span><b id="last">—</b></div><div><span class="dim">best</span><b id="best">—</b></div></div>
     <div class="panel log-panel">
       <div class="beat" id="beat" hidden></div>
+      <div class="goal" id="goal"></div>
       <div class="phone-only dim" id="phoneLast"></div>
       <div class="review" id="review"></div>
       <div class="steppers" id="steppers"></div>
@@ -2119,6 +2121,10 @@ function draw() {
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
   { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; // the slim bar
+    { // a suggestion, not a rule: today's sets × reps for it (the day's plan, or the usual for this kind), and how many done
+      const it = ((planNow() || {}).items || []).find(i => i.n === cur.n) || (cur.k === 'cardio' ? null : Logic.item(cur)), n = countToday()[cur.n] || 0;
+      $('goal').hidden = !it; if (it) $('goal').innerHTML = `<span class="dim">suggested</span> <b>${esc(it.sets)} sets × ${esc(it.reps)} reps</b><span class="dim">${n ? ` · ${n} done${n >= it.sets ? ' ✓' : ''}` : ''}</span>`;
+    }
     const sw = ssPartner(cur.n); $('mrSwap').hidden = !sw; $('mrKg').hidden = !!sw; $('mrSwap').textContent = sw ? '⇄ ' + sw : ''; $('mrSwap').dataset.n = sw || ''; } // superset partner in today's plan: jump to it
   $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
   $('mrForm').href = formURL(cur.n);
