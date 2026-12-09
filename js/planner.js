@@ -321,11 +321,11 @@ function setReading(on) {
 
 // ===== Keys (when you're not typing) =====
 //   v  view mode    t  today    ← →  back / forward   (day, week, month, todo: option keys, above)
-//   enter  start writing (today's page)    esc  stop writing, and show view / export / import
+//   enter  start writing (today's page)    esc  stop writing, close the ⋯ settings
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
-  if (OWN.includes(view) && event.key !== 'Escape') return;   // they have their own keys; esc still shows export / import
+  if (OWN.includes(view) && event.key !== 'Escape') return;   // they have their own keys; esc still closes the settings
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     v: () => setReading(!reading),
@@ -333,7 +333,7 @@ document.addEventListener('keydown', (event) => {
     ArrowLeft: () => $('prev').click(),
     ArrowRight: () => $('next').click(),
     Enter: () => startWriting(),
-    Escape: () => showTools(true)
+    Escape: () => openSettings(false)
   };
   if (!keys[event.key]) return;
   event.preventDefault();
@@ -637,7 +637,6 @@ page.addEventListener('keydown', (event) => {
     go = [at + 1, Math.min(caret, lines[at + 1].length)];
   } else if (event.key === 'Escape') {
     page.blur();
-    showTools(true);
   } else if (event.key === 'Tab') {
     // Tab: a sub-task (2 spaces in). Shift+Tab: back out.
     const indent = page.value.match(/^ */)[0].length;
@@ -1280,12 +1279,18 @@ document.addEventListener('mousedown', (event) => { if (!menu.contains(event.tar
 window.addEventListener('scroll', () => { menu.hidden = true; });
 window.addEventListener('blur', () => { menu.hidden = true; });
 
-// ===== view / export / import: hidden until esc, hidden again when you start writing =====
+// ===== ⋯ settings: view mode, export, import and autosave in a small box =====
 
-function showTools(on) {
-  document.querySelector('.planner').classList.toggle('tools', on);
+function openSettings(on) {
+  $('settings').classList.toggle('open', on);
+  $('settings-dot').setAttribute('aria-expanded', on);
 }
-page.addEventListener('focus', () => showTools(false));
+$('settings-dot').addEventListener('click', (event) => {
+  event.stopPropagation();
+  openSettings(!$('settings').classList.contains('open'));
+});
+document.addEventListener('click', (event) => { if (!$('settings').contains(event.target)) openSettings(false); });
+for (const id of ['export', 'import', 'autosave']) $(id).addEventListener('click', () => openSettings(false));   // done: close it
 
 // ===== Export and import (js/backup.js): one file with every planner page and every writing =====
 
@@ -1329,7 +1334,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
   '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥n  note' +
-  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing, show view / export / import';
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing   ⋯  settings: view mode, export, import, autosave';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {

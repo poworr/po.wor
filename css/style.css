@@ -550,17 +550,45 @@ footer > span {
     display: none;   /* phones have no option key */
   }
 }
-/* view / export / import stay hidden until you press esc (js/planner.js adds .tools),
-   and hide again when you start writing.
-   Phones have no esc key, so there they show whenever you're not writing. */
-@media (hover: hover) {
-  .planner:not(.tools) .planner-bar :is(#read, #export, #import, #autosave) {
-    display: none;
-  }
+/* ⋯: view mode, export, import and autosave in a small box (js/planner.js openSettings).
+   It looks like the dot's list; click ⋯ to open it, click outside or press esc to close. */
+.settings {
+  position: relative;
+}
+.settings-list {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  padding: 4px 0;
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+.settings.open .settings-list {
+  display: block;
+}
+.settings-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 3ch;
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.settings-list button[hidden] {
+  display: none;
+}
+.settings-list kbd {
+  font: inherit;
+  opacity: 0.5;
 }
 @media (hover: none) {
-  .planner:has(#page:focus) .planner-bar :is(#read, #export, #import, #autosave) {
-    display: none;
+  .settings-list kbd {
+    display: none;   /* phones have no keys */
   }
 }
 .planner-title {
@@ -798,35 +826,29 @@ footer > span {
   }
 }
 
-/* Phones: the planner bar in two rows, with buttons big enough to tap
-     •                       < today >
-     view export import                 */
+/* Phones: the planner bar on one row, with buttons big enough to tap
+     •  ⋯                    < today >   */
 @media (max-width: 700px) {
   .planner-bar {
     flex-wrap: wrap;
-    justify-content: flex-start;
-    row-gap: 4px;
+    align-items: center;
   }
-  .planner-bar > span:first-child {
-    display: contents;   /* its buttons join the bar, so they can sit on either row */
-  }
-  #days {
-    margin-left: auto;
-  }
-  .planner-bar::after {   /* an empty full-width piece that pushes what comes after onto row 2 */
-    content: "";
+  .planner-note {   /* "moved to …" goes on its own row under the bar */
     flex-basis: 100%;
-    order: 1;
-  }
-  #read,
-  #export,
-  #import,
-  #autosave,
-  .planner-note {
     order: 2;
   }
   .planner button {
     padding: 6px 8px;
+  }
+  .planner-bar > span > :is(.views, .settings) > button,
+  #days button {   /* finger-sized: at least 40 × 40 */
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .settings-list button {
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
   }
   /* 16px: iPhones zoom in when you tap a text box with smaller text */
   .planner,
@@ -1045,6 +1067,18 @@ footer > span {
   transform: translateX(-50%);   /* each number sits centred on its line */
   font-size: 11px;
   color: var(--muted);
+}
+@media (max-width: 700px) {   /* phones: a shorter note box and gap, so the sleep line fits on the screen */
+  .habit-grid .note {
+    padding-right: 6px;
+  }
+  .habit-grid .note input {
+    width: 11ch;
+  }
+  .habit-grid .gap {
+    width: 14px;
+    min-width: 14px;
+  }
 }
 /* The bottom row of the month: days done, and the average sleep */
 .habit-grid .totals td {
@@ -1766,8 +1800,25 @@ footer > span {
 .note-learn-img {
   max-width: 100%;
 }
-@media (max-width: 700px) {   /* phones: the list goes on top */
+@media (max-width: 700px) {   /* phones: the list goes on top, closed until you tap "notes ▾" */
   .note-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .planner .note-side-toggle {
+    min-height: 40px;
+    color: var(--text);
+  }
+  .note-side {
+    font-size: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .note-list li {
+    padding: 8px 0;   /* finger-sized rows */
+  }
+  .planner .note-side > button {   /* + new, japanese practice, programming: a row each */
+    display: block;
+    min-height: 40px;
   }
 }
