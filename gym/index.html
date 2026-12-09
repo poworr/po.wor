@@ -88,7 +88,7 @@
   :is(#sheet, #dayList) .prow.vlist .tile { flex:none; display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto auto auto 1fr; column-gap:12px; row-gap:2px; align-items:start; padding:6px; border:1px solid var(--line); }
   :is(#sheet, #dayList) .prow.vlist .tile .art { grid-row:1 / 5; width:88px; } :is(#sheet, #dayList) .prow.vlist .tile b { font-size:16px; padding-top:4px; }
   :is(#sheet, #dayList) .prow.vlist .tile.now { border:2px solid var(--fg); } :is(#sheet, #dayList) .prow.vlist .tile.now .art { border:1px solid var(--line); }
-  :is(#sheet, #dayList) .prow.vlist .tile small.lkg { color:#ff9f0a; } :is(#sheet, #dayList) .prow.vlist .tile .atools { grid-column:2; max-width:200px; }
+  :is(#sheet, #dayList) .prow.vlist .tile small.lkg { color:#ff9f0a; } :is(#sheet, #dayList) .prow.vlist .tile .atools { grid-column:2; max-width:240px; }
   :is(#sheet, #dayList) .prow.vlist .tile.addt { grid-template-rows:auto; align-items:center; } :is(#sheet, #dayList) .prow.vlist .tile.addt .art { width:88px; }
   .atools { display:flex; gap:4px; margin-top:auto; padding-top:4px; } /* the bottom of the tile: rows line up */ .atools button, .atools a { flex:1; height:34px; padding:0; display:grid; place-items:center; font-size:16px; font-weight:700; border:1px solid var(--line); background:none; color:var(--fg); text-decoration:none; }
   .atools .aadd { border-color:#30d158; color:#30d158; font-size:20px; } .tile.on .atools .aadd { border-color:#ff453a; color:#ff453a; } .atools [data-ainfo] { color:#ff9f0a; border-color:#ff9f0a; font-style:italic; }
@@ -136,6 +136,7 @@
   .ssopt .art { width:76px; height:76px; } .ssopt .art canvas { width:100%; height:100%; display:block; }
   .ssname { display:flex; flex-direction:column; gap:2px; min-width:0; } .ssname .dim { font-size:12px; }
   .sstools { display:flex; gap:6px; margin-top:4px; } .sstools > * { height:34px; min-width:34px; padding:0 8px; display:grid; place-items:center; font-size:13px; }
+  .swin { align-self:center; font-size:12px; padding:0 4px; }
   .sstools .ssadd { border-color:#2a9d2a; color:#4cd04c; } .sstools a { border:1px solid var(--line); color:var(--fg); text-decoration:none; } .sstools [data-ssgo], .sstools .ssadd { flex:1; white-space:nowrap; } .mrkg { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stbody { font-size:14px; line-height:1.45; } .stbody ol { padding-left:20px; margin:6px 0; display:flex; flex-direction:column; gap:4px; }
   .mrinfo { flex:none; width:36px; height:36px; padding:0; font-size:18px; font-weight:700; font-style:italic; border:2px solid #ff9f0a; color:#ff9f0a; background:none; }
@@ -170,6 +171,11 @@
   .pvmach img { width:110px; border-radius:8px; background:#fff; border:1px solid var(--line); }
   .pvmach div { display:flex; flex-direction:column; gap:2px; font-size:12.5px; }
   .pvcard .add.rm { background:none; color:var(--fg); }
+  .ppl .pday { flex:1; min-width:0; text-align:left; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis; font-size:15px; padding:10px 12px; }
+  .ppl .pday .dim { font-weight:400; font-size:12px; } .ppl .pplus { flex:none; width:48px; min-width:48px; font-size:24px; padding:0; }
+  .dmgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+  .dmgrid button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; font-weight:700; } .dmgrid .pheat { display:flex; gap:2px; height:34px; } .dmgrid .pheat svg { height:34px; width:auto; }
+  .dmlist { display:flex; flex-direction:column; gap:6px; } .dmlist button { height:44px; text-align:left; padding:0 12px; }
   .ppl .psep { flex:none; width:1px; background:var(--line, #333); margin:4px 2px; }
   .ppl button.on { background:var(--hot); border-color:var(--hot); color:#111; }
   .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px; }
@@ -405,6 +411,9 @@
   .gen .sep { flex-basis:100%; height:0; }
   .sbar { position:absolute; left:8px; right:8px; top:8px; display:flex; flex-direction:column; gap:4px; padding:8px 10px; border:1px solid var(--hot); border-radius:10px; background:rgba(11,11,11,.9); }
   .sbar[hidden] { display:none; }
+  .sbar .smode { margin-left:auto; display:flex; flex:none; } .sbar .smode button { height:26px; padding:0 8px; font-size:11px; border-radius:0; white-space:nowrap; } .sbar.notimer #sNext { display:none; }
+  .sbar .smode button.on { background:var(--fg); color:var(--bg); } .sbar.notimer .stime { font-size:18px; }
+  .sbar.notimer #sGo { border-color:#2a9d2a; color:#4cd04c; }
   .stretching .stage #fig { top:128px; height:calc(100% - 128px); } /* the figure starts below the timer bar */
   .sbar .srow { display:flex; align-items:center; gap:8px; min-width:0; }
   .sbar #sName { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
@@ -583,7 +592,7 @@
       </div>
       <div class="sbar" id="sbar" hidden>
         <div class="srow"><b id="sName"></b><span id="sSide"></span><span class="dim" id="sCount"></span></div>
-        <div class="srow"><span class="stime" id="sTime"></span><span class="dim" id="sNext"></span></div>
+        <div class="srow"><span class="stime" id="sTime"></span><span class="dim" id="sNext"></span><span class="smode" id="sMode"><button data-sm="timer">Timer</button><button data-sm="free">No timer</button></span></div>
         <div class="srow"><button id="sBack" aria-label="back">◀◀</button><button id="sGo">Start</button><button id="sSkip" aria-label="skip">▶▶</button><button id="sList" aria-label="my stretches: choose and order">List</button><button id="sExit" aria-label="leave stretching">✕</button></div>
       </div>
       <div class="pv" id="pv" hidden><span id="pvName"></span><button id="pvUse">Use this</button><button id="pvBack">Back</button></div>
@@ -592,7 +601,7 @@
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
     </div>
-    <div class="panel machrow" id="machrow"><button class="stchip" id="mrSet" aria-label="how to do this set type"></button><span class="mrkg" id="mrKg"></span><button class="mrswap" id="mrSwap" hidden></button><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></div>
+    <div class="panel machrow" id="machrow"><button class="stchip" id="mrSet" aria-label="how to do this set type"></button><span class="mrkg" id="mrKg"></span><button class="mrswap" id="mrSwap" hidden></button><button class="mrinfo mrswapx" id="mrSwapX" aria-label="swap for another exercise for the same muscle">↻</button><button class="mrinfo" id="mrInfo" aria-label="how to do this exercise">i</button><a class="mrform" id="mrForm" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></div>
     <div class="cues" id="cues"></div>
     <div class="credit desk-only" id="credit"></div>
   </div>
@@ -661,7 +670,7 @@
     <li><b>Today as a list (☰).</b> Tap the exercise name at the top: every exercise of the day with a small moving figure. Tap one for the big view.</li>
     <li><b>⚡ Generate full body.</b> On a Free day: a full-body plan sized to your time. Swipe a row right to remove it (Undo for 5 s), drag ≡ to move it, ↻ Again for a new one, OK to start.</li>
     <li><b>The demo.</b> It plays the movement twice and stops. Tap the figure for play, speed and the slider.</li>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Edit</i>: press and hold a tile, then drag it (or use ← →) to move it, and ✕ takes one out (the preset keeps it). The <i>+</i> at the end of the row adds exercises (and has Rename, Delete, Muscles and Shuffle). <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap <i>+</i> at the top: choose Push, Pull, Legs or one of your sets, <i>+ Create a new set</i>, <i>⚡ Generate full body</i>, a Free day (pick anything) or Stretch. The row shows today's day. <i>☰</i> shows the day as a list: hold a row and drag it to move it, swipe it left to delete it, + at the bottom adds one. <i>↻</i> swaps an exercise for another one for the same muscle (today only), for when a machine is taken or your gym doesn't have it.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
@@ -670,7 +679,7 @@
     <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
-    <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ at the end of the row adds them; Edit: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
+    <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </template>
@@ -689,7 +698,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 35;
+const APP_V = 36;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -703,17 +712,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=35"></script>
-<script src="catalog.js?v=35"></script>
-<script src="logic.js?v=35"></script>
-<script src="sync.js?v=35"></script>
-<script src="cloud.js?v=35"></script>
-<script src="progress.js?v=35"></script>
-<script src="history.js?v=35"></script>
-<script src="trainer.js?v=35"></script>
-<script src="stretch.js?v=35"></script>
-<script src="figure.js?v=35"></script>
-<script src="poses.js?v=35"></script>
+<script src="bodymap.js?v=36"></script>
+<script src="catalog.js?v=36"></script>
+<script src="logic.js?v=36"></script>
+<script src="sync.js?v=36"></script>
+<script src="cloud.js?v=36"></script>
+<script src="progress.js?v=36"></script>
+<script src="history.js?v=36"></script>
+<script src="trainer.js?v=36"></script>
+<script src="stretch.js?v=36"></script>
+<script src="figure.js?v=36"></script>
+<script src="poses.js?v=36"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -992,6 +1001,7 @@ function onChoose(e) {
   }
   if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
+  const ls = e.target.closest('[data-lswap]'); if (ls) return showSwap(ls.dataset.lswap);
   const li = e.target.closest('[data-ainfo]'); if (li) return showInfo(li.dataset.ainfo);
   const row = e.target.closest('.prow .tile[data-n]');
   if (row && !e.target.closest('button')) return row.closest('#sheet .vlist') ? select(byName[row.dataset.n]) : openPv(row.dataset.n, 'day');
@@ -1047,8 +1057,8 @@ function makeDay(type, keep) {
   if (keep && items.some(i => i.n === cur.n)) return draw();
   if (items[0]) select(byName[items[0].n]);
 }
-$('ppl').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
+$('ppl').onclick = e => { if (e.target.closest('[data-dayopen]')) openDayMenu(); };
+function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
   if (b.dataset.d === 'stretch') return enterStretch();
   if (b.dataset.new !== undefined) { leaveStretch(); return newPreset(); }
   if (stretching) { leaveStretch(); const p = planNow(); if (p && (b.dataset.p ? presetOf(p) && presetOf(p).id === b.dataset.p : p.type === 'free' && !p.preset)) return; } // back to today's plan
@@ -1064,6 +1074,15 @@ $('ppl').onclick = e => {
 const SKEY = 'gym.stretch.v1';
 const loadRoutine = () => { try { return Stretch.pick(JSON.parse(store.getItem(SKEY))); } catch { return Stretch.pick(); } };
 let ROUT = loadRoutine(), ST = Stretch.steps(ROUT), NSTRETCH = ROUT.length;
+// No timer: the time is only a guide; Done ✓ ticks the stretch for today and goes to the next one
+let noTimer = (() => { try { return store.getItem('gym.stretch.notimer') === '1'; } catch { return false; } })();
+const SDONE = 'gym.stretch.done.v1'; // { 'YYYY-MM-DD': [stretch names] }
+const stDoneAll = () => { try { return JSON.parse(store.getItem(SDONE)) || {}; } catch { return {}; } };
+const stDone = () => stDoneAll()[day()] || [];
+function stToggle(n) { const a = stDoneAll(), d = a[day()] || []; a[day()] = d.includes(n) ? d.filter(x => x !== n) : [...d, n]; store.setItem(SDONE, JSON.stringify(a)); }
+const stIdx = () => { const st = player.state(); return ST[Math.min(st.phase === 'gap' ? st.i + 1 : st.i, ST.length - 1)].idx; }; // the stretch on screen
+const stStep = k => ST.findIndex(x => x.idx === k); // its first step (left side first)
+function stGoTo(k) { if (k >= 0 && k < NSTRETCH) { player.pause(); player.jump(stStep(k)); } draw(); }
 let stretching = false, actx = null, lastBeep = 0;
 const makePlayer = () => Stretch.createPlayer(ST.length ? ST : [{ n: '', side: null, secs: 1, idx: 0 }], { onChange: st => { showStretchFigure(); chime(st.phase); if (st.phase === 'done') keepAwake(false); draw(); } });
 let player = makePlayer();
@@ -1123,6 +1142,16 @@ function showStretchBar() {
     $('sName').textContent = 'No stretches chosen'; $('sSide').textContent = ''; $('sCount').textContent = ''; $('sTime').textContent = '';
     $('sNext').textContent = 'tap + Choose stretches'; $('sGo').textContent = 'Start'; return;
   }
+  $('sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.sm === 'free') === noTimer));
+  $('sbar').classList.toggle('notimer', noTimer);
+  if (noTimer) { // the stretch, a guide time, Done ✓
+    const k = stIdx(), r = ROUT[k], d = stDone(), nx = ROUT[k + 1];
+    $('sName').textContent = r.n + (d.includes(r.n) ? ' ✓' : ''); $('sSide').textContent = '';
+    $('sCount').textContent = `${d.filter(n => ROUT.some(x => x.n === n)).length} / ${NSTRETCH} done`;
+    $('sTime').textContent = `${r.secs} s${r.sides === 2 ? ' each side' : ''}`;
+    $('sNext').textContent = nx ? `next: ${nx.n}` : 'last one';
+    $('sGo').textContent = d.includes(r.n) ? 'Undo ✓' : 'Done ✓'; return;
+  }
   if (st.phase === 'done') {
     $('sName').textContent = `Stretching done · ${Math.round(Stretch.totalSeconds(ROUT) / 60)} min`;
     $('sSide').textContent = ''; $('sCount').textContent = ''; $('sTime').textContent = '✓'; $('sNext').textContent = '';
@@ -1149,8 +1178,18 @@ function leaveStretch() {
   if (noEx) fig.setPose(null); else showFigure(cur);
   draw();
 }
+$('sMode').onclick = e => {
+  const b = e.target.closest('[data-sm]'); if (!b) return;
+  noTimer = b.dataset.sm === 'free'; try { store.setItem('gym.stretch.notimer', noTimer ? '1' : '0'); } catch { /* this time only */ }
+  player.pause(); keepAwake(false); if (noTimer) player.jump(stStep(stIdx())); draw();
+};
 $('sGo').onclick = () => {
   if (!NSTRETCH) return openAlbum('stretch');
+  if (noTimer) { // Done ✓: tick it, then on to the next one not done yet
+    const k = stIdx(); stToggle(ROUT[k].n);
+    const d = stDone(); if (d.includes(ROUT[k].n)) { const nx = ROUT.findIndex((r, i) => i > k && !d.includes(r.n)); if (nx >= 0) return stGoTo(nx); }
+    return draw();
+  }
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older Safari */ } // iPhone: sound even with the silent switch on
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { /* no sound */ }
   const st = player.state();
@@ -1158,8 +1197,8 @@ $('sGo').onclick = () => {
   if (st.paused) { player.resume(); keepAwake(true); } else { player.pause(); keepAwake(false); }
   draw();
 };
-$('sBack').onclick = () => NSTRETCH && player.back();
-$('sSkip').onclick = () => NSTRETCH && player.skip();
+$('sBack').onclick = () => NSTRETCH && (noTimer ? stGoTo(stIdx() - 1) : player.back());
+$('sSkip').onclick = () => NSTRETCH && (noTimer ? stGoTo(stIdx() + 1) : player.skip());
 $('sExit').onclick = () => leaveStretch();
 $('sList').onclick = () => { $('sheet').classList.add('open'); draw(); };
 let tickAt = Date.now();
@@ -1176,7 +1215,7 @@ function stretchHTML() {
   if (!NSTRETCH) return head + `<div class="prow">${plus}</div>`;
   // an album row like the exercise days: tap a stretch to start there; Edit shows ← → ✕; + adds
   return head + '<div class="prow">' + ROUT.map((r, k) => {
-    const cls = st.phase === 'done' || k < ST[st.i].idx ? 'done' : k === ST[st.i].idx ? 'on' : '';
+    const cls = noTimer ? (k === stIdx() ? 'on' : stDone().includes(r.n) ? 'done' : '') : st.phase === 'done' || k < ST[st.i].idx ? 'done' : k === ST[st.i].idx ? 'on' : '';
     const time = r.sides === 2 ? `${r.secs} s × 2` : `${r.secs} s`;
     if (stOrdering) return `<div class="tile drag" data-k="${k}">${exTile(r.n)}<small>${time}</small><span class="etools"><button data-st-up="${k}" aria-label="earlier"${k ? '' : ' disabled'}>←</button><button data-st-down="${k}" aria-label="later"${k < NSTRETCH - 1 ? '' : ' disabled'}>→</button><button data-st-del="${k}" aria-label="remove">✕</button></span></div>`;
     return `<button class="tile ${cls === 'on' ? 'now' : ''} ${cls === 'done' ? 'full' : ''}" data-st-go="${k}">${exTile(r.n, cls === 'done' ? '<i>✓</i>' : '')}<small>${k + 1} · ${time}</small></button>`;
@@ -1245,8 +1284,27 @@ const savePresets = list => sync.setPreset('list', list);
 const presetOf = p => p && presetList().find(x => x.id === p.preset || (p.preset === true && x.id === p.type));
 const presetHeat = names => { const h = Stretch.heat(names.filter(n => byName[n]).map(n => ({ f: byName[n].f, sides: Logic.item(byName[n]).sets || 1 })));
   return Object.keys(h).length ? `<span class="pheat">${svgFor('male-back', h)}${svgFor('male-front', h)}</span>` : ''; };
-const pplHTML = () => presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('') +
-  `<button class="pnew" data-new aria-label="new preset">+ New</button><span class="psep"></span><button data-d="free">FREE</button><button data-d="stretch">STRETCH</button>`;
+// the top row: today's day and one +; + opens "Choose today's workout" (presets, create, generate, free, stretch)
+const pplHTML = () => {
+  const p = planNow(), x = presetOf(p), n = p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]).length : 0;
+  const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
+  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${stretching ? '' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
+    `<button class="pplus" data-dayopen aria-label="choose today's workout">+</button>`;
+};
+const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
+  `<div class="dmlist"><button data-new>+ Create a new set</button><button data-gen>⚡ Generate full body</button><button data-d="free">Free day · pick anything</button><button data-d="stretch">Stretch</button></div>` +
+  `<div class="askb"><button data-no>Close</button></div>`;
+function openDayMenu() {
+  $('askIn').innerHTML = dayMenuHTML();
+  $('askSheet').onclick = e => {
+    const b = e.target.closest('button'); if (e.target.id !== 'askSheet' && !b) return;
+    $('askSheet').classList.remove('open'); $('askSheet').onclick = null;
+    if (!b || b.dataset.no !== undefined) return;
+    if (b.dataset.gen !== undefined) { leaveStretch(); return openGen(); }
+    pickDay(b);
+  };
+  $('askSheet').classList.add('open');
+}
 function loadPreset(id) {
   const x = presetList().find(y => y.id === id); if (!x) return;
   const items = presetItems(x.names);
@@ -1478,7 +1536,7 @@ function dayTile(i, n, full, best) {
   const L = kgLine(i.n);
   return `<div class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}" role="button" tabindex="0">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small>` +
       (L ? `<small class="lkg">${esc(L.k)}${L.txt ? ' · ' + esc(L.txt) : ''}</small>` : `<small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small>`) +
-      `<span class="atools"><button class="aadd" data-lplus="${esc(i.n)}" aria-label="log a set">+</button><button data-ainfo="${esc(i.n)}" aria-label="how to do it">i</button><a href="${formURL(i.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`;
+      `<span class="atools"><button class="aadd" data-lplus="${esc(i.n)}" aria-label="log a set">+</button><button data-ainfo="${esc(i.n)}" aria-label="how to do it">i</button><a href="${formURL(i.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a><button data-lswap="${esc(i.n)}" aria-label="swap for another exercise for the same muscle">↻</button></span></div>`;
 }
 // the main page, two ways: the big view (one exercise, its figure and the log) or the list (every exercise of
 // the day, small figures, + i ▶): pick whichever machine is free, tap it for the big view. Remembered here.
@@ -1506,6 +1564,7 @@ $('dayList').onclick = e => {
   if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
   if (c('ladd')) { const p = planNow(); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
+  const ls = e.target.closest('[data-lswap]'); if (ls) return showSwap(ls.dataset.lswap);
   const li = e.target.closest('[data-ainfo]'); if (li) return showInfo(li.dataset.ainfo);
   const row = e.target.closest('.tile[data-n]'); if (row) { listView = false; try { store.setItem('gym.view', 'big'); } catch { /* this time only */ } select(byName[row.dataset.n]); }
 };
@@ -1840,6 +1899,7 @@ function showInfo(n) {
 }
 $('mrInfo').onclick = () => showInfo(cur.n);
 $('mrSet').onclick = () => showSetType(cur.n);
+$('mrSwapX').onclick = () => showSwap(cur.n);
 $('mrSwap').onclick = () => { const x = byName[$('mrSwap').dataset.n]; if (x) select(x); };
 // the slim bar and the list: the set type, and the kilos. Until the Trainer says go up: your heaviest from last
 // time (and the drop from it); with no log yet: find your weight
@@ -1882,6 +1942,38 @@ function showSetType(n) {
     if (t.id === 'askSheet' || t.closest('[data-no]')) close();
   };
   $('askSheet').classList.add('open');
+}
+// ↻ swap: the other exercises for the same main muscle, each with its moving figure, machine (and its name at the
+// gym), i and ▶. "Swap to this" changes today only: the preset keeps its exercise for next time.
+function showSwap(n) {
+  const e = byName[n]; if (!e) return;
+  const inDay = ((planNow() || {}).items || []).map(i => i.n), musc = e.k === 'cardio' ? 'cardio' : (LABEL[Logic.primary(e)] || Logic.primary(e).replace('-', ' '));
+  const rows = Logic.swaps(e, CATALOG).map(o => exOption(o, inDay.includes(o) ? '<span class="dim swin">in today</span>' : `<button class="ssadd" data-swto="${esc(o)}">Swap to this</button>`)).join('');
+  dropTiles($('askIn'));
+  $('askIn').innerHTML = `<b>↻ Swap · ${esc(n)}</b><div class="stbody"><p class="dim">Same muscle (${esc(musc)}). Pick one your gym has free; this changes today only.</p><div class="sslist">${rows}</div></div><div class="askb"><button data-no>Close</button></div>`;
+  watchTiles($('askIn'));
+  const close = () => { dropTiles($('askIn')); $('askSheet').classList.remove('open'); $('askSheet').onclick = null; };
+  $('askSheet').onclick = ev => {
+    const t = ev.target, x = k => t.closest(`[data-${k}]`)?.dataset[k];
+    if (t.closest('.sstools a')) return;
+    if (x('swto')) { close(); return swapInDay(n, x('swto')); }
+    if (x('ssinfo')) { dropTiles($('askIn')); return showInfo(x('ssinfo')); }
+    if (t.id === 'askSheet' || t.closest('[data-no]')) close();
+  };
+  $('askSheet').classList.add('open'); $('askIn').scrollTop = 0;
+}
+function swapInDay(from, to) {
+  const p = planNow(), x = byName[to]; if (!x) return;
+  if (p && Array.isArray(p.items) && p.items.some(i => i.n === from)) sync.setPlan(day(), { ...p, items: p.items.map(i => i.n === from ? Logic.item(x) : i) }); // the preset is not touched
+  if (cur && cur.n === from) return select(x);
+  draw();
+}
+// an exercise as a row in a pop-up: figure, name, machine (and its name at the gym), i ▶, then one action
+function exOption(o, action) {
+  const x = byName[o], q = x && eqById[x.eq]; if (!x) return '';
+  return `<div class="ssopt"><div class="art"><canvas class="amini" data-pv="${esc(o)}"></canvas></div><div class="ssname"><b>${esc(o)}</b>` +
+    `<span class="dim">${q ? esc(q.n) + ' · ' + esc(q.jp) : ''}</span><span class="sstools"><button data-ssinfo="${esc(o)}" aria-label="how to do it">i</button>` +
+    `<a href="${formURL(o)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a>${action}</span></div></div>`;
 }
 // a superset partner in the pop-up: its moving figure, name, machine (and its name at the gym), i ▶, and
 // + Add after this one (or Go to it, when it's already in today's plan)
@@ -2162,6 +2254,7 @@ function draw() {
     }
     const sw = ssPartner(cur.n); $('mrSwap').hidden = !sw; $('mrKg').hidden = !!sw; $('mrSwap').textContent = sw ? '⇄ ' + sw : ''; $('mrSwap').dataset.n = sw || ''; } // superset partner in today's plan: jump to it
   $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
+  $('mrSwapX').hidden = !byName[cur.n] || stretching;
   $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;
   const done = countToday();

@@ -140,6 +140,16 @@ function setPlan(e, catalog) {
   return w.length ? { kind: 'superset', with: w[0], options: w } : { kind };
 }
 
+// swap: the other exercises whose main muscle is the same (cardio swaps with cardio), like for like first
+// (compound for compound), then the ones that load that muscle most. Picked from the whole catalog: you choose
+// what's free at your gym.
+function swaps(e, catalog) {
+  const p = primary(e), cardio = e.k === 'cardio';
+  return catalog.filter(x => x.n !== e.n && (x.k === 'cardio') === cardio && (cardio || primary(x) === p))
+    .sort((a, b) => ((b.role === e.role) - (a.role === e.role)) || ((b.f[p] || 0) - (a.f[p] || 0)))
+    .map(x => x.n);
+}
+
 // how to do it, step by step. Warm-ups: 1–2 sets, the last one heavy (~85% of the working weight, a few reps) matters most (Sousa 2024,
 // Korakakis 2025); big lifts get two, isolation one light set. Working sets: the item's (compound 4 × 6–10,
 // isolation 3 × 10–15), each 1–2 reps short of failure; a drop set takes ~25% off once, on the last set.
@@ -169,7 +179,7 @@ function fullBody(catalog, rand = Math.random, minutes = 60) {
   return out;
 }
 
-const api = { fullBody, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo };
+const api = { fullBody, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo, swaps };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
