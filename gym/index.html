@@ -130,6 +130,11 @@
   .ask { max-width:360px; margin:0 auto; border-radius:14px; display:flex; flex-direction:column; gap:12px; }
   .ask input { font:inherit; font-size:16px; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; }
   .askb { display:flex; gap:8px; } .askb button { flex:1; height:40px; }
+  /* the small pop-ups (set type, i card, gym, names): a card in the middle, closed on all four sides, not a bottom sheet */
+  #askSheet .inner.ask { width:calc(100% - 32px); max-width:380px; max-height:80dvh; margin:auto; padding:16px; border:3px double var(--line); border-radius:0; gap:14px; }
+  #askSheet .inner.ask > b:first-child { font-size:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .stbody p { margin:0; } .stbody p + ol, .stbody ol + p { margin-top:10px; } .stbody ol { margin:0; padding-left:1.4em; } .stbody .dim { font-size:13px; }
+  #askSheet .askb button { height:44px; min-height:0; padding:0 12px; font-size:15px; } #askSheet .askb button:only-child { flex:none; width:100%; }
   .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; min-width:0; }
   .gymbtn { background:none; border:0; padding:4px 0; font:inherit; font-weight:700; color:var(--fg); text-decoration:underline dotted; cursor:pointer; }
   .bhead.pvhead .pvbest { display:block; font-weight:400; font-size:12px; color:var(--dim, #8e8e93); margin-top:2px; } /* your best, under the name */
