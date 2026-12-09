@@ -149,7 +149,27 @@ function howTo(e, catalog) {
   return { ...p, warm: big ? [{ pct: 50, reps: 8 }, { pct: 75, reps: 3 }] : [{ pct: 50, reps: 10 }], sets: it.sets, reps: it.reps, ...(p.kind === 'drop' ? { drop: 25 } : {}) };
 }
 
-const api = { loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo };
+// a full-body day (Free → Generate): one big lift per pattern first (squat-type, chest press, back pull, hinge,
+// shoulders), then arms, core, glutes and calves while time is left. Fewer sets per exercise than a split day
+// (big 3, small 2): the week's sets per muscle come from more days.
+const FB = [
+  ['legs', 'quadriceps', true], ['push', 'chest', true], ['pull', 'upper-back', true], ['legs', 'hamstring', true], ['push', 'deltoids', true],
+  ['pull', 'biceps', false], ['push', 'triceps', false], ['core', 'abs', false], ['legs', 'gluteal', false], ['legs', 'calves', false],
+];
+function fullBody(catalog, rand = Math.random, minutes = 60) {
+  let left = minutes - WARMUP; const out = [];
+  for (const [day, mus, big] of FB) {
+    const pool = catalog.filter(e => e.k !== 'cardio' && e.day === day && primary(e) === mus && !out.some(i => i.n === e.n));
+    const fit = e => (comp(e) ? 3 * 3 : 2 * 2) <= left;
+    const want = pool.filter(e => fit(e) && comp(e) === big), any = pool.filter(fit), xs = want.length ? want : any;
+    if (!xs.length) continue;
+    const e = xs[Math.floor(rand() * xs.length)], it = item(e), sets = comp(e) ? 3 : 2;
+    out.push({ ...it, sets }); left -= sets * (comp(e) ? 3 : 2);
+  }
+  return out;
+}
+
+const api = { fullBody, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
