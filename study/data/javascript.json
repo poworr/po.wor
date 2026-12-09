@@ -6300,7 +6300,7 @@
   },
   {
     "id": "javascript-231",
-    "category": "Strings",
+    "category": "Strings and regex",
     "what": "encodeURIComponent: put any text safely into a link",
     "syntax": "const q = encodeURIComponent(name + ' proper form');\nlink.href = `https://www.youtube.com/results?search_query=${q}`;",
     "result": "\"Dumbbell incline press proper form\" becomes Dumbbell%20incline%20press%20proper%20form, so the search link works for every exercise",
