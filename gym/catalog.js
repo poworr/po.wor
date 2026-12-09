@@ -227,6 +227,8 @@ const CATS = [
   ['legs', 'Legs', '脚'], ['glutes', 'Glutes', '臀'], ['core', 'Core', '腹'], ['cardio', 'Cardio', '有酸素'],
 ];
 
-globalThis.EQUIP = EQUIP; globalThis.CATALOG = L; globalThis.CATS = CATS;
-if (typeof module !== 'undefined') module.exports = { EQUIP, CATALOG: L, CATS };
+// GYMS: which gym's machines and photos to show; photos are <folder><equipment id>.jpg.
+const GYMS = [{ id: 'demo', name: 'the demo gym', photos: 'photos/' }]; // the demo has no machine photos
+globalThis.GYMS = GYMS; globalThis.EQUIP = EQUIP; globalThis.CATALOG = L; globalThis.CATS = CATS;
+if (typeof module !== 'undefined') module.exports = { GYMS, EQUIP, CATALOG: L, CATS };
 })();

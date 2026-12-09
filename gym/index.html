@@ -69,6 +69,18 @@
   .ebar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
   .ebar button { height:30px; padding:0 12px; font-size:12px; }
   #bodySheet { z-index:7; } /* above the editor */
+  #pvSheet { z-index:8; } /* the preview sits above the album and the editor */
+  #plan [data-pdone] { display:none; } /* Mac: the day panel doesn't close */
+  .pvcard { display:flex; flex-direction:column; gap:8px; }
+  .pvtop { display:grid; grid-template-columns:1fr 92px; gap:8px; align-items:center; }
+  .pvtop canvas { width:100%; height:min(38dvh, 300px); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
+  .pvfeel { display:flex; flex-direction:column; gap:4px; } .pvfeel svg { width:100%; height:auto; max-height:120px; }
+  .pvgym { font-size:12px; display:flex; gap:6px; align-items:center; }
+  .pvgym select { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  .pvmach { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:center; }
+  .pvmach img { width:110px; border-radius:8px; background:#fff; border:1px solid var(--line); }
+  .pvmach div { display:flex; flex-direction:column; gap:2px; font-size:12.5px; }
+  .pvcard .add.rm { background:none; color:var(--fg); }
   .ppl .psep { flex:none; width:1px; background:var(--line, #333); margin:4px 2px; }
   .ppl button.on { background:var(--hot); border-color:var(--hot); color:#111; }
   .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px; }
@@ -366,11 +378,12 @@
 </div>
 <div class="hist" id="hist" hidden></div>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="pvSheet"><div class="inner pvcard" id="pvIn"></div></div>
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
     <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more). Its exercises show as tiles with your best; swipe sideways, tap one to do it. <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
-    <li><b>Find the machine.</b> The photo shows it (tap to enlarge); the figure shows the movement.</li>
+    <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches, ↑ ↓ ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
@@ -388,15 +401,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=10"></script>
-<script src="catalog.js?v=10"></script>
-<script src="logic.js?v=10"></script>
-<script src="sync.js?v=10"></script>
-<script src="progress.js?v=10"></script>
-<script src="history.js?v=10"></script>
-<script src="stretch.js?v=10"></script>
-<script src="figure.js?v=10"></script>
-<script src="poses.js?v=10"></script>
+<script src="bodymap.js?v=11"></script>
+<script src="catalog.js?v=11"></script>
+<script src="logic.js?v=11"></script>
+<script src="sync.js?v=11"></script>
+<script src="progress.js?v=11"></script>
+<script src="history.js?v=11"></script>
+<script src="stretch.js?v=11"></script>
+<script src="figure.js?v=11"></script>
+<script src="poses.js?v=11"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -463,7 +476,7 @@ function showFigure(e) {
   $('cue').textContent = ''; $('rep').textContent = '';
   $('feel').innerHTML = svgFor('male-back', e.f) + svgFor('male-front', e.f);
   $('photo').classList.remove('big'); $('photo').hidden = false;
-  $('photoImg').src = `photos/${e.eq}.jpg`;
+  $('photoImg').src = `${gym.photos}${e.eq}.jpg`;
 }
 $('photoImg').onerror = () => { $('photo').hidden = true; };
 $('photo').onclick = () => $('photo').classList.toggle('big');
@@ -543,6 +556,7 @@ function onChoose(e) {
   if (pv) { showPreview(byName[pv.dataset.pv]); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.alert) return setAlert(b.dataset.alert);
+  if (b.dataset.pdone !== undefined) { $('sheet').classList.remove('open'); return; }
   if (b.dataset.pedit !== undefined) { $('sheet').classList.remove('open'); return openEdit(planNow()); }
   if (b.dataset.pfree !== undefined) { $('sheet').classList.remove('open'); return openAlbum('free'); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
@@ -554,7 +568,7 @@ function onChoose(e) {
   else if (b.dataset.k) { cat = b.dataset.k; }
   else if (b.dataset.q) { machine = b.dataset.q; }
   else if (b.dataset.back) { machine = null; }
-  else if (b.dataset.n) { select(byName[b.dataset.n]); return; }
+  else if (b.dataset.n) { if (b.classList.contains('tile')) return openPv(b.dataset.n, 'day'); /* tiles: preview first */ select(byName[b.dataset.n]); return; }
   draw();
 }
 for (const id of ['list', 'cats', 'mode', 'sheetList', 'sheetCats', 'sheetMode']) $(id).addEventListener('click', onChoose);
@@ -820,7 +834,7 @@ function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
   if (album.mode === 'stretch') return Stretch.LIBRARY.map(r => `<button class="tile ${picked.has(r.n) ? 'on' : ''}" data-pick-ex="${esc(r.n)}"><div class="art"><canvas class="amini" data-pv="${esc(r.n)}"></canvas>${picked.has(r.n) ? '<i>✓</i>' : ''}</div><b>${esc(r.n)}</b><small>${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</small></button>`).join('');
   const list = CATALOG.filter(e => c === 'all' || (c === 'day' ? e.day === edit.type : e.c === c));
-  return list.map(e => `<button class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img src="photos/${e.eq}.jpg" alt="" loading="lazy">`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small></button>`).join('');
+  return list.map(e => `<button class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img src="${gym.photos}${e.eq}.jpg" alt="" loading="lazy">`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small></button>`).join('');
 }
 function albumHTML() {
   const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
@@ -850,6 +864,7 @@ function openAlbum(mode) {
 function closeAlbum() { dropAlbum(); if ($('etop')) dropTiles($('etop')); $('albumSheet').classList.remove('open'); if (album.mode === 'edit' && edit) { saveEdit(); edit = null; return; } draw(); }
 $('albumSheet').onclick = e => {
   if (e.target.id === 'albumSheet' || e.target.closest('[data-close]')) return closeAlbum();
+  const st = e.target.closest('#etop .art'); if (st) return openPv(st.querySelector('canvas').dataset.pv, 'edit');
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.chip) { album.chip = b.dataset.chip; return drawAlbum(); }
   if (album.mode === 'edit') { // the editor's own buttons
@@ -862,19 +877,58 @@ $('albumSheet').onclick = e => {
     if (d.erename !== undefined) { const nm = (prompt('New name', edit.name) || '').trim().slice(0, 24); if (nm) { edit.name = nm; b.closest('.inner').querySelector('.bhead b').textContent = nm; } return; }
     if (d.edelete !== undefined) { if (!confirm(`Delete the preset "${edit.name}"? Sets you logged stay.`)) return; const id = edit.id, p = planNow(); edit = null; savePresets(presetList().filter(y => y.id !== id)); if (p && p.preset === id) sync.setPlan(day(), { type: 'free', items: p.items }); return closeAlbum(); } // today keeps its exercises as a FREE day
   }
-  const n = b.dataset.pickEx; if (!n) return;
+  const n = b.dataset.pickEx; if (n) openPv(n, 'album');
+};
+function albumPick(n) { // add or remove (or do now), from the preview
   if (album.mode === 'change') { closeAlbum(); return select(byName[n]); }
   if (album.mode === 'stretch') setRoutine(ROUT.some(r => r.n === n) ? ROUT.filter(r => r.n !== n) : [...ROUT, ...Stretch.pick([n])]); // new ones go to the end
-  if (album.mode === 'edit') { const i = edit.names.indexOf(n); if (i < 0) edit.names.push(n); else edit.names.splice(i, 1); return redrawEdit(); }
+  if (album.mode === 'edit') { const i = edit.names.indexOf(n); if (i < 0) edit.names.push(n); else edit.names.splice(i, 1); redrawEdit(); return; }
   if (album.mode === 'free') {
     const p = planNow() || { type: 'free', items: [] }, items = p.items.filter(x => x.n !== n);
     sync.setPlan(day(), { ...p, items: items.length === p.items.length ? [...p.items, Logic.item(byName[n])] : items });
     const f = nextInPlan(); if (f && (f !== cur || noEx)) select(f); else if (emptyDay()) goEmpty(); // the main view follows the first exercise
   }
+  const b = [...document.querySelectorAll('#agrid .tile')].find(x => x.dataset.pickEx === n); if (!b) return;
   const on = albumPicked().includes(n); b.classList.toggle('on', on);
   const art = b.querySelector('.art'), tick = art.querySelector('i');
   if (on && !tick) art.insertAdjacentHTML('beforeend', '<i>✓</i>'); else if (!on && tick) tick.remove();
+}
+// ---------- preview card: look at an exercise (figure, muscles, the gym's machine) before it goes anywhere ----------
+let gym = (() => { try { return GYMS.find(g => g.id === store.getItem('gym.gym')) || GYMS[0]; } catch { return GYMS[0]; } })();
+const gymPick = () => GYMS.length < 2 ? `<b>${esc(gym.name)}</b>` : `<select data-gym aria-label="which gym">${GYMS.map(g => `<option value="${esc(g.id)}"${g === gym ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>`;
+function setGym(id) { gym = GYMS.find(g => g.id === id) || GYMS[0]; try { store.setItem('gym.gym', gym.id); } catch { /* this time only */ } if (!noEx && !stretching) showFigure(cur); }
+let pv = null; // {n, from: 'album' | 'day' | 'edit', fig}
+function pvHTML() {
+  const n = pv.n, r = Stretch.LIBRARY.find(x => x.n === n), e = byName[n];
+  const f = r ? r.f : e.f, eq = e && EQUIP.find(q => q.id === e.eq);
+  const inIt = pv.from === 'album' && albumPicked().includes(n);
+  const act = pv.from === 'day' ? 'Do this now'
+    : pv.from === 'edit' ? null
+    : album.mode === 'change' ? 'Do this now'
+    : inIt ? { edit: `Remove from ${edit && edit.name}`, free: 'Remove from today', stretch: 'Remove from my stretches' }[album.mode]
+    : { edit: `Add to ${edit && edit.name}`, free: 'Add to today', stretch: 'Add to my stretches' }[album.mode];
+  const best = e ? bestOf(n) : '';
+  return `<div class="bhead"><b>${esc(n)}</b><button data-close>Back</button></div>` +
+    `<div class="pvtop"><canvas id="pvFig"></canvas><div class="pvfeel">${svgFor('male-back', f)}${svgFor('male-front', f)}</div></div>` +
+    (r ? `<div class="dim">${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</div>` :
+      `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
+      `<div class="pvmach"><img src="${gym.photos}${esc(e.eq)}.jpg" alt="" onerror="this.hidden=true"><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
+      `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
+    (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
+}
+function openPv(n, from) {
+  pv = { n, from }; $('pvIn').innerHTML = pvHTML(); $('pvSheet').classList.add('open');
+  pv.fig = Fig.createFigure($('pvFig'), { solid: true }); pv.fig.setPose(Poses.poseFor(n));
+}
+function closePv() { if (pv && pv.fig) pv.fig.destroy(); pv = null; $('pvSheet').classList.remove('open'); }
+$('pvSheet').onclick = e => {
+  if (e.target.id === 'pvSheet' || e.target.closest('[data-close]')) return closePv();
+  if (!e.target.closest('[data-pvgo]')) return;
+  const { n, from } = pv; closePv();
+  if (from === 'day') { $('sheet').classList.remove('open'); return select(byName[n]); }
+  albumPick(n);
 };
+$('pvSheet').onchange = e => { if (e.target.dataset.gym !== undefined) { setGym(e.target.value); $('pvIn').querySelector('.pvmach img').src = `${gym.photos}${byName[pv.n].eq}.jpg`; } };
 // my best for an exercise: heaviest weight, most reps, or longest minutes
 function bestOf(n) {
   const e = byName[n], b = Logic.summarize(sync.all(), n, e.k, day()).best;
@@ -890,7 +944,7 @@ function planHTML() {
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   const canEdit = !(p.type === 'free' && !p.preset);
-  return `<div class="phead"><span class="dim">TODAY: ${esc(String(p.name || p.type).toUpperCase())} · ${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</span>${heat}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}</div>` +
+  return `<div class="phead"><span class="dim">TODAY: ${esc(String(p.name || p.type).toUpperCase())} · ${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</span>${heat}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
     (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
 }
 for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose);

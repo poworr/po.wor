@@ -2390,5 +2390,32 @@
     "builtFrom": "rect, rx, stroke-linecap",
     "remember": "rx = radius on x: the corner. linecap = the cap on the end of a line.",
     "mastered": false
+  },
+  {
+    "id": "html-79",
+    "category": "Basics",
+    "what": "onerror: hide an image that fails to load",
+    "syntax": "<img src=\"photos/latpd.jpg\" alt=\"\" onerror=\"this.hidden = true\">",
+    "result": "if the photo is missing (as on the po.wor demo), no broken-image icon shows",
+    "parts": [
+      [
+        "onerror",
+        "runs when the image can't be loaded"
+      ],
+      [
+        "this",
+        "the <img> itself"
+      ],
+      [
+        "this.hidden = true",
+        "same as adding the hidden attribute: it disappears"
+      ]
+    ],
+    "builtFrom": "onerror",
+    "example": "gym/index.html: the machine photo in the preview card.",
+    "explain": "An <img> whose file is missing shows a broken icon. The onerror attribute runs a little code when loading fails, here hiding the image.",
+    "remember": "Keep it short; for anything longer, set img.onerror in JavaScript instead.",
+    "use": "optional pictures that may not exist",
+    "mastered": false
   }
 ]
