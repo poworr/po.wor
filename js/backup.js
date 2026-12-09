@@ -1,7 +1,6 @@
 // backup.js: one backup file with everything, so your writing can move to another computer.
 // Export saves every planner page, every writing and your habits in one file (it goes to Downloads).
-// Import reads it back in. The planner, habit and note pages all use this.
-// Sync (js/sync.js, only if you set it up) sends a locked copy to your private GitHub gist.
+// Import reads it back in. Nothing goes online. The planner, habit and note pages all use this.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
 // In the Mac app (app/powor.py) it's always on: Python reads and writes the file in iCloud Drive.
@@ -211,7 +210,6 @@ async function setUpAutosave(done) {
 
 // Every change: wait half a second for more typing, then save the whole file
 function autosave() {
-  window.syncSoon?.();   // js/sync.js: send it to your other devices too
   if (!autosaveFile && !inApp) return;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(writeAutosave, 500);
@@ -258,4 +256,71 @@ async function loadAutosave(done) {
   autosaveFile = await fileStore('readonly', (store) => store.get('autosave'));
   if (!autosaveFile) return;
   done(await autosaveFile.queryPermission({ mode: 'readwrite' }) === 'granted');
+}
+
+// ===== Sync on the phone, through the Mac's autosave file =====
+// A phone can't keep a file open the way Chrome on the Mac does, so on the phone ⋯ → sync asks for it each time:
+// pick iCloud Drive/po.wor/po.wor-autosave.json, and what's newer in it comes in (merge, the newest wins).
+// If the phone has something newer, the share sheet saves it back: Save to Files → po.wor → Replace.
+// The Mac app and Chrome's autosave read the file again when you come back to .life.
+// done(label, message): label goes on the button, message (if any) shows on the page.
+let saveBackAs = '';   // the file's name, while the phone still has to save it back
+
+// FileReader works on every iPhone (file.text() is newer)
+const readText = (file) => new Promise((ok, bad) => {
+  const reader = new FileReader();
+  reader.onload = () => ok(reader.result);
+  reader.onerror = () => bad(reader.error);
+  reader.readAsText(file);
+});
+const clock = () => new Date().toTimeString().slice(0, 5);   // 14:31
+
+async function saveBack(done) {
+  const file = new File([backupData()], saveBackAs, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else {   // no share sheet (a computer without Chrome): download it instead
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = saveBackAs;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    saveBackAs = '';
+    done('synced ' + clock());
+  } catch (e) {
+    // NotAllowedError: iOS wants a fresh tap before the share sheet. AbortError: you closed it.
+    done('tap to save ⇪', e.name === 'AbortError' ? 'not saved yet: tap sync to save it' : '');
+  }
+}
+
+function phoneSync(done) {
+  if (saveBackAs) return saveBack(done);
+  // the picker stays in the page: on a real iPhone a loose one can lose the "picked" event
+  let input = document.getElementById('sync-pick');
+  if (!input) {
+    input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.id = 'sync-pick';
+    input.hidden = true;
+    document.body.append(input);
+  }
+  input.value = '';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return done('sync');
+    let data;
+    try { data = JSON.parse(await readText(file)); }
+    catch (e) { return done('sync', 'could not read that file'); }
+    const message = merge(data);
+    if (!message.startsWith('imported')) return done('sync', message);
+    // after the merge, a page newer here than in the file is one only the phone has: save it back
+    const theirs = data.changed || {};
+    const mine = stamps();
+    if (!Object.keys(mine).some((name) => mine[name] > (theirs[name] || 0))) return done('synced ' + clock(), message);
+    saveBackAs = file.name;
+    await saveBack(done);
+  };
+  input.click();
 }
