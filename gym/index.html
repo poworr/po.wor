@@ -138,7 +138,8 @@
   /* the small pop-ups (set type, i card, gym, names): a card in the middle, closed on all four sides, not a bottom sheet */
   #askSheet .inner.ask { width:calc(100% - 32px); max-width:380px; max-height:80dvh; margin:auto; padding:16px; border:3px double var(--line); border-radius:0; gap:14px; }
   #askSheet .inner.ask > b:first-child { font-size:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
-  .stbody p { margin:0; } .stbody p + ol, .stbody ol + p { margin-top:10px; } .stbody ol { margin:0; padding-left:1.4em; } .stbody .dim { font-size:13px; }
+  .stbody .stex { padding:8px 10px; border:1px solid #ff9f0a; color:#ff9f0a; font-weight:700; }
+  .stbody p { margin:0; } .stbody .stex + p { margin-top:10px; } .stbody p + ol, .stbody ol + p { margin-top:10px; } .stbody ol { margin:0; padding-left:1.4em; } .stbody .dim { font-size:13px; }
   #askSheet .askb button { height:44px; min-height:0; padding:0 12px; font-size:15px; } #askSheet .askb button:only-child { flex:none; width:100%; }
   .bhead.pvhead { justify-content:flex-start; gap:12px; } .bhead.pvhead button { width:auto; padding:0 14px; flex:none; white-space:nowrap; } .bhead.pvhead b { flex:1; text-align:left; min-width:0; }
   .gymbtn { background:none; border:0; padding:4px 0; font:inherit; font-weight:700; color:var(--fg); text-decoration:underline dotted; cursor:pointer; }
@@ -1742,8 +1743,9 @@ const setTipKind = n => (byName[n] ? Logic.setPlan(byName[n], CATALOG).kind : nu
 function showSetType(n) {
   const e = byName[n], p = Logic.setPlan(e, CATALOG), L = kgLine(n), h = Logic.howTo(e, CATALOG); if (!p.kind || !h) return;
   const kg = L && L.base, W = kg ? `${kg} kg` : 'your weight', [lo, hi] = h.reps.split('–');
+  const A = kg ? `${kg} kg` : '60 kg', B = kg ? `${Progress.kgAt(kg, 0.75, e)} kg` : '45 kg';
   const body = p.kind === 'drop'
-    ? `<p>A normal set, then on the <b>last set</b> you keep going with less weight.</p><ol><li>Do sets 1–${h.sets - 1} at ${W}, ${lo}–${hi} reps each.</li><li>Last set: ${W} until you can't do one more rep.</li><li>Straight away, no rest: move the pin to <b>${kg ? Progress.kgAt(kg, 0.75, e) + ' kg' : 'about 25% less'}</b>.</li><li>Go to failure again (usually 4–8 more reps). Done.</li></ol><p class="dim">Same muscle growth in less time; it tires you more, so only once.</p>`
+    ? `<p><b>One set where you lower the weight halfway, with no rest.</b> Lowering the weight is the "drop".</p><ol><li>Sets 1–${h.sets - 1}: normal. ${A} × ${lo}–${hi}, stop with 1–2 reps left in you. Rest 2–3 min.</li><li>Last set: ${A} until you can't do one more rep.</li><li><b>No rest</b>, just move the pin (5–10 s): <b>${B}</b>, about a quarter lighter.</li><li>Again until you can't, however many that is (often 3–6). Now rest. All of that counts as <b>1 set</b>.</li></ol><p class="stex">${kg ? '' : 'e.g. '}${A} × ${lo} → straight to ${B} × 4 = one drop set</p><p class="dim">Not a drop set: ${A}, rest 2 min, then ${B}. With rest, those are just lighter sets. Best on a machine (move the pin) or dumbbells, not a barbell without a spotter. Same muscle as normal sets in less time, but very tiring, so once is enough.</p>`
     : p.kind === 'superset'
     ? `<p>Two exercises back to back, then rest.</p><ol><li>${esc(n)}: ${lo}–${hi} reps${kg ? ` at ${kg} kg` : ''}.</li><li>Walk straight to <b>${esc(p.with)}</b>: ${lo}–${hi} reps.</li><li>Rest 1–2 min. That's one round; do ${h.sets}.</li></ol><p class="dim">Opposite muscles rest while the other works: same growth, half the time.</p>`
     : `<p>Normal sets, heavy and steady.</p><ol><li>${h.sets} sets at ${W}, ${lo}–${hi} reps.</li><li>End each set with 1–2 reps still left in you.</li><li>Rest 2–3 min between sets. No drop set or superset.</li></ol><p class="dim">Safer for heavy, free or plate-loaded lifts where failing is risky.</p>`;
