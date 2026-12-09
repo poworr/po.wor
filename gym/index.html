@@ -9,7 +9,7 @@
   /* VOICE: a quiet training log; numbers big, words few.
      IDEA: a gym terminal screen bolted to the machine.
      PICTURE: the moving ASCII figure with its muscle map.
-     COLOUR and TYPE: Apple Fitness: black, grey cards, big numbers; green exercise, blue rest, orange muscles; po.wor's font.
+     COLOUR and TYPE: an ASCII terminal: black, line-drawn boxes, [ bracketed ] buttons, big numbers; green exercise, blue rest, red short weeks, orange muscles; monospace, like po.wor's Planner.
      LAYOUT: choose | see | log on Mac; stacked on one phone screen, tab bar at the bottom. */
   :root { color-scheme: dark; --bg:#0b0b0b; --panel:#141414; --fg:#ececec; --dim:#8c8c8c; --hot:#f2f2f2; --line:#2a2a2a; --ok:#bdbdbd; --warn:#6e6e6e; --up:#7ee08a; }
   * { box-sizing:border-box; min-width:0; }
@@ -22,7 +22,6 @@
   .col { min-height:0; display:flex; flex-direction:column; gap:10px; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
   .brand { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .brand b { font-size:18px; }
   .sync { font-size:11px; display:flex; align-items:center; gap:5px; }
   .sync i { width:8px; height:8px; border-radius:50%; background:var(--warn); }
   .sync.live i { background:var(--up); }
@@ -385,10 +384,9 @@
   #today .sheat svg { height:110px; }
   /* the Fitness look: clean and big (comes last, so it wins) */
   :root { --bg:#000; --panel:#1c1c1e; --fg:#fff; --dim:#98989f; --line:#2c2c2e; --hot:#fff; --up:#30d158; --ex:#30d158; --rest:#0a84ff; }
-  html,body { font:16px/1.35 'Lucida Grande', Verdana, sans-serif; } /* the po.wor site's font */
+  html,body { font-size:15px; } /* the monospace font stays; only bigger */
   button { background:#2c2c2e; border:0; border-radius:12px; }
   .panel { border:0; border-radius:18px; }
-  .brand b { font-size:28px; font-weight:800; letter-spacing:-.5px; }
   .dates { gap:8px; }
   .datebtn { text-decoration:none; color:var(--fg); font-weight:600; font-size:17px; background:#2c2c2e; border-radius:12px; padding:6px 10px; }
   .todaybtn { height:36px; padding:0 10px; font-size:14px; }
@@ -412,28 +410,31 @@
   .hist .stat { font-size:14px; }
   .hist .mo { border:0; border-radius:14px; }
   .sheet .inner { border-radius:22px 22px 0 0; border:0; }
+  .hist .wk { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:inherit; }
+  .hist .cal .wk.short { outline:2px solid #ff453a; outline-offset:3px; border-radius:14px; } /* a week under 3: ringed in red */
+  .hist .mo .g .wk.short { outline:1.5px solid #ff453a; outline-offset:1px; border-radius:3px; }
+  .hist .cal { row-gap:10px; }
+  .wks { display:flex; flex-wrap:wrap; gap:6px; } .wkb { border:2px solid #ff453a; color:#fff; padding:8px 12px; font-size:14px; }
   .key i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 8px; } .key .x { background:var(--ex); } .key .r { background:linear-gradient(to top right, var(--rest) 50%, #2c2c2e 50%); }
-  /* the week's goal: a ring filling toward 3, the streak beside it */
+  /* the week's goal: a [██░] bar toward 3, the streak beside it */
   .ring { display:flex; align-items:center; gap:16px; background:var(--panel); border-radius:18px; padding:14px 16px; }
-  .ring svg { flex:none; } .ring circle { fill:none; stroke-width:12; } .ring .bg { stroke:#0f3a1a; } .ring .fg { stroke:var(--ex); stroke-linecap:round; transform:rotate(-90deg); transform-origin:center; }
   .ring div { display:flex; flex-direction:column; gap:2px; }
   .ring div > b { font-size:30px; font-weight:800; line-height:1; } .ring small { color:var(--dim); font-size:15px; } .ring span { font-size:16px; }
   .ring.warn { box-shadow:inset 0 0 0 2px #ff9f0a; } .ring .wl { color:#ff9f0a; font-size:14px; }
-  /* Mac: the narrow left column takes the top bar on two lines: gym and Sync, then the date, clock and buttons */
-  @media (min-width: 761px) { .brand { flex-wrap:wrap; row-gap:8px; } .brand .dates { order:3; flex-basis:100%; } }
-  /* the tab bar: phone only, floating glass above the page */
+  /* Mac: the narrow left column may take the top bar on two lines */
+  @media (min-width: 761px) { .brand { flex-wrap:wrap; row-gap:8px; } }
+  /* the tab bar: phone only, words on floating glass above the page */
   .tabs { display:none; }
   @media (max-width: 760px) {
     .tabs { display:grid; grid-template-columns:repeat(4,1fr); position:fixed; left:14px; right:14px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:9; padding:6px;
       border:1px solid rgba(255,255,255,.12); border-radius:30px; background:rgba(40,40,44,.72); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); box-shadow:0 10px 30px rgba(0,0,0,.55); }
-    .tabs button { background:none; border-radius:24px; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#8e8e93; font-size:11px; font-weight:600; -webkit-tap-highlight-color:transparent; transition:color .15s, background .15s; }
+    .tabs button { background:none; border-radius:24px; min-height:50px; color:#8e8e93; font-size:15px; font-weight:700; -webkit-tap-highlight-color:transparent; transition:color .15s, background .15s; }
     .tabs button:active { transform:scale(.94); }
-    .tabs svg { width:26px; height:26px; }
-    .tabs button.on { color:#fff; background:rgba(255,255,255,.12); } .tabs button.on svg { color:var(--ex); }
+    .tabs button.on { color:#000; background:#fff; }
     .app { padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
     #setBtn { display:none; } /* Settings lives in the tab bar */
     /* the top bar fits one line at 375 px in the wider po.wor font */
-    .brand b { font-size:22px; } .dates { gap:6px; } .datebtn { font-size:15px; padding:6px 8px; } .clock { font-size:15px; } .sync { font-size:13px; padding:7px 10px; } .todaybtn { min-width:36px; }
+    .dates { gap:6px; } .datebtn { font-size:15px; padding:6px 8px; } .clock { font-size:15px; } .sync { font-size:13px; padding:7px 10px; } .todaybtn { min-width:36px; }
     .sheet .inner { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     /* history: Week / Month / Year and the arrows sit just above the tab bar, near the thumb */
     .hist .in { padding-bottom:200px; }
@@ -442,12 +443,39 @@
     .hist .top [data-close] { display:none; }
     .hist .nav { bottom:calc(144px + env(safe-area-inset-bottom)); }
   }
+  /* the ASCII look: a terminal screen, line-drawn boxes, [ bracketed ] buttons; the colours stay (comes last, so it wins) */
+  :root { --panel:#000; --line:#6a6a6a; }
+  html,body { font-family:ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { border-radius:0 !important; }
+  .panel, .hist .drow, .hist .day, .ring, .hist .mo, .stage, .log-panel { background:#000; border:3px double var(--line); }
+  button { background:transparent; border:1px solid var(--line); }
+  .tabs button::before, .hist .top .sw button::before, .hist .mk::before, .add::before, .wkb::before, .logday::before, .datebtn::before, .sync::before { content:'['; margin-right:.4em; }
+  .tabs button::after, .hist .top .sw button::after, .hist .mk::after, .add::after, .wkb::after, .logday::after, .datebtn::after, .sync::after { content:']'; margin-left:.4em; }
+  .tabs button, .hist .top .sw button, .hist .mk, .datebtn, .sync, .logday { border:0; }
+  .hist .top button.on, .tabs button.on, .ppl button.on, .speeds button.on { background:#fff; color:#000; }
+  .add { background:var(--ex); color:#000; border:0; }
+  .datebtn { background:none; padding:6px 2px; flex:none; }
+  .clock { flex:none; } .dates { flex-wrap:wrap; row-gap:6px; }
+  .tabs button::before, .tabs button::after, .datebtn::before, .datebtn::after, .sync::before, .sync::after { margin:0; } /* tight brackets where room is short */
+  .sync { background:none; }
+  .hist .cal button { border:1px solid var(--line); }
+  .hist .cal .wk.short { outline:2px solid #ff453a; outline-offset:3px; }
+  .hist .mo .g .wk.short { outline:1.5px solid #ff453a; }
+  .ring { padding:10px 12px; } .ring .gbar { color:var(--ex); letter-spacing:1px; } .ring.warn { box-shadow:none; border-color:#ff9f0a; }
+  .sheet .inner { background:#000; border:3px double var(--line); border-bottom:0; }
+  .wkb { border:0; color:#ff453a; }
+  @media (max-width: 760px) {
+    .tabs { left:0; right:0; bottom:0; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); border:0; border-top:3px double var(--line); background:#000; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
+    .tabs { gap:4px; } .tabs button { min-height:48px; font-size:13px; color:#9a9a9a; padding:0; }
+    .hist .top { bottom:calc(66px + env(safe-area-inset-bottom)); } .hist .nav { bottom:calc(126px + env(safe-area-inset-bottom)); }
+    .app { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="col">
-    <div class="panel brand"><b>gym</b><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="helpBtn" aria-label="how to use">?</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
+    <div class="panel brand"><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="helpBtn" aria-label="how to use">?</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
     <div class="panel ppl-panel"><div class="ppl" id="ppl">
       <!-- filled by pplHTML(): my presets, + New, FREE, STRETCH -->
     </div><div class="gen" id="gen" hidden></div></div>
@@ -509,10 +537,10 @@
   </div>
 </div>
 <nav class="tabs" id="tabs">
-  <button data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Log</button>
-  <button data-t="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>History</button>
-  <button data-t="stretch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 9.5l7 1.5 7-1.5M12 11v4l-3.5 6M12 15l3.5 6"/></svg>Stretch</button>
-  <button data-t="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+  <button data-t="log">Log</button>
+  <button data-t="hist">Calendar</button>
+  <button data-t="stretch">Stretch</button>
+  <button data-t="set">Settings</button>
 </nav>
 <div class="hist" id="hist" hidden></div>
 <div class="toast" id="toast"></div>
@@ -548,7 +576,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 33;
+const APP_V = 34;
 function checkVersion() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
     const n = parseInt(t, 10), tried = 'gym.v.tried';
@@ -560,17 +588,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=33"></script>
-<script src="catalog.js?v=33"></script>
-<script src="logic.js?v=33"></script>
-<script src="sync.js?v=33"></script>
-<script src="cloud.js?v=33"></script>
-<script src="progress.js?v=33"></script>
-<script src="history.js?v=33"></script>
-<script src="trainer.js?v=33"></script>
-<script src="stretch.js?v=33"></script>
-<script src="figure.js?v=33"></script>
-<script src="poses.js?v=33"></script>
+<script src="bodymap.js?v=34"></script>
+<script src="catalog.js?v=34"></script>
+<script src="logic.js?v=34"></script>
+<script src="sync.js?v=34"></script>
+<script src="cloud.js?v=34"></script>
+<script src="progress.js?v=34"></script>
+<script src="history.js?v=34"></script>
+<script src="trainer.js?v=34"></script>
+<script src="stretch.js?v=34"></script>
+<script src="figure.js?v=34"></script>
+<script src="poses.js?v=34"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1484,15 +1512,17 @@ function dayInfo() {
 const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
 // month: each tap goes blank → exercise → rest → blank
 function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
-// the goal: 3 exercise days a week, as a ring; a finished week under it gets a warning
+// the goal: 3 exercise days a week, as a [██░] bar; a finished week under it gets a warning
 function ringHTML(days, I) {
-  const g = Hist.weekGoal(days, I.st, today()), k = Hist.streak(I.start, today(), I.st), r = 30, c = 2 * Math.PI * r;
-  return `<div class="ring ${g.short ? 'warn' : ''}"><svg viewBox="0 0 76 76" width="76" height="76"><circle cx="38" cy="38" r="${r}" class="bg"/><circle cx="38" cy="38" r="${r}" class="fg" stroke-dasharray="${c * Math.min(1, g.n / g.goal)} ${c}"/></svg>` +
-    `<div><b>${g.n} <small>of ${g.goal} exercise days${g.n >= g.goal ? ' ✓' : ''}</small></b><span>Streak <b>${k.run}</b> day${k.run === 1 ? '' : 's'} · best ${k.best}</span>${g.short ? '<span class="wl">⚠ Under the goal this week</span>' : ''}</div></div>`;
+  const g = Hist.weekGoal(days, I.st, today()), k = Hist.streak(I.start, today(), I.st), bar = '█'.repeat(g.n) + '░'.repeat(Math.max(0, g.goal - g.n));
+  return `<div class="ring ${g.short ? 'warn' : ''}"><div><b><span class="gbar">[${bar}]</span> ${g.n} <small>of ${g.goal} exercise days${g.n >= g.goal ? ' ✓' : ''}</small></b><span>Streak <b>${k.run}</b> day${k.run === 1 ? '' : 's'} · best ${k.best}</span>${g.short ? '<span class="wl">⚠ Under the goal this week</span>' : ''}</div></div>`;
 }
 const streakHTML = I => { const k = Hist.streak(I.start, today(), I.st); return `<div class="goal">Streak: <b>${k.run}</b> day${k.run === 1 ? '' : 's'} in a row · best ${k.best}</div>`; };
 // the weeks of these days that ended under the goal
-const shortWeeks = (dates, I) => [...new Set(dates.map(d => Hist.weekDays(d)[0]))].map(Hist.weekDays).filter(w => Hist.weekGoal(w, I.st, today()).short);
+const isShort = (w, I) => w[6] >= I.start && Hist.weekGoal(w, I.st, today()).short; // from the first trained week on
+const shortWeeks = (dates, I) => [...new Set(dates.map(d => Hist.weekDays(d)[0]))].map(Hist.weekDays).filter(w => isShort(w, I));
+// a calendar in week rows, so a week under the goal can be ringed in red
+const wkRows = (grid, I, cell) => grid.map(row => { const d = row.find(Boolean); return `<div class="wk${d && isShort(Hist.weekDays(d), I) ? ' short' : ''}">${row.map(cell).join('')}</div>`; }).join('');
 // the body map always shows, all grey when nothing was trained
 function mapHTML(sets) {
   const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
@@ -1563,7 +1593,7 @@ function histHTML() {
     const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(y, m - 6 + i, 1), ds = Hist.monthGrid(d.getFullYear(), d.getMonth() + 1).flat().filter(Boolean); return { name: fmtD(Logic.localDay(d), { month: 'short' }), n: Hist.countStatus(ds, I.setDays, I.mk, today(), I.start).active }; });
     const most = Math.max(1, ...months.map(x => x.n));
     body = nav(fmtD(at, { month: 'long', year: 'numeric' })) + counts({ ...c, sets: sets.length }) +
-      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${grid.flat().map(d => d ? `<button data-cyc="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>').join('')}</div>` +
+      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${wkRows(grid, I, d => d ? `<button data-cyc="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>')}</div>` +
       '<div class="dim">tap a day: exercise, again: rest, again: blank</div>' +
       (sw => sw.length ? `<div class="goal warn">⚠ Weeks under 3 exercise days: ${sw.map(w => `${fmtD(w[0], { day: 'numeric', month: 'short' })} – ${fmtD(w[6], { day: 'numeric', month: 'short' })} (${Hist.weekGoal(w, I.st, today()).n})`).join(' · ')}</div>` : '')(shortWeeks(dates, I)) +
       (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '') +
@@ -1575,10 +1605,10 @@ function histHTML() {
     const y = +at.slice(0, 4), s = Hist.since(I.start, today(), d => I.st(d) === 'active');
     const yd = Array.from({ length: 12 }, (_, i) => Hist.monthGrid(y, i + 1).flat().filter(Boolean)).flat();
     const c = Hist.countStatus(yd, I.setDays, I.mk, today(), I.start);
-    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span></div>` + streakHTML(I) + (n => n ? `<div class="goal warn">⚠ ${n} week${n === 1 ? '' : 's'} under 3 exercise days this year</div>` : '')(shortWeeks(yd.filter(d => d >= I.start && d <= today()), I).length) : '<div class="dim">Mark a day Exercise to start counting.</div>') +
+    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span></div>` + streakHTML(I) + (sw => sw.length ? `<div class="goal warn">⚠ ${sw.length} week${sw.length === 1 ? '' : 's'} under 3 exercise days this year: tap one to see it</div><div class="wks">${sw.map(w => `<button class="wkb" data-month="${w[0]}">${fmtD(w[0], { day: 'numeric', month: 'short' })} – ${fmtD(w[6], { day: 'numeric', month: 'short' })} · ${Hist.weekGoal(w, I.st, today()).n}</button>`).join('')}</div>` : '')(shortWeeks(yd.filter(d => d >= I.start && d <= today()), I)) : '<div class="dim">Mark a day Exercise to start counting.</div>') +
       counts({ ...c, sets: all.filter(x => x.date.startsWith(y + '-')).length }) +
-      `<div class="yr">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => { const ds = Hist.monthGrid(y, mo).flat(), n = ds.filter(d => d && I.st(d) === 'active').length, first = `${y}-${String(mo).padStart(2, '0')}-01`;
-        return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${n || ''}</span><div class="g">${ds.map(d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`).join('')}</div></button>`; }).join('')}</div>` +
+      `<div class="yr">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => { const gr = Hist.monthGrid(y, mo), ds = gr.flat(), n = ds.filter(d => d && I.st(d) === 'active').length, first = `${y}-${String(mo).padStart(2, '0')}-01`;
+        return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${n || ''}</span><div class="g">${wkRows(gr, I, d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`)}</div></button>`; }).join('')}</div>` +
       `<div class="dim key"><i class="x"></i>exercise<i class="r"></i>rest</div>`;
   }
   return `<div class="in">${top}${body}</div>`;
