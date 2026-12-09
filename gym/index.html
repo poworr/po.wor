@@ -14,6 +14,7 @@
   :root { color-scheme: dark; --bg:#0b0b0b; --panel:#141414; --fg:#ececec; --dim:#8c8c8c; --hot:#f2f2f2; --line:#2a2a2a; --ok:#bdbdbd; --warn:#6e6e6e; --up:#7ee08a; }
   * { box-sizing:border-box; min-width:0; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.35 ui-monospace, Menlo, monospace; overflow:hidden; }
+  [hidden] { display:none !important; } /* a class's display:flex must not beat the hidden attribute */
   button { font:inherit; color:inherit; background:#1c1c1c; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
   button:focus-visible { outline:2px solid var(--hot); outline-offset:1px; }
   .dim { color:var(--dim); }
@@ -54,6 +55,13 @@
   .phead { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .phead .sheat { order:3; flex-basis:100%; } /* phone: the body map gets its own line */
   .phead .dim { flex:1; min-width:0; }
+  .ptitle { display:flex; flex-direction:column; line-height:1.3; } .ptitle b { color:var(--fg); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ptitle small { font-size:11px; }
+  .phead .sheat { cursor:zoom-in; } .phead .sheat { flex-wrap:wrap; } .phead .sheat::after { content:'tap the body for details'; flex-basis:100%; text-align:center; font-size:10px; color:var(--dim); }
+  #dbSheet { z-index:7; }
+  .dbmap { display:flex; justify-content:center; gap:10px; } .dbmap svg { height:min(34dvh, 260px); width:auto; }
+  .dbrow { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid var(--line); }
+  .dbrow .dot { flex:none; width:14px; height:14px; border-radius:4px; margin-top:3px; }
+  .dbrow small { display:block; color:var(--dim); font-size:11.5px; margin-top:2px; }
   .phead button { height:30px; padding:0 14px; font-size:12px; flex:none; }
   .prow { display:flex; gap:10px; overflow-x:auto; padding:4px 0 6px; scroll-snap-type:x proximity; }
   .prow .tile { flex:0 0 128px; scroll-snap-align:start; }
@@ -62,6 +70,7 @@
   .tile .best { color:var(--fg); }
   .phead button.on { background:var(--fg); color:var(--bg); }
   .prow .etools { display:flex; gap:4px; margin-top:auto; } .prow .etools button { flex:1; height:30px; padding:0; }
+  #plan .ptitle { min-width:100px; } #plan .phead .sheat { flex-wrap:nowrap; } #plan .phead .sheat::after { display:none; } /* Mac: the title keeps its room; the small map is still tappable */
   #plan .phead { flex-wrap:nowrap; gap:6px; } #plan .phead .sheat { order:0; flex-basis:auto; margin:0; } #plan .sheat svg { height:56px; } #plan .prow .tile { flex-basis:96px; } /* Mac: the day fits its panel */
   /* the preset editor: my exercises on top, the album below */
   .etop { flex:none; display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; border-bottom:1px solid var(--line); margin-bottom:8px; }
@@ -72,13 +81,11 @@
   .ebar button { height:30px; padding:0 12px; font-size:12px; }
   #bodySheet { z-index:7; } /* above the editor */
   .rest { display:flex; align-items:center; gap:8px; margin-top:8px; padding:6px 10px; border:1px solid var(--hot); border-radius:10px; }
-  .rest[hidden] { display:none; } /* .rest's display:flex would beat the hidden attribute */
   .rest b { flex:1; font-size:26px; font-variant-numeric:tabular-nums; }
   .rest button { height:32px; padding:0 12px; font-size:12px; }
   .rest.over { background:var(--hot); color:#111; } .rest.over .dim { color:#111; } .rest.over button { display:none; }
   .pk { display:flex; flex-direction:column; min-width:0; text-align:left; }
   .pk span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #pickerMach { font-size:11px; font-weight:400; line-height:1.35; } /* wraps: the gym name stays readable */
   #pickerSub { flex:none; white-space:nowrap; margin-left:8px; }
   #setSheet { z-index:8; }
   .sets h3 { margin:14px 0 6px; font-size:13px; }
@@ -87,6 +94,10 @@
   .sopt button.on { background:var(--fg); color:var(--bg); } .sopt button span { font-size:11px; opacity:.7; margin-left:6px; }
   .spre { display:flex; align-items:center; gap:6px; margin-bottom:6px; } .spre > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .spre button { height:40px; padding:0 10px; } .spre button:disabled { opacity:.3; }
+  .machrow { display:flex; align-items:center; gap:10px; padding:8px 12px; }
+  .mrt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; } .mrt b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; } .mrt span { font-size:11.5px; line-height:1.3; } /* the gym name wraps rather than hides */
+  .mrform { flex:none; padding:10px 10px; border:1px solid var(--line); border-radius:8px; color:var(--fg); text-decoration:none; font-size:13px; white-space:nowrap; }
+  .noex .machrow, .stretching .machrow { display:none !important; }
   .pvform { display:block; text-align:center; padding:11px; border:1px solid var(--line); border-radius:8px; color:var(--fg); text-decoration:none; }
   #pvSheet { z-index:8; } /* the preview sits above the album and the editor */
   #plan [data-pdone] { display:none; } /* Mac: the day panel doesn't close */
@@ -127,7 +138,6 @@
   .tile small .done { color:var(--ok); }
   .title { display:flex; flex-direction:column; gap:2px; }
   .title h1 { margin:0; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .title #machine { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stage { position:relative; flex:1; min-height:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg); }
   .stage canvas { position:absolute; inset:0; width:100%; height:100%; }
   .placeholder { position:absolute; inset:0; display:grid; place-items:center; color:var(--dim); text-align:center; font-size:13px; padding:20px; }
@@ -244,11 +254,14 @@
     .picker { order:2; display:flex; justify-content:space-between; align-items:center; padding:10px 12px; font-size:15px; font-weight:700; min-height:44px; }
     .picker .dim { font-weight:400; font-size:12px; }
     .stage { order:3; }
+    .machrow { order:3; padding:6px 10px; }
     .stretching .app { grid-template-rows:auto auto minmax(0,1fr); }
     .noex:not(.stretching) .app { grid-template-rows:auto auto minmax(0,1fr); } /* no picker or log: the stage fills the rest */
     .feel svg { height:78px; }
     .cue { font-size:17px; }
-    .figbar button { height:34px; min-width:34px; padding:0 6px; }
+    .figbar button { height:30px; min-width:30px; padding:0 5px; font-size:12px; } /* slimmer controls, more figure */
+    .review .logging { display:none !important; } /* phone: one hint line above kg / reps */
+    .prow { gap:14px; } .prow .tile { flex-basis:136px; }
     .hint { top:46px; right:80px; } /* stops before the photo */
     .log-panel { order:4; padding:8px 10px; }
     .phone-only { display:block; font-size:12px; margin-bottom:6px; }
@@ -352,10 +365,10 @@
     </div>
     <div class="panel list list-panel" id="list"></div>
   </div>
-  <button class="picker" id="picker"><span class="pk"><span id="pickerName"></span><small class="dim" id="pickerMach"></small></span><span class="dim" id="pickerSub">▾ change</span></button>
+  <button class="picker" id="picker"><span class="pk"><span id="pickerName"></span></span><span class="dim" id="pickerSub">▾ change</span></button>
 
   <div class="col">
-    <div class="title"><h1 id="name"></h1><span class="dim" id="machine"></span></div>
+    <div class="title"><h1 id="name"></h1></div>
     <div class="stage" id="stage">
       <canvas id="fig" aria-label="moving figure showing the exercise"></canvas>
       <div class="empty" id="empty"><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button></div>
@@ -378,6 +391,7 @@
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
     </div>
+    <div class="panel machrow" id="machrow"><div class="mrt"><b id="mrName"></b><span class="dim" id="mrSub"></span></div><a class="mrform" id="mrForm" target="_blank" rel="noopener">Correct form ↗</a></div>
     <div class="cues" id="cues"></div>
     <div class="credit desk-only" id="credit"></div>
   </div>
@@ -409,7 +423,7 @@
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more). Its exercises show as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Its exercises show as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
@@ -420,6 +434,7 @@
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </div></div>
 <div class="sheet" id="albumSheet"><div class="inner album" id="albumIn"></div></div>
+<div class="sheet" id="dbSheet"><div class="inner" id="dbIn"></div></div>
 <div class="sheet" id="bodySheet"><div class="inner" id="bodyIn"></div></div>
 <div class="sheet" id="sheet"><div class="inner">
   <div class="plan" id="sheetPlan" style="display:block"></div>
@@ -430,15 +445,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=14"></script>
-<script src="catalog.js?v=14"></script>
-<script src="logic.js?v=14"></script>
-<script src="sync.js?v=14"></script>
-<script src="progress.js?v=14"></script>
-<script src="history.js?v=14"></script>
-<script src="stretch.js?v=14"></script>
-<script src="figure.js?v=14"></script>
-<script src="poses.js?v=14"></script>
+<script src="bodymap.js?v=15"></script>
+<script src="catalog.js?v=15"></script>
+<script src="logic.js?v=15"></script>
+<script src="sync.js?v=15"></script>
+<script src="progress.js?v=15"></script>
+<script src="history.js?v=15"></script>
+<script src="stretch.js?v=15"></script>
+<script src="figure.js?v=15"></script>
+<script src="poses.js?v=15"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -591,7 +606,20 @@ function bindChoose(listEl, catsEl, modeEl) {
   listEl.classList.toggle('tiles', !!listEl.querySelector('.tile'));
   watchTiles(listEl);
 }
+function dayBodyHTML() { // each muscle the day trains: how hard, how many sets, by which exercises
+  const p = planNow(), items = ((p && p.items) || []).filter(i => byName[i.n]);
+  const h = Stretch.heat(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })));
+  const rows = Object.entries(h).sort((a, b) => b[1] - a[1]).map(([m, v]) => {
+    const ex = items.filter(i => (byName[i.n].f[m] || 0) >= 0.4), sets = ex.reduce((t, i) => t + (+i.sets || 0), 0);
+    const how = v >= 0.66 ? 'works hard' : v >= 0.33 ? 'works' : 'helps a little';
+    return `<div class="dbrow"><span class="dot" style="background:${heatColor(v)}"></span><div><b>${esc((MUSCLE[m] || m).replace(/^./, c => c.toUpperCase()))}</b> <span class="dim">${how}${sets ? ` · ${sets} sets` : ''}</span><small>${ex.length ? esc(ex.map(i => i.n).join(', ')) : 'helped by the other exercises'}</small></div></div>`;
+  }).join('');
+  return `<div class="bhead"><b>${esc(String((p && (p.name || p.type)) || '').toUpperCase())} · what it trains</b><button data-close>✕</button></div>` +
+    `<div class="dbmap">${svgFor('male-front', h)}${svgFor('male-back', h)}</div><div class="dim" style="text-align:center;font-size:11px;margin:4px 0 6px">darker orange = more work</div>` + (rows || '<div class="dim">no exercises yet</div>');
+}
+$('dbSheet').onclick = e => { if (e.target.id === 'dbSheet' || e.target.closest('[data-close]')) $('dbSheet').classList.remove('open'); };
 function onChoose(e) {
+  if (e.target.closest('.phead .sheat')) { $('dbIn').innerHTML = dayBodyHTML(); $('dbSheet').classList.add('open'); return; }
   const pv = e.target.closest('canvas.mini');
   if (pv) { showPreview(byName[pv.dataset.pv]); return; }
   const b = e.target.closest('button'); if (!b) return;
@@ -958,6 +986,7 @@ function albumPick(n) { // add or remove (or do now), from the preview
 // ---------- preview card: look at an exercise (figure, muscles, the gym's machine) before it goes anywhere ----------
 let gym = (() => { try { return GYMS.find(g => g.id === store.getItem('gym.gym')) || GYMS[0]; } catch { return GYMS[0]; } })();
 const gymPick = () => GYMS.length < 2 ? `<b>${esc(gym.name)}</b>` : `<select data-gym aria-label="which gym">${GYMS.map(g => `<option value="${esc(g.id)}"${g === gym ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>`;
+const formURL = n => `https://www.youtube.com/results?search_query=${encodeURIComponent(n + ' proper form')}`; // a search for this exercise done right
 function setGym(id) { gym = GYMS.find(g => g.id === id) || GYMS[0]; try { store.setItem('gym.gym', gym.id); } catch { /* this time only */ } if (!noEx && !stretching) showFigure(cur); draw(); }
 let pv = null; // {n, from: 'album' | 'day' | 'edit', fig}
 function pvHTML() {
@@ -976,7 +1005,7 @@ function pvHTML() {
       `<div class="pvgym"><span class="dim">at</span> ${gymPick()}</div>` +
       `<div class="pvmach"><img data-photo="${esc(e.eq)}" alt="photo of the machine" hidden><div><b>${esc(eq ? eq.n : e.eq)}</b>${eq ? `<span>${esc(eq.jp)}</span><span class="dim">${eq.x} at this gym</span>` : ''}</div></div>` +
       `<div class="dim">${best ? 'your best: ' + esc(best) : 'no best yet'}</div>`) +
-    `<a class="pvform" href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + ' proper form')}" target="_blank" rel="noopener">Watch correct form ↗</a>` +
+    `<a class="pvform" href="${formURL(n)}" target="_blank" rel="noopener">Watch correct form ↗</a>` +
     (act ? `<button class="add ${inIt ? 'rm' : ''}" data-pvgo>${esc(act)}</button>` : '');
 }
 function openPv(n, from) {
@@ -1017,7 +1046,7 @@ function planHTML() {
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   const canEdit = !(p.type === 'free' && !p.preset);
-  return `<div class="phead"><span class="dim">TODAY: ${esc(String(p.name || p.type).toUpperCase())} · ${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</span>${heat}${items.length > 1 ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Order ✓' : 'Order'}</button>` : ''}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
+  return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length > 1 ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Order ✓' : 'Order'}</button>` : ''}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
     (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
 }
 for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose);
@@ -1216,7 +1245,8 @@ function draw() {
   const gh = genHTML(p); $('gen').hidden = !gh; if ($('gen').innerHTML !== gh) $('gen').innerHTML = gh;
 
   const q = eqById[cur.eq];
-  $('name').textContent = cur.n; $('machine').textContent = $('pickerMach').textContent = `${q.n} · ${q.jp} · at ${gym.name}`;
+  $('name').textContent = cur.n;
+  $('mrName').textContent = q.n; $('mrSub').textContent = `${q.jp} · at ${gym.name}`; $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;
   const done = countToday();
   $('pickerSub').textContent = p && Array.isArray(p.items) ? `${p.items.filter(i => (done[i.n] || 0) >= i.sets).length}/${p.items.length} done ▾` : '▾ change';
@@ -1235,7 +1265,7 @@ function draw() {
   drawSteppers();
   const rv = Progress.review(sync.all(), cur, day(), CATALOG);
   const main = rv.lines.find(l => ['push', 'stuck', 'reps', 'effort'].includes(l.kind)) || rv.lines[rv.lines.length - 1];
-  $('review').innerHTML = rv.stage === 'none' ? '' : rv.stage === 'logging' ? `<span class="push" style="font-weight:400;color:var(--dim)">Logging — review after 2 sessions (${rv.count}/2)</span>`
+  $('review').innerHTML = rv.stage === 'none' ? '' : rv.stage === 'logging' ? `<span class="push logging" style="font-weight:400;color:var(--dim)">Logging — review after 2 sessions (${rv.count}/2)</span>`
     : rv.lines.map(l => `<span class="${l === main ? 'push' : ''}">${esc(l.text)}</span>`).join('') + (rv.next ? `<button data-kg="${rv.next}">Use ${rv.next} kg</button>` : '');
   $('review').closest('.log-panel').classList.toggle('reviewed', rv.stage === 'review' && rv.lines.length > 0); // nothing to say: keep last/best
   const lastSet = s.today[s.today.length - 1];
