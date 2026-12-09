@@ -60,6 +60,8 @@
   .prow .tile.now .art { border:2px solid var(--fg); }
   .prow .tile.full b { color:var(--ok); }
   .tile .best { color:var(--fg); }
+  .phead button.on { background:var(--fg); color:var(--bg); }
+  .prow .etools { display:flex; gap:4px; margin-top:auto; } .prow .etools button { flex:1; height:30px; padding:0; }
   #plan .phead { flex-wrap:nowrap; gap:6px; } #plan .phead .sheat { order:0; flex-basis:auto; margin:0; } #plan .sheat svg { height:56px; } #plan .prow .tile { flex-basis:96px; } /* Mac: the day fits its panel */
   /* the preset editor: my exercises on top, the album below */
   .etop { flex:none; display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; border-bottom:1px solid var(--line); margin-bottom:8px; }
@@ -69,6 +71,10 @@
   .ebar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
   .ebar button { height:30px; padding:0 12px; font-size:12px; }
   #bodySheet { z-index:7; } /* above the editor */
+  .rest { display:flex; align-items:center; gap:8px; margin-top:8px; padding:6px 10px; border:1px solid var(--hot); border-radius:10px; }
+  .rest b { flex:1; font-size:26px; font-variant-numeric:tabular-nums; }
+  .rest button { height:32px; padding:0 12px; font-size:12px; }
+  .rest.over { background:var(--hot); color:#111; } .rest.over .dim { color:#111; } .rest.over button { display:none; }
   #pvSheet { z-index:8; } /* the preview sits above the album and the editor */
   #plan [data-pdone] { display:none; } /* Mac: the day panel doesn't close */
   .pvcard { display:flex; flex-direction:column; gap:8px; }
@@ -367,6 +373,7 @@
       <div class="review" id="review"></div>
       <div class="steppers" id="steppers"></div>
       <button class="add" id="add">+ ADD SET</button>
+      <div class="rest" id="rest" hidden><span class="dim">REST</span><b id="restT">2:00</b><button id="restMore">+30 s</button><button id="restSkip">Skip</button></div>
       <div class="effort" id="effort" hidden><span class="dim">last set felt</span><button data-e="easy">Easy</button><button data-e="good">Good</button><button data-e="max">Max</button></div>
       <div class="sets" id="sets"></div>
     </div>
@@ -382,8 +389,9 @@
 <div class="sheet" id="helpSheet"><div class="inner help">
   <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
   <ol>
-    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more). Its exercises show as tiles with your best; swipe sideways, tap one to do it. <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
+    <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more). Its exercises show as tiles with your best; swipe sideways, tap one to preview and do it. <i>Order</i> lets you move them earlier or later (the preset keeps the order). <i>Edit</i> opens your preset on top and the album below: tap to add or remove, ← → to order, plus Rename, Delete, Muscles and Shuffle; it saves when you tap Done. <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
+    <li><b>Rest 2 minutes.</b> After + ADD SET a 2:00 rest timer runs (+30 s or Skip); when it ends you get the alert you chose under STRETCH (sound, vibrate or off). Keep the app open.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches, ↑ ↓ ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
@@ -401,15 +409,15 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=11"></script>
-<script src="catalog.js?v=11"></script>
-<script src="logic.js?v=11"></script>
-<script src="sync.js?v=11"></script>
-<script src="progress.js?v=11"></script>
-<script src="history.js?v=11"></script>
-<script src="stretch.js?v=11"></script>
-<script src="figure.js?v=11"></script>
-<script src="poses.js?v=11"></script>
+<script src="bodymap.js?v=12"></script>
+<script src="catalog.js?v=12"></script>
+<script src="logic.js?v=12"></script>
+<script src="sync.js?v=12"></script>
+<script src="progress.js?v=12"></script>
+<script src="history.js?v=12"></script>
+<script src="stretch.js?v=12"></script>
+<script src="figure.js?v=12"></script>
+<script src="poses.js?v=12"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -556,7 +564,9 @@ function onChoose(e) {
   if (pv) { showPreview(byName[pv.dataset.pv]); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.alert) return setAlert(b.dataset.alert);
-  if (b.dataset.pdone !== undefined) { $('sheet').classList.remove('open'); return; }
+  if (b.dataset.pdone !== undefined) { ordering = false; $('sheet').classList.remove('open'); return draw(); }
+  if (b.dataset.order !== undefined) { ordering = !ordering; return draw(); }
+  if (b.dataset.omv) return moveInDay(+b.dataset.omv, +b.dataset.by);
   if (b.dataset.pedit !== undefined) { $('sheet').classList.remove('open'); return openEdit(planNow()); }
   if (b.dataset.pfree !== undefined) { $('sheet').classList.remove('open'); return openAlbum('free'); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
@@ -929,6 +939,15 @@ $('pvSheet').onclick = e => {
   albumPick(n);
 };
 $('pvSheet').onchange = e => { if (e.target.dataset.gym !== undefined) { setGym(e.target.value); $('pvIn').querySelector('.pvmach img').src = `${gym.photos}${byName[pv.n].eq}.jpg`; } };
+// reorder today: the preset keeps the new order too
+let ordering = false;
+function moveInDay(k, by) {
+  const p = planNow(), items = p.items.filter(i => byName[i.n]), j = k + by; if (j < 0 || j >= items.length) return;
+  [items[k], items[j]] = [items[j], items[k]];
+  sync.setPlan(day(), { ...p, items });
+  const x = presetOf(p); if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
+  draw();
+}
 // my best for an exercise: heaviest weight, most reps, or longest minutes
 function bestOf(n) {
   const e = byName[n], b = Logic.summarize(sync.all(), n, e.k, day()).best;
@@ -938,13 +957,14 @@ const exTile = (n, extra = '') => `<div class="art"><canvas class="amini" data-p
 function planHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
-  const tiles = items.map(i => {
+  const tiles = items.map((i, k) => {
     const n = done[i.n] || 0, full = n >= i.sets, best = bestOf(i.n);
+    if (ordering) return `<div class="tile">${exTile(i.n)}<span class="etools"><button data-omv="${k}" data-by="-1" aria-label="earlier"${k ? '' : ' disabled'}>←</button><button data-omv="${k}" data-by="1" aria-label="later"${k < items.length - 1 ? '' : ' disabled'}>→</button></span></div>`;
     return `<button class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small><small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small></button>`;
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   const canEdit = !(p.type === 'free' && !p.preset);
-  return `<div class="phead"><span class="dim">TODAY: ${esc(String(p.name || p.type).toUpperCase())} · ${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</span>${heat}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
+  return `<div class="phead"><span class="dim">TODAY: ${esc(String(p.name || p.type).toUpperCase())} · ${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</span>${heat}${items.length > 1 ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Order ✓' : 'Order'}</button>` : ''}${canEdit ? '<button data-pedit>Edit</button>' : '<button data-pfree>+ Add</button>'}<button data-pdone>Done</button></div>` +
     (tiles ? `<div class="prow">${tiles}</div>` : '<div class="dim">no exercises yet</div>');
 }
 for (const id of ['plan', 'sheetPlan']) $(id).addEventListener('click', onChoose);
@@ -971,10 +991,30 @@ $('steppers').onclick = e => {
   const f = Logic.fieldsFor(cur.k).find(x => x.key === b.dataset.k);
   touched = true; val[f.key] = Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
 };
+// ---------- rest timer: 2 minutes after each set, then the same alert as stretching ----------
+const REST = 120;
+let restEnd = 0, restOverAt = 0;
+function startRest() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older Safari */ }
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { /* no sound */ } // made on this tap, so the end alert can play
+  restEnd = Date.now() + REST * 1000; restOverAt = 0; keepAwake(true); showRest();
+}
+function showRest() {
+  const now = Date.now();
+  if (restEnd && now >= restEnd) { restEnd = 0; restOverAt = now; lastBeep = 0; chime('gap'); if (!stretching) keepAwake(false); }
+  const over = restOverAt && now - restOverAt < 6000;
+  $('rest').hidden = !restEnd && !over; $('rest').classList.toggle('over', !!over);
+  if (restEnd) $('restT').textContent = mmss((restEnd - now) / 1000);
+  else if (over) $('restT').textContent = 'GO · next set';
+}
+$('restMore').onclick = () => { if (restEnd) { restEnd += 30000; showRest(); } };
+$('restSkip').onclick = () => { restEnd = 0; restOverAt = 0; if (!stretching) keepAwake(false); showRest(); };
+setInterval(showRest, 250);
 $('add').onclick = () => {
   const fields = {}; for (const f of Logic.fieldsFor(cur.k)) fields[f.key] = val[f.key];
   const before = cur.k === 'kg' ? Progress.beat(sync.all(), cur.n, day()) : null;
   touched = true; sync.add(fields, cur.n, day()); askDel = null;
+  startRest();
   if (!before) return;
   const after = Progress.beat(sync.all(), cur.n, day()), more = after.today > (before.today === null ? -Infinity : before.today);
   if (after.up && more) celebrate(after.newBest ? after.today : null); // only a set you just logged celebrates

@@ -3274,5 +3274,28 @@
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
     "mastered": false
+  },
+  {
+    "id": "css-117",
+    "category": "Text",
+    "what": "font-variant-numeric: tabular-nums: digits that don't jiggle",
+    "syntax": ".rest b {\n  font-variant-numeric: tabular-nums;\n}",
+    "result": "the rest timer counts 1:59, 1:58 … without the text shifting left and right",
+    "parts": [
+      [
+        "font-variant-numeric",
+        "picks how the font draws numbers"
+      ],
+      [
+        "tabular-nums",
+        "every digit gets the same width, like in a table"
+      ]
+    ],
+    "builtFrom": "font-variant-numeric",
+    "example": "gym/index.html: the 2:00 rest timer (.rest b).",
+    "explain": "Most fonts make 1 narrower than 0, so a ticking clock wobbles. Tabular numbers are all the same width, so the clock stays still.",
+    "remember": "Only works if the font has tabular figures; most system fonts do.",
+    "use": "timers, scores, prices in columns",
+    "mastered": false
   }
 ]
