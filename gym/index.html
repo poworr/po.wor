@@ -410,10 +410,13 @@
   .hist .stat { font-size:14px; }
   .hist .mo { border:0; border-radius:14px; }
   .sheet .inner { border-radius:22px 22px 0 0; border:0; }
+  #setSheet { align-items:stretch; background:#000; } #setSheet .inner { max-height:none; height:100%; max-width:none; margin:0; border:0; padding-top:calc(12px + env(safe-area-inset-top)); } /* Settings: a whole page */
   .hist .wk { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:inherit; }
   .hist .cal .wk.short { outline:2px solid #ff453a; outline-offset:3px; border-radius:14px; } /* a week under 3: ringed in red */
   .hist .mo .g .wk.short { outline:1.5px solid #ff453a; outline-offset:1px; border-radius:3px; }
   .hist .cal { row-gap:10px; }
+  .tml { font-size:13px; color:var(--dim); margin:2px 0 6px; }
+  .mrt .settip { display:block; margin-top:3px; font-size:13px; color:#ff9f0a; }
   .wks { display:flex; flex-wrap:wrap; gap:6px; } .wkb { border:2px solid #ff453a; color:#fff; padding:8px 12px; font-size:14px; }
   .key i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 8px; } .key .x { background:var(--ex); } .key .r { background:linear-gradient(to top right, var(--rest) 50%, #2c2c2e 50%); }
   /* the week's goal: a [██░] bar toward 3, the streak beside it */
@@ -475,7 +478,7 @@
 <body>
 <div class="app">
   <div class="col">
-    <div class="panel brand"><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="helpBtn" aria-label="how to use">?</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
+    <div class="panel brand"><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
     <div class="panel ppl-panel"><div class="ppl" id="ppl">
       <!-- filled by pplHTML(): my presets, + New, FREE, STRETCH -->
     </div><div class="gen" id="gen" hidden></div></div>
@@ -512,7 +515,7 @@
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
     </div>
-    <div class="panel machrow" id="machrow"><div class="mrt"><b id="mrName"></b><span class="dim" id="mrSub"></span></div><a class="mrform" id="mrForm" target="_blank" rel="noopener">Correct form ↗</a></div>
+    <div class="panel machrow" id="machrow"><div class="mrt"><b id="mrName"></b><span class="dim" id="mrSub"></span><span class="settip" id="mrSet"></span></div><a class="mrform" id="mrForm" target="_blank" rel="noopener">Correct form ↗</a></div>
     <div class="cues" id="cues"></div>
     <div class="credit desk-only" id="credit"></div>
   </div>
@@ -547,20 +550,21 @@
 <div class="sheet" id="askSheet"><div class="inner ask" id="askIn"></div></div>
 <div class="sheet" id="setSheet"><div class="inner sets" id="setIn"></div></div>
 <div class="sheet" id="pvSheet"><div class="inner pvcard" id="pvIn"></div></div>
-<div class="sheet" id="helpSheet"><div class="inner help">
-  <div class="bhead"><b>How to use</b><button data-close>✕</button></div>
+<template id="helpTpl"><!-- How to use: shown at the end of Settings -->
   <ol>
     <li><b>Pick your day.</b> Tap a preset at the top (each shows what it trains: darker orange = more; tap the body map in the day for each muscle, its sets and exercises). Tap it again and its exercises pop up as tiles with your best; swipe sideways, tap one to preview and do it. <i>Edit</i>: press and hold a tile, then drag it (or use ← →) to move it, and ✕ takes one out (the preset keeps it). The <i>+</i> at the end of the row adds exercises (and has Rename, Delete, Muscles and Shuffle). <i>+ New</i> makes another preset; FREE lets you pick anything for today.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
-    <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
+    <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
+    <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
+    <li><b>Drop set or hard sets.</b> Under each exercise: <i>DROP SET</i> on the last set (machines, cables, dumbbell isolation: take ~25% off and go again to failure) or <i>HARD SETS</i> (barbell, Smith, plate-loaded and dumbbell compound lifts: stop 1–2 reps before failure).</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ at the end of the row adds them; Edit: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
-</div></div>
+</template>
 <div class="sheet" id="albumSheet"><div class="inner album" id="albumIn"></div></div>
 <div class="sheet" id="dbSheet"><div class="inner" id="dbIn"></div></div>
 <div class="sheet" id="bodySheet"><div class="inner" id="bodyIn"></div></div>
@@ -604,6 +608,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byName = Object.fromEntries(CATALOG.map(e => [e.n, e]));
+// how to do the sets of this exercise (Logic.setStyle: drop set or hard sets)
+const SET_TIP = { drop: 'Last set: DROP SET: −25% weight, go again to failure', hard: 'All sets: HARD SETS: stop 1–2 reps before failure, no drop set' };
 const eqById = Object.fromEntries(EQUIP.map(q => [q.id, q]));
 const MUSCLE = { 'upper-back': 'lats / upper back', 'lower-back': 'lower back', gluteal: 'glutes', hamstring: 'hamstrings', quadriceps: 'quads', deltoids: 'shoulders', trapezius: 'traps', forearm: 'forearms', adductors: 'inner thighs' };
 const HOW = { 'Lat pulldown': ['Grip wide, thighs under the pad', 'Pull elbows down to your sides', 'Squeeze 1 s, return slowly'] };
@@ -1331,10 +1337,12 @@ const trainerShows = T => !!T && !T.r.learning && !T.r.same && T.later !== trSig
 function trainerHTML(p) {
   const T = trainerFor(p); if (!T) return '';
   const { r } = T;
-  if (r.learning) return `<div class="trainer dim">Trainer: still learning: ${r.workouts} workout${r.workouts === 1 ? '' : 's'} in the last 4 weeks (needs ${r.need})</div>`;
+  if (r.learning) return `<div class="trainer dim">Trainer: learning from 4 weeks of logging (Free days count): ${!r.workouts ? 'the 4 weeks start with your first logged set' : `${r.daysLeft ? `${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'} left · ` : ''}${r.workouts} of ${r.need}+ workouts`}</div>`;
   if (!trainerShows(T)) return '';
   const row = (i, mark, k) => `<div class="trow"><span><b>${mark} ${esc(i.n)}</b><small>${i.g ? esc(LABEL[i.g]) + ': ' : ''}${esc(i.why)}</small></span>${k}</div>`;
   return `<div class="trainer"><div class="thead"><b>Trainer suggests</b><small>from your last 4 weeks: ${r.workouts} workouts</small></div>` +
+    (r.more.length ? `<div class="tml">Do more (under 10 sets a week): ${r.more.map(x => `${esc(LABEL[x.g] || x.g)} ${x.week}`).join(' · ')}</div>` : '') +
+    (r.less.length ? `<div class="tml">Do less (over 20 sets a week): ${r.less.map(x => `${esc(LABEL[x.g] || x.g)} ${x.week}`).join(' · ')}</div>` : '') +
     r.added.map(i => row(i, i.tag === 'gap' ? '+' : '♥', `<button data-tno="${esc(i.n)}" aria-label="not this one">✕</button>`)).join('') +
     r.dropped.map(i => row(i, '−', i.why === 'you took it out' ? '' : `<button data-tkeep="${esc(i.n)}">Keep</button>`)).join('') +
     `<div class="tbtn"><button class="add" data-tapply>Apply</button><button data-tlater>Not now</button></div></div>`;
@@ -1618,7 +1626,6 @@ $('date').onclick = openHist;
 // the time now, to the second
 const tick = () => { $('clock').textContent = new Date().toTimeString().slice(0, 8); };
 tick(); setInterval(tick, 1000);
-$('helpBtn').onclick = () => $('helpSheet').classList.add('open');
 // phone: the tab bar at the bottom; the lit tab follows whatever is open
 function tabOn() { const k = !$('hist').hidden ? 'hist' : $('setSheet').classList.contains('open') ? 'set' : stretching ? 'stretch' : 'log'; $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === k)); }
 $('tabs').onclick = e => {
@@ -1653,7 +1660,7 @@ function setHTML() {
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     syncHTML() +
-    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<div class="dim cloudtxt">version ${APP_V}</div>`;
+    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
 }
 $('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
 $('setSheet').onclick = async e => {
@@ -1675,7 +1682,6 @@ $('setSheet').onclick = async e => {
   }
   $('setIn').innerHTML = setHTML();
 };
-$('helpSheet').onclick = e => { if (e.target.id === 'helpSheet' || e.target.closest('[data-close]')) $('helpSheet').classList.remove('open'); };
 $('todayBtn').onclick = () => { activeDay = null; startValues(); draw(); };
 $('hist').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1717,7 +1723,8 @@ function draw() {
 
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
-  $('mrName').textContent = q.n; $('mrSub').textContent = `${q.jp} · at ${gym.name}`; $('mrForm').href = formURL(cur.n);
+  $('mrName').textContent = q.n; $('mrSub').textContent = `${q.jp} · at ${gym.name}`;
+  $('mrSet').textContent = SET_TIP[Logic.setStyle(byName[cur.n])] || ''; $('mrForm').href = formURL(cur.n);
   $('pickerName').textContent = cur.n;
   const done = countToday();
   const dayList = dayItems(), at = dayList.findIndex(i => byName[i.n] === cur); // ‹ › step through today's exercises

@@ -6455,5 +6455,32 @@
     ],
     "builtFrom": "MutationObserver",
     "example": "gym/index.html: tabOn (the lit tab follows what is open)"
+  },
+  {
+    "id": "javascript-237",
+    "category": "Numbers, Math and dates",
+    "what": "Date.parse: days between two dates",
+    "syntax": "const days = Math.round((Date.parse(b) - Date.parse(a)) / 864e5);",
+    "result": "days('2026-12-01', '2026-12-09') gives 8",
+    "parts": [
+      [
+        "Date.parse('2026-12-09')",
+        "milliseconds since 1970 for that day"
+      ],
+      [
+        "b - a",
+        "the gap in milliseconds"
+      ],
+      [
+        "864e5",
+        "86,400,000: the milliseconds in one day"
+      ],
+      [
+        "Math.round(...)",
+        "a whole number of days"
+      ]
+    ],
+    "builtFrom": "Date.parse",
+    "example": "gym/trainer.js: days (how long until 4 full weeks)"
   }
 ]

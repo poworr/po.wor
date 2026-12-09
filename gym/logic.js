@@ -103,7 +103,18 @@ function generateDay(type, catalog, rand = Math.random, { muscles = Object.keys(
   return [...out.filter(comp), ...out.filter(e => !comp(e))].map(item);
 }
 
-const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item };
+// drop set or hard sets? Drop sets grow muscle about as well as normal sets in a third to half the time,
+// but tire you more (Sødal 2023, Coleman 2022): so only on the last set, and only where the weight changes in
+// seconds and failing is safe: pin machines, cables, dumbbell isolation. Barbell, Smith, plate-loaded,
+// dumbbell compounds and body weight get straight hard sets (1–2 reps from failure). Cardio: neither.
+const SLOW = new Set(['rack', 'smith', 'platform', 'bench', 'isorow', 'tbar', 'dyrow', 'isoincline', 'isoshoulder', 'pendulum', 'linearleg', 'vsquat', 'hack', 'booty']);
+function setStyle(e) {
+  if (!e || e.k === 'cardio') return null;
+  if (e.k !== 'kg' || SLOW.has(e.eq) || (e.eq === 'db' && e.role === 'compound')) return 'hard';
+  return 'drop';
+}
+
+const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
