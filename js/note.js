@@ -608,18 +608,24 @@ document.addEventListener('keydown', (event) => {
 }, true);
 
 // The list of notes on the left: ‹ (or cmd + b, option + s) hides it, › shows it again. It stays as you left it.
+// Phones: "notes ▾" opens the list on top of the note, and it closes again once you pick something.
+// What you do on a phone isn't remembered, so the computer keeps its own choice.
+const small = () => matchMedia('(max-width: 700px)').matches;
 function setSide(hide) {
   $('note-layout').classList.toggle('no-side', hide);
-  $('note-side-toggle').textContent = hide ? '›' : '‹';
+  $('note-side-toggle').textContent = small() ? (hide ? 'notes ▾' : 'notes ▴') : (hide ? '›' : '‹');
   $('note-side-toggle').title = (hide ? 'show' : 'hide') + ' the list (⌘b)';
   $('note-side-toggle').setAttribute('aria-label', (hide ? 'show' : 'hide') + ' the list');
-  localStorage.setItem('note-side', hide ? 'hidden' : '');
+  if (!small()) localStorage.setItem('note-side', hide ? 'hidden' : '');
 }
 function toggleSide() {
   setSide(!$('note-layout').classList.contains('no-side'));
 }
 $('note-side-toggle').addEventListener('click', toggleSide);
-setSide(localStorage.getItem('note-side') === 'hidden');
+setSide(small() || localStorage.getItem('note-side') === 'hidden');
+document.querySelector('.note-side').addEventListener('click', (event) => {   // phones: picked a note (or + new ...): close the list
+  if (small() && event.target.closest('li, button')) setSide(true);
+});
 
 // ===== Cards =====
 // Every 'front :: back' (cards), 'word: meaning' (term) and 'word | reading | meaning' (vocab) line of every note.

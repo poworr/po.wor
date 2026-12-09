@@ -153,7 +153,8 @@ function fitSleep() {
   const room = $('habit-month-view').clientWidth;
   if (!room) return;   // not on screen
   const sleepWidth = (MOST - LEAST) * HOUR;
-  const best = Math.max(8, Math.floor((room - (grid.offsetWidth - sleepWidth) - 24) / (MOST - LEAST)));
+  const phone = matchMedia('(max-width: 700px)').matches;   // phones: it may get thinner, to fit the screen
+  const best = Math.max(phone ? 4 : 8, Math.floor((room - (grid.offsetWidth - sleepWidth) - (phone ? 4 : 24)) / (MOST - LEAST)));
   grid.style.setProperty('--hour', best + 'px');
   if (best !== HOUR) { HOUR = best; drawMonth(); }   // draw once more with the new width
 }
