@@ -527,6 +527,26 @@
     .hist .top { bottom:calc(66px + env(safe-area-inset-bottom)); } .hist .nav { bottom:calc(126px + env(safe-area-inset-bottom)); }
     .app { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
   }
+  /* phone: a compact log under the figure, so the figure gets the height: one info line, kg / reps beside the
+     numbers, a slimmer ADD SET, and no 'no sets yet' line */
+  @media (max-width: 760px) {
+    .infoline { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:6px; white-space:nowrap; min-width:0; }
+    .infoline .goal, .infoline .phone-only { display:inline; margin:0; font-size:12px; flex:none; }
+    .infoline #phoneLast { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .infoline .goal[hidden] { display:none; } .infoline .goal:not([hidden]) + #phoneLast::before { content:'· '; }
+    .infoline .review { flex:1; min-width:0; margin:0; } .infoline .review:empty { display:none; }
+    .infoline .review .push { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:unset; }
+    .infoline .goal:not([hidden]) ~ .review .push::before { content:'· '; }
+    .infoline .beat { flex:1; min-width:0; margin:0; display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; } .infoline .beat[hidden] { display:none; }
+    .infoline .goal:not([hidden]) + .beat:not([hidden])::before { content:'· '; }
+    .log-panel { padding:6px 10px; }
+    .step button { height:38px; }
+    .step .val { display:flex; align-items:baseline; justify-content:center; gap:4px; }
+    .step .val b { font-size:24px; } .step .val small { display:inline; font-size:11px; }
+    .steppers.three .val b { font-size:17px; }
+    .add { padding:0; height:42px; margin-top:6px; font-size:16px; }
+    .sets { margin-top:0; min-height:0; } .sets:has(button) { margin-top:6px; } .sets > .dim { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -579,10 +599,7 @@
     <div class="panel plan" id="plan" style="max-height:34vh;overflow:auto;flex:none" hidden></div>
     <div class="panel lastbest"><div><span class="dim">last time</span><b id="last">—</b></div><div><span class="dim">best</span><b id="best">—</b></div></div>
     <div class="panel log-panel">
-      <div class="beat" id="beat" hidden></div>
-      <div class="goal" id="goal"></div>
-      <div class="phone-only dim" id="phoneLast"></div>
-      <div class="review" id="review"></div>
+      <div class="infoline"><span class="goal" id="goal"></span><div class="beat" id="beat" hidden></div><span class="phone-only dim" id="phoneLast"></span><div class="review" id="review"></div></div>
       <div class="steppers" id="steppers"></div>
       <button class="add" id="add">+ ADD SET</button>
       <div class="rest" id="rest" hidden><span class="dim">REST</span><b id="restT">2:00</b><button id="restMore">+30 s</button><button id="restSkip">Skip</button></div>
@@ -2137,7 +2154,7 @@ function draw() {
   { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; // the slim bar
     { // a suggestion, not a rule: today's sets × reps for it (the day's plan, or the usual for this kind), and how many done
       const it = ((planNow() || {}).items || []).find(i => i.n === cur.n) || (cur.k === 'cardio' ? null : Logic.item(cur)), n = countToday()[cur.n] || 0;
-      $('goal').hidden = !it; if (it) $('goal').innerHTML = `<span class="dim">suggested</span> <b>${esc(it.sets)} sets × ${esc(it.reps)} reps</b><span class="dim">${n ? ` · ${n} done${n >= it.sets ? ' ✓' : ''}` : ''}</span>`;
+      $('goal').hidden = !it; if (it) $('goal').innerHTML = `<b>${esc(it.sets)} × ${esc(it.reps)}</b> <span class="dim">suggested${n ? ` · ${n} done${n >= it.sets ? ' ✓' : ''}` : ''}</span>`;
     }
     const sw = ssPartner(cur.n); $('mrSwap').hidden = !sw; $('mrKg').hidden = !!sw; $('mrSwap').textContent = sw ? '⇄ ' + sw : ''; $('mrSwap').dataset.n = sw || ''; } // superset partner in today's plan: jump to it
   $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
@@ -2157,7 +2174,7 @@ function draw() {
   const lastTxt = s.last ? s.last.sets.map(x => Logic.formatSet(x, cur.k)).join(', ') : '—';
   const bestTxt = s.best ? Logic.formatSet(s.best, cur.k) : '—';
   $('last').textContent = lastTxt; $('best').textContent = bestTxt;
-  $('phoneLast').textContent = s.last || s.best ? `last: ${lastTxt} · best: ${bestTxt}` : 'first time on this one';
+  $('phoneLast').textContent = s.last || s.best ? `last ${lastTxt} · best ${bestTxt}` : 'first time';
   const bt = cur.k === 'kg' ? Progress.beat(sync.all(), cur.n, day()) : null, bh = bt ? beatHTML(bt) : '';
   $('beat').hidden = !bt; if ($('beat').innerHTML !== bh) $('beat').innerHTML = bh;
   $('phoneLast').classList.toggle('beatshown', !!bt);
