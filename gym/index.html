@@ -434,7 +434,7 @@
     <li><b>Settings (⚙).</b> Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>Save to iCloud</i> (top right) after a workout and save it into that folder; <i>Load</i> in ⚙ Settings brings in what the Mac saved. On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
+    <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
     <li><b>Stretch at the end.</b> STRETCH: choose your stretches and their order (+ Choose stretches; Order: hold and drag them, or ← → ✕), then Start. When each one ends you get a sound, a vibration (Android only) or nothing: your choice. Wear headphones and keep the app open.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
@@ -451,16 +451,16 @@
   <div class="credit" id="sheetCredit"></div>
 </div></div>
 
-<script src="bodymap.js?v=24"></script>
-<script src="catalog.js?v=24"></script>
-<script src="logic.js?v=24"></script>
-<script src="sync.js?v=24"></script>
-<script src="cloud.js?v=24"></script>
-<script src="progress.js?v=24"></script>
-<script src="history.js?v=24"></script>
-<script src="stretch.js?v=24"></script>
-<script src="figure.js?v=24"></script>
-<script src="poses.js?v=24"></script>
+<script src="bodymap.js?v=25"></script>
+<script src="catalog.js?v=25"></script>
+<script src="logic.js?v=25"></script>
+<script src="sync.js?v=25"></script>
+<script src="cloud.js?v=25"></script>
+<script src="progress.js?v=25"></script>
+<script src="history.js?v=25"></script>
+<script src="stretch.js?v=25"></script>
+<script src="figure.js?v=25"></script>
+<script src="poses.js?v=25"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -510,15 +510,32 @@ async function pickFile(makeNew) { // Chrome: choose iCloud Drive → po.wor →
   } catch { /* closed the picker */ }
   if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML();
 }
-async function saveToICloud() { // phone: the share sheet → Save to Files → iCloud Drive → po.wor
+// phone: the share sheet → Save to Files → iCloud Drive → po.wor. Throws if closed or not allowed.
+async function saveToICloud() {
   const f = new File([cloud.exportText()], 'gym.json', { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* closed */ } return; }
+  if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'gym.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function loadFromICloud() { // phone: pick gym.json in Files, bring in what the Mac saved
+// phone: one Sync button. Pick gym.json → the Mac's changes come in; if this phone has something the
+// file doesn't, save it back right away (or, when iOS wants a fresh tap for the share sheet, the
+// button says "Tap to save").
+let phoneSync = { step: 'sync', msg: '' };
+const hhmm = () => new Date().toTimeString().slice(0, 5);
+function phoneSay(step, msg) { phoneSync = { step, msg }; syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = msg; }
+async function phoneSave() {
+  try { await saveToICloud(); phoneSay('sync', 'synced ' + hhmm()); }
+  catch (e) { phoneSay('save', e && e.name === 'NotAllowedError' ? 'one more tap saves it' : 'not saved yet'); }
+}
+function phoneSyncTap() {
+  if (phoneSync.step === 'save') return phoneSave();
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
-  i.onchange = async () => { const msg = cloud.importText(await i.files[0].text()); const m = $('cloudMsg'); if (m) m.textContent = msg; };
+  i.onchange = async () => {
+    const r = cloud.loadText(await i.files[0].text());
+    if (!r.ok) return phoneSay('sync', r.msg);
+    if (!r.needSave) return phoneSay('sync', 'synced ' + hhmm());
+    await phoneSave();
+  };
   i.click();
 }
 if (cloud) {
@@ -531,7 +548,7 @@ if (cloud) {
   setInterval(() => { if (!document.hidden) cloud.sync(); }, 5000); // what the phone saved comes in within seconds
 }
 function iCloudLabel() { // the top-right button when not on claude.ai
-  const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : 'Save to iCloud';
+  const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : phoneSync.step === 'save' ? 'Tap to save ⇪' : phoneSync.msg ? phoneSync.msg : '⟳ Sync';
   $('sync').className = 'sync' + (cloud && cloud.hasFile() && cloud.status().ok ? ' live' : '');
   $('sync').lastElementChild.textContent = t; $('sync').title = t;
 }
@@ -548,7 +565,7 @@ function syncLabel() {
   $('sync').title = more ? `${txt} · ${more}` : txt;
 }
 $('sync').onclick = async () => {
-  if (!synced) { if (!cloud) return; return cloud.hasFile() ? cloud.sync() : CAN_PICK ? pickFile(false) : saveToICloud(); }
+  if (!synced) { if (!cloud) return; return cloud.hasFile() ? cloud.sync() : CAN_PICK ? pickFile(false) : phoneSyncTap(); }
   if (syncing) return;
   syncing = true; syncLabel();
   try { await Promise.all([sync.flush(), new Promise(r => setTimeout(r, 500))]); } finally { syncing = false; syncLabel(); }
@@ -1349,7 +1366,7 @@ function syncHTML() {
   return `<h3>iCloud</h3>` + (CAN_PICK
     ? (on ? `<div class="dim cloudtxt">This browser keeps <b>iCloud Drive/po.wor/gym.json</b> up to date by itself: every change goes in, and what your phone saves comes in within seconds.</div><div class="dim cloudtxt" id="cloudMsg">${esc(cloud.status().msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-cpick>Pick another file</button></div>`
       : `<div class="dim cloudtxt">Pick <b>iCloud Drive → po.wor → gym.json</b> once (save it from your phone first) and this browser keeps it up to date by itself.</div><div class="sopt row"><button data-cpick>${fileHandle ? 'Turn iCloud on again' : 'Pick gym.json'}</button><button data-cnew>Make a new gym.json</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`)
-    : `<div class="dim cloudtxt"><b>Save to iCloud</b> after a workout: in the share sheet choose Save to Files → iCloud Drive → po.wor → Save (Replace if it asks). Your Mac picks it up by itself. <b>Load</b> brings in what the Mac saved.</div><div class="sopt row"><button data-csave>Save to iCloud</button><button data-cload>Load from iCloud</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`);
+    : `<div class="dim cloudtxt"><b>Sync</b> (also top right): pick <b>gym.json</b> in iCloud Drive → po.wor and the Mac's changes come in; if this phone has new ones, the share sheet opens to save them back: Save to Files → po.wor → Replace. The very first time, use <b>Save only</b> to make the file.</div><div class="sopt row"><button data-psync>${phoneSync.step === 'save' ? 'Tap to save' : 'Sync'}</button><button data-csave>Save only</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(phoneSync.msg)}</div>`);
 }
 // ---------- settings: gym, rest length, alert, presets ----------
 function setHTML() {
@@ -1368,8 +1385,8 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
-  else if (d.csave !== undefined) return saveToICloud();
-  else if (d.cload !== undefined) return loadFromICloud();
+  else if (d.psync !== undefined) return phoneSyncTap();
+  else if (d.csave !== undefined) return phoneSave();
   else if (d.cpick !== undefined) return pickFile(false);
   else if (d.cnew !== undefined) return pickFile(true);
   else if (d.csync !== undefined) { $('cloudMsg').textContent = 'syncing…'; await cloud.sync(); $('cloudMsg').textContent = cloud.status().msg; return; }

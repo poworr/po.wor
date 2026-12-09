@@ -89,12 +89,15 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
     clearTimeout(timer); timer = setTimeout(sync, 800);
   }
   function exportText() { return text(mergeState(local(), EMPTY)); }
-  function importText(t) {
-    const theirs = parseState(t); if (!theirs) return 'could not read that file';
+  function importText(t) { const r = loadText(t); return r.msg; }
+  // the phone's Sync: bring the file in; needSave if this device has something the file doesn't
+  function loadText(t) {
+    const theirs = parseState(t); if (!theirs) return { ok: false, msg: 'could not read that file' };
     const pulled = take(theirs); if (pulled) onPulled();
-    return pulled ? 'updated from the file' : 'already up to date';
+    const needSave = exportText() !== text(mergeState(theirs, EMPTY));
+    return { ok: true, pulled, needSave, msg: pulled ? 'updated from the file' : 'already up to date' };
   }
-  return { sync, changed, exportText, importText, setFile(f) { file = f; if (!f) say(true, ''); }, hasFile: () => !!file, status: () => status };
+  return { sync, changed, exportText, importText, loadText, setFile(f) { file = f; if (!f) say(true, ''); }, hasFile: () => !!file, status: () => status };
 }
 
 const api = { KEYS, mergeLog, mergeState, createFileSync };
