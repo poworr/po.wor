@@ -1492,16 +1492,18 @@ function startValues() {
   const from = s.today[s.today.length - 1] || (s.last && s.last.sets[0]);
   for (const f of Logic.fieldsFor(cur.k)) val[f.key] = from && typeof from[f.key] === 'number' ? from[f.key] : DEFAULTS[f.key];
 }
-function fmt(k) { return k === 'km' ? val[k].toFixed(1) : String(val[k]); }
+function fmt(k) { return k === 'km' ? val[k].toFixed(1) : k === 'assist' ? Logic.loadShow(val[k]) : String(val[k]); }
 function drawSteppers() {
   $('steppers').classList.toggle('three', Logic.fieldsFor(cur.k).length === 3);
   $('steppers').innerHTML = Logic.fieldsFor(cur.k).map(f =>
-    `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b>${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
+    f.key === 'assist' // one load: − is more help, + is less help, then bodyweight, then a belt
+      ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b>${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
+      : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b>${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
 }
 $('steppers').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const f = Logic.fieldsFor(cur.k).find(x => x.key === b.dataset.k);
-  touched = true; val[f.key] = Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
+  touched = true; val[f.key] = f.key === 'assist' ? Logic.loadStep(val.assist, +b.dataset.d) : Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
 };
 // ---------- rest timer: 2 minutes after each set, then the same alert as stretching ----------
 const RESTS = [60, 90, 120, 150, 180];
@@ -1580,6 +1582,7 @@ function dayInfo() {
 // the exercise screen's step-by-step: warm up, find your weight, work sets, then the drop / superset / hard sets
 function howHTML(n) {
   const e = byName[n], h = e && Logic.howTo(e, CATALOG); if (!h) return '';
+  if (e.k === 'assist') return assistHow(e, h);
   const [lo, hi] = h.reps.split('–'), big = h.warm.length > 1, T = Progress.target(sync.all(), e, day(), CATALOG), kg = T.kg;
   const at = share => `${Progress.kgAt(kg, share, e)} kg`, w = kg ? ` at <b>${kg} kg</b>` : '';
   const find = !kg ? `the heaviest you can lift for ${lo} reps with 1–2 more left in you. Got more than ${hi}? Go heavier next set. Under ${lo}? Lighter. The app remembers it for next time.`
@@ -1596,6 +1599,19 @@ function howHTML(n) {
     `<li><b>Work:</b> ${h.sets} sets × <b>${lo}–${hi} reps</b>${w}, each 1–2 reps short of failure${h.kind === 'superset' ? '' : `, rest ${big ? '2–3' : '1–2'} min`}.</li>` +
     `<li>${last}</li></ol>` +
     (h.with ? `<button data-pvsee="${esc(h.with)}">See ${esc(h.with)} ›</button>` : '') + '</div>';
+}
+// assisted dip / chin-up: one load from assist through bodyweight to a belt, moved by the reps
+function assistHow(e, h) {
+  const T = Progress.target(sync.all(), e, day(), CATALOG), L = T.load, [lo, hi] = h.reps.split('–'), txt = Progress.loadTxt;
+  const load = L === undefined ? null : L, easy = load === null ? null : load + 10;
+  const w = load === null ? `the setting where you can do ${lo} clean reps with 1–2 more left: more assist if you can't, less if it's easy. The app remembers it.`
+    : T.why === 'up' ? `<b>${txt(load)}</b> today: last time ${txt(T.last.load)} × ${T.last.reps}, and every set hit ${hi} two sessions running.`
+    : `<b>${txt(load)}</b>, your last (${txt(T.last.load)} × ${T.last.reps}). Add a rep when you can; at ${hi} on every set two sessions running, the app takes 2.5 kg off${load <= 0 ? ' (adds 2.5 kg on the belt)' : ''}.`;
+  return `<div class="pvtip"><div class="pvth">HOW TO DO IT</div><ol>` +
+    `<li><b>Warm up:</b> one set of 6 with ${easy === null ? 'about 10 kg more assist' : txt(easy)}.</li>` +
+    `<li><b>Load:</b> ${w}</li>` +
+    `<li><b>Work:</b> ${h.sets} sets × <b>${lo}–${hi} reps</b>${load === null ? '' : ` at <b>${txt(load)}</b>`}, each 1–2 reps short of failure, rest 2–3 min.</li>` +
+    `<li><b>The road:</b> less assist each time you hit ${hi} → <b>bodyweight</b> → <b>+2.5 kg on a dip belt</b>, then more. The + button goes this way.</li></ol></div>`;
 }
 const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
 // month: each tap goes blank → exercise → rest → blank

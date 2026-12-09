@@ -75,6 +75,21 @@ function beat(sets, ex, day) {
   return { last, today, best, up, diff: today !== null && last !== null ? Math.round((today - last) * 10) / 10 : 0, newBest: up && today > best };
 }
 
+// assisted dip / chin-up: the session's load is its hardest (lowest assist); every set at it reaching the top
+// two sessions running → one step harder: 2.5 kg less help, then bodyweight, then 2.5 kg on a belt
+// (the coaching rule; no study sets the step: Marines pull-up guide, NASM, Hevy)
+const loadTxt = a => (a > 0 ? `assist ${kgTxt(a)} kg` : a < 0 ? `+${kgTxt(-a)} kg on a belt` : 'bodyweight');
+function assistNext(out, [a, b], entry, hi, lo) {
+  const hard = ss => Math.min(...ss.sets.map(s => s.assist)), la = hard(a), lb = hard(b);
+  const topAll = (ss, l) => ss.sets.filter(s => s.assist === l).every(s => s.reps >= hi);
+  if (la === lb && topAll(a, la) && topAll(b, lb)) {
+    out.next = Logic.loadStep(lb, 1);
+    out.lines.push({ kind: 'push', text: `Suggestion: go to ${loadTxt(out.next)} next time — every set hit ${hi}, two sessions running.` });
+  } else if (lb < la) out.lines.push({ kind: 'built', text: `Harder now — build the reps back up to ${hi}.` });
+  else out.lines.push({ kind: 'keep', text: `Keep ${loadTxt(lb)} — add a rep when you can (aim ${lo}–${hi}).` });
+  return out;
+}
+
 function review(sets, entry, day, catalog) {
   if (!entry || entry.k === 'cardio') return { stage: 'none', count: 0, lines: [] };
   const past = sessions(sets, entry.n, day);
@@ -90,6 +105,7 @@ function review(sets, entry, day, catalog) {
   const out = { stage: 'review', count: past.length, band, lines };
   const st = stuck(past, entry, day, catalog);
   if (st) lines.push(st);
+  if (entry.k === 'assist') return assistNext(out, last2, entry, hi, lo);
   if (entry.k !== 'kg') return out;
   const [a, b] = last2, wa = work(a), wb = work(b);
   const topAll = ss => ss.sets.filter(s => s.kg === work(ss)).every(s => s.reps >= hi);
@@ -106,6 +122,12 @@ function review(sets, entry, day, catalog) {
 // set, by Epley's estimate (max = kg × (1 + reps/30)), for the bottom and top of the range; kg is the middle.
 // Nothing before the first session.
 function target(sets, entry, day, catalog) {
+  if (entry && entry.k === 'assist') { // the load: last session's hardest, or one step harder when the review says so
+    const past = sessions(sets, entry.n, day); if (!past.length) return { kg: null, why: 'first' };
+    const l = past[past.length - 1], load = Math.min(...l.sets.map(s => s.assist)), r = review(sets, entry, day, catalog);
+    const last = { load, reps: l.sets.filter(s => s.assist === load).reduce((m, s) => Math.max(m, s.reps || 0), 0) };
+    return r.next !== undefined ? { load: r.next, why: 'up', last } : { load, why: 'keep', last };
+  }
   if (!entry || entry.k !== 'kg') return { kg: null, why: 'first' };
   const past = sessions(sets, entry.n, day);
   if (!past.length) return { kg: null, why: 'first' };
@@ -121,7 +143,7 @@ function target(sets, entry, day, catalog) {
 // a share of the working weight (warm-ups, the drop), rounded to the gym's step
 function kgAt(kg, share, entry) { const step = entry.eq === 'db' ? 2 : 2.5; return Math.max(step, Math.round(kg * share / step) * step); }
 
-const api = { BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
+const api = { loadTxt, BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
 globalThis.Progress = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

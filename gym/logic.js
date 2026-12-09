@@ -18,9 +18,15 @@ const fieldsFor = kind => FIELDS[kind].map(([key, label, step]) => ({ key, label
 const step = (value, size, dir) => Math.max(0, Math.round((value + size * dir) * 10) / 10);
 
 const num = v => String(Math.round(v * 10) / 10);
+// assisted dip / chin-up log one load in the 'assist' field: the machine's help above 0, bodyweight at 0,
+// kilos on a belt below 0 (old assist sets keep their meaning). + is harder: less help, then more on the belt.
+const LOAD_STEP = 2.5;
+const loadStep = (a, dir) => Math.round((a - LOAD_STEP * dir) * 10) / 10;
+const loadLabel = a => (a > 0 ? 'assist kg' : a < 0 ? 'belt kg' : 'bodyweight');
+const loadShow = a => (a === 0 ? 'BW' : num(Math.abs(a)));
 function formatSet(s, kind) {
   if (kind === 'cardio') return `${num(s.min)} min · ${(+s.km).toFixed(1)} km · L${num(s.lvl)}`;
-  if (kind === 'assist') return `−${num(s.assist)} kg × ${s.reps}`;
+  if (kind === 'assist') return s.assist > 0 ? `assist ${num(s.assist)} kg × ${s.reps}` : s.assist < 0 ? `+${num(-s.assist)} kg × ${s.reps}` : `bodyweight × ${s.reps}`;
   if (kind === 'reps') return `${s.reps} reps`;
   return `${num(s.kg)} kg × ${s.reps}`;
 }
@@ -143,7 +149,7 @@ function howTo(e, catalog) {
   return { ...p, warm: big ? [{ pct: 50, reps: 8 }, { pct: 75, reps: 3 }] : [{ pct: 50, reps: 10 }], sets: it.sets, reps: it.reps, ...(p.kind === 'drop' ? { drop: 25 } : {}) };
 }
 
-const api = { localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo };
+const api = { loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

@@ -9,7 +9,7 @@ if (typeof document !== 'undefined' && typeof APP_V === 'undefined') {
 // EQUIP: id, n = English name, jp = name at the gym, x = how many, g = group.
 // CATALOG: n = exercise, eq = equipment id, c = category, day = push|pull|legs|core|cardio,
 // role = compound|isolation, f = where to feel it (body map slugs, 0..1),
-// k = what you log: kg (kg × reps), assist (assist kg × reps), reps, cardio (min · km · level).
+// k = what you log: kg (kg × reps), assist (one load × reps: machine help above 0, bodyweight at 0, belt kg below 0), reps, cardio (min · km · level).
 (function () {
 const EQUIP = [
   // cardio 有酸素
