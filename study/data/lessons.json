@@ -5504,5 +5504,33 @@
         "The content is JSON text inside JSON: parse the body, then parse the content too before unlocking."
       ]
     }
+  },
+  {
+    "id": "javascript-46",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Reload the page when a file changed",
+    "task": "kept is what the browser already has for each file, and site is what the site has now. text(url, cache) gives back one of them, like fetch with cache \"force-cache\" or \"reload\". Write check(files): compare both copies of every file at once (Promise.all with an async map), print each file with \"changed\" or \"same\", then \"reload\" if any changed, or \"nothing to do\". Check life.html and css/style.css, then all three files.",
+    "solution": "// What the browser kept, and what the site has now (stands in for fetch with force-cache and reload).\nconst kept = { 'life.html': 'v2', 'js/planner.js': 'v1', 'css/style.css': 'v1' };\nconst site = { 'life.html': 'v2', 'js/planner.js': 'v2', 'css/style.css': 'v1' };\nconst text = (url, cache) => Promise.resolve(cache === 'force-cache' ? kept[url] : site[url]);\n\nasync function check(files) {\n  const changed = await Promise.all(files.map(async (url) =>\n    (await text(url, 'force-cache')) !== (await text(url, 'reload'))));\n  files.forEach((url, i) => console.log(url, changed[i] ? 'changed' : 'same'));\n  console.log(changed.includes(true) ? 'reload' : 'nothing to do');\n}\n\nasync function main() {\n  await check(['life.html', 'css/style.css']);\n  await check(['life.html', 'js/planner.js', 'css/style.css']);\n}\nmain();\n",
+    "expected": "life.html same\ncss/style.css same\nnothing to do\nlife.html same\njs/planner.js changed\ncss/style.css same\nreload",
+    "remember": "Ask for both copies of every file at once; if any differ, reload.",
+    "walkthrough": "GitHub Pages lets a browser keep each file for 10 minutes (max-age=600). Right after an update, a phone can get the new life.html but still use yesterday's planner.js, so a new button does nothing.\nIn a real page, text is fetch(url, { cache }).then(r => r.text()). With \"force-cache\" you get the copy the browser kept. With \"reload\" you get what the site has now, and the browser saves it as the new copy.\nfiles.map(async (url) => …) starts a check for every file at once. Each one gives back a promise of true (changed) or false.\nawait Promise.all(…) waits for all of them, and gives the answers in the same order as files, so changed[i] belongs to files[i].\nchanged.includes(true) asks whether any file changed. In the first check none did; in the second, js/planner.js did, so it says reload.\nIn .life that is location.reload(), and the new copies are already saved, so the page comes back with the new code.\nCommon mistake: await inside a for loop. It works, but checks one file, waits, then the next. Promise.all checks them together.",
+    "learn": [
+      "javascript-253",
+      "javascript-254",
+      "javascript-255",
+      "javascript-257"
+    ],
+    "useIt": "Any site on GitHub Pages that people keep open on a phone, like .life (js/fresh.js).",
+    "challenge": {
+      "task": "Make the reload safe. Write maybeReload(now, typing): if less than 60000 ms have passed since the time saved in sessionStorage under \"fresh-reload\", return \"wait: reloaded less than a minute ago\". If someone is typing, return \"wait: you are typing\". Otherwise save now under \"fresh-reload\" and return \"reload\". The loop plays back four times the page opened while a file still looked changed.",
+      "setup": "const store = {};   // stands in for sessionStorage\nconst sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };\n\nfunction maybeReload(now, typing) {\n  // 1. less than 60000 ms since the time saved under 'fresh-reload'? return 'wait: reloaded less than a minute ago'\n  // 2. typing? return 'wait: you are typing'\n  // 3. otherwise save now under 'fresh-reload' and return 'reload'\n}\n\nfor (const [now, typing] of [[100000, false], [130000, false], [170000, true], [175000, false]]) {\n  console.log(now / 1000 + 's:', maybeReload(now, typing));\n}\n",
+      "solution": "const store = {};   // stands in for sessionStorage\nconst sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };\n\nfunction maybeReload(now, typing) {\n  if (now - Number(sessionStorage.getItem('fresh-reload')) < 60000) return 'wait: reloaded less than a minute ago';\n  if (typing) return 'wait: you are typing';\n  sessionStorage.setItem('fresh-reload', now);\n  return 'reload';\n}\n\n// a file still looks changed each time the page opens; times are in milliseconds\nfor (const [now, typing] of [[100000, false], [130000, false], [170000, true], [175000, false]]) {\n  console.log(now / 1000 + 's:', maybeReload(now, typing));\n}\n",
+      "expected": "100s: reload\n130s: wait: reloaded less than a minute ago\n170s: wait: you are typing\n175s: reload",
+      "hints": [
+        "Number(sessionStorage.getItem('fresh-reload')) is 0 the first time, because getItem gives null.",
+        "Save the time only when you really reload: at 130s nothing is saved, so 175s is measured from 100s."
+      ]
+    }
   }
 ]

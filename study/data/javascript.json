@@ -4034,6 +4034,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-254",
+    "category": "DOM",
+    "what": "document.scripts and link[rel=\"stylesheet\"]: every file the page loaded",
+    "syntax": "const files = [\n  ...[...document.scripts].map((s) => s.src).filter(Boolean),\n  ...[...document.querySelectorAll('link[rel=\"stylesheet\"]')].map((l) => l.href),\n];\nconsole.log(files);",
+    "result": "[\".../js/footer.js\", \".../js/planner.js\", \".../css/style.css\"]",
+    "parts": [
+      [
+        "document.scripts",
+        "every <script> on the page"
+      ],
+      [
+        "s.src",
+        "its full address; \"\" for a script written inside the page, so filter(Boolean) drops those"
+      ],
+      [
+        "link[rel=\"stylesheet\"]",
+        "every CSS file"
+      ],
+      [
+        "[...list]",
+        "turn the list into an array so map works"
+      ]
+    ],
+    "use": "checking, preloading or listing a page's own files",
+    "explain": "",
+    "example": "the .life self-update (js/fresh.js)",
+    "builtFrom": "",
+    "remember": "Scripts have src, stylesheets have href.",
+    "mastered": false
+  },
+  {
     "id": "javascript-63",
     "category": "DOM",
     "what": "[...el.children]: children as an array",
@@ -5961,6 +5992,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-253",
+    "category": "Async and timers",
+    "what": "cache \"force-cache\" vs \"reload\": did this file change?",
+    "syntax": "const text = (url, cache) => fetch(url, { cache }).then((r) => (r.ok ? r.text() : \"\"));\nconst kept = await text(\"js/app.js\", \"force-cache\");   // the copy the browser already has\nconst now = await text(\"js/app.js\", \"reload\");        // ask the site again, and keep the new copy\nif (kept !== now) console.log(\"js/app.js changed\");",
+    "result": "\"js/app.js changed\" when the site has a newer file than the browser",
+    "parts": [
+      [
+        "cache: \"force-cache\"",
+        "use the browser's copy if it has one, even an old one"
+      ],
+      [
+        "cache: \"reload\"",
+        "always ask the site, then save that answer as the new copy"
+      ],
+      [
+        "cache: \"no-store\"",
+        "ask the site and keep nothing (javascript-244)"
+      ]
+    ],
+    "use": "finding out whether a page is running old code after an update",
+    "explain": "",
+    "example": "the .life self-update (js/fresh.js)",
+    "builtFrom": "",
+    "remember": "force-cache = what I have; reload = what the site has now.",
+    "mastered": false
+  },
+  {
     "id": "javascript-149",
     "category": "Async and timers",
     "what": "if (await …): wait inside an if",
@@ -6012,6 +6070,33 @@
     "example": ".life dictionary page: every language deck loads at once; a missing one is just empty.",
     "builtFrom": "Promise, map, arrow function",
     "remember": "Send everyone out at once, wait at the door for all of them; anyone lost comes back empty-handed, not never.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-255",
+    "category": "Async and timers",
+    "what": "Promise.all with an async map: check many at once",
+    "syntax": "const sizes = { \"a.js\": 10, \"b.js\": 12, \"c.css\": 7 };\nconst grew = (url) => Promise.resolve(sizes[url] > 9);\nasync function main() {\n  const answers = await Promise.all([\"a.js\", \"b.js\", \"c.css\"].map(async (url) => await grew(url)));\n  console.log(answers, answers.includes(true));\n}\nmain();",
+    "result": "[ true, true, false ] true",
+    "parts": [
+      [
+        ".map(async (url) => …)",
+        "starts every check at once; each gives back a promise"
+      ],
+      [
+        "await Promise.all(…)",
+        "waits for all of them; the answers stay in the same order"
+      ],
+      [
+        ".includes(true)",
+        "was any of them true?"
+      ]
+    ],
+    "use": "checking many files or addresses without waiting for each one in turn",
+    "explain": "A for loop with await inside checks one, waits, then the next. Promise.all with map starts them all together, so it takes as long as the slowest one, not the sum.",
+    "example": "the .life self-update (js/fresh.js)",
+    "builtFrom": "",
+    "remember": "map starts them all; Promise.all waits for all.",
     "mastered": false
   },
   {
@@ -6222,6 +6307,33 @@
     "explain": "localStorage can fail (private windows, sealed-off frames). try runs it, catch keeps the page working if it fails. Here in the playground storage is blocked, so you see an empty line: that's the catch doing its job.",
     "example": "po.wor: the planner and the Japanese page save this way.",
     "remember": "Storage can say no. try/catch keeps going.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-256",
+    "category": "Storage, files and pages",
+    "what": "sessionStorage time guard: at most once a minute",
+    "syntax": "const last = Number(sessionStorage.getItem(\"fresh-reload\"));   // 0 the first time\nif (Date.now() - last < 60000) return;                          // did it less than a minute ago\nsessionStorage.setItem(\"fresh-reload\", Date.now());\nlocation.reload();",
+    "result": "the page reloads once; if it comes back still \"changed\", it waits a minute instead of looping",
+    "parts": [
+      [
+        "sessionStorage",
+        "like localStorage, but only for this tab, and gone when it closes"
+      ],
+      [
+        "Number(getItem(…))",
+        "null the first time, which Number turns into 0"
+      ],
+      [
+        "Date.now() - last < 60000",
+        "less than 60 seconds since last time"
+      ]
+    ],
+    "use": "anything that could repeat itself forever: reloads, retries, pop-ups",
+    "explain": "It is kept across the reload, so the page remembers that it has just reloaded itself.",
+    "example": "the .life self-update (js/fresh.js)",
+    "builtFrom": "",
+    "remember": "Write down when you did it, so you don't do it again too soon.",
     "mastered": false
   },
   {
@@ -6555,6 +6667,29 @@
     "example": "planner.html now only sends you on: location.replace('life.html' + location.hash).",
     "builtFrom": "location, string +",
     "remember": "replace = go, and forget this page.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-257",
+    "category": "Storage, files and pages",
+    "what": "location.reload(): load the page again",
+    "syntax": "if (changed && !typing) location.reload();",
+    "result": "the page loads again from the top, with the new files",
+    "parts": [
+      [
+        "location.reload()",
+        "like pressing reload in the browser"
+      ],
+      [
+        "max-age=600",
+        "GitHub Pages lets the browser keep each file for 10 minutes, so after an update a phone can mix a new page with old code"
+      ]
+    ],
+    "use": "picking up a new version, or starting clean after a big change",
+    "explain": "Anything not saved is lost, so don't reload while someone is typing. And guard it, so it can't reload in a loop.",
+    "example": "the .life self-update (js/fresh.js)",
+    "builtFrom": "",
+    "remember": "Reload = start the page again; check nobody is typing first.",
     "mastered": false
   },
   {
