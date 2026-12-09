@@ -1612,6 +1612,33 @@
     "mastered": false
   },
   {
+    "id": "html-78",
+    "category": "Forms",
+    "what": "type=\"password\" and autocomplete=\"new-password\": a secret box",
+    "syntax": "<label>Passphrase\n  <input type=\"password\" autocomplete=\"new-password\" minlength=\"8\">\n</label>",
+    "result": "dots instead of letters, and the password manager offers to make and save a new one",
+    "parts": [
+      [
+        "type=\"password\"",
+        "hides what is typed"
+      ],
+      [
+        "autocomplete=\"new-password\"",
+        "tell the password manager this is a new one (offer to save it)"
+      ],
+      [
+        "autocomplete=\"current-password\"",
+        "for signing in: offer the saved one"
+      ]
+    ],
+    "use": "sign-up forms and passphrase boxes",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "new- when making one, current- when typing one you have.",
+    "mastered": false
+  },
+  {
     "id": "html-52",
     "category": "Forms",
     "what": "textarea settings: rows, spellcheck, placeholder",
@@ -2206,6 +2233,29 @@
     "explain": "data-* stores your own info for JavaScript. hidden hides the element.",
     "example": "Remembering which item a button belongs to.",
     "remember": "data- = your own notes on a tag. hidden = there, but not shown.",
+    "mastered": false
+  },
+  {
+    "id": "html-79",
+    "category": "Interactive",
+    "what": "hidden in the HTML too: a guard against an old stylesheet",
+    "syntax": "<div class=\"sync-menu\" hidden>…</div>\n<!-- CSS: .sync-menu { display: none }  .sync-menu.open { display: block } -->\n<!-- JS:  menu.hidden = !on; menu.classList.toggle(\"open\", on); -->",
+    "result": "the menu stays hidden even when the browser still has yesterday's CSS",
+    "parts": [
+      [
+        "hidden",
+        "hidden by the browser itself, with no CSS needed"
+      ],
+      [
+        "cache",
+        "GitHub Pages lets browsers keep CSS for 10 minutes (max-age=600), so new HTML can meet old CSS"
+      ]
+    ],
+    "use": "pop-ups and menus that must never flash open after an update",
+    "explain": "A new element that only CSS hides would show up for anyone whose browser still has the old stylesheet. The hidden attribute doesn't depend on CSS.",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Belt and braces: hidden in HTML, and the class in CSS.",
     "mastered": false
   },
   {

@@ -1283,6 +1283,7 @@ window.addEventListener('blur', () => { menu.hidden = true; });
 
 function openSettings(on) {
   $('settings').classList.toggle('open', on);
+  $('settings-list').hidden = !on;   // hidden by the page itself too, so an old stylesheet in the browser's cache can't show it
   $('settings-dot').setAttribute('aria-expanded', on);
 }
 $('settings-dot').addEventListener('click', (event) => {

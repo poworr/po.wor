@@ -1,6 +1,7 @@
 // backup.js: one backup file with everything, so your writing can move to another computer.
 // Export saves every planner page, every writing and your habits in one file (it goes to Downloads).
-// Import reads it back in. Nothing goes online. The planner, habit and note pages all use this.
+// Import reads it back in. The planner, habit and note pages all use this.
+// Sync (js/sync.js, only if you set it up) sends a locked copy to your private GitHub gist.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
 // In the Mac app (app/powor.py) it's always on: Python reads and writes the file in iCloud Drive.
@@ -210,6 +211,7 @@ async function setUpAutosave(done) {
 
 // Every change: wait half a second for more typing, then save the whole file
 function autosave() {
+  window.syncSoon?.();   // js/sync.js: send it to your other devices too
   if (!autosaveFile && !inApp) return;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(writeAutosave, 500);

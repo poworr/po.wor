@@ -100,10 +100,15 @@ if (!HAS_SERVER) {
       const head = '<script>const __studyShow = ' + show.toString() + ';\n' +
         'console.log = (...v) => parent.postMessage({ kind: "log", text: v.map((x) => __studyShow(x)).join(" ") }, "*");\n' +
         'window.onerror = (message, source, line) => { parent.postMessage({ kind: "error", text: "main.js:" + (line - OFFSET) + "\\n" + String(message).replace(/^Uncaught /, "") }, "*"); };\n' +
-        'const __studyTimers = new Set(), __studySet = setTimeout, __studyClear = clearTimeout; let __studyEnded = false;\n' +
-        'const __studyCheck = () => { if (__studyEnded && !__studyTimers.size) parent.postMessage({ kind: "done" }, "*"); };\n' +
+        'const __studyTimers = new Set(), __studySet = setTimeout, __studyClear = clearTimeout; let __studyEnded = false, __studyBusy = 0;\n' +
+        // checked a tick later, so code that goes on after an await can start its next timer first
+        'const __studyCheck = () => __studySet(() => { if (__studyEnded && !__studyTimers.size && !__studyBusy) parent.postMessage({ kind: "done" }, "*"); }, 0);\n' +
+        // crypto.subtle and fetch aren\'t timers: count them as work until they settle
+        'const __studyTrack = (obj, name) => { const f = obj[name]; if (typeof f === "function") obj[name] = function (...a) { __studyBusy++; return Promise.resolve(f.apply(this, a)).finally(() => { __studyBusy--; __studyCheck(); }); }; };\n' +
+        'if (window.crypto && crypto.subtle) for (const n of ["importKey", "deriveKey", "deriveBits", "encrypt", "decrypt", "digest", "generateKey", "sign", "verify", "exportKey"]) __studyTrack(SubtleCrypto.prototype, n);\n' +
+        '__studyTrack(window, "fetch");\n' +
         'setTimeout = (f, ms, ...a) => { const id = __studySet(() => { __studyTimers.delete(id); try { if (typeof f === "function") f(...a); } finally { __studyCheck(); } }, ms); __studyTimers.add(id); return id; };\n' +
-        'clearTimeout = (id) => { __studyTimers.delete(id); __studyClear(id); __studySet(__studyCheck, 0); };\n' +   // checked a moment later: the code may start a new timer right after
+        'clearTimeout = (id) => { __studyTimers.delete(id); __studyClear(id); __studyCheck(); };\n' +   // checked a moment later: the code may start a new timer right after
 
         '<\/script><script>{\n';
       const offset = head.split('\n').length - 1;   // lines before the code

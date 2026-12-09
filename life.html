@@ -42,11 +42,12 @@
         <!-- ⋯: a small settings box with view mode, export, import and autosave -->
         <span class="settings" id="settings">
           <button id="settings-dot" aria-label="settings: view mode, export, import, autosave" aria-expanded="false">⋯</button>
-          <span class="settings-list">
+          <span class="settings-list" id="settings-list" hidden>
             <button id="read" aria-pressed="false" title="view mode (v)">view mode <kbd>v</kbd></button>
             <button id="export" title="save one backup file with everything: planner, writings and habits">export</button>
             <button id="import" title="load a backup file">import</button>
             <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
+            <button id="sync" title="the same planner, notes and habits on your phone and your Mac">sync: set up</button>
           </span>
         </span>
       </span>
@@ -191,6 +192,32 @@
     <div class="bullet-bar" id="bullet-bar" hidden></div>
   </main>
 
+  <!-- ⋯ → sync: set up sync between your phone and your Mac (js/sync.js) -->
+  <dialog class="sync-box" id="sync-box">
+    <div id="sync-setup">
+      <h2>sync your phone and Mac</h2>
+      <p>Your planner, notes and habits meet in a private GitHub gist, locked with your passphrase.
+         Use the same token and passphrase on every device.</p>
+      <ol>
+        <li>On GitHub: Settings → Developer settings → Personal access tokens → Tokens (classic) →
+            Generate new token. Tick only <b>gist</b>, set no expiry (or a long one), generate, copy it.</li>
+        <li>Paste it here, and pick a passphrase. If you forget the passphrase, the synced copy can't be read.</li>
+      </ol>
+      <label>token <input type="password" id="sync-token" autocomplete="off" spellcheck="false"></label>
+      <label>passphrase <input type="password" id="sync-pass" autocomplete="new-password"></label>
+      <button id="sync-start">start syncing</button>
+    </div>
+    <div id="sync-on" hidden>
+      <h2>sync is on</h2>
+      <p>Changes go to your other devices 2 seconds after you stop typing, and come in when you open .life.</p>
+      <p class="note-muted" id="sync-status"></p>
+      <button id="sync-now">sync now</button>
+      <button id="sync-off">turn off on this device</button>
+    </div>
+    <p class="sync-message" id="sync-message"></p>
+    <button class="sync-close" id="sync-close" aria-label="close">close</button>
+  </dialog>
+
   <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
        hidden until you point at the bottom -->
   <footer>
@@ -200,6 +227,7 @@
   <script src="js/footer.js"></script>
 
   <script src="js/backup.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/planner.js"></script>
   <script src="js/habit.js"></script>
   <script src="js/japanese-data.js"></script>

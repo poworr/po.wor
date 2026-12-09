@@ -3061,6 +3061,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-237",
+    "category": "Objects and data",
+    "what": "computed key { [key] }: a property name from a variable",
+    "syntax": "const FILE = \"life.json\";\nconst body = { files: { [FILE]: { content: \"hi\" } } };\nconsole.log(JSON.stringify(body));",
+    "result": "{\"files\":{\"life.json\":{\"content\":\"hi\"}}}",
+    "parts": [
+      [
+        "[FILE]",
+        "use the value of FILE as the key, not the word \"FILE\""
+      ],
+      [
+        "{ FILE: … }",
+        "without brackets the key would be \"FILE\""
+      ]
+    ],
+    "use": "API bodies and objects whose keys come from data",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Square brackets mean \"work out the name first\".",
+    "mastered": false
+  },
+  {
     "id": "javascript-55",
     "category": "Objects and data",
     "what": "object of functions: a lookup instead of if/else",
@@ -4117,6 +4140,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-228",
+    "category": "DOM",
+    "what": "() => matchMedia(…).matches: ask again every time",
+    "syntax": "const small = () => matchMedia(\"(max-width: 700px)\").matches;\nconsole.log(typeof small, typeof small());\n// later, in a click: if (small()) openAsSheet(); else openAsPopup();",
+    "result": "function boolean",
+    "parts": [
+      [
+        "const small = matchMedia(…).matches",
+        "asked once, when the page loads: wrong after the window is resized"
+      ],
+      [
+        "const small = () => …",
+        "a function: small() asks again each time you call it"
+      ]
+    ],
+    "use": "doing different things on a phone and a computer, even after rotating or resizing",
+    "explain": "",
+    "example": "the .life settings pop-up and note side panel",
+    "builtFrom": "",
+    "remember": "A value is a photo; a function is a live camera.",
+    "mastered": false
+  },
+  {
     "id": "javascript-86",
     "category": "DOM",
     "what": "visualViewport: the part you can see",
@@ -4709,6 +4755,33 @@
     "explain": "event.target is what was clicked. matches(selector) asks \"are you this?\", closest(selector) looks at it and then up through its parents.",
     "example": "po.wor planner: Enter on a button presses it instead of starting to write.",
     "remember": "closest = look at me, then up through my parents.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-227",
+    "category": "Events",
+    "what": "event delegation: one click listener for a whole list",
+    "syntax": "document.body.innerHTML = '<ul id=\"menu\"><li>Dark</li><li><b>Light</b></li></ul>';\nconst menu = document.getElementById(\"menu\");\nmenu.addEventListener(\"click\", (event) => {\n  const item = event.target.closest(\"li, button\");\n  if (!item || !menu.contains(item)) return;\n  console.log(\"picked\", item.textContent);\n});\ndocument.querySelector(\"b\").click();",
+    "result": "picked Light",
+    "parts": [
+      [
+        "menu.addEventListener(\"click\", …)",
+        "one listener on the parent, not one per item"
+      ],
+      [
+        "event.target.closest(\"li, button\")",
+        "the nearest li or button around what was clicked (or the thing itself)"
+      ],
+      [
+        "menu.contains(item)",
+        "make sure it is inside this menu"
+      ]
+    ],
+    "use": "lists and menus whose items are added or redrawn later",
+    "explain": "Clicks bubble up from the item to its parents, so the parent hears every item's click. New items work without adding listeners.",
+    "example": "the .life settings list and habit rows",
+    "builtFrom": "",
+    "remember": "Listen on the parent, ask closest() which child.",
     "mastered": false
   },
   {
@@ -5591,6 +5664,60 @@
     "mastered": false
   },
   {
+    "id": "javascript-229",
+    "category": "Async and timers",
+    "what": "fetch with a token: Authorization Bearer and PATCH",
+    "syntax": "const res = await fetch(\"https://api.github.com/gists/\" + id, {\n  method: \"PATCH\",\n  headers: { Authorization: \"Bearer \" + token },\n  body: JSON.stringify({ files: { \"life.json\": { content: text } } })\n});\nif (res.status === 401) console.log(\"token refused\");\nelse if (!res.ok) console.log(\"failed\", res.status);",
+    "result": "the gist is updated, or \"token refused\" when the token is wrong or expired",
+    "parts": [
+      [
+        "method: \"PATCH\"",
+        "change part of something that exists (POST makes new, PUT replaces)"
+      ],
+      [
+        "Authorization: \"Bearer \" + token",
+        "prove who you are with a token"
+      ],
+      [
+        "401",
+        "refused: no token or a bad one"
+      ],
+      [
+        "res.ok",
+        "true for 200 to 299"
+      ]
+    ],
+    "use": "saving to GitHub, Notion or your own API",
+    "explain": "Never put a token in code you push: keep it in localStorage or an .env file.",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Bearer = \"the bearer of this token is allowed in\".",
+    "mastered": false
+  },
+  {
+    "id": "javascript-230",
+    "category": "Async and timers",
+    "what": "cache \"no-store\": always ask the server",
+    "syntax": "const res = await fetch(url, { cache: \"no-store\" });",
+    "result": "a fresh answer every time, never one the browser kept",
+    "parts": [
+      [
+        "cache: \"no-store\"",
+        "don't use the browser's copy, and don't keep this one"
+      ],
+      [
+        "cache: \"no-cache\"",
+        "ask the server whether the copy is still good"
+      ]
+    ],
+    "use": "sync and anything that changes often",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "no-store = don't keep it, don't reuse it.",
+    "mastered": false
+  },
+  {
     "id": "javascript-149",
     "category": "Async and timers",
     "what": "if (await …): wait inside an if",
@@ -5665,6 +5792,33 @@
     "example": ".life dictionary page: searching while the decks load.",
     "builtFrom": "async / await, if, return",
     "remember": "Before you deliver the letter, check the address still matches.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-236",
+    "category": "Async and timers",
+    "what": "busy and again: never run two at once",
+    "syntax": "let busy = false, again = false;\nconst wait = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function sync() {\n  if (busy) { again = true; return; }   // one is running: ask for one more\n  busy = true;\n  do {\n    again = false;\n    console.log(\"syncing\");\n    await wait(50);\n  } while (again);                      // something changed meanwhile: once more\n  busy = false;\n  console.log(\"done\");\n}\nsync(); sync(); sync();",
+    "result": "syncing\nsyncing\ndone",
+    "parts": [
+      [
+        "busy",
+        "true while one is running"
+      ],
+      [
+        "again",
+        "a call came in while busy: run one more time at the end"
+      ],
+      [
+        "do … while (again)",
+        "repeat until nothing new came in"
+      ]
+    ],
+    "use": "saving or syncing that is called often but must not overlap",
+    "explain": "Three quick calls make two runs, not three overlapping ones, and the last run still sees the newest data.",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Busy? Leave a note saying \"again\".",
     "mastered": false
   },
   {
@@ -6172,6 +6326,141 @@
     "example": ".life extension (extension/manifest.json): ⌥⇧L opens the .life popup from any tab.",
     "builtFrom": "a JSON object: keys in \"double quotes\", no trailing commas",
     "remember": "action = the button. default_popup = what it opens.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-231",
+    "category": "Storage, files and pages",
+    "what": "crypto.getRandomValues: random bytes you can trust",
+    "syntax": "const salt = crypto.getRandomValues(new Uint8Array(16));\nconsole.log(salt.length, salt.every((b) => b >= 0 && b <= 255));",
+    "result": "16 true",
+    "parts": [
+      [
+        "new Uint8Array(16)",
+        "16 bytes, each 0 to 255"
+      ],
+      [
+        "crypto.getRandomValues(…)",
+        "fills them with secure random numbers"
+      ]
+    ],
+    "use": "salts, ivs, ids and tokens (Math.random is not safe for secrets)",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Secrets need crypto, not Math.random.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-232",
+    "category": "Storage, files and pages",
+    "what": "TextEncoder and TextDecoder: text to bytes and back",
+    "syntax": "const bytes = new TextEncoder().encode(\"hé\");\nconsole.log([...bytes].join(\" \"));\nconsole.log(new TextDecoder().decode(bytes));",
+    "result": "104 195 169\nhé",
+    "parts": [
+      [
+        "encode(text)",
+        "text → a Uint8Array of UTF-8 bytes (é takes 2)"
+      ],
+      [
+        "decode(bytes)",
+        "bytes → text"
+      ]
+    ],
+    "use": "encryption, hashing and files, which all work on bytes",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Encode to bytes, decode to text.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-233",
+    "category": "Storage, files and pages",
+    "what": "btoa and atob: bytes to base64 text and back",
+    "syntax": "const bytes = new Uint8Array([104, 105, 255]);\nconst b64 = btoa(String.fromCharCode(...bytes));\nconsole.log(b64);\nconsole.log([...Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))].join(\" \"));",
+    "result": "aGn/\n104 105 255",
+    "parts": [
+      [
+        "String.fromCharCode(...bytes)",
+        "one character per byte"
+      ],
+      [
+        "btoa(…)",
+        "to base64: safe letters to keep in JSON"
+      ],
+      [
+        "atob(…)",
+        "back from base64"
+      ],
+      [
+        "Uint8Array.from(…, c => c.charCodeAt(0))",
+        "characters back to bytes"
+      ]
+    ],
+    "use": "storing salts, ivs and encrypted data inside JSON",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "b to a = bytes to ASCII; a to b = back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-234",
+    "category": "Storage, files and pages",
+    "what": "PBKDF2 deriveKey: turn a passphrase into a key, slowly",
+    "syntax": "async function main() {\n  const enc = new TextEncoder();\n  const salt = crypto.getRandomValues(new Uint8Array(16));\n  const base = await crypto.subtle.importKey(\"raw\", enc.encode(\"blue whale\"), \"PBKDF2\", false, [\"deriveKey\"]);\n  const key = await crypto.subtle.deriveKey(\n    { name: \"PBKDF2\", salt, iterations: 200000, hash: \"SHA-256\" },\n    base, { name: \"AES-GCM\", length: 256 }, false, [\"encrypt\", \"decrypt\"]);\n  console.log(key.algorithm.name, key.algorithm.length);\n}\nmain();",
+    "result": "AES-GCM 256",
+    "parts": [
+      [
+        "importKey(\"raw\", …, \"PBKDF2\")",
+        "hand the passphrase to crypto"
+      ],
+      [
+        "salt",
+        "random bytes, kept with the data, so equal passphrases give different keys"
+      ],
+      [
+        "iterations: 200000",
+        "repeat the work so each guess is slow for an attacker"
+      ],
+      [
+        "{ name: \"AES-GCM\", length: 256 }",
+        "what kind of key to make"
+      ]
+    ],
+    "use": "encrypting with a passphrase someone types",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "Same passphrase + same salt = same key, every time.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-235",
+    "category": "Storage, files and pages",
+    "what": "AES-GCM encrypt and decrypt: lock and unlock bytes",
+    "syntax": "async function main() {\n  const key = await crypto.subtle.generateKey({ name: \"AES-GCM\", length: 256 }, false, [\"encrypt\", \"decrypt\"]);\n  const iv = crypto.getRandomValues(new Uint8Array(12));\n  const locked = await crypto.subtle.encrypt({ name: \"AES-GCM\", iv }, key, new TextEncoder().encode(\"hi\"));\n  const open = await crypto.subtle.decrypt({ name: \"AES-GCM\", iv }, key, locked);\n  console.log(locked.byteLength, new TextDecoder().decode(open));\n  const other = await crypto.subtle.generateKey({ name: \"AES-GCM\", length: 256 }, false, [\"decrypt\"]);\n  try { await crypto.subtle.decrypt({ name: \"AES-GCM\", iv }, other, locked); }\n  catch (e) { console.log(\"wrong key:\", e.name); }\n}\nmain();",
+    "result": "18 hi\nwrong key: OperationError",
+    "parts": [
+      [
+        "iv",
+        "12 random bytes, new for every encrypt, kept with the data"
+      ],
+      [
+        "encrypt(…)",
+        "gives the locked bytes (16 bytes longer: a check tag)"
+      ],
+      [
+        "decrypt(…)",
+        "gives the bytes back, or throws if the key is wrong or the data was changed"
+      ]
+    ],
+    "use": "keeping notes secret on a server that shouldn't read them",
+    "explain": "",
+    "example": "the .life phone-and-Mac sync (js/sync.js)",
+    "builtFrom": "",
+    "remember": "A new iv every time; a wrong key throws instead of giving junk.",
     "mastered": false
   }
 ]

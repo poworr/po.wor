@@ -1278,6 +1278,29 @@
     "mastered": false
   },
   {
+    "id": "css-114",
+    "category": "Box model and sizing",
+    "what": "min-width and min-height 44px: buttons big enough for a finger",
+    "syntax": "@media (max-width: 700px) {\n  button {\n    min-width: 44px;\n    min-height: 44px;\n  }\n}",
+    "result": "on phones every button is at least 44 × 44, even a small ⋯ icon",
+    "parts": [
+      [
+        "min-width / min-height",
+        "never smaller than this, but can grow"
+      ],
+      [
+        "44px",
+        "Apple's guide for a finger tap (about 7 mm); 40px is the least to go to"
+      ]
+    ],
+    "use": "icon buttons, close buttons and menu items on phones",
+    "explain": "",
+    "example": "the .life ⋯ settings button and the phone layout",
+    "builtFrom": "",
+    "remember": "A fingertip is fatter than a mouse pointer: 44 at least.",
+    "mastered": false
+  },
+  {
     "id": "css-104",
     "category": "Box model and sizing",
     "what": "visibility hidden: invisible but still taking room",
