@@ -4,11 +4,17 @@
 const { add, sub, mul, dot, len, nrm, mix, clamp, ease, rotX, ik } = globalThis.Fig.V;
 
 // ---- lat pulldown: seated, wide grip, bar to upper chest; seen from behind ----
-function pulldownBuild(p) {
+// grips: hand spread at the top and bottom, where the bar ends (height, in front), elbow path, lean back
+const GRIPS = {
+  wide: { half: [40, 35], end: [57, 16], pole: s => [s, -0.7, -0.6], lean: 0.24 },          // elbows out and down, bar to the chin
+  close: { half: [6, 6], end: [50, 21], pole: s => [s * 0.45, -1, 0.35], lean: 0.32, v: true }, // V-handle: elbows down and in, to the upper chest
+  reverse: { half: [17, 17], end: [52, 19], pole: s => [s * 0.35, -1, 0.45], lean: 0.28 },  // palms toward you: elbows forward, to the upper chest
+};
+function pulldownBuild(p, g = GRIPS.wide) {
   const prims = [];
   const P = (a, b, ra, rb, m, mus) => prims.push({ a, b, ra, rb, m, mus });
   const S = (c, r, m, mus) => P(c, c, r, r, m, mus);
-  const lean = p * 0.24, T = v => rotX(v, lean);
+  const lean = p * g.lean, T = v => rotX(v, lean);
 
   // torso, leaned back around the hips
   for (const s of [-1, 1]) {
@@ -37,10 +43,10 @@ function pulldownBuild(p) {
   }
 
   // arms: hands ride the bar, elbows solved by IK
-  const barY = 103 - 46 * p, barZ = 5 + 11 * p, half = 40 - 5 * p;
+  const barY = 103 - (103 - g.end[0]) * p, barZ = 5 + (g.end[1] - 5) * p, half = g.half[0] + (g.half[1] - g.half[0]) * p;
   for (const s of [-1, 1]) {
     const sh = T([s * 20, 51, 0]);
-    const [el, wr] = ik(sh, [s * half, barY, barZ], 29, 28, [s, -0.7, -0.6]);
+    const [el, wr] = ik(sh, [s * half, barY, barZ], 29, 28, g.pole(s));
     const u = sub(el, sh), f = sub(wr, el);
     let bend = sub(f, mul(nrm(u), dot(f, nrm(u)))); bend = len(bend) > 0.5 ? nrm(bend) : [0, 0, 1];
     P(sh, el, 5.6, 4.4, 'skin');
@@ -53,12 +59,17 @@ function pulldownBuild(p) {
 
   // bar, cable, frame, seat, knee pad, weight stack
   const by = barY + 1, top = 150, fz = -34;
-  P([-41, by, barZ], [41, by, barZ], 2.4, 2.4, 'bar');
-  for (const s of [-1, 1]) {
-    P([s * 41, by, barZ], [s * 54, by - 8, barZ], 2.4, 2.4, 'bar');
-    P([s * 34, by, barZ], [s * 46, by - 3, barZ], 2.3, 2.3, 'grip');
+  if (g.v) for (const s of [-1, 1]) { // V-handle: two grips side by side, palms facing
+    P([0, by + 10, barZ], [s * 6, by, barZ], 2, 2, 'bar');
+    P([s * 6, by, barZ - 4], [s * 6, by, barZ + 4], 2.3, 2.3, 'grip');
+  } else {
+    P([-41, by, barZ], [41, by, barZ], 2.4, 2.4, 'bar');
+    for (const s of [-1, 1]) {
+      P([s * 41, by, barZ], [s * 54, by - 8, barZ], 2.4, 2.4, 'bar');
+      P([s * 34, by, barZ], [s * 46, by - 3, barZ], 2.3, 2.3, 'grip');
+    }
   }
-  P([0, by, barZ], [0, top, barZ], 1.1, 1.1, 'cable');
+  P([0, by + (g.v ? 10 : 0), barZ], [0, top, barZ], 1.1, 1.1, 'cable');
   S([0, top, barZ], 4.5, 'steel');
   P([0, top + 3, barZ], [0, top + 3, fz], 2.6, 2.6, 'steel');
   P([-48, top + 3, fz], [66, top + 3, fz], 3, 3, 'steel');
@@ -75,7 +86,7 @@ function pulldownBuild(p) {
   return prims;
 }
 
-const PULLDOWN = {
+const pulldown = (g, arms) => ({
   view: { yaw: Math.PI - 0.5, pitch: 0.14, box: { x0: -66, x1: 82, y0: -64, y1: 158 } },
   cycle: 3.6,
   frame(t) {
@@ -85,10 +96,11 @@ const PULLDOWN = {
     else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ffffff'; }
     else { p = 1 - ease((t - 1.9) / 1.7); label = 'SLOW UP ↑'; color = '#a8a8a8'; }
     const squeeze = t > 1.4 && t < 1.9 ? 0.15 * Math.sin((t - 1.4) * Math.PI / .5) : 0;
-    return { p, label, color, act: { lat: clamp(p + squeeze, 0, 1), bicep: p * .6, delt: p * .35, fore: p * .3, trap: p * .25 } };
+    return { p, label, color, act: { lat: clamp(p + squeeze, 0, 1), bicep: p * arms, delt: p * .35, fore: p * .3, trap: p * .25 } };
   },
-  build: pulldownBuild,
-};
+  build: p => pulldownBuild(p, g),
+});
+const PULLDOWN = pulldown(GRIPS.wide, 0.6);
 
 // =====================================================================================
 // Every other exercise: one shared body + a move (keyframed joints) + its equipment.
@@ -213,7 +225,11 @@ const MOVES = {
   }),
   skull: mv(['EXTEND ↑', 'SLOW DOWN ↓'], 1.25, 0.3, (p, o) => {
     const j = LIE({ angle: 0 });
-    return hands(j, o, p, [8, 74, 28], [9, 52, 57], [.15, .5, 1]);
+    // the elbow stays at one point above the shoulder; the forearm swings from beside the head to straight up
+    const E = [14.5, 55, 28.3], u = [-0.19, 0.14, 0.97], w = [0, 0.99, -0.14], a = 2.0 * (1 - p);
+    const hand = add(E, mul(add(mul(u, Math.cos(a)), mul(w, Math.sin(a))), 28));
+    j.hands = SIDES.map(s => at(j, s, hand)); j.elbows = SIDES.map(s => dirAt(j, s, [-.2, .5, 1]));
+    return j;
   }),
   kickback: mv(['EXTEND ←', 'SLOW BACK'], 1.35, 0.2, (p, o) => {
     const j = { pel: [0, 80, 0], lean: 1.1, feet: [[-14, 6, 14], [14, 6, -10]], knees: [[-.2, 0, 1], [.2, 0, 1]] };
@@ -394,7 +410,7 @@ Object.assign(MOVES, {
   }),
   abduct: mv(['KNEES OUT ↔', 'SLOW BACK'], 0.15, 0.5, (p, o) => {
     const q = o.inward ? 1 - p : p, j = { pel: [0, 55, 0], lean: -0.18,
-      feet: SIDES.map(s => [s * (12 + 18 * q), 8, 40]), knees: SIDES.map(s => [s * (.15 + 1.4 * q), .2, 1]) };
+      feet: SIDES.map(s => [s * (12 + 24 * q), 8, 40]), knees: SIDES.map(s => [s * (.1 + 2.4 * q), .2, 1]) };
     return holdHands(j, [26, 2, 10]);
   }),
   sideLeg: mv(['LEG OUT ↗', 'SLOW BACK'], 0.1, 0.12, (p, o) => {
@@ -1005,11 +1021,11 @@ function makePose(name, ex) {
   };
 }
 
-const POSES = { 'Lat pulldown': PULLDOWN };
+const POSES = { 'Lat pulldown': PULLDOWN,
+  'Close-grip lat pulldown': pulldown(GRIPS.close, 0.75), 'Reverse-grip lat pulldown': pulldown(GRIPS.reverse, 0.85) };
 // same movement on another machine or grip: borrow the figure until it has its own
 const BORROW = {
   'Lat pulldown (pulley)': 'Lat pulldown', 'Front lat pulldown': 'Lat pulldown',
-  'Close-grip lat pulldown': 'Lat pulldown', 'Reverse-grip lat pulldown': 'Lat pulldown',
 };
 const made = {};
 function poseFor(name) {
