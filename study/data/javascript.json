@@ -7106,5 +7106,28 @@
     ],
     "builtFrom": "Audio Session API (W3C draft, Safari)",
     "example": "gym/index.html: audioOn()"
+  },
+  {
+    "id": "javascript-262",
+    "category": "DOM",
+    "what": "Set a CSS variable from JavaScript",
+    "syntax": "el.style.setProperty('--s', (window.innerHeight - 150) / 964);",
+    "result": "CSS that uses var(--s) updates at once, e.g. transform: scale(var(--s)) shrinks the phone to fit the window",
+    "parts": [
+      [
+        "el.style.setProperty(name, value)",
+        "set one CSS property on this element, custom ones (--name) too"
+      ],
+      [
+        "'--s'",
+        "a CSS variable: its name starts with two dashes"
+      ],
+      [
+        "var(--s)",
+        "reads it in the CSS"
+      ]
+    ],
+    "builtFrom": "CSSStyleDeclaration.setProperty",
+    "example": "gym.html: the iPhone frame's fit()"
   }
 ]

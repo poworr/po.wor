@@ -2295,7 +2295,7 @@ function draw() {
     $('viewBtn').textContent = on ? '▣' : '☰'; $('viewBtn').setAttribute('aria-label', on ? 'show the big view' : 'show today as a list');
     $('viewBtn').hidden = noEx || stretching;
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
-  if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Pick a day above to start' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
+  if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay;
   if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost

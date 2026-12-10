@@ -1855,15 +1855,43 @@ footer > span {
   .demo-short { display: none; }   /* the write-up above says it */
   .demo-line { text-align: left; }
   .demo-line a { display: inline-block; margin: 6px 0 0; }
+  /* an iPhone 15 Pro Max in Black Titanium: screen 430 × 932, 16px edge, screen corners 55px.
+     --s (set by gym.html) shrinks it evenly to fit; .iphone-fit takes the shrunk size in the page. */
+  .iphone-fit { --s: .8; flex: none; width: calc(462px * var(--s)); height: calc(964px * var(--s)); }
+  .iphone {
+    position: relative; width: 462px; height: 964px; box-sizing: border-box; padding: 16px;
+    transform: scale(var(--s)); transform-origin: top left;
+    border-radius: 71px; background: #0b0b0c;
+    box-shadow: inset 0 0 0 2px #4a4a4e, inset 0 0 0 4px #1c1c1e, 0 18px 40px rgba(0,0,0,.22);   /* the titanium rim */
+  }
+  .ip-btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #2c2c2e, #58585c); }
+  .ip-action  { left: -3px; top: 190px; height: 34px; }
+  .ip-volup   { left: -3px; top: 250px; height: 62px; }
+  .ip-voldown { left: -3px; top: 326px; height: 62px; }
+  .ip-side    { right: -3px; top: 280px; height: 100px; background: linear-gradient(90deg, #58585c, #2c2c2e); }
+  .ip-screen { position: relative; width: 430px; height: 932px; border-radius: 55px; overflow: hidden; background: #000; }
+  .ip-status { position: relative; height: 59px; color: #fff; font: 600 17px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  .ip-time { position: absolute; left: 0; width: 152px; top: 20px; text-align: center; letter-spacing: -.3px; }
+  .ip-island { position: absolute; left: 152px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; box-shadow: 0 0 0 1px #111; }
+  .ip-icons { position: absolute; right: 0; width: 152px; top: 23px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+  .ip-batt { width: 25px; height: 12px; border: 1.2px solid rgba(255,255,255,.45); border-radius: 4px; padding: 1.5px; box-sizing: border-box; position: relative; }
+  .ip-batt::after { content: ""; position: absolute; right: -4px; top: 3.5px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(255,255,255,.45); }
+  .ip-batt span { display: block; width: 80%; height: 100%; border-radius: 2px; background: #fff; }
   .demo {
     flex: none;
-    box-sizing: content-box;
-    width: 390px;                                /* an iPhone's width: the app uses its phone layout */
-    height: min(844px, calc(100dvh - 190px));    /* a phone's height, or what fits under the header */
+    width: 430px;                 /* an iPhone 15 Pro Max: the app uses its phone layout */
+    height: 839px;                /* the screen under the status bar (59px), above the home bar (34px) */
     margin: 0;
-    border: 10px solid #1D1D1F;                  /* the phone's edge */
-    border-radius: 40px;
+    border: 0;
+    border-radius: 0;
   }
+  .ip-home { height: 34px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; box-sizing: border-box; }
+  .ip-home span { width: 134px; height: 5px; border-radius: 3px; background: #fff; }
+}
+/* phones: no frame, just the app */
+@media (max-width: 899px) {
+  .iphone-fit, .iphone, .ip-screen { display: contents; }
+  .ip-btn, .ip-status, .ip-home { display: none; }
 }
 @media (max-width: 520px) {
   .demo { height: max(360px, calc(100dvh - 165px)); }   /* phones: exactly the screen left under the header; "open full screen" gives it all */
