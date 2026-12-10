@@ -24,7 +24,7 @@
 
   <main>
     <!-- The gym app in gym/: my real log, saved in this browser and kept the same on my Mac and iPhone through
-         gym.json in a private GitHub repo (gym/cloud.js githubFile; iCloud Drive/po.wor/gym.json is the backup).
+         a private gist locked with my passphrase, like .life (gym/cloud.js gistFile; iCloud Drive/po.wor/gym.json is the backup).
          Computer: the write-up on the left, the app in an iPhone on the right. Phone: one line, then the app. -->
     <div class="demo-page">
       <div class="demo-about">
@@ -39,14 +39,14 @@
           <li>Stretch with a timer, or just tick Done ✓</li>
           <li>History of every day, and each machine's photo at my gym</li>
         </ul>
-        <p class="demo-subtitle">Sync your Mac and iPhone with GitHub</p>
+        <p class="demo-subtitle">Sync your Mac and iPhone</p>
+        <p class="muted demo-sync-how">Auto sync works like .life's: on a device where .life's auto sync is on, the gym is on by itself. Otherwise, once on each device:</p>
         <ol class="demo-sync">
-          <li>On GitHub, make a <b>private</b> repo, e.g. <b>gym-data</b>.</li>
-          <li>Make a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>: only that repo, with <b>Contents: Read and write</b>.</li>
-          <li>In the app: <b>⚙ Settings → GitHub sync</b>. Type <b>your-name/gym-data</b>, paste the token, tap <b>Connect</b>. Do the same on your other device.</li>
+          <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=po.wor%20sync" target="_blank" rel="noopener">Make a GitHub token</a> with only <b>gist</b> ticked (or use the one from .life).</li>
+          <li>In the app: <b>⚙ Settings → Auto sync</b>. Paste the token, type your passphrase (the same on every device), tap <b>Turn on</b>.</li>
         </ol>
-        <p class="muted demo-sync-how">Then it syncs by itself: a change goes up in about 2 seconds, and the other device picks it up within 15 seconds, or as soon as you open the app. Settings shows when it last synced.</p>
-        <p class="muted demo-line"><span class="demo-short">A workout log with moving figures. Mac and iPhone sync through GitHub: ⚙ Settings → GitHub sync. </span>
+        <p class="muted demo-sync-how">Then a change goes up in about 2 seconds, and the other device picks it up within 15 seconds, or as soon as you open the app. Your log is locked with the passphrase before it leaves the device.</p>
+        <p class="muted demo-line"><span class="demo-short">A workout log with moving figures. Mac and iPhone sync by themselves: ⚙ Settings → Auto sync. </span>
           <a href="gym/index.html">open full screen</a></p>
       </div>
       <!-- computers: an iPhone 15 Pro Max (screen 430 × 932), shrunk evenly to fit the window. Phones: just the app. -->

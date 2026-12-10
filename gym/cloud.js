@@ -120,37 +120,58 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
   return { sync, changed, exportText, importText, loadText, setFile(f) { file = f; if (!f) say(true, ''); }, hasFile: () => !!file, status: () => status };
 }
 
-// one file in a private GitHub repo, as {read, write} for createFileSync. repo: 'name/gym-data'; token: a
-// fine-grained token for that repo only (Contents: read and write). Each write is one commit there.
-function githubFile({ repo, token, path = 'gym.json', fetch = globalThis.fetch }) {
-  const url = `https://api.github.com/repos/${repo}/contents/${path}`;
-  const head = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
-  let sha = null; // the version last read: GitHub refuses a write over a newer one
-  const fail = (r, what) => {
-    const e = new Error(what + ' ' + r.status);
-    e.say = r.status === 401 ? 'GitHub: token not accepted (expired?)' : r.status === 403 ? 'GitHub: token can\'t write (needs Contents: read and write)'
-      : r.status === 404 ? 'GitHub: repo not found (check the name and the token\'s repo)' : `GitHub: error ${r.status}`;
-    e.retry = r.status === 409 || r.status === 422; // written in between
-    return e;
-  };
-  const toB64 = t => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
-  const fromB64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
+// The gym's file in a private GitHub gist, as {read, write} for createFileSync: the same way as .life's auto sync
+// (js/sync.js): a token that may only touch gists, and a passphrase that locks the text before it leaves this
+// device (AES-GCM, built into the browser), so GitHub only stores scrambled text. The gist is found by its file
+// name (po.wor-gym.json), or made the first time, so no name has to be typed anywhere.
+const GIST_FILE = 'po.wor-gym.json', GISTS = 'https://api.github.com/gists';
+const b64 = bytes => { const b = new Uint8Array(bytes); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function keyFor(pass, salt) { // PBKDF2 makes a key of the passphrase (slowly, so guessing is slow too)
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lock(text, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(pass, salt), new TextEncoder().encode(text));
+  return JSON.stringify({ kind: 'po.wor-gym', v: 1, salt: b64(salt), iv: b64(iv), data: b64(data) });
+}
+async function unlock(text, pass) {
+  const box = JSON.parse(text);
+  const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await keyFor(pass, unb64(box.salt)), unb64(box.data));
+  return new TextDecoder().decode(data);
+}
+// gist: the id from last time, if any. onGist(id): keep it for next time.
+function gistFile({ token, pass, gist = '', onGist = () => {}, fetch = globalThis.fetch }) {
+  const oops = (say, retry) => Object.assign(new Error(say), { say, retry });
+  async function call(url, o = {}) {
+    let r; try { r = await fetch(url, { ...o, cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(o.body ? { 'Content-Type': 'application/json' } : {}) } }); }
+    catch { throw oops('GitHub: offline · saved here'); }
+    if (r.status === 401) throw oops('GitHub: token refused (expired?)');
+    if (r.status === 403 || r.status === 404) throw oops('GitHub: the token needs the gist box ticked');
+    if (!r.ok) throw oops(`GitHub: error ${r.status}`);
+    return r.json();
+  }
+  async function find() { // the gym gist from another device, or a new one
+    if (gist) return gist;
+    const found = (await call(GISTS + '?per_page=100')).find(g => g.files && g.files[GIST_FILE]);
+    gist = found ? found.id : (await call(GISTS, { method: 'POST', body: JSON.stringify({ description: 'po.wor gym sync (locked with your passphrase)', public: false, files: { [GIST_FILE]: { content: '{}' } } }) })).id;
+    onGist(gist); return gist;
+  }
   async function read() {
-    let r; try { r = await fetch(url, { headers: head, cache: 'no-store' }); } catch { const e = new Error('offline'); e.say = 'GitHub: offline · saved here'; throw e; }
-    if (r.status === 404) { const h = await fetch(`https://api.github.com/repos/${repo}`, { headers: head, cache: 'no-store' }); if (!h.ok) throw fail(h, 'repo'); sha = null; return ''; } // no file yet
-    if (!r.ok) throw fail(r, 'read');
-    const j = await r.json(); sha = j.sha; return fromB64(j.content || '');
+    const g = await call(`${GISTS}/${await find()}`), f = g.files[GIST_FILE];
+    if (!f) return '';
+    const t = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content; // a big file comes cut short: read it whole
+    if (!t || t === '{}') return '';
+    try { return await unlock(t, pass); } catch { throw oops('GitHub: wrong passphrase (it must be the same on every device)'); }
   }
   async function write(text) {
-    let r; try { r = await fetch(url, { method: 'PUT', headers: { ...head, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'gym sync', content: toB64(text), ...(sha ? { sha } : {}) }) }); }
-    catch { const e = new Error('offline'); e.say = 'GitHub: offline · saved here'; throw e; }
-    if (!r.ok) throw fail(r, 'write');
-    sha = (await r.json()).content.sha;
+    await call(`${GISTS}/${await find()}`, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: await lock(text, pass) } } }) });
   }
   return { read, write };
 }
 
-const api = { KEYS, mergeLog, mergeDays, mergeState, createFileSync, githubFile };
+const api = { KEYS, mergeLog, mergeDays, mergeState, createFileSync, gistFile };
 globalThis.Cloud = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

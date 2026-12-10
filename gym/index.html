@@ -680,7 +680,7 @@
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> Best: <i>GitHub sync</i> in ⚙ Settings. Connect once on each device with a private repo and a token, and they stay in step by themselves: changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings shows when it last synced, and so does the top right. Without it, they meet in one file, iCloud Drive/po.wor/gym.json: on the phone tap <i>⟳ Sync</i> and pick gym.json; on the Mac in Chrome pick that file once in ⚙ Settings.</li>
+    <li><b>Phone and Mac.</b> <i>Auto sync</i> in ⚙ Settings, the same as .life's: where .life's auto sync is on, it's on here by itself; otherwise paste a token (only <b>gist</b> ticked) and your passphrase once on each device. Changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings and the top right show when it last synced. The iCloud file (iCloud Drive/po.wor/gym.json) still works as a backup.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
     <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
@@ -702,7 +702,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 38;
+const APP_V = 39;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -716,17 +716,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=38"></script>
-<script src="catalog.js?v=38"></script>
-<script src="logic.js?v=38"></script>
-<script src="sync.js?v=38"></script>
-<script src="cloud.js?v=38"></script>
-<script src="progress.js?v=38"></script>
-<script src="history.js?v=38"></script>
-<script src="trainer.js?v=38"></script>
-<script src="stretch.js?v=38"></script>
-<script src="figure.js?v=38"></script>
-<script src="poses.js?v=38"></script>
+<script src="bodymap.js?v=39"></script>
+<script src="catalog.js?v=39"></script>
+<script src="logic.js?v=39"></script>
+<script src="sync.js?v=39"></script>
+<script src="cloud.js?v=39"></script>
+<script src="progress.js?v=39"></script>
+<script src="history.js?v=39"></script>
+<script src="trainer.js?v=39"></script>
+<script src="stretch.js?v=39"></script>
+<script src="figure.js?v=39"></script>
+<script src="poses.js?v=39"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -757,14 +757,27 @@ let fileHandle = null; // Chrome: the gym.json you picked
 const cloud = (() => { try { return Cloud.createFileSync({ storage: localStorage,
   onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
   onStatus: st => { syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
-// ---- GitHub: automatic sync through gym.json in your own private repo (cloud.js githubFile) ----
-// The repo name and token stay on this device only (plain localStorage, never synced or backed up).
-const GH_REPO = 'gym.gh.repo', GH_TOKEN = 'gym.gh.token', GH_EVERY = 15; // seconds between checks while open
-const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+// ---- GitHub: automatic sync through a private gist, the same way as .life's auto sync (cloud.js gistFile) ----
+// A token that may only touch gists and a passphrase that locks the data. Where .life's auto sync is on in this
+// browser (localStorage 'po.wor:sync', the same site), the gym uses its token and passphrase by itself.
+// All of it stays on this device (plain localStorage, never synced or backed up).
+const GH_CFG = 'gym.gh.sync', GH_GIST = 'gym.gh.gist', GH_EVERY = 15; // seconds between checks while open
+try { localStorage.removeItem('gym.gh.repo'); localStorage.removeItem('gym.gh.token'); } catch { /* the old repo setup */ }
+const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
+function ghCfg() { // {token, pass, life} or null
+  const own = lsJSON(GH_CFG); if (own && own.off) return null; if (own && own.token) return own;
+  const life = lsJSON('po.wor:sync'); return life && life.token && life.pass ? { token: life.token, pass: life.pass, life: true } : null;
+}
 const gh = (() => { try { return Cloud.createFileSync({ storage: localStorage, label: 'GitHub', delay: 1500,
   onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
   onStatus: () => { syncLabel(); ghShow(); } }); } catch { return null; } })();
-function ghOn() { if (gh && lsGet(GH_REPO) && lsGet(GH_TOKEN)) gh.setFile(Cloud.githubFile({ repo: lsGet(GH_REPO), token: lsGet(GH_TOKEN) })); }
+let ghFor = ''; // the token the gist id belongs to
+function ghOn() {
+  const c = ghCfg(); if (!gh) return; if (!c) return gh.setFile(null);
+  if (ghFor && ghFor !== c.token) try { localStorage.removeItem(GH_GIST); } catch { /* */ }
+  ghFor = c.token;
+  gh.setFile(Cloud.gistFile({ token: c.token, pass: c.pass, gist: lsJSON(GH_GIST) || '', onGist: id => { try { localStorage.setItem(GH_GIST, JSON.stringify(id)); } catch { /* */ } } }));
+}
 window.gymCloud = { changed: k => { if (cloud) cloud.changed(k); if (gh) gh.changed(k); } }; // every save goes to both
 const hms = t => new Date(t).toTimeString().slice(0, 8);
 const secsAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`; };
@@ -838,9 +851,10 @@ function phoneSyncTap() {
 }
 if (gh) {
   ghOn(); setTimeout(() => gh.sync(), 0);
-  window.addEventListener('focus', () => gh.sync());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) gh.sync(); });
-  setInterval(() => { if (!document.hidden) gh.sync(); }, GH_EVERY * 1000);
+  const ghCheck = () => { if (!gh.hasFile() && ghCfg()) ghOn(); gh.sync(); }; // .life's auto sync turned on since: use it
+  window.addEventListener('focus', ghCheck);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ghCheck(); });
+  setInterval(() => { if (!document.hidden) ghCheck(); }, GH_EVERY * 1000);
   setInterval(ghShow, 1000); // the "… s ago" in Settings
 }
 if (cloud) {
@@ -2208,16 +2222,16 @@ function gymReload() {
 window.gymReload = gymReload;
 function ghHTML() {
   if (!gh) return '';
-  if (gh.hasFile()) return `<h3>GitHub sync</h3><div class="ghstat" id="ghStat"></div>` +
-    `<div class="dim cloudtxt">Repo <b>${esc(lsGet(GH_REPO))}</b> · file gym.json. Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it. So a set logged on the Mac shows on the iPhone within about ${GH_EVERY} s.</div>` +
-    `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Disconnect</button></div>`;
-  return `<h3>GitHub sync</h3><div class="dim cloudtxt">Mac and iPhone stay in step by themselves, through one file in a private repo of yours. Once on each device:</div>` +
-    `<ol class="dim cloudtxt ghsteps"><li>On GitHub, make a <b>private</b> repo, e.g. <b>gym-data</b> (New repository → Private).</li>` +
-    `<li>Make a token: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens</a>. Repository access: <b>Only select repositories → gym-data</b>. Permissions → Repository → <b>Contents: Read and write</b>. Generate, then copy it.</li>` +
-    `<li>Type the repo and paste the token here, then Connect. On your other device, do the same (the same token works).</li></ol>` +
-    `<div class="ghform"><input id="ghRepo" placeholder="your-name/gym-data" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(lsGet(GH_REPO))}">` +
-    `<input id="ghTok" type="password" placeholder="token (github_pat_…)" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
-    `<div class="sopt row"><button data-ghon>Connect</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
+  const c = ghCfg();
+  if (c) return `<h3>Auto sync (GitHub)</h3><div class="ghstat" id="ghStat"></div>` +
+    `<div class="dim cloudtxt">${c.life ? 'Using the token and passphrase from .life\'s auto sync on this device.' : 'On, with your token and passphrase.'} Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it.</div>` +
+    `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Turn off</button></div>`;
+  return `<h3>Auto sync (GitHub)</h3><div class="dim cloudtxt">Mac and iPhone stay the same by themselves, like .life's auto sync (if that's on, the same token and passphrase work here).</div>` +
+    `<ol class="dim cloudtxt ghsteps"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=po.wor%20sync" target="_blank" rel="noopener">Make a token</a> with only <b>gist</b> ticked, and copy it.</li>` +
+    `<li>Paste it, pick a passphrase (8 letters or more; the same on every device), tap Turn on. Do the same on your other device.</li></ol>` +
+    `<div class="ghform"><input id="ghTok" type="password" placeholder="token (ghp_…)" autocapitalize="off" autocomplete="off" spellcheck="false">` +
+    `<input id="ghPass" type="password" placeholder="passphrase" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
+    `<div class="sopt row"><button data-ghon>Turn on</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
 }
 function syncHTML() {
   if (!cloud) return '';
@@ -2244,18 +2258,23 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
-  else if (d.ghon !== undefined) { // connect: check it works before keeping it
-    const repo = $('ghRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, ''), token = $('ghTok').value.trim();
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('ghErr').textContent = 'type the repo as name/repo and paste the token'; return; }
+  else if (d.ghon !== undefined) { // turn on: check it works before keeping it
+    const token = $('ghTok').value.trim(), pass = $('ghPass').value;
+    if (!token || pass.length < 8) { $('ghErr').textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
     $('ghErr').textContent = 'connecting…';
-    try { localStorage.setItem(GH_REPO, repo); localStorage.setItem(GH_TOKEN, token); } catch { /* private mode */ }
+    const before = localStorage.getItem(GH_CFG); // put back if this doesn't work
+    try { localStorage.setItem(GH_CFG, JSON.stringify({ token, pass })); } catch { /* private mode */ }
     ghOn(); await gh.sync();
-    if (!gh.status().ok) { const m = gh.status().msg; try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel(); $('setIn').innerHTML = setHTML(); $('ghErr').textContent = m; return; }
+    if (!gh.status().ok) {
+      const m = gh.status().msg;
+      try { if (before == null) localStorage.removeItem(GH_CFG); else localStorage.setItem(GH_CFG, before); } catch { /* */ }
+      ghOn(); syncLabel(); $('setIn').innerHTML = setHTML(); if ($('ghErr')) $('ghErr').textContent = m; return;
+    }
   }
   else if (d.ghsync !== undefined) { await gh.sync(); return; }
   else if (d.ghoff !== undefined) {
-    if (!await ask('Stop GitHub sync on this device? Your log stays here and in the repo.', { ok: 'Disconnect' })) return;
-    try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel();
+    if (!await ask('Turn off auto sync for the gym on this device? Your log stays here and in the gist.', { ok: 'Turn off' })) return;
+    try { localStorage.setItem(GH_CFG, JSON.stringify({ off: true })); } catch { /* */ } ghOn(); syncLabel();
   }
   else if (d.psync !== undefined) return phoneSyncTap();
   else if (d.csave !== undefined) return phoneSave();
