@@ -119,6 +119,9 @@
   #pickerSub { flex:none; white-space:nowrap; margin-left:8px; }
   #setSheet { z-index:8; }
   .sets h3 { margin:14px 0 6px; font-size:13px; }
+  .ghstat { border:1px solid #2a9d2a; color:#4cd04c; padding:10px 12px; margin-bottom:6px; font-size:14px; } .ghstat.bad { border-color:#e5484d; color:#ff6b6f; }
+  .ghsteps { padding-left:18px; margin:0 0 6px; } .ghsteps li { margin-bottom:4px; }
+  .ghform { display:flex; flex-direction:column; gap:6px; margin-bottom:6px; } .ghform input { height:44px; padding:0 12px; font:inherit; font-size:16px; background:transparent; color:var(--fg); border:1px solid var(--line, #444); }
   .cloudtxt { font-size:12px; margin-bottom:6px; } .cloudtxt a { color:var(--fg); }
   #setIn { flex-wrap:nowrap; } #setIn > * { flex:none; } /* one column that scrolls (the .sets chip row wraps) */
   .sopt { display:flex; flex-direction:column; gap:6px; } .sopt.row { flex-direction:row; flex-wrap:wrap; }
@@ -555,7 +558,7 @@
     .step .val b { font-size:24px; } .step .val small { display:inline; font-size:11px; }
     .steppers.three .val b { font-size:17px; }
     .add { padding:0; height:42px; margin-top:6px; font-size:16px; }
-    .sets { margin-top:0; min-height:0; } .sets:has(button) { margin-top:6px; } .sets > .dim { display:none; }
+    #sets { margin-top:0; min-height:0; } #sets:has(button) { margin-top:6px; } #sets > .dim { display:none; }
   }
   /* the page never zooms: no pinch, no double-tap (the figure keeps its own pinch, inside its canvas) */
   html, body { touch-action:pan-x pan-y; }
@@ -677,7 +680,7 @@
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> They meet in one file, iCloud Drive/po.wor/gym.json (apart from the planner). On the phone, tap <i>⟳ Sync</i> (top right) and pick gym.json: the Mac's changes come in, and if the phone has new ones it saves them back (Save to Files → po.wor → Replace). On the Mac in Chrome, pick that file once in ⚙ Settings and it stays up to date by itself.</li>
+    <li><b>Phone and Mac.</b> Best: <i>GitHub sync</i> in ⚙ Settings. Connect once on each device with a private repo and a token, and they stay in step by themselves: changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings shows when it last synced, and so does the top right. Without it, they meet in one file, iCloud Drive/po.wor/gym.json: on the phone tap <i>⟳ Sync</i> and pick gym.json; on the Mac in Chrome pick that file once in ⚙ Settings.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
     <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
@@ -699,7 +702,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 37;
+const APP_V = 38;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -713,17 +716,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=37"></script>
-<script src="catalog.js?v=37"></script>
-<script src="logic.js?v=37"></script>
-<script src="sync.js?v=37"></script>
-<script src="cloud.js?v=37"></script>
-<script src="progress.js?v=37"></script>
-<script src="history.js?v=37"></script>
-<script src="trainer.js?v=37"></script>
-<script src="stretch.js?v=37"></script>
-<script src="figure.js?v=37"></script>
-<script src="poses.js?v=37"></script>
+<script src="bodymap.js?v=38"></script>
+<script src="catalog.js?v=38"></script>
+<script src="logic.js?v=38"></script>
+<script src="sync.js?v=38"></script>
+<script src="cloud.js?v=38"></script>
+<script src="progress.js?v=38"></script>
+<script src="history.js?v=38"></script>
+<script src="trainer.js?v=38"></script>
+<script src="stretch.js?v=38"></script>
+<script src="figure.js?v=38"></script>
+<script src="poses.js?v=38"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -754,7 +757,24 @@ let fileHandle = null; // Chrome: the gym.json you picked
 const cloud = (() => { try { return Cloud.createFileSync({ storage: localStorage,
   onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
   onStatus: st => { syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
-window.gymCloud = cloud;
+// ---- GitHub: automatic sync through gym.json in your own private repo (cloud.js githubFile) ----
+// The repo name and token stay on this device only (plain localStorage, never synced or backed up).
+const GH_REPO = 'gym.gh.repo', GH_TOKEN = 'gym.gh.token', GH_EVERY = 15; // seconds between checks while open
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const gh = (() => { try { return Cloud.createFileSync({ storage: localStorage, label: 'GitHub', delay: 1500,
+  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
+  onStatus: () => { syncLabel(); ghShow(); } }); } catch { return null; } })();
+function ghOn() { if (gh && lsGet(GH_REPO) && lsGet(GH_TOKEN)) gh.setFile(Cloud.githubFile({ repo: lsGet(GH_REPO), token: lsGet(GH_TOKEN) })); }
+window.gymCloud = { changed: k => { if (cloud) cloud.changed(k); if (gh) gh.changed(k); } }; // every save goes to both
+const hms = t => new Date(t).toTimeString().slice(0, 8);
+const secsAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`; };
+function ghStatusHTML() { // the status box in Settings
+  const st = gh.status();
+  if (!st.msg) return '<b>connecting…</b>';
+  return st.ok ? `<b>✓ Synced ${hms(st.at)}</b> <span class="dim">· ${secsAgo(st.at)}</span>`
+    : `<b>⚠ ${esc(st.msg.replace(/^GitHub: /, ''))}</b>` + (st.at ? ` <span class="dim">· last synced ${secsAgo(st.at)}</span>` : '');
+}
+function ghShow() { const b = $('ghStat'); if (b && gh) { b.innerHTML = ghStatusHTML(); b.className = 'ghstat' + (gh.status().ok ? '' : ' bad'); } }
 const fileOf = h => ({ read: async () => (await h.getFile()).text(),
   write: async t => { const w = await h.createWritable(); await w.write(t); await w.close(); } });
 // IndexedDB keeps the picked file between visits (localStorage keeps only text)
@@ -816,6 +836,13 @@ function phoneSyncTap() {
   };
   i.click();
 }
+if (gh) {
+  ghOn(); setTimeout(() => gh.sync(), 0);
+  window.addEventListener('focus', () => gh.sync());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) gh.sync(); });
+  setInterval(() => { if (!document.hidden) gh.sync(); }, GH_EVERY * 1000);
+  setInterval(ghShow, 1000); // the "… s ago" in Settings
+}
 if (cloud) {
   if (CAN_PICK) handleStore('readonly', st => st.get('icloud')).then(async h => {
     if (!h) return; fileHandle = h;
@@ -826,6 +853,11 @@ if (cloud) {
   setInterval(() => { if (!document.hidden) cloud.sync(); }, 5000); // what the phone saved comes in within seconds
 }
 function iCloudLabel() { // the top-right button when not on claude.ai
+  if (gh && gh.hasFile()) { // GitHub on: its status here
+    const t = gh.status().msg || 'GitHub…';
+    $('sync').className = 'sync' + (gh.status().ok && gh.status().msg ? ' live' : '');
+    $('sync').lastElementChild.textContent = t; $('sync').title = t; return;
+  }
   const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : phoneSync.step === 'save' ? 'Tap to save ⇪' : phoneSync.msg ? phoneSync.msg : '⟳ Sync';
   $('sync').className = 'sync' + (cloud && cloud.hasFile() && cloud.status().ok ? ' live' : '');
   $('sync').lastElementChild.textContent = t; $('sync').title = t;
@@ -843,6 +875,7 @@ function syncLabel() {
   $('sync').title = more ? `${txt} · ${more}` : txt;
 }
 $('sync').onclick = async () => {
+  if (!synced && gh && gh.hasFile()) return gh.sync();
   if (!synced) { if (!cloud) return; return cloud.hasFile() ? cloud.sync() : CAN_PICK ? pickFile(false) : phoneSyncTap(); }
   if (syncing) return;
   syncing = true; syncLabel();
@@ -2173,10 +2206,23 @@ function gymReload() {
   draw();
 }
 window.gymReload = gymReload;
+function ghHTML() {
+  if (!gh) return '';
+  if (gh.hasFile()) return `<h3>GitHub sync</h3><div class="ghstat" id="ghStat"></div>` +
+    `<div class="dim cloudtxt">Repo <b>${esc(lsGet(GH_REPO))}</b> · file gym.json. Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it. So a set logged on the Mac shows on the iPhone within about ${GH_EVERY} s.</div>` +
+    `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Disconnect</button></div>`;
+  return `<h3>GitHub sync</h3><div class="dim cloudtxt">Mac and iPhone stay in step by themselves, through one file in a private repo of yours. Once on each device:</div>` +
+    `<ol class="dim cloudtxt ghsteps"><li>On GitHub, make a <b>private</b> repo, e.g. <b>gym-data</b> (New repository → Private).</li>` +
+    `<li>Make a token: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens</a>. Repository access: <b>Only select repositories → gym-data</b>. Permissions → Repository → <b>Contents: Read and write</b>. Generate, then copy it.</li>` +
+    `<li>Type the repo and paste the token here, then Connect. On your other device, do the same (the same token works).</li></ol>` +
+    `<div class="ghform"><input id="ghRepo" placeholder="your-name/gym-data" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(lsGet(GH_REPO))}">` +
+    `<input id="ghTok" type="password" placeholder="token (github_pat_…)" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
+    `<div class="sopt row"><button data-ghon>Connect</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
+}
 function syncHTML() {
   if (!cloud) return '';
   const on = cloud.hasFile();
-  return `<h3>iCloud</h3>` + (CAN_PICK
+  return `<h3>iCloud${gh && gh.hasFile() ? ' · backup' : ''}</h3>` + (CAN_PICK
     ? (on ? `<div class="dim cloudtxt">This browser keeps <b>iCloud Drive/po.wor/gym.json</b> up to date by itself: every change goes in, and what your phone saves comes in within seconds.</div><div class="dim cloudtxt" id="cloudMsg">${esc(cloud.status().msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-cpick>Pick another file</button></div>`
       : `<div class="dim cloudtxt">Pick <b>iCloud Drive → po.wor → gym.json</b> once (save it from your phone first) and this browser keeps it up to date by itself.</div><div class="sopt row"><button data-cpick>${fileHandle ? 'Turn iCloud on again' : 'Pick gym.json'}</button><button data-cnew>Make a new gym.json</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`)
     : `<div class="dim cloudtxt"><b>Sync</b> (also top right): pick <b>gym.json</b> in iCloud Drive → po.wor and the Mac's changes come in; if this phone has new ones, the share sheet opens to save them back: Save to Files → po.wor → Replace. The very first time, use <b>Save only</b> to make the file.</div><div class="sopt row"><button data-psync>${phoneSync.step === 'save' ? 'Tap to save' : 'Sync'}</button><button data-csave>Save only</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(phoneSync.msg)}</div>`);
@@ -2188,16 +2234,29 @@ function setHTML() {
     `<h3>Gym</h3><div class="sopt">${allGyms().map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
     `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
     `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    syncHTML() +
+    ghHTML() + syncHTML() +
     `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>How to train: sets, warm-ups, weight</h3>${$('setsTpl').innerHTML}<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
 }
-$('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); $('setSheet').classList.add('open'); };
+$('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); ghShow(); $('setSheet').classList.add('open'); };
 $('setSheet').onclick = async e => {
   if (e.target.id === 'setSheet' || e.target.closest('[data-close]')) return $('setSheet').classList.remove('open');
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
+  else if (d.ghon !== undefined) { // connect: check it works before keeping it
+    const repo = $('ghRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, ''), token = $('ghTok').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('ghErr').textContent = 'type the repo as name/repo and paste the token'; return; }
+    $('ghErr').textContent = 'connecting…';
+    try { localStorage.setItem(GH_REPO, repo); localStorage.setItem(GH_TOKEN, token); } catch { /* private mode */ }
+    ghOn(); await gh.sync();
+    if (!gh.status().ok) { const m = gh.status().msg; try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel(); $('setIn').innerHTML = setHTML(); $('ghErr').textContent = m; return; }
+  }
+  else if (d.ghsync !== undefined) { await gh.sync(); return; }
+  else if (d.ghoff !== undefined) {
+    if (!await ask('Stop GitHub sync on this device? Your log stays here and in the repo.', { ok: 'Disconnect' })) return;
+    try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel();
+  }
   else if (d.psync !== undefined) return phoneSyncTap();
   else if (d.csave !== undefined) return phoneSave();
   else if (d.cpick !== undefined) return pickFile(false);

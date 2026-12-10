@@ -60,14 +60,15 @@ function parseState(t) {
   if (!j || typeof j !== 'object') return null;
   return j.data ? { data: j.data, stamps: j.stamps || {} } : { data: j.gym || {}, stamps: {} }; // also a po.wor planner backup with a gym part
 }
-function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus = () => {} }) {
+// label: the name in the status ('iCloud', 'GitHub'); delay: how long after a change it is sent
+function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus = () => {}, label = 'iCloud', delay = 800 }) {
   const get = k => storage.getItem(k);
   const stamps = () => { try { return JSON.parse(get(STAMPS)) || {}; } catch { return {}; } };
   const local = () => { const data = {}; for (const k of KEYS) { const v = get(k); if (v != null) data[k] = v; } return { data, stamps: stamps() }; };
   const EMPTY = { data: {}, stamps: {} };
   const text = st => JSON.stringify({ kind: 'gym', v: 1, ...st }, null, 1);
-  let file = null, status = { ok: true, msg: '' }, busy = null, again = false, timer = null;
-  const say = (ok, msg) => { status = { ok, msg }; onStatus(status); };
+  let file = null, status = { ok: true, msg: '', at: 0 }, busy = null, again = false, timer = null;
+  const say = (ok, msg) => { status = { ok, msg, at: ok && msg ? now() : status.at }; onStatus(status); }; // at: the last good sync
   // bring theirs in: the log is joined, each setting the newest. true if anything here changed
   function take(theirs) {
     const mine = local(), merged = mergeState(mine, theirs);
@@ -81,16 +82,23 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
     const pulled = take(theirs), out = text(mergeState(local(), EMPTY));
     if (out !== text(mergeState(theirs, EMPTY)) || !t || !t.trim()) await file.write(out);
     if (pulled) onPulled();
-    say(true, 'iCloud ✓ ' + new Date(now()).toTimeString().slice(0, 5));
+    say(true, label + ' ✓ ' + new Date(now()).toTimeString().slice(0, 5));
   }
   // one at a time; a change during a sync syncs again right after
   function sync() {
     if (!file) return Promise.resolve();
     if (busy) { again = true; return busy; }
     busy = (async () => {
-      try { do { again = false; await syncOnce(); } while (again); }
-      catch (e) { say(false, e.name === 'NotAllowedError' ? 'tap to turn iCloud back on' : 'could not reach the iCloud file'); }
-      finally { busy = null; }
+      let tries = 0;
+      do {
+        again = false;
+        try { await syncOnce(); }
+        catch (e) { // e.retry: the other device wrote in between: read again; e.say: what went wrong, in words
+          if (e.retry && ++tries < 3) { again = true; continue; }
+          say(false, e.say || (e.name === 'NotAllowedError' ? 'tap to turn iCloud back on' : `could not reach the ${label} file`));
+        }
+      } while (again);
+      busy = null;
     })();
     return busy;
   }
@@ -98,7 +106,7 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
   function changed(k) {
     if (!KEYS.includes(k)) return;
     const s = stamps(); s[k] = now(); storage.setItem(STAMPS, JSON.stringify(s));
-    clearTimeout(timer); timer = setTimeout(sync, 800);
+    clearTimeout(timer); timer = setTimeout(sync, delay);
   }
   function exportText() { return text(mergeState(local(), EMPTY)); }
   function importText(t) { const r = loadText(t); return r.msg; }
@@ -112,7 +120,37 @@ function createFileSync({ storage, now = Date.now, onPulled = () => {}, onStatus
   return { sync, changed, exportText, importText, loadText, setFile(f) { file = f; if (!f) say(true, ''); }, hasFile: () => !!file, status: () => status };
 }
 
-const api = { KEYS, mergeLog, mergeDays, mergeState, createFileSync };
+// one file in a private GitHub repo, as {read, write} for createFileSync. repo: 'name/gym-data'; token: a
+// fine-grained token for that repo only (Contents: read and write). Each write is one commit there.
+function githubFile({ repo, token, path = 'gym.json', fetch = globalThis.fetch }) {
+  const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+  const head = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+  let sha = null; // the version last read: GitHub refuses a write over a newer one
+  const fail = (r, what) => {
+    const e = new Error(what + ' ' + r.status);
+    e.say = r.status === 401 ? 'GitHub: token not accepted (expired?)' : r.status === 403 ? 'GitHub: token can\'t write (needs Contents: read and write)'
+      : r.status === 404 ? 'GitHub: repo not found (check the name and the token\'s repo)' : `GitHub: error ${r.status}`;
+    e.retry = r.status === 409 || r.status === 422; // written in between
+    return e;
+  };
+  const toB64 = t => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+  const fromB64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  async function read() {
+    let r; try { r = await fetch(url, { headers: head, cache: 'no-store' }); } catch { const e = new Error('offline'); e.say = 'GitHub: offline · saved here'; throw e; }
+    if (r.status === 404) { const h = await fetch(`https://api.github.com/repos/${repo}`, { headers: head, cache: 'no-store' }); if (!h.ok) throw fail(h, 'repo'); sha = null; return ''; } // no file yet
+    if (!r.ok) throw fail(r, 'read');
+    const j = await r.json(); sha = j.sha; return fromB64(j.content || '');
+  }
+  async function write(text) {
+    let r; try { r = await fetch(url, { method: 'PUT', headers: { ...head, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'gym sync', content: toB64(text), ...(sha ? { sha } : {}) }) }); }
+    catch { const e = new Error('offline'); e.say = 'GitHub: offline · saved here'; throw e; }
+    if (!r.ok) throw fail(r, 'write');
+    sha = (await r.json()).content.sha;
+  }
+  return { read, write };
+}
+
+const api = { KEYS, mergeLog, mergeDays, mergeState, createFileSync, githubFile };
 globalThis.Cloud = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

@@ -7006,5 +7006,105 @@
     ],
     "builtFrom": "Object.fromEntries",
     "example": "gym/cloud.js: mergeDays"
+  },
+  {
+    "id": "javascript-258",
+    "category": "Strings and regex",
+    "what": "Base64 of text with Japanese (UTF-8) in it",
+    "syntax": "const b = new TextEncoder().encode(text); let s = ''; for (const x of b) s += String.fromCharCode(x); const b64 = btoa(s);",
+    "result": "btoa alone throws on characters like エ; turning the text into UTF-8 bytes first makes it work",
+    "parts": [
+      [
+        "new TextEncoder().encode(text)",
+        "the text as UTF-8 bytes (a Uint8Array)"
+      ],
+      [
+        "String.fromCharCode(x)",
+        "one byte as a one-letter string, so btoa accepts it"
+      ],
+      [
+        "btoa(s)",
+        "bytes → Base64 text"
+      ],
+      [
+        "new TextDecoder().decode(bytes)",
+        "the way back: bytes → text"
+      ]
+    ],
+    "builtFrom": "TextEncoder, btoa (Web APIs)",
+    "example": "gym/cloud.js: githubFile toB64 / fromB64"
+  },
+  {
+    "id": "javascript-259",
+    "category": "Async and timers",
+    "what": "fetch with a token and no cached answer",
+    "syntax": "const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });",
+    "result": "every check asks the server again, so a change made on another device shows up",
+    "parts": [
+      [
+        "Authorization: `Bearer ${token}`",
+        "proves who you are to the API"
+      ],
+      [
+        "cache: 'no-store'",
+        "never answer from the browser's cache"
+      ],
+      [
+        "r.ok / r.status",
+        "true for 200–299 / the number, e.g. 401 bad token, 404 not found"
+      ]
+    ],
+    "builtFrom": "fetch (Web API)",
+    "example": "gym/cloud.js: githubFile read()"
+  },
+  {
+    "id": "javascript-260",
+    "category": "Storage, files and pages",
+    "what": "Save a file in a GitHub repo from a web page",
+    "syntax": "await fetch(`https://api.github.com/repos/${repo}/contents/gym.json`, { method: 'PUT', headers, body: JSON.stringify({ message: 'gym sync', content: b64, sha }) });",
+    "result": "one commit that replaces gym.json; GitHub answers 409 if someone wrote since you read it, so you read again and merge",
+    "parts": [
+      [
+        "method: 'PUT'",
+        "create or replace the file"
+      ],
+      [
+        "content",
+        "the new file, in Base64"
+      ],
+      [
+        "sha",
+        "the version you read; leave it out for a new file"
+      ],
+      [
+        "409",
+        "your sha is old: another device saved in between"
+      ]
+    ],
+    "builtFrom": "GitHub REST API: repository contents",
+    "example": "gym/cloud.js: githubFile write()"
+  },
+  {
+    "id": "javascript-261",
+    "category": "Events",
+    "what": "Beep over the music in your headphones (iPhone)",
+    "syntax": "if (navigator.audioSession) navigator.audioSession.type = 'transient';",
+    "result": "the page's short sounds play on top of music or YouTube instead of losing the sound to them",
+    "parts": [
+      [
+        "navigator.audioSession",
+        "Safari's Audio Session API (missing in older browsers, so check first)"
+      ],
+      [
+        "'transient'",
+        "short alerts that mix with other audio"
+      ],
+      [
+        "'playback'",
+        "a music player: only one at a time, the other audio stops it"
+      ]
+    ],
+    "builtFrom": "Audio Session API (W3C draft, Safari)",
+    "example": "gym/index.html: audioOn()"
   }
 ]
