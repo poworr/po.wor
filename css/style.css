@@ -1867,3 +1867,62 @@ footer > span {
 }
 @media (max-width: 520px) {
   .demo { height: max(360px, calc(100dvh - 165px)); }   /* phones: exactly the screen left under the header; "open full screen" gives it all */
+
+/* ⋯ → sync: the box to set up sync between your phone and your Mac (js/sync.js) */
+.sync-box {
+  width: min(520px, calc(100vw - 32px));
+  padding: 20px 22px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+.sync-box::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.sync-box h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.sync-box ol {
+  padding-left: 20px;
+}
+.sync-box label {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  color: var(--muted);
+}
+.sync-box input {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 16px;   /* iPhones zoom into smaller text boxes */
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+.sync-box button {
+  min-height: 40px;
+  margin: 6px 12px 0 0;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sync-box button:hover {
+  border-color: var(--text);
+}
+.sync-box .sync-close {
+  border-color: transparent;
+  color: var(--muted);
+}
+.sync-message:empty {
+  display: none;
+}
