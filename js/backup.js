@@ -1,6 +1,7 @@
 // backup.js: one backup file with everything, so your writing can move to another computer.
 // Export saves every planner page, every writing and your habits in one file (it goes to Downloads).
-// Import reads it back in. Nothing goes online. The planner, habit and note pages all use this.
+// Import reads it back in. The planner, habit and note pages all use this.
+// Auto sync (js/sync.js, only if you set it up) sends a locked copy to your private GitHub gist.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
 // In the Mac app (app/powor.py) it's always on: Python reads and writes the file in iCloud Drive.
@@ -210,6 +211,7 @@ async function setUpAutosave(done) {
 
 // Every change: wait half a second for more typing, then save the whole file
 function autosave() {
+  window.syncSoon?.();   // js/sync.js (auto sync, if you set it up): send it to your other devices too
   if (!autosaveFile && !inApp) return;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(writeAutosave, 500);
@@ -309,12 +311,12 @@ function phoneSync(done) {
   input.value = '';
   input.onchange = async () => {
     const file = input.files && input.files[0];
-    if (!file) return done('sync');
+    if (!file) return done('sync file');
     let data;
     try { data = JSON.parse(await readText(file)); }
-    catch (e) { return done('sync', 'could not read that file'); }
+    catch (e) { return done('sync file', 'could not read that file'); }
     const message = merge(data);
-    if (!message.startsWith('imported')) return done('sync', message);
+    if (!message.startsWith('imported')) return done('sync file', message);
     // after the merge, a page newer here than in the file is one only the phone has: save it back
     const theirs = data.changed || {};
     const mine = stamps();
