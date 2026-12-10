@@ -1837,7 +1837,7 @@ footer > span {
   border-radius: 12px;
   background: #000;
 }
-.demo-title, .demo-what, .demo-list { display: none; }   /* phones: just the line, then the app */
+.demo-title, .demo-what, .demo-list, .demo-subtitle, .demo-sync, .demo-sync-how { display: none; }   /* phones: just the line, then the app */
 
 /* computers: the write-up on the left, the app at phone size on the right, centered together */
 @media (min-width: 900px) {
@@ -1853,6 +1853,10 @@ footer > span {
   .demo-what { display: block; margin: 0 0 18px; font-size: 16px; }
   .demo-list { display: block; margin: 0 0 22px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--muted); }
   .demo-short { display: none; }   /* the write-up above says it */
+  .demo-subtitle { display: block; margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .demo-sync { display: block; margin: 0 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .demo-sync li { margin-bottom: 4px; } .demo-sync a { text-decoration: underline; text-underline-offset: 3px; }
+  .demo-sync-how { display: block; margin: 0 0 14px; font-size: 13px; line-height: 1.6; }
   .demo-line { text-align: left; }
   .demo-line a { display: inline-block; margin: 6px 0 0; }
   /* an iPhone 15 Pro Max in Black Titanium: screen 430 × 932, 16px edge, screen corners 55px.

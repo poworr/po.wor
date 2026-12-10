@@ -23,21 +23,30 @@
   </header>
 
   <main>
-    <!-- The gym app in gym/: my real log, saved in this browser and shared between my devices through one file, iCloud Drive/po.wor/gym.json (gym/cloud.js), apart from the planner.
-         Computer: the write-up on the left, the app at phone size on the right. Phone: one line, then the app. -->
+    <!-- The gym app in gym/: my real log, saved in this browser and kept the same on my Mac and iPhone through
+         gym.json in a private GitHub repo (gym/cloud.js githubFile; iCloud Drive/po.wor/gym.json is the backup).
+         Computer: the write-up on the left, the app in an iPhone on the right. Phone: one line, then the app. -->
     <div class="demo-page">
       <div class="demo-about">
         <p class="demo-title">gym</p>
         <p class="demo-what">A workout log I use at the gym.</p>
         <ul class="demo-list">
           <li>A moving figure shows each exercise, the working muscles lit up</li>
-          <li>Your own presets, FREE and STRETCH days, with orange body maps</li>
-          <li>Big + and &minus; to log sets</li>
+          <li>Tap + to pick today: Push, Pull, Legs, your own sets, a generated full body, a free day or stretching</li>
+          <li>↻ swaps an exercise for another one for the same muscle</li>
+          <li>Big + and &minus; to log sets, with the sets and reps to aim for</li>
           <li>Beat last time, and a NEW BEST when you do</li>
-          <li>History of every day</li>
-          <li>Each machine's photo at my gym</li>
+          <li>Stretch with a timer, or just tick Done ✓</li>
+          <li>History of every day, and each machine's photo at my gym</li>
         </ul>
-        <p class="muted demo-line"><span class="demo-short">A workout log with moving figures. </span>Your sets meet in one iCloud file: one tap on the phone, on its own on the Mac.
+        <p class="demo-subtitle">Sync your Mac and iPhone with GitHub</p>
+        <ol class="demo-sync">
+          <li>On GitHub, make a <b>private</b> repo, e.g. <b>gym-data</b>.</li>
+          <li>Make a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>: only that repo, with <b>Contents: Read and write</b>.</li>
+          <li>In the app: <b>⚙ Settings → GitHub sync</b>. Type <b>your-name/gym-data</b>, paste the token, tap <b>Connect</b>. Do the same on your other device.</li>
+        </ol>
+        <p class="muted demo-sync-how">Then it syncs by itself: a change goes up in about 2 seconds, and the other device picks it up within 15 seconds, or as soon as you open the app. Settings shows when it last synced.</p>
+        <p class="muted demo-line"><span class="demo-short">A workout log with moving figures. Mac and iPhone sync through GitHub: ⚙ Settings → GitHub sync. </span>
           <a href="gym/index.html">open full screen</a></p>
       </div>
       <!-- computers: an iPhone 15 Pro Max (screen 430 × 932), shrunk evenly to fit the window. Phones: just the app. -->
