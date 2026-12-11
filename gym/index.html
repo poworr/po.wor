@@ -726,7 +726,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 49;
+const APP_V = 50;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -740,17 +740,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=49"></script>
-<script src="catalog.js?v=49"></script>
-<script src="logic.js?v=49"></script>
-<script src="sync.js?v=49"></script>
-<script src="cloud.js?v=49"></script>
-<script src="progress.js?v=49"></script>
-<script src="history.js?v=49"></script>
-<script src="trainer.js?v=49"></script>
-<script src="stretch.js?v=49"></script>
-<script src="figure.js?v=49"></script>
-<script src="poses.js?v=49"></script>
+<script src="bodymap.js?v=50"></script>
+<script src="catalog.js?v=50"></script>
+<script src="logic.js?v=50"></script>
+<script src="sync.js?v=50"></script>
+<script src="cloud.js?v=50"></script>
+<script src="progress.js?v=50"></script>
+<script src="history.js?v=50"></script>
+<script src="trainer.js?v=50"></script>
+<script src="stretch.js?v=50"></script>
+<script src="figure.js?v=50"></script>
+<script src="poses.js?v=50"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -925,6 +925,8 @@ let activeDay = null; // a past day picked in History; null = live today (follow
 const day = () => activeDay || today();
 let pastLog = false; // on a past day: false = see what I did (the past view), true = log more on it
 function goDay(d) { // ‹ › and Calendar: open a day; today is the normal screen
+  if (d && !/^\d{4}-\d\d-\d\d$/.test(d)) return; // only a real day
+  leaveStretch(); // a day is shown in the Log, not under Stretch
   activeDay = !d || d >= today() ? null : d; pastLog = false; askDel = null;
   delete sesPick[today()]; if (activeDay) sesPick[activeDay] = 1;
   if (!$('hist').hidden) $('hist').hidden = true;
@@ -2220,7 +2222,7 @@ function dayHTML(d, I) {
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
     : '';
   const title = `${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}`;
-  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln">${d > today() ? `<b>${title}</b>` : `<button class="dgo" data-go="${d}"><b>${title}</b> →</button>`}<span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
+  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln">${d > today() ? `<b>${title}</b>` : `<button class="dgo" data-goday="${d}"><b>${title}</b> →</button>`}<span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
@@ -2421,7 +2423,7 @@ $('pastDay').onclick = e => {
   saveDayAsSet(day()).then(draw);
 };
 $('hist').onclick = e => {
-  const go = e.target.closest('[data-go]'); if (go) return goDay(go.dataset.go); // the date: go to that day
+  const go = e.target.closest('[data-goday]'); if (go) return goDay(go.dataset.goday); // the date: go to that day (data-go is the ‹ › week arrows)
   const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { hist.sel = null; $('hist').innerHTML = histShown = histHTML(); return; } // tap the open day: close it
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
