@@ -89,7 +89,8 @@
   .pastday[hidden] { display:none; } .pastday { flex:1; min-height:0; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
   .pdhead { display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); } .pdhead b { flex:1; font-size:16px; }
   .pdhead .star { width:44px; height:44px; font-size:24px; padding:0; border:0; color:var(--warn); } .pdhead .star.on { color:#ffd60a; }
-  .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:4px 0; } .pdrow .dim { text-align:right; }
+  .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; width:100%; border:0; border-bottom:1px solid #222; background:none; color:var(--fg); text-align:left; font-family:inherit; } .pdrow .dim { text-align:right; }
+  .doneview #stage, .doneview .title, .doneview .cues { display:none !important; } /* all done: the list of what I did instead of an empty stage */
   .pastday .pdlog { width:100%; height:44px; margin-top:8px; font-weight:700; }
   .daystep { width:36px; min-height:40px; padding:0; font-size:20px; flex:none; } .daystep:disabled { opacity:.3; }
   @media (max-width:760px) { .daystep { width:26px; min-height:34px; font-size:17px; border:0; } .brand .dates { gap:2px; } .pastday-on .clock { display:none; } }
@@ -361,7 +362,7 @@
     .pkstep { flex:none; width:44px; min-height:44px; padding:0; font-size:22px; } .pkstep:disabled { opacity:.3; }
     .picker .dim { font-weight:400; font-size:12px; }
     .stage { order:3; }
-    #dayList { order:3; }
+    #dayList, #pastDay { order:3; }
     .machrow { order:3; padding:6px 10px; }
     .stretching .app { grid-template-rows:auto auto minmax(0,1fr); }
     .noex:not(.stretching) .app { grid-template-rows:auto auto minmax(0,1fr); } /* no picker or log: the stage fills the rest */
@@ -721,7 +722,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 42;
+const APP_V = 43;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -735,17 +736,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=42"></script>
-<script src="catalog.js?v=42"></script>
-<script src="logic.js?v=42"></script>
-<script src="sync.js?v=42"></script>
-<script src="cloud.js?v=42"></script>
-<script src="progress.js?v=42"></script>
-<script src="history.js?v=42"></script>
-<script src="trainer.js?v=42"></script>
-<script src="stretch.js?v=42"></script>
-<script src="figure.js?v=42"></script>
-<script src="poses.js?v=42"></script>
+<script src="bodymap.js?v=43"></script>
+<script src="catalog.js?v=43"></script>
+<script src="logic.js?v=43"></script>
+<script src="sync.js?v=43"></script>
+<script src="cloud.js?v=43"></script>
+<script src="progress.js?v=43"></script>
+<script src="history.js?v=43"></script>
+<script src="trainer.js?v=43"></script>
+<script src="stretch.js?v=43"></script>
+<script src="figure.js?v=43"></script>
+<script src="poses.js?v=43"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -889,7 +890,7 @@ function iCloudLabel() { // the top-right button when not on claude.ai
   if (gh && gh.hasFile()) { // GitHub on: its status here
     const t = gh.status().msg || 'GitHub…';
     $('sync').className = 'sync' + (gh.status().ok && gh.status().msg ? ' live' : '');
-    $('sync').lastElementChild.textContent = t; $('sync').title = t; return;
+    $('sync').lastElementChild.innerHTML = esc(t).replace(/^GitHub /, '<span class="more">GitHub </span>'); $('sync').title = t; return; // phone: ✓ 17:28
   }
   const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : phoneSync.step === 'save' ? 'Tap to save ⇪' : phoneSync.msg ? phoneSync.msg : '⟳ Sync';
   $('sync').className = 'sync' + (cloud && cloud.hasFile() && cloud.status().ok ? ' live' : '');
@@ -2364,15 +2365,18 @@ const dayNames = d => Hist.dayLines(sync.all(), d, kindOf).map(l => l.n).filter(
 const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
 function pastHTML() {
   const d = day(), lines = Hist.dayLines(sync.all(), d, kindOf), mark = Hist.typeMark(sync.planFor(d)), kept = savedAs(dayNames(d));
-  const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+  const name = d === today() ? 'TODAY · ALL DONE' : fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
   return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
     (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
     (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
-    (lines.map(l => `<div class="pdrow"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">Nothing logged on this day.</div>') +
-    `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
+    (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || '<div class="dim">Nothing logged on this day.</div>') +
+    (d === today() ? `<button class="pdlog" data-pdadd>+ Add exercise</button>` + finishBtn() : `<button class="pdlog" data-pdlog>+ Log more on this day</button>`);
 }
 $('pastDay').onclick = e => {
   if (e.target.closest('[data-pdlog]')) { pastLog = true; return draw(); }
+  if (e.target.closest('[data-pdadd]')) return $('emptyAdd').click();
+  if (e.target.closest('[data-lfin]')) return askFinish();
+  const ex = e.target.closest('[data-pdex]'); if (ex && byName[ex.dataset.pdex]) { pastLog = true; return select(byName[ex.dataset.pdex]); } // tap one: its log, to add a set
   const st = e.target.closest('[data-star]'); if (!st) return;
   if (savedAs(dayNames(day()))) return; // already one of my sets
   saveDayAsSet(day()).then(draw);
@@ -2404,7 +2408,9 @@ function draw() {
   if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
-  { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
+  { const p = planNow(), done = noEx && !stretching && !activeDay && !!p && Array.isArray(p.items) && p.items.some(i => byName[i.n]) && !nextInPlan(); // all done today
+    document.body.classList.toggle('doneview', done);
+    const on = (!!activeDay && !pastLog) || done; document.body.classList.toggle('pastview', on && !done); $('pastDay').hidden = !on;
     if (on) { const h = pastHTML(); if ($('pastDay')._html !== h) $('pastDay').innerHTML = $('pastDay')._html = h; } }
   if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost
   syncLabel();
