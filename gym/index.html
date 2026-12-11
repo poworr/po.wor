@@ -725,7 +725,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 47;
+const APP_V = 48;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -739,17 +739,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=47"></script>
-<script src="catalog.js?v=47"></script>
-<script src="logic.js?v=47"></script>
-<script src="sync.js?v=47"></script>
-<script src="cloud.js?v=47"></script>
-<script src="progress.js?v=47"></script>
-<script src="history.js?v=47"></script>
-<script src="trainer.js?v=47"></script>
-<script src="stretch.js?v=47"></script>
-<script src="figure.js?v=47"></script>
-<script src="poses.js?v=47"></script>
+<script src="bodymap.js?v=48"></script>
+<script src="catalog.js?v=48"></script>
+<script src="logic.js?v=48"></script>
+<script src="sync.js?v=48"></script>
+<script src="cloud.js?v=48"></script>
+<script src="progress.js?v=48"></script>
+<script src="history.js?v=48"></script>
+<script src="trainer.js?v=48"></script>
+<script src="stretch.js?v=48"></script>
+<script src="figure.js?v=48"></script>
+<script src="poses.js?v=48"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1157,6 +1157,8 @@ function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
 // ---------- stretching: my stretches in my order (saved on this device), guided by a timer ----------
 const SKEY = 'gym.stretch.v1';
 const loadRoutine = () => { try { return Stretch.pick(JSON.parse(store.getItem(SKEY))); } catch { return Stretch.pick(); } };
+{ const ADD = 'gym.stretch.added.v48'; // once: the mobility four go at the end of a routine I saved (nothing saved: the default has them)
+  try { const saved = JSON.parse(store.getItem(SKEY)); if (!store.getItem(ADD) && Array.isArray(saved)) { const n = Stretch.withAdded(saved); if (n.length > saved.length) store.setItem(SKEY, JSON.stringify(n)); store.setItem(ADD, '1'); } } catch { /* private window */ } }
 let ROUT = loadRoutine(), ST = Stretch.steps(ROUT), NSTRETCH = ROUT.length;
 // No timer: the time is only a guide; Done ✓ ticks the stretch for today and goes to the next one
 let noTimer = (() => { try { return store.getItem('gym.stretch.notimer') === '1'; } catch { return false; } })();

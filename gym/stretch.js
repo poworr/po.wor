@@ -49,8 +49,11 @@ const MORE = [
 ];
 const LIBRARY = [...ROUTINE, ...MORE];
 const byName = Object.fromEntries(LIBRARY.map(r => [r.n, r]));
-// my routine from saved names, in my order; nothing saved yet → the default 17
-const pick = names => (Array.isArray(names) ? names.map(n => byName[n]).filter(Boolean) : ROUTINE.slice());
+// the daily mobility four, added to every routine once (v48)
+const ADDED = ['Ankle sits', 'Plantar stretch sits', 'Dynamic hip/hamstring stretch', "World's greatest stretch"];
+const withAdded = names => [...names, ...ADDED.filter(n => !names.includes(n))];
+// my routine from saved names, in my order; nothing saved yet → the default 17 + the mobility four
+const pick = names => (Array.isArray(names) ? names : withAdded(ROUTINE.map(r => r.n))).map(n => byName[n]).filter(Boolean);
 // how much each body part gets stretched, added up over the routine; the most-stretched part is 1
 function heat(list) {
   const sum = {};
@@ -89,7 +92,7 @@ function createPlayer(list, { onChange = () => {} } = {}) {
   };
 }
 
-const api = { ROUTINE, LIBRARY, pick, heat, steps, totalSeconds, createPlayer, GAP };
+const api = { ROUTINE, LIBRARY, ADDED, withAdded, pick, heat, steps, totalSeconds, createPlayer, GAP };
 globalThis.Stretch = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
