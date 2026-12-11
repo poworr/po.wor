@@ -75,7 +75,7 @@
   /* the day as a list (phone): small moving figure left, name, sets and best right; tap one for the big view */
   /* the list view: the day's exercises take the place of the figure and the log */
   .daylist { flex:1; min-height:0; overflow:auto; padding:10px; } .daylist[hidden] { display:none; }
-  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; text-align:right; }
+  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; } .dlhead .hb { width:auto; height:34px; margin:0; padding:0 10px; font-size:13px; white-space:nowrap; }
   .daylist { overflow-x:hidden; } #dayList .prow.vlist { overflow-x:clip !important; overflow-y:visible; } /* Delete hides past the row's edge until swiped */
   #dayList .prow.vlist > .tile { position:relative; touch-action:pan-y; } #dayList .prow.vlist > .tile.swiping { transition:none; }
   .swdel { position:absolute; top:-1px; bottom:-1px; right:-97px; width:88px; padding:0; border:0; border-radius:0; background:#e5484d; color:#fff; font-weight:700; font-size:15px; }
@@ -88,6 +88,7 @@
   .pastview #stage, .pastview .title, .pastview #machrow, .pastview .lastbest, .pastview .log-panel, .pastview .cues, .pastview #plan, .pastview #dayList, .pastview .picker, .pastview .ppl-panel, .pastview .today-panel { display:none !important; }
   .pastday[hidden] { display:none; } .pastday { flex:1; min-height:0; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
   .pdhead { display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); } .pdhead b { flex:1; font-size:16px; }
+  .restday { font-size:28px; font-weight:700; color:var(--rest, #0a84ff); text-align:center; padding:28px 0; }
   .pdhead .star { width:44px; height:44px; font-size:24px; padding:0; border:0; color:var(--warn); } .pdhead .star.on { color:#ffd60a; }
   .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; width:100%; border:0; border-bottom:1px solid #222; background:none; color:var(--fg); text-align:left; font-family:inherit; } .pdrow .dim { text-align:right; }
   .pastday .pdlog { width:100%; height:44px; margin-top:8px; font-weight:700; }
@@ -296,7 +297,7 @@
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
   .finish, .newses { width:100%; height:40px; margin-top:10px; font-weight:700; } .finrow { display:flex; gap:8px; margin-top:10px; } .finrow > button { flex:1; margin-top:0; min-width:0; white-space:nowrap; } .finish.on { border-color:var(--ex); color:var(--ex); }
   .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
-  .hist .dgo { text-align:center; padding:8px 0 2px; } .hist .day.sel[data-d] { cursor:pointer; }
+  .hist .dgo { border:0; padding:0; min-height:0; text-align:left; text-decoration:underline; text-underline-offset:3px; } .hist .day.sel[data-d] { cursor:pointer; }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
   .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
   .hist .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
@@ -725,7 +726,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 48;
+const APP_V = 49;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -739,17 +740,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=48"></script>
-<script src="catalog.js?v=48"></script>
-<script src="logic.js?v=48"></script>
-<script src="sync.js?v=48"></script>
-<script src="cloud.js?v=48"></script>
-<script src="progress.js?v=48"></script>
-<script src="history.js?v=48"></script>
-<script src="trainer.js?v=48"></script>
-<script src="stretch.js?v=48"></script>
-<script src="figure.js?v=48"></script>
-<script src="poses.js?v=48"></script>
+<script src="bodymap.js?v=49"></script>
+<script src="catalog.js?v=49"></script>
+<script src="logic.js?v=49"></script>
+<script src="sync.js?v=49"></script>
+<script src="cloud.js?v=49"></script>
+<script src="progress.js?v=49"></script>
+<script src="history.js?v=49"></script>
+<script src="trainer.js?v=49"></script>
+<script src="stretch.js?v=49"></script>
+<script src="figure.js?v=49"></script>
+<script src="poses.js?v=49"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1640,8 +1641,8 @@ function setView(list) { listView = list; try { store.setItem('gym.view', list ?
 function dayListHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
-  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done</span></div>`;
-  const add = `<button class="dladd" data-ladd>+ Add an exercise</button>` + finishBtn();
+  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length}</span>${headBtns()}</div>`;
+  const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
   return head + sesDots() + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
 }
 let openRow = null; // the list row swiped open on Delete
@@ -1954,6 +1955,7 @@ const marks = () => { try { return JSON.parse(store.getItem(DAYS_KEY)) || {}; } 
 function setMark(d, s) { const m = marks(); m[d] = { s: m[d] && m[d].s === s ? '' : s, t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); } // tap again: off
 // ---- Finish today: a summary, then the day is marked done (Calendar, top row); tap again to undo ----
 const finishBtn = () => { const f = Hist.isFinished(marks(), day()); return `<div class="finrow"><button class="newses" data-sesnew>+ New session</button><button class="finish ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished · undo' : '✓ Finish today'}</button></div>`; };
+const headBtns = () => { const f = Hist.isFinished(marks(), day()); return `<button class="newses hb" data-sesnew>+ New session</button><button class="finish hb ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished' : '✓ Finish'}</button>`; }; // the same two, small, next to the name
 // + New session: a blank session (a free day) for today: + Add exercise, ⚡ Generate full body, or + at the top for a set
 function newSession() {
   if (activeDay) goDay(null);
@@ -2185,6 +2187,7 @@ $('genSheet').onclick = e => {
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', e => { if (g) { g.row.style.transform = ''; g = null; } });
 }
+const isRest = d => dayInfo().st(d) === 'rest'; // a rest day: the log just says Rest
 const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
 // month: each tap goes blank → exercise → rest → blank
 function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
@@ -2215,8 +2218,9 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : `<div class="dim dgo">Tap again to go to ${d === today() ? 'today' : name} →</div>`; // a 2nd tap on the open day goes there
-  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
+    : '';
+  const title = `${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}`;
+  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln">${d > today() ? `<b>${title}</b>` : `<button class="dgo" data-go="${d}"><b>${title}</b> →</button>`}<span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
@@ -2404,7 +2408,7 @@ function pastHTML() {
   return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
     (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
     (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
-    (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || '<div class="dim">Nothing logged on this day.</div>') +
+    (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
     dots + `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
 }
 $('pastDay').onclick = e => {
@@ -2417,7 +2421,8 @@ $('pastDay').onclick = e => {
   saveDayAsSet(day()).then(draw);
 };
 $('hist').onclick = e => {
-  const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { if (open.dataset.d <= today()) goDay(open.dataset.d); return; } // the open day, tapped again: go there
+  const go = e.target.closest('[data-go]'); if (go) return goDay(go.dataset.go); // the date: go to that day
+  const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { hist.sel = null; $('hist').innerHTML = histShown = histHTML(); return; } // tap the open day: close it
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
   if (b.dataset.close !== undefined) { $('hist').hidden = true; return; }
@@ -2426,9 +2431,9 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.pick) { hist.sel = b.dataset.pick; } // 1st tap: open it (its exercises)
+  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick ? null : b.dataset.pick; } // tap: open / close it
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
-  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (hist.sel === d && dayInfo().setDays.has(d)) return goDay(d); if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
+  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
 };
@@ -2443,7 +2448,7 @@ function draw() {
     $('viewBtn').hidden = blank || stretching || allDone;
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
   if (blank) { $('emptySes').innerHTML = sesDots(); }
-  if (blank) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
+  if (blank) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p && isRest(day()) ? 'Rest' : !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
   { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
