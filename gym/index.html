@@ -282,6 +282,9 @@
   .hist .nav button { width:72px; min-height:52px; font-size:22px; }
   .hist .day { padding:8px 10px; border:1px solid var(--line); border-radius:10px; text-align:left; width:100%; background:var(--panel); color:var(--fg); }
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
+  .finish { width:100%; height:40px; margin-top:10px; font-weight:700; } .finish.on { border-color:var(--ex); color:var(--ex); }
+  .hist .saveday { width:100%; height:40px; margin-top:6px; }
+  .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
   .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
   .hist .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
@@ -623,6 +626,7 @@
       <div class="rest" id="rest" hidden><span class="dim">REST</span><b id="restT">2:00</b><button id="restMore">+30 s</button><button id="restSkip">Skip</button></div>
       <div class="effort" id="effort" hidden><span class="dim">last set felt</span><button data-e="easy">Easy</button><button data-e="good">Good</button><button data-e="max">Max</button></div>
       <div class="sets" id="sets"></div>
+      <button class="finish" id="finish">✓ Finish today</button>
     </div>
     <div class="panel today today-panel" style="flex:1;min-height:0;overflow:auto">
       <div class="dim" style="margin-bottom:4px">TODAY</div>
@@ -681,6 +685,7 @@
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
+    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Do a past workout again:</b> open the day in Calendar, <i>☆ Save as a set</i>, then pick it from + at the top.</li>
     <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
@@ -706,7 +711,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 40;
+const APP_V = 41;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -720,17 +725,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=40"></script>
-<script src="catalog.js?v=40"></script>
-<script src="logic.js?v=40"></script>
-<script src="sync.js?v=40"></script>
-<script src="cloud.js?v=40"></script>
-<script src="progress.js?v=40"></script>
-<script src="history.js?v=40"></script>
-<script src="trainer.js?v=40"></script>
-<script src="stretch.js?v=40"></script>
-<script src="figure.js?v=40"></script>
-<script src="poses.js?v=40"></script>
+<script src="bodymap.js?v=41"></script>
+<script src="catalog.js?v=41"></script>
+<script src="logic.js?v=41"></script>
+<script src="sync.js?v=41"></script>
+<script src="cloud.js?v=41"></script>
+<script src="progress.js?v=41"></script>
+<script src="history.js?v=41"></script>
+<script src="trainer.js?v=41"></script>
+<script src="stretch.js?v=41"></script>
+<script src="figure.js?v=41"></script>
+<script src="poses.js?v=41"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1349,7 +1354,7 @@ const presetHeat = names => { const h = Stretch.heat(names.filter(n => byName[n]
 const pplHTML = () => {
   const p = planNow(), x = presetOf(p), n = p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]).length : 0;
   const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
-  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${stretching ? '' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
+  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${stretching ? '' : Hist.isFinished(marks(), day()) ? ' <span class="dim">· ✓ FINISHED</span>' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
     `<button class="pplus" data-dayopen aria-label="choose today's workout">+</button>`;
 };
 const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
@@ -1607,7 +1612,7 @@ function dayListHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
   const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done</span></div>`;
-  const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
+  const add = `<button class="dladd" data-ladd>+ Add an exercise</button>` + finishBtn();
   return head + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
 }
 let openRow = null; // the list row swiped open on Delete
@@ -1623,6 +1628,7 @@ $('dayList').onclick = e => {
     return ask(`Delete ${it.n}${x ? ` from ${x.name}` : ' from today'}?`, { ok: 'Delete' }).then(yes => { if (yes) removeFromDay(k); else closeSwipe(); });
   }
   if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
+  if (c('lfin')) return askFinish();
   if (c('ladd')) { const p = planNow(); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
   const ls = e.target.closest('[data-lswap]'); if (ls) return showSwap(ls.dataset.lswap);
@@ -1915,6 +1921,34 @@ const fmtD = (d, o) => toDate(d).toLocaleDateString('en-GB', o);
 const DAYS_KEY = 'gym.days.v1';
 const marks = () => { try { return JSON.parse(store.getItem(DAYS_KEY)) || {}; } catch { return {}; } };
 function setMark(d, s) { const m = marks(); m[d] = { s: m[d] && m[d].s === s ? '' : s, t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); } // tap again: off
+// ---- Finish today: a summary, then the day is marked done (Calendar, top row); tap again to undo ----
+const finishBtn = () => { const f = Hist.isFinished(marks(), day()); return `<button class="finish ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished · tap to undo' : '✓ Finish today'}</button>`; };
+function askFinish() {
+  const d = day();
+  if (Hist.isFinished(marks(), d)) { store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), d, Date.now()))); return draw(); } // undo
+  const sets = sync.all().filter(x => x.date === d), exs = new Set(sets.map(x => x.ex)), p = planNow(), bests = bestsIn(sync.all(), d, d);
+  const what = presetOf(p) ? presetOf(p).name : p ? String(p.name || p.type) : '';
+  $('askIn').innerHTML = `<b>Finish ${d === today() ? 'today' : fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' })}?</b><div class="fsum">` +
+    (sets.length ? `<span>${esc(what.toUpperCase())}${what ? ' · ' : ''}${exs.size} exercise${exs.size === 1 ? '' : 's'} · ${sets.length} set${sets.length === 1 ? '' : 's'}</span>` : '<span class="dim">No sets logged.</span>') +
+    (bests.length ? `<span class="up">NEW BEST: ${bests.join(' · ')}</span>` : '') +
+    `</div><div class="askb"><button data-no>Cancel</button><button class="add" data-yes>✓ Finish</button></div>`;
+  $('askSheet').onclick = e => {
+    const yes = e.target.closest('[data-yes]'); if (!yes && e.target.id !== 'askSheet' && !e.target.closest('[data-no]')) return;
+    $('askSheet').classList.remove('open'); $('askSheet').onclick = null; if (!yes) return;
+    store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), d, Date.now())));
+    restEnd = 0; restOverAt = 0; showRest(); keepAwake(false); draw();
+  };
+  $('askSheet').classList.add('open');
+}
+$('finish').onclick = askFinish;
+// ---- save a past day as one of my sets (Calendar): its exercises in the order I did them ----
+async function saveDayAsSet(d) {
+  const names = Hist.dayLines(sync.all(), d, kindOf).map(l => l.n).filter(n => byName[n]); if (!names.length) return;
+  const p = sync.planFor(d), what = presetOf(p) ? presetOf(p).name : p && p.type !== 'free' ? String(p.name || p.type) : 'Workout';
+  const name = ((await ask('Name of the new set', { value: `${what[0].toUpperCase() + what.slice(1)} ${fmtD(d, { day: 'numeric', month: 'short' })}`.slice(0, 24), ok: 'Save' })) || '').slice(0, 24); if (!name) return;
+  savePresets([...presetList(), { id: 'p' + Date.now().toString(36), name, kind: 'free', names }]);
+  const t = $('toast'); t.innerHTML = `SAVED<small>${esc(name)} · + at the top</small>`; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+}
 function dayInfo() {
   const all = sync.all(), mk = marks(), setDays = new Set(all.map(s => s.date)), start = Hist.startDay(all, mk);
   return { all, mk, setDays, start, st: d => Hist.dayStatus(d, setDays, mk, today(), start) };
@@ -2140,8 +2174,8 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : `<button class="logday" data-log="${d}">${d === day() ? 'Back to logging' : 'Log'} ${d === today() ? 'today' : name} →</button>`;
-  return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${ST_TEXT[I.st(d)]}</span></div>` +
+    : (lines.length ? `<button class="saveday" data-saveday="${d}">☆ Save as a set</button>` : '') + `<button class="logday" data-log="${d}">${d === day() ? 'Back to logging' : 'Log'} ${d === today() ? 'today' : name} →</button>`;
+  return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
@@ -2316,6 +2350,7 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
+  else if (b.dataset.saveday) { saveDayAsSet(b.dataset.saveday); return; }
   else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
   else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
@@ -2391,7 +2426,8 @@ function draw() {
   const pend = sync.pendingIds();
   const setsH = s.today.map((x, i) => `<button data-id="${esc(x.id)}" class="${askDel === x.id ? 'del' : ''}" title="${pend.has(x.id) ? 'waiting to sync' : ''}"><span class="cl">${i + 1}. ${esc(Logic.formatSet(x, cur.k))}${x.e ? ` · ${{ easy: 'E', good: 'G', max: 'M' }[x.e] || ''}` : ''}${pend.has(x.id) ? ' <span class="wait">•</span>' : ''}</span><span class="cq">delete?</span></button>`).join('')
     || '<span class="dim">no sets yet</span>';
-  if ($('sets')._html !== setsH) $('sets').innerHTML = $('sets')._html = setsH; // redraw only on change, so a tap isn't lost
+  if ($('sets')._html !== setsH) $('sets').innerHTML = $('sets')._html = setsH;
+  { const f = Hist.isFinished(marks(), day()); $('finish').classList.toggle('on', f); $('finish').textContent = f ? '✓ Finished · tap to undo' : '✓ Finish today'; } // redraw only on change, so a tap isn't lost
   const rows = Object.entries(done).map(([n, c]) => `<div class="row"><span>${esc(n)}</span><span class="dim">${c} set${c > 1 ? 's' : ''}</span></div>`).join('');
   const trained = heatHTML(Object.entries(countToday()).filter(([n]) => byName[n]).map(([n, sets]) => ({ f: byName[n].f, sides: sets })), 'what you trained today: darker orange = more sets');
   $('today').innerHTML = rows ? trained + rows : '<span class="dim">nothing logged yet</span>';

@@ -120,7 +120,10 @@ function weekGoal(days, st, today, goal = 3) {
   return { n, goal, over, short: over && n < goal };
 }
 
-const api = { weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
+// Finish today: the day is done (f: 1), and so an exercise day; again: not finished, still an exercise day
+const finish = (marks, d, now) => ({ ...marks, [d]: { s: 'x', f: isFinished(marks, d) ? 0 : 1, t: now } });
+const isFinished = (marks, d) => !!(marks[d] && marks[d].f);
+const api = { finish, isFinished, weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
   startDay, dayStatus, countStatus, groupSets, compareGroups, underAim, since, streak, weekGoal };
 globalThis.Hist = api; // not "History": that name is the browser's own
 if (typeof module !== 'undefined') module.exports = api;
