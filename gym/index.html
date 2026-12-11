@@ -84,6 +84,16 @@
   .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
   .pkview[hidden] { display:none; }
+  /* a past day (‹ › by the date, or a day in Calendar): what I did that day, ☆ to keep it as a set */
+  .pastview #stage, .pastview .title, .pastview #machrow, .pastview .lastbest, .pastview .log-panel, .pastview .cues, .pastview #plan, .pastview #dayList, .pastview .picker, .pastview .ppl-panel, .pastview .today-panel { display:none !important; }
+  .pastday[hidden] { display:none; } .pastday { flex:1; min-height:0; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .pdhead { display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); } .pdhead b { flex:1; font-size:16px; }
+  .pdhead .star { width:44px; height:44px; font-size:24px; padding:0; border:0; color:var(--warn); } .pdhead .star.on { color:#ffd60a; }
+  .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:4px 0; } .pdrow .dim { text-align:right; }
+  .pastday .pdlog { width:100%; height:44px; margin-top:8px; font-weight:700; }
+  .daystep { width:36px; min-height:40px; padding:0; font-size:20px; flex:none; } .daystep:disabled { opacity:.3; }
+  @media (max-width:760px) { .daystep { width:26px; min-height:34px; font-size:17px; border:0; } .brand .dates { gap:2px; } .pastday-on .clock { display:none; } }
+  #askSheet .inner.ask { overflow:auto; } /* lots of sets: the menu scrolls */
   :is(#sheet, #dayList) .prow.vlist { flex-direction:column; overflow-x:visible; scroll-snap-type:none; gap:8px; }
   :is(#sheet, #dayList) .prow.vlist .tile { flex:none; display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto auto auto 1fr; column-gap:12px; row-gap:2px; align-items:start; padding:6px; border:1px solid var(--line); }
   :is(#sheet, #dayList) .prow.vlist .tile .art { grid-row:1 / 5; width:88px; } :is(#sheet, #dayList) .prow.vlist .tile b { font-size:16px; padding-top:4px; }
@@ -283,7 +293,6 @@
   .hist .day { padding:8px 10px; border:1px solid var(--line); border-radius:10px; text-align:left; width:100%; background:var(--panel); color:var(--fg); }
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
   .finish { width:100%; height:40px; margin-top:10px; font-weight:700; } .finish.on { border-color:var(--ex); color:var(--ex); }
-  .hist .saveday { width:100%; height:40px; margin-top:6px; }
   .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
   .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
@@ -573,7 +582,7 @@
 <body>
 <div class="app">
   <div class="col">
-    <div class="panel brand"><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
+    <div class="panel brand"><span class="dates"><button class="daystep" id="dayPrev" aria-label="the day before">‹</button><button class="datebtn" id="date" aria-label="open history"></button><button class="daystep" id="dayNext" aria-label="the next day">›</button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
     <div class="panel ppl-panel"><div class="ppl" id="ppl">
       <!-- filled by pplHTML(): my presets, + New, FREE, STRETCH -->
     </div><div class="gen" id="gen" hidden></div></div>
@@ -588,6 +597,7 @@
 
   <div class="col">
     <div class="panel daylist" id="dayList" hidden></div>
+    <div class="panel pastday" id="pastDay" hidden></div>
     <div class="title"><h1 id="name"></h1></div>
     <div class="stage" id="stage">
       <canvas id="fig" aria-label="moving figure showing the exercise"></canvas>
@@ -685,7 +695,7 @@
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
-    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Do a past workout again:</b> open the day in Calendar, <i>☆ Save as a set</i>, then pick it from + at the top.</li>
+    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or tap a day in Calendar) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
     <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
@@ -711,7 +721,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 41;
+const APP_V = 42;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -725,17 +735,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=41"></script>
-<script src="catalog.js?v=41"></script>
-<script src="logic.js?v=41"></script>
-<script src="sync.js?v=41"></script>
-<script src="cloud.js?v=41"></script>
-<script src="progress.js?v=41"></script>
-<script src="history.js?v=41"></script>
-<script src="trainer.js?v=41"></script>
-<script src="stretch.js?v=41"></script>
-<script src="figure.js?v=41"></script>
-<script src="poses.js?v=41"></script>
+<script src="bodymap.js?v=42"></script>
+<script src="catalog.js?v=42"></script>
+<script src="logic.js?v=42"></script>
+<script src="sync.js?v=42"></script>
+<script src="cloud.js?v=42"></script>
+<script src="progress.js?v=42"></script>
+<script src="history.js?v=42"></script>
+<script src="trainer.js?v=42"></script>
+<script src="stretch.js?v=42"></script>
+<script src="figure.js?v=42"></script>
+<script src="poses.js?v=42"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -908,6 +918,12 @@ setInterval(() => { if (synced) syncLabel(); }, 30000);
 const today = () => Logic.localDay(new Date());
 let activeDay = null; // a past day picked in History; null = live today (follows midnight)
 const day = () => activeDay || today();
+let pastLog = false; // on a past day: false = see what I did (the past view), true = log more on it
+function goDay(d) { // ‹ › and Calendar: open a day; today is the normal screen
+  activeDay = !d || d >= today() ? null : d; pastLog = false; askDel = null;
+  if (!$('hist').hidden) $('hist').hidden = true;
+  startValues(); draw();
+}
 
 // ---------- figure ----------
 let scrubbing = false;
@@ -2174,7 +2190,7 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : (lines.length ? `<button class="saveday" data-saveday="${d}">☆ Save as a set</button>` : '') + `<button class="logday" data-log="${d}">${d === day() ? 'Back to logging' : 'Log'} ${d === today() ? 'today' : name} →</button>`;
+    : `<button class="logday" data-log="${d}">${d === today() ? 'Back to today' : `Open ${name}`} →</button>`;
   return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
@@ -2340,7 +2356,27 @@ $('setSheet').onclick = async e => {
   }
   $('setIn').innerHTML = setHTML();
 };
-$('todayBtn').onclick = () => { activeDay = null; startValues(); draw(); };
+$('todayBtn').onclick = () => goDay(null);
+$('dayPrev').onclick = () => goDay(shiftDay(day(), -1));
+$('dayNext').onclick = () => goDay(shiftDay(day(), 1));
+// the past view: that day's exercises and sets, ☆ saves them as one of my sets
+const dayNames = d => Hist.dayLines(sync.all(), d, kindOf).map(l => l.n).filter(n => byName[n]);
+const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
+function pastHTML() {
+  const d = day(), lines = Hist.dayLines(sync.all(), d, kindOf), mark = Hist.typeMark(sync.planFor(d)), kept = savedAs(dayNames(d));
+  const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+  return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
+    (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
+    (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
+    (lines.map(l => `<div class="pdrow"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">Nothing logged on this day.</div>') +
+    `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
+}
+$('pastDay').onclick = e => {
+  if (e.target.closest('[data-pdlog]')) { pastLog = true; return draw(); }
+  const st = e.target.closest('[data-star]'); if (!st) return;
+  if (savedAs(dayNames(day()))) return; // already one of my sets
+  saveDayAsSet(day()).then(draw);
+};
 $('hist').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
@@ -2350,11 +2386,10 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.saveday) { saveDayAsSet(b.dataset.saveday); return; }
   else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
   else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
-  else if (b.dataset.log) { activeDay = b.dataset.log === today() ? null : b.dataset.log; $('hist').hidden = true; startValues(); draw(); return; }
+  else if (b.dataset.log) { goDay(b.dataset.log); return; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
 };
@@ -2368,7 +2403,9 @@ function draw() {
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
   if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay;
+  $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
+  { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
+    if (on) { const h = pastHTML(); if ($('pastDay')._html !== h) $('pastDay').innerHTML = $('pastDay')._html = h; } }
   if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost
   syncLabel();
   bindChoose($('list'), $('cats'), $('mode'));
