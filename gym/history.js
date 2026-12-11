@@ -123,7 +123,12 @@ function weekGoal(days, st, today, goal = 3) {
 // Finish today: the day is done (f: 1), and so an exercise day; again: not finished, still an exercise day
 const finish = (marks, d, now) => ({ ...marks, [d]: { s: 'x', f: isFinished(marks, d) ? 0 : 1, t: now } });
 const isFinished = (marks, d) => !!(marks[d] && marks[d].f);
-const api = { finish, isFinished, weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
+// sessions: more than one workout on a day. Session 1's plan is the day's (as always), session k's is
+// under 'YYYY-MM-DD~k'; a set of session k carries ses: k (no ses = session 1).
+const planKey = (d, k) => (k > 1 ? `${d}~${k}` : d);
+const sessionCount = (planFor, d) => { let n = 1; while (planFor(planKey(d, n + 1))) n++; return n; };
+const inSession = (s, k) => (s.ses || 1) === k;
+const api = { planKey, sessionCount, inSession, finish, isFinished, weekDays, monthGrid, totals, yearMonths, yearTotals, dayLines, typeMark, addDays,
   startDay, dayStatus, countStatus, groupSets, compareGroups, underAim, since, streak, weekGoal };
 globalThis.Hist = api; // not "History": that name is the browser's own
 if (typeof module !== 'undefined') module.exports = api;
