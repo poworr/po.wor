@@ -90,7 +90,6 @@
   .pdhead { display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); } .pdhead b { flex:1; font-size:16px; }
   .pdhead .star { width:44px; height:44px; font-size:24px; padding:0; border:0; color:var(--warn); } .pdhead .star.on { color:#ffd60a; }
   .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; width:100%; border:0; border-bottom:1px solid #222; background:none; color:var(--fg); text-align:left; font-family:inherit; } .pdrow .dim { text-align:right; }
-  .doneview #stage, .doneview .title, .doneview .cues { display:none !important; } /* all done: the list of what I did instead of an empty stage */
   .pastday .pdlog { width:100%; height:44px; margin-top:8px; font-weight:700; }
   .noex:not(.stretching) #gen { display:none !important; } /* the blank page has the same buttons */
   #pastDay { touch-action:pan-y; } .sesdots { display:flex; align-items:center; justify-content:center; gap:2px; margin-top:6px; } .sesdots button { border:0; background:none; font-size:18px; width:36px; height:36px; padding:0; color:var(--fg); } .sesdots .dim { font-size:11px; margin-left:6px; }
@@ -297,6 +296,7 @@
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
   .finish, .newses { width:100%; height:40px; margin-top:10px; font-weight:700; } .finrow { display:flex; gap:8px; margin-top:10px; } .finrow > button { flex:1; margin-top:0; min-width:0; white-space:nowrap; } .finish.on { border-color:var(--ex); color:var(--ex); }
   .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
+  .hist .dgo { text-align:center; padding:8px 0 2px; } .hist .day.sel[data-d] { cursor:pointer; }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
   .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
   .hist .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
@@ -699,7 +699,7 @@
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate full body, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
-    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or tap a day in Calendar) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
+    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or in Calendar: tap a day to open it, tap it again to go there) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
     <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
@@ -725,7 +725,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 45;
+const APP_V = 46;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -739,17 +739,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=45"></script>
-<script src="catalog.js?v=45"></script>
-<script src="logic.js?v=45"></script>
-<script src="sync.js?v=45"></script>
-<script src="cloud.js?v=45"></script>
-<script src="progress.js?v=45"></script>
-<script src="history.js?v=45"></script>
-<script src="trainer.js?v=45"></script>
-<script src="stretch.js?v=45"></script>
-<script src="figure.js?v=45"></script>
-<script src="poses.js?v=45"></script>
+<script src="bodymap.js?v=46"></script>
+<script src="catalog.js?v=46"></script>
+<script src="logic.js?v=46"></script>
+<script src="sync.js?v=46"></script>
+<script src="cloud.js?v=46"></script>
+<script src="progress.js?v=46"></script>
+<script src="history.js?v=46"></script>
+<script src="trainer.js?v=46"></script>
+<script src="stretch.js?v=46"></script>
+<script src="figure.js?v=46"></script>
+<script src="poses.js?v=46"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1640,7 +1640,7 @@ function dayListHTML() {
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
   const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done</span></div>`;
   const add = `<button class="dladd" data-ladd>+ Add an exercise</button>` + finishBtn();
-  return head + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
+  return head + sesDots() + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
 }
 let openRow = null; // the list row swiped open on Delete
 function closeSwipe() { if (openRow) { openRow.style.transform = ''; openRow = null; } }
@@ -1657,6 +1657,7 @@ $('dayList').onclick = e => {
   if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
   if (c('lfin')) return askFinish();
   if (c('sesnew')) return newSession();
+  if (c('ses')) return goSes(+c('ses').dataset.ses);
   if (c('ladd')) { const p = planNow(); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
   const ls = e.target.closest('[data-lswap]'); if (ls) return showSwap(ls.dataset.lswap);
@@ -2212,8 +2213,8 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : `<button class="logday" data-log="${d}">${d === today() ? 'Back to today' : `Open ${name}`} →</button>`;
-  return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
+    : `<div class="dim dgo">Tap again to go to ${d === today() ? 'today' : name} →</div>`; // a 2nd tap on the open day goes there
+  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
@@ -2286,7 +2287,7 @@ function histHTML() {
   }
   return `<div class="in">${top}${body}</div>`;
 }
-function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = day(); $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); }
+function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = null; $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); } // every day starts closed
 $('date').onclick = openHist;
 // the time now, to the second
 const tick = () => { $('clock').textContent = new Date().toTimeString().slice(0, 8); };
@@ -2396,27 +2397,25 @@ const dayNames = d => Hist.dayLines(sesSets(), d, kindOf).map(l => l.n).filter(n
 const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
 function pastHTML() {
   const d = day(), k = sesNow(), n = sesCount(d), lines = Hist.dayLines(sesSets(), d, kindOf), mark = Hist.typeMark(planNow()), kept = savedAs(dayNames(d));
-  const name = (d === today() ? 'TODAY' : fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase()) + (n > 1 ? ` · SESSION ${k} of ${n}` : d === today() ? ' · ALL DONE' : '');
+  const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (n > 1 ? ` · SESSION ${k} of ${n}` : '');
   const dots = sesDots(swipeTip(n));
   return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
     (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
     (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
     (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || '<div class="dim">Nothing logged on this day.</div>') +
-    dots + (d === today() ? `<button class="pdlog" data-pdadd>+ Add exercise</button>` + finishBtn() : `<button class="pdlog" data-pdlog>+ Log more on this day</button>`);
+    dots + `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
 }
 $('pastDay').onclick = e => {
   if (Date.now() - lastDrop < 400) return; // the end of a swipe
   if (e.target.closest('[data-pdlog]')) { pastLog = true; return draw(); }
-  if (e.target.closest('[data-pdadd]')) return $('emptyAdd').click();
   const sb = e.target.closest('[data-ses]'); if (sb) return goSes(+sb.dataset.ses);
-  if (e.target.closest('[data-sesnew]')) return newSession();
-  if (e.target.closest('[data-lfin]')) return askFinish();
   const ex = e.target.closest('[data-pdex]'); if (ex && byName[ex.dataset.pdex]) { pastLog = true; return select(byName[ex.dataset.pdex]); } // tap one: its log, to add a set
   const st = e.target.closest('[data-star]'); if (!st) return;
   if (savedAs(dayNames(day()))) return; // already one of my sets
   saveDayAsSet(day()).then(draw);
 };
 $('hist').onclick = e => {
+  const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { if (open.dataset.d <= today()) goDay(open.dataset.d); return; } // the open day, tapped again: go there
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
   if (b.dataset.close !== undefined) { $('hist').hidden = true; return; }
@@ -2425,28 +2424,27 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
+  else if (b.dataset.pick) { hist.sel = b.dataset.pick; } // 1st tap: open it (its exercises)
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
-  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
-  else if (b.dataset.log) { goDay(b.dataset.log); return; }
+  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (hist.sel === d && dayInfo().setDays.has(d)) return goDay(d); if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
 };
 
 // ---------- drawing ----------
 function draw() {
-  document.body.classList.toggle('noex', noEx);
-  { const on = listView && !noEx && !stretching; document.body.classList.toggle('listview', on); $('dayList').hidden = !on;
+  const pNow = planNow(), allDone = noEx && !stretching && !activeDay && !!pNow && Array.isArray(pNow.items) && pNow.items.some(i => byName[i.n]) && !nextInPlan(); // all done: the ☰ list
+  const blank = noEx && !allDone; // nothing to show: the blank page
+  document.body.classList.toggle('noex', blank);
+  { const on = (listView || allDone) && !blank && !stretching; document.body.classList.toggle('listview', on); $('dayList').hidden = !on;
     $('viewBtn').textContent = on ? '▣' : '☰'; $('viewBtn').setAttribute('aria-label', on ? 'show the big view' : 'show today as a list');
-    $('viewBtn').hidden = noEx || stretching;
+    $('viewBtn').hidden = blank || stretching || allDone;
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
-  if (noEx) { $('emptySes').innerHTML = sesDots(); }
-  if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
+  if (blank) { $('emptySes').innerHTML = sesDots(); }
+  if (blank) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
-  { const p = planNow(), done = noEx && !stretching && !activeDay && !!p && Array.isArray(p.items) && p.items.some(i => byName[i.n]) && !nextInPlan(); // all done today
-    document.body.classList.toggle('doneview', done);
-    const on = (!!activeDay && !pastLog) || done; document.body.classList.toggle('pastview', on && !done); $('pastDay').hidden = !on;
+  { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
     if (on) { const h = pastHTML(); if ($('pastDay')._html !== h) $('pastDay').innerHTML = $('pastDay')._html = h; } }
   if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost
   syncLabel();
