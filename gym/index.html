@@ -247,12 +247,15 @@
   .step { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; gap:6px; }
   .step button { height:48px; font-size:22px; }
   .step .val { text-align:center; }
-  .step .val b { font-size:26px; }
+  .step .val b { font-size:26px; cursor:text; }
+  .step .val .tval { width:4.2ch; font:inherit; font-weight:700; text-align:center; color:var(--fg); background:transparent; border:0; border-bottom:2px solid var(--hot); border-radius:0; padding:0; outline:none; }
   .step .val small { display:block; color:var(--dim); font-size:11px; }
   .add { width:100%; padding:14px; font-size:16px; font-weight:700; background:var(--hot); border-color:var(--hot); color:#111; border-radius:10px; margin-top:10px; }
   .sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; min-height:28px; }
   .sets button { padding:5px 9px; border-radius:999px; font-size:12px; }
-  .sets button.ask { border-color:#e5484d; color:#ff8a8d; }
+  #sets button.del { border-color:#e5484d; color:#ff8a8d; } /* not .ask: that is the popup's class */
+  #sets button .cl, #sets button .cq { grid-area:1/1; } #sets button { display:inline-grid; justify-items:center; } /* 'delete?' sits where the set was, so the 2nd tap lands */
+  #sets button .cq, #sets button.del .cl { visibility:hidden; } #sets button.del .cq { visibility:visible; }
   .sets button .wait { color:var(--warn); }
   .review { font-size:12px; line-height:1.35; margin-bottom:8px; display:flex; flex-direction:column; gap:2px; }
   .review .push { color:var(--fg); font-weight:700; }
@@ -678,6 +681,7 @@
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
+    <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
     <li><b>Phone and Mac.</b> <i>Auto sync</i> in ⚙ Settings, the same as .life's: where .life's auto sync is on, it's on here by itself; otherwise paste a token (only <b>gist</b> ticked) and your passphrase once on each device. Changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings and the top right show when it last synced. The iCloud file (iCloud Drive/po.wor/gym.json) still works as a backup.</li>
@@ -702,7 +706,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 39;
+const APP_V = 40;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -716,17 +720,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=39"></script>
-<script src="catalog.js?v=39"></script>
-<script src="logic.js?v=39"></script>
-<script src="sync.js?v=39"></script>
-<script src="cloud.js?v=39"></script>
-<script src="progress.js?v=39"></script>
-<script src="history.js?v=39"></script>
-<script src="trainer.js?v=39"></script>
-<script src="stretch.js?v=39"></script>
-<script src="figure.js?v=39"></script>
-<script src="poses.js?v=39"></script>
+<script src="bodymap.js?v=40"></script>
+<script src="catalog.js?v=40"></script>
+<script src="logic.js?v=40"></script>
+<script src="sync.js?v=40"></script>
+<script src="cloud.js?v=40"></script>
+<script src="progress.js?v=40"></script>
+<script src="history.js?v=40"></script>
+<script src="trainer.js?v=40"></script>
+<script src="stretch.js?v=40"></script>
+<script src="figure.js?v=40"></script>
+<script src="poses.js?v=40"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1611,9 +1615,9 @@ function closeSwipe() { if (openRow) { openRow.style.transform = ''; openRow = n
 const rowOpen = () => !!openRow && document.contains(openRow);
 $('viewBtn').onclick = () => setView(!listView);
 $('dayList').onclick = e => {
-  if (Date.now() - lastDrop < 400) return; // the end of a drag, not a tap
-  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   const c = k => e.target.closest(`[data-${k}]`);
+  if (!c('ldel') && Date.now() - lastDrop < 400) return; // the end of a drag, not a tap (a swipe's click lands on the row, never on Delete)
+  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   if (c('ldel')) { // swiped open, Delete: ask first
     const k = +c('ldel').dataset.ldel, p = planNow(), it = p.items.filter(i => byName[i.n])[k], x = presetOf(p); if (!it) return;
     return ask(`Delete ${it.n}${x ? ` from ${x.name}` : ' from today'}?`, { ok: 'Delete' }).then(yes => { if (yes) removeFromDay(k); else closeSwipe(); });
@@ -1808,17 +1812,30 @@ function startValues() {
 }
 function fmt(k) { return k === 'km' ? val[k].toFixed(1) : k === 'assist' ? Logic.loadShow(val[k]) : String(val[k]); }
 function drawSteppers() {
+  if (document.activeElement && document.activeElement.classList.contains('tval')) return; // typing a number: leave it
   $('steppers').classList.toggle('three', Logic.fieldsFor(cur.k).length === 3);
   $('steppers').innerHTML = Logic.fieldsFor(cur.k).map(f =>
     f.key === 'assist' // one load: − is more help, + is less help, then bodyweight, then a belt
-      ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b>${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
-      : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b>${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
+      ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b data-type="assist">${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
+      : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b data-type="${f.key}">${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
 }
 $('steppers').onclick = e => {
+  if (e.target.closest('.tval')) return; // already typing
+  const t = e.target.closest('[data-type]'); if (t) return typeNumber(t);
   const b = e.target.closest('button'); if (!b) return;
   const f = Logic.fieldsFor(cur.k).find(x => x.key === b.dataset.k);
   touched = true; val[f.key] = f.key === 'assist' ? Logic.loadStep(val.assist, +b.dataset.d) : Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
 };
+// tap a number between − and +: a box with the number keypad; Enter or tapping away keeps it, Esc puts it back
+function typeNumber(b) {
+  const k = b.dataset.type, i = document.createElement('input');
+  i.className = 'tval'; i.inputMode = 'decimal'; i.enterKeyHint = 'done'; i.setAttribute('aria-label', 'type the ' + k);
+  i.value = k === 'assist' ? String(Math.abs(val.assist)) : fmt(k);
+  let keep = true;
+  i.onkeydown = e => { if (e.key === 'Enter') i.blur(); if (e.key === 'Escape') { keep = false; i.blur(); } };
+  i.onblur = () => { const v = keep ? Logic.typed(i.value, k, val[k]) : null; if (v !== null) { touched = true; val[k] = v; } i.remove(); drawSteppers(); };
+  b.replaceChildren(i); i.focus(); i.select();
+}
 // ---------- rest timer: 2 minutes after each set, then the same alert as stretching ----------
 const RESTS = [60, 90, 120, 150, 180];
 let restSecs = (() => { try { const v = +store.getItem('gym.rest'); return RESTS.includes(v) ? v : 120; } catch { return 120; } })();
@@ -2372,8 +2389,9 @@ function draw() {
   $('effort').hidden = !lastSet || cur.k === 'cardio';
   $('effort').querySelectorAll('button').forEach(b => b.classList.toggle('on', !!lastSet && lastSet.e === b.dataset.e));
   const pend = sync.pendingIds();
-  $('sets').innerHTML = s.today.map((x, i) => `<button data-id="${esc(x.id)}" class="${askDel === x.id ? 'ask' : ''}" title="${pend.has(x.id) ? 'waiting to sync' : ''}">${askDel === x.id ? 'delete?' : `${i + 1}. ${esc(Logic.formatSet(x, cur.k))}${x.e ? ` · ${{ easy: 'E', good: 'G', max: 'M' }[x.e] || ''}` : ''}`}${pend.has(x.id) ? ' <span class="wait">•</span>' : ''}</button>`).join('')
+  const setsH = s.today.map((x, i) => `<button data-id="${esc(x.id)}" class="${askDel === x.id ? 'del' : ''}" title="${pend.has(x.id) ? 'waiting to sync' : ''}"><span class="cl">${i + 1}. ${esc(Logic.formatSet(x, cur.k))}${x.e ? ` · ${{ easy: 'E', good: 'G', max: 'M' }[x.e] || ''}` : ''}${pend.has(x.id) ? ' <span class="wait">•</span>' : ''}</span><span class="cq">delete?</span></button>`).join('')
     || '<span class="dim">no sets yet</span>';
+  if ($('sets')._html !== setsH) $('sets').innerHTML = $('sets')._html = setsH; // redraw only on change, so a tap isn't lost
   const rows = Object.entries(done).map(([n, c]) => `<div class="row"><span>${esc(n)}</span><span class="dim">${c} set${c > 1 ? 's' : ''}</span></div>`).join('');
   const trained = heatHTML(Object.entries(countToday()).filter(([n]) => byName[n]).map(([n, sets]) => ({ f: byName[n].f, sides: sets })), 'what you trained today: darker orange = more sets');
   $('today').innerHTML = rows ? trained + rows : '<span class="dim">nothing logged yet</span>';
