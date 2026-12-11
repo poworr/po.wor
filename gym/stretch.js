@@ -41,6 +41,11 @@ const MORE = [
   S('Pigeon pose', 45, 2, { gluteal: 1, quadriceps: 0.4, 'lower-back': 0.3 }),
   S('Knee to opposite shoulder', 30, 2, { gluteal: 1, 'lower-back': 0.4 }),
   S('90/90 hip stretch', 30, 2, { gluteal: 1, adductors: 0.5 }),
+  // daily mobility: ankles, feet and hips (8 slow reps ≈ 30 s a side)
+  S('Ankle sits', 30, 1, { quadriceps: 0.6, calves: 0.4 }),
+  S('Plantar stretch sits', 30, 1, { calves: 1 }),
+  S('Dynamic hip/hamstring stretch', 30, 2, { hamstring: 1, quadriceps: 0.5, gluteal: 0.3 }),
+  S("World's greatest stretch", 30, 2, { quadriceps: 0.8, gluteal: 0.6, hamstring: 0.5, 'upper-back': 0.6, obliques: 0.5 }),
 ];
 const LIBRARY = [...ROUTINE, ...MORE];
 const byName = Object.fromEntries(LIBRARY.map(r => [r.n, r]));
