@@ -429,6 +429,8 @@
   .tile .art img { background:#fff; }
   .tile .art i { position:absolute; right:6px; top:6px; width:24px; height:24px; border-radius:12px; background:rgb(255,106,61); color:#111; font-style:normal; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .tile b { font-size:12.5px; line-height:1.25; }
+  .ahead { grid-column:1/-1; font-size:12px; color:var(--dim); margin-top:4px; }
+  button.aback { text-align:left; height:34px; padding:0 10px; color:var(--fg); }
   .tile small { font-size:11px; color:var(--dim); }
   .gen .sep { flex-basis:100%; height:0; }
   .sbar { position:absolute; left:8px; right:8px; top:8px; display:flex; flex-direction:column; gap:4px; padding:8px 10px; border:1px solid var(--hot); border-radius:10px; background:rgba(11,11,11,.9); }
@@ -726,7 +728,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 50;
+const APP_V = 51;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -740,17 +742,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=50"></script>
-<script src="catalog.js?v=50"></script>
-<script src="logic.js?v=50"></script>
-<script src="sync.js?v=50"></script>
-<script src="cloud.js?v=50"></script>
-<script src="progress.js?v=50"></script>
-<script src="history.js?v=50"></script>
-<script src="trainer.js?v=50"></script>
-<script src="stretch.js?v=50"></script>
-<script src="figure.js?v=50"></script>
-<script src="poses.js?v=50"></script>
+<script src="bodymap.js?v=51"></script>
+<script src="catalog.js?v=51"></script>
+<script src="logic.js?v=51"></script>
+<script src="sync.js?v=51"></script>
+<script src="cloud.js?v=51"></script>
+<script src="progress.js?v=51"></script>
+<script src="history.js?v=51"></script>
+<script src="trainer.js?v=51"></script>
+<script src="stretch.js?v=51"></script>
+<script src="figure.js?v=51"></script>
+<script src="poses.js?v=51"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1464,13 +1466,23 @@ const albumPicked = () => album.mode === 'stretch' ? ROUT.map(r => r.n) : album.
 function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
   if (album.mode === 'stretch') return Stretch.LIBRARY.map(r => `<button class="tile ${picked.has(r.n) ? 'on' : ''}" data-pick-ex="${esc(r.n)}"><div class="art"><canvas class="amini" data-pv="${esc(r.n)}"></canvas>${picked.has(r.n) ? '<i>✓</i>' : ''}</div><b>${esc(r.n)}</b><small>${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</small></button>`).join('');
-  const list = CATALOG.filter(e => c === 'all' || (c === 'day' ? e.day === edit.type : e.c === c));
+  if (c === 'machine' && !album.eq) return machineTiles();
+  const list = CATALOG.filter(e => c === 'all' || (c === 'machine' ? e.eq === album.eq : c === 'day' ? e.day === edit.type : e.c === c));
+  const back = c === 'machine' ? `<button class="ahead aback" data-aeq="">‹ all machines · ${esc(eqById[album.eq].n)}</button>` : '';
   // each tile: tap the picture for the big preview; + adds (− takes out), i the how-to card, ▶ the form video
-  return list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
+  return back + list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
     `<span class="atools"><button class="aadd" data-aadd="${esc(e.n)}" aria-label="add or take out">${picked.has(e.n) ? '−' : '+'}</button><button data-ainfo="${esc(e.n)}" aria-label="how to do it">i</button><a href="${formURL(e.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`).join('');
 }
+// Machines chip: every machine at the gym (photo, name at the gym, how many exercises), grouped; tap one for its exercises
+function machineTiles() {
+  const groups = [['machine', 'Strength machines'], ['free', 'Free weights'], ['functional', 'Cables'], ['cardio', 'Cardio']];
+  return groups.map(([g, label]) => `<div class="ahead">${label}</div>` + EQUIP.filter(q => q.g === g).map(q => {
+    const n = CATALOG.filter(e => e.eq === q.id).length;
+    return `<button class="tile" data-aeq="${q.id}"><div class="art"><img data-photo="${q.id}" alt="" hidden></div><b>${esc(q.n)}${q.x > 1 ? ` ×${q.x}` : ''}</b><small>${esc(q.jp)} · ${n} exercise${n === 1 ? '' : 's'}</small></button>`;
+  }).join('')).join('');
+}
 function albumHTML() {
-  const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
+  const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ['machine', 'Machines'], ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
   const title = { edit: esc(edit ? edit.name : ''), free: 'Add to today', change: 'Choose an exercise', stretch: 'Choose stretches · tap to add or remove' }[album.mode];
   const top = album.mode !== 'edit' ? '' : `<div class="ebar"><button data-erename>Rename</button>${Logic.GROUPS[edit.type] ? '<button data-emuscles>Muscles</button><button data-eshuffle>Shuffle</button>' : ''}${presetList().some(y => y.id === edit.id) ? '<button data-edelete>Delete</button>' : ''}</div><div class="etop" id="etop">${stripHTML()}</div><div class="dim">tap to add or remove</div>`;
   return `<div class="bhead"><b>${title}</b><button data-close>${album.mode === 'change' ? '✕' : 'Done'}</button></div>` + top +
@@ -1490,7 +1502,7 @@ function watchTiles(root) {
 function dropAlbum() { dropTiles($('albumIn')); }
 function drawAlbum() { dropAlbum(); $('albumIn').innerHTML = albumHTML(); fillPhotos($('albumIn')); watchTiles($('albumIn')); if ($('etop')) watchTiles($('etop')); }
 function openAlbum(mode) {
-  album.mode = mode;
+  album.mode = mode; album.eq = null;
   album.chip = mode === 'edit' ? (Logic.GROUPS[edit.type] ? 'day' : 'all') : mode === 'change' ? cur.c : 'all';
   $('albumSheet').classList.add('open'); drawAlbum();
 }
@@ -1503,7 +1515,8 @@ $('albumSheet').onclick = e => {
   const ai = e.target.closest('[data-ainfo]'); if (ai) return showInfo(ai.dataset.ainfo);
   const tile = e.target.closest('#agrid [data-pick-ex]'); if (tile && !e.target.closest('button')) return openPv(tile.dataset.pickEx, 'album');
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.chip) { album.chip = b.dataset.chip; return drawAlbum(); }
+  if (b.dataset.chip) { album.chip = b.dataset.chip; album.eq = null; return drawAlbum(); }
+  if (b.dataset.aeq !== undefined) { album.eq = b.dataset.aeq || null; return drawAlbum(); }
   if (album.mode === 'edit') { // the editor's own buttons
     const d = b.dataset, mv = (i, j) => { [edit.names[i], edit.names[j]] = [edit.names[j], edit.names[i]]; };
     if (d.eleft) { mv(+d.eleft, +d.eleft - 1); return redrawEdit(); }
