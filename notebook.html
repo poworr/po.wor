@@ -104,7 +104,11 @@
           <button id="note-back" title="all notes">‹ notes</button>
           <div class="note-more">
             <button id="note-more" aria-label="more" aria-expanded="false">⋯</button>
-            <div class="note-more-menu" id="note-more-menu" hidden><button id="note-delete">delete page</button></div>
+            <div class="note-more-menu" id="note-more-menu" hidden>
+              <button id="note-delete">delete page</button>
+              <!-- asked here, not with a pop-up: the Mac app and some phone apps cancel pop-ups on their own -->
+              <span id="note-delete-ask" hidden><span id="note-delete-q"></span> <button id="note-delete-yes">yes</button> · <button id="note-delete-no">no</button></span>
+            </div>
           </div>
         </div>
         <div class="doc" id="note-doc"></div>
