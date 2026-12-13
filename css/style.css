@@ -1677,3 +1677,18 @@ footer > span {
     font-size: 16px;   /* iPhones zoom into smaller text boxes */
   }
 }
+
+/* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
+.planner a.wikilink,
+.planner a.tag {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.planner a.tag {
+  color: var(--muted);
+  text-decoration: none;
+}
+.planner a.wikilink:hover,
+.planner a.tag:hover { text-decoration: underline; }
