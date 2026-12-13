@@ -1895,3 +1895,7 @@ footer > span {
 .sum-button[hidden] {
   display: none;
 }
+.sum-button.busy {
+  color: var(--muted);
+  cursor: progress;
+}

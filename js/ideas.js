@@ -3,6 +3,7 @@
 //   ◯ japan kyoto spring ‖ maybe next spring we could go to Japan… ⟦mxabc123 open 0 mxabc999⟧
 //   shape  keywords         ‖ your full text (hidden)                ⟦id status circled lastTouched⟧
 // Shapes: ◯ circle = an idea, □ square = one-off / to-do, ◌ dotted = something to build, · bullet = notes on active work.
+// A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
 // Write a sentence in a note and press ⌘1–4: it becomes an idea, short keywords on top, your words underneath.
 // js/note.js noteLook draws each idea line with ideaLook.
@@ -11,7 +12,7 @@
 
 const SHAPES = ['circle', 'square', 'dotted', 'bullet'];
 const SYMBOL = { circle: '◯', square: '□', dotted: '◌', bullet: '·' };
-const LINE = /^([◯□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)⟧)?$/u;
+const LINE = /^([◯□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)⟧)?$/su;   // s: . also matches the kept line breaks
 
 // A line → an idea (null: not an idea)
 window.ideaOf = (line, noteId = null) => {
@@ -21,7 +22,7 @@ window.ideaOf = (line, noteId = null) => {
     id: m[4] || '',
     noteId,
     keywords: m[2],
-    fullText: m[3] || '',
+    fullText: (m[3] || '').replace(/\u2028/g, '\n'),
     shape: SHAPES.find((s) => SYMBOL[s] === m[1]),
     circled: m[6] === '1',
     status: m[5] || 'open',
@@ -32,18 +33,18 @@ window.ideaOf = (line, noteId = null) => {
 
 // An idea → its line
 window.ideaLine = (idea) => {
-  const clean = (text) => text.replace(/[‖⟦⟧\n]/g, ' ');
-  return SYMBOL[idea.shape] + ' ' + clean(idea.keywords) +
-    (idea.fullText ? ' ‖ ' + clean(idea.fullText) : '') +
+  const keywords = idea.keywords.replace(/[‖⟦⟧\n\u2028]/g, ' ');
+  return SYMBOL[idea.shape] + ' ' + keywords +
+    (idea.fullText ? ' ‖ ' + idea.fullText.replace(/\n/g, '\u2028') : '') +   // your words exactly, only the line breaks kept another way
     (idea.id ? ' ⟦' + idea.id + ' ' + idea.status + ' ' + (idea.circled ? 1 : 0) + ' ' + (idea.lastTouchedAt || idea.createdAt).toString(36) + '⟧' : '');
 };
 
 // Stand-in keywords until the AI does it: the first few words that aren't small words
 const SMALL = new Set('i me my we our you a an the to of in on at for and or but so that this it is was be really should could would maybe just think about some very want need have has had will can do make'.split(' '));
-function fakeKeywords(text) {
+window.fakeKeywords = (text) => {
   const words = text.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}#]+|[^\p{L}\p{N}]+$/gu, '')).filter((w) => w && !SMALL.has(w.toLowerCase()));
   return (words.slice(0, 4).join(' ') || text.slice(0, 30)).toLowerCase();
-}
+};
 
 // ===== The hand-drawn outline =====
 // A path in a 100×100 box stretched over the keywords (the line keeps its width: non-scaling-stroke).
@@ -257,6 +258,46 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-window.sumToIdea = () => showNote('sum to idea: coming in the next step');
+const tick = () => new Promise((r) => setTimeout(r));
+
+// The selected text → an idea block in its place (a bullet, to circle later). Your text is only changed when the AI answered.
+window.sumToIdea = async () => {
+  const sel = selected();
+  if (!sel || sumButton.disabled) return;
+  sumButton.disabled = true;
+  sumButton.textContent = 'summing…';
+  sumButton.classList.add('busy');
+  let keywords;
+  try {
+    keywords = await summarizeToIdea(sel.text);   // js/ai.js
+  } catch (e) {
+    showNote('sum to idea: ' + e.message + ' (your text is unchanged)');
+    return;
+  } finally {
+    sumButton.disabled = false;
+    sumButton.textContent = 'Sum to idea';
+    sumButton.classList.remove('busy');
+    sumButton.hidden = true;
+  }
+  const doc = sel.doc;
+  if (current === doc && span === sel.b - sel.a + 1) doc.lines.splice(sel.a, span, ...page.value.split('\n'));   // what's in the box now
+  if (doc.lines.slice(sel.a, sel.b + 1).join('\n') !== sel.value) {
+    showNote('sum to idea: the text changed while it was working, try again');
+    return;
+  }
+  if (document.activeElement === page) { page.blur(); await tick(); await tick(); }   // leave the text box first (js/planner.js blur)
+
+  // what was before and after the selection on its lines stays, each on its own line
+  const before = sel.value.slice(0, sel.s), after = sel.value.slice(sel.e);
+  const head = before === '' ? [] : (before.endsWith('\n') ? before.slice(0, -1) : before).split('\n');
+  if (!before.endsWith('\n') && head.length && !head[head.length - 1].trim()) head.pop();
+  const tail = after === '' ? [] : (after.startsWith('\n') ? after.slice(1) : after).split('\n');
+  if (!after.startsWith('\n') && tail.length && !tail[0].trim()) tail.shift();
+  const now = Date.now();
+  const idea = { id: now.toString(36), keywords, fullText: sel.text, shape: 'bullet', circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
+  doc.lines.splice(sel.a, sel.b - sel.a + 1, ...head, ideaLine(idea), ...tail);
+  saveDoc(doc);
+  draw(doc);
+};
 
 })();
