@@ -260,6 +260,7 @@ function renderMonth() {
       if (Date.now() - swiped < 400) return;   // that was a swipe
       if (narrow() && keyOf(date) !== keyOf(monthPick)) {   // phones: the first tap shows its lines below
         monthPick = date;
+        day = date;   // a grey day of the month before or after: go to that month
         render();
         return;
       }
@@ -556,6 +557,7 @@ function edit(doc, i, caret) {
 
 function saveDoc(doc) {
   save(doc.date, doc.lines.join('\n'));
+  if (doc.el.id === 'month-doc') monthDotsOf(doc);   // the month on a phone: that day's dots follow (typing, a • done, joined lines)
 }
 
 // What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
@@ -1352,13 +1354,12 @@ setUpTyping();
 render();
 
 // ===== The month on a phone (renderMonth above): dots follow typing, swipe for another month =====
-// What you type under the grid: that day's dots follow
-page.addEventListener('input', () => {
-  if (view !== 'month' || !current || current.el !== $('month-doc')) return;
-  const box = document.querySelector('.month-day[data-date="' + keyOf(current.date) + '"]');
-  const lines = current.lines.filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line));
+// The day under the grid changed: its dots follow (saveDoc calls this)
+function monthDotsOf(doc) {
+  const box = document.querySelector('.month-day[data-date="' + keyOf(doc.date) + '"]');
+  const lines = doc.lines.filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line));
   box?.querySelector('.month-dots').replaceWith(monthDots(lines));
-});
+}
 // Swipe the grid: the next or the previous month (phones)
 let swipeFrom = null;
 $('month').addEventListener('pointerdown', (event) => { swipeFrom = { x: event.clientX, y: event.clientY }; });
