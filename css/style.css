@@ -821,9 +821,37 @@ footer > span {
   .month-day .week-list {
     display: none;
   }
-  .month-day:has(.week-list .row) .week-date::after {
-    content: " •";
+  #month { touch-action: pan-y; }   /* a sideways swipe changes the month, up and down still scrolls */
+  .month-day {
+    min-height: 48px;   /* a finger-sized day */
   }
+  .month-day .week-date {
+    display: inline-block;
+    min-width: 2em;
+    border-radius: 1em;
+  }
+  .month-day.picked .week-date {   /* the day under the grid */
+    outline: 1px solid var(--text);
+  }
+  .month-dots {
+    display: block;
+    margin: 0;
+    height: 1em;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: var(--faint);
+  }
+  .month-dots.open { color: var(--text); }   /* still something to do */
+  .month-pick { margin-top: 20px; }
+  .month-pick-date {
+    margin: 0 0 6px;
+    color: var(--muted);
+  }
+  #month-doc.doc { min-height: 30vh; }
+}
+.month-dots { display: none; }   /* computers: the lines show in the box */
+@media (max-width: 700px) {
+  .month-dots { display: block; }
 }
 
 /* Phones: the planner bar on one row, with buttons big enough to tap
