@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 // The view with its own top line and keys, in its own file (js/note.js).
 // The address says when it's open (#note/id), so a reload, a bookmark
 // and write.html (it goes to note) open on it.
-const OWN = ['note'];
+const OWN = ['note', 'ideas'];   // ideas: js/scan.js
 
 // day, week, month, or one of OWN
 let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
@@ -89,6 +89,7 @@ function render() {
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
   $('note-view').hidden = view !== 'note';
+  $('ideas-view').hidden = view !== 'ideas';
   const own = OWN.includes(view);
   $('days').hidden = own;
   $('title').hidden = own;
@@ -97,6 +98,7 @@ function render() {
   else weekShown = false;
   if (view === 'month') renderMonth();
   if (view === 'note') window.showNotes?.();     // js/note.js
+  if (view === 'ideas') window.showIdeas?.();    // js/scan.js
 }
 
 // Day: the date on top, then blank space to write
@@ -313,7 +315,7 @@ function step(n) {
 // Point at it (or click it) to see the list. Or use the keys: option + d w m n,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'note'];
+const VIEWS = ['day', 'week', 'month', 'note', 'ideas'];
 function goTo(name) {
   page.blur();   // stop writing first
   if (name === 'month') monthPick = null;   // the month opens on today (phones)
@@ -336,7 +338,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note', KeyI: 'ideas' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {

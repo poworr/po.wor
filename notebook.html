@@ -35,6 +35,7 @@
             <button data-view="week">week <kbd>⌥w</kbd></button>
             <button data-view="month">month <kbd>⌥m</kbd></button>
             <button data-view="note">notes <kbd>⌥n</kbd></button>
+            <button data-view="ideas">ideas <kbd>⌥i</kbd></button>
           </span>
         </span>
         <!-- ⋯: a small settings box with view mode, export, import and autosave -->
@@ -86,6 +87,12 @@
          #note is the home: the dot graph (js/graph.js), search, tags and every page. #note/id is one page:
          one line per row, like the day. Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
          Japanese practice, programming and flashcards are on the study page (study.html). -->
+    <!-- Ideas: every idea block of every note, by its shape (js/scan.js) -->
+    <section id="ideas-view" hidden>
+      <div class="note-tags ideas-filter" id="ideas-filter"></div>
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </section>
+
     <section id="note-view" hidden>
       <div class="note-home" id="note-home" hidden>
         <div class="note-graph" id="note-graph"></div>
@@ -179,5 +186,6 @@
   <script src="js/ai.js"></script>      <!-- summarizeToIdea: text → keywords -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>
+  <script src="js/scan.js"></script>   <!-- the ideas view -->
 </body>
 </html>

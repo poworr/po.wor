@@ -81,6 +81,7 @@ function box(rnd) {   // four strokes, each a bit bent and running past the corn
   }
   return d;
 }
+window.ideaMark = mark;   // the ideas view draws the same outlines (js/scan.js)
 function mark(shape, seedText) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -120,6 +121,7 @@ window.ideaLook = (doc, i) => {
   const el = document.createElement('div');
   el.className = 'idea';
   el.dataset.shape = idea.shape;
+  if (idea.id) el.dataset.id = idea.id;   // the ideas view points at it (js/scan.js)
 
   // the shape: tap to go round circle → square → dotted → bullet
   const shape = button('idea-shape', '');

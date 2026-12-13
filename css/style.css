@@ -1934,3 +1934,71 @@ footer > span {
 @keyframes idea-spin {
   to { transform: rotate(360deg); }
 }
+
+/* ===== The ideas view (js/scan.js): every idea, shape and keywords only ===== */
+.ideas-filter {
+  margin-bottom: 18px;
+}
+.planner .ideas-filter button[aria-pressed="true"] {   /* like a tag chip that's on, not a filled button */
+  color: var(--text);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ideas-grid {   /* dense: as many columns as fit */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 10px;
+  align-items: center;
+}
+.planner .scan-item {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.scan-item .idea-words {
+  max-width: 100%;
+  padding: 8px 16px;
+}
+.scan-item[data-shape="bullet"] .idea-words::before {   /* a bullet: just a dot */
+  content: '· ';
+  color: var(--muted);
+}
+.scan-item[data-shape="bullet"] .idea-words {
+  padding-left: 4px;
+}
+.scan-item.dim {
+  opacity: 0.25;
+}
+.scan-item.used .idea-kw::after {
+  content: ' ✓';
+  color: var(--muted);
+}
+.scan-item.used {
+  opacity: 0.55;
+}
+.scan-item.used.dim {
+  opacity: 0.2;
+}
+.scan-open {   /* the full text, across the row */
+  grid-column: 1 / -1;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--muted);
+}
+.scan-open .idea-full {
+  margin: 0 0 6px;
+}
+.idea.flash {   /* the idea you came from the ideas view for */
+  animation: idea-flash 2s ease-out;
+}
+@keyframes idea-flash {
+  from { background: color-mix(in srgb, var(--text) 14%, transparent); }
+  to { background: transparent; }
+}
