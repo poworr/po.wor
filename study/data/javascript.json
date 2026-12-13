@@ -872,6 +872,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-258",
+    "category": "Strings and regex",
+    "what": "Base64 of text with Japanese (UTF-8) in it",
+    "syntax": "const b = new TextEncoder().encode(text); let s = ''; for (const x of b) s += String.fromCharCode(x); const b64 = btoa(s);",
+    "result": "btoa alone throws on characters like エ; turning the text into UTF-8 bytes first makes it work",
+    "parts": [
+      [
+        "new TextEncoder().encode(text)",
+        "the text as UTF-8 bytes (a Uint8Array)"
+      ],
+      [
+        "String.fromCharCode(x)",
+        "one byte as a one-letter string, so btoa accepts it"
+      ],
+      [
+        "btoa(s)",
+        "bytes → Base64 text"
+      ],
+      [
+        "new TextDecoder().decode(bytes)",
+        "the way back: bytes → text"
+      ]
+    ],
+    "builtFrom": "TextEncoder, btoa (Web APIs)",
+    "example": "gym/cloud.js: githubFile toB64 / fromB64"
+  },
+  {
     "id": "javascript-32",
     "category": "Numbers, Math and dates",
     "what": "Number and parseInt: text → number",
@@ -4589,6 +4616,29 @@
     "example": "gym/index.html: tabOn (the lit tab follows what is open)"
   },
   {
+    "id": "javascript-262",
+    "category": "DOM",
+    "what": "Set a CSS variable from JavaScript",
+    "syntax": "el.style.setProperty('--s', (window.innerHeight - 150) / 964);",
+    "result": "CSS that uses var(--s) updates at once, e.g. transform: scale(var(--s)) shrinks the phone to fit the window",
+    "parts": [
+      [
+        "el.style.setProperty(name, value)",
+        "set one CSS property on this element, custom ones (--name) too"
+      ],
+      [
+        "'--s'",
+        "a CSS variable: its name starts with two dashes"
+      ],
+      [
+        "var(--s)",
+        "reads it in the CSS"
+      ]
+    ],
+    "builtFrom": "CSSStyleDeclaration.setProperty",
+    "example": "gym.html: the iPhone frame's fit()"
+  },
+  {
     "id": "javascript-core-7",
     "category": "Events",
     "what": "event listener: run code when something happens",
@@ -5308,6 +5358,41 @@
     "mastered": false
   },
   {
+    "id": "javascript-263",
+    "category": "Events",
+    "what": "a hash router: #part/more into two names",
+    "syntax": "function route(hash) {\n  const [part, more] = hash.slice(1).split(\"/\");   // \"#programming/javascript\"\n  console.log(part || \"home\", more ?? \"-\");\n}\nroute(\"#programming/javascript\");\nroute(\"#japanese\");\nroute(\"\");\n// in a page: route(location.hash); addEventListener(\"hashchange\", () => route(location.hash));",
+    "result": "programming javascript\njapanese -\nhome -",
+    "parts": [
+      [
+        "hash.slice(1)",
+        "drop the # at the start"
+      ],
+      [
+        ".split(\"/\")",
+        "cut at every /"
+      ],
+      [
+        "const [part, more] = …",
+        "the first two pieces get names; a missing one is undefined"
+      ],
+      [
+        "hashchange",
+        "runs again when only the # part changes (a link, Back, location.hash = …); the page doesn't reload"
+      ],
+      [
+        "history.replaceState",
+        "changes the address too, but does NOT fire hashchange: call route() yourself"
+      ]
+    ],
+    "use": "one page with many views, where each view has its own address you can bookmark",
+    "explain": "",
+    "example": "the new study page (js/study.js): #programming/javascript",
+    "builtFrom": "",
+    "remember": "Slice off the #, split at /, name the pieces.",
+    "mastered": false
+  },
+  {
     "id": "javascript-238",
     "category": "Events",
     "what": "setPointerCapture: keep the finger's moves while it drags",
@@ -5352,6 +5437,29 @@
     ],
     "builtFrom": "GestureEvent (Safari)",
     "example": "gym/index.html: under const APP_V"
+  },
+  {
+    "id": "javascript-261",
+    "category": "Events",
+    "what": "Beep over the music in your headphones (iPhone)",
+    "syntax": "if (navigator.audioSession) navigator.audioSession.type = 'transient';",
+    "result": "the page's short sounds play on top of music or YouTube instead of losing the sound to them",
+    "parts": [
+      [
+        "navigator.audioSession",
+        "Safari's Audio Session API (missing in older browsers, so check first)"
+      ],
+      [
+        "'transient'",
+        "short alerts that mix with other audio"
+      ],
+      [
+        "'playback'",
+        "a music player: only one at a time, the other audio stops it"
+      ]
+    ],
+    "builtFrom": "Audio Session API (W3C draft, Safari)",
+    "example": "gym/index.html: audioOn()"
   },
   {
     "id": "javascript-73",
@@ -6266,6 +6374,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-259",
+    "category": "Async and timers",
+    "what": "fetch with a token and no cached answer",
+    "syntax": "const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });",
+    "result": "every check asks the server again, so a change made on another device shows up",
+    "parts": [
+      [
+        "Authorization: `Bearer ${token}`",
+        "proves who you are to the API"
+      ],
+      [
+        "cache: 'no-store'",
+        "never answer from the browser's cache"
+      ],
+      [
+        "r.ok / r.status",
+        "true for 200–299 / the number, e.g. 401 bad token, 404 not found"
+      ]
+    ],
+    "builtFrom": "fetch (Web API)",
+    "example": "gym/cloud.js: githubFile read()"
+  },
+  {
     "id": "javascript-39",
     "category": "Storage, files and pages",
     "what": "localStorage: save in the browser",
@@ -6425,6 +6556,33 @@
     "example": ".life note view: the old write page's writings become notes once, even though the code runs on every load.",
     "builtFrom": "localStorage, JSON.parse / stringify, includes, continue",
     "remember": "Keep a \"done\" list.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-264",
+    "category": "Storage, files and pages",
+    "what": "move an old key once: read it, move it, empty it",
+    "syntax": "const store = { \"planner:todo\": \"milk\\ncall mum\", \"notebook:today\": \"gym\" };   // stands in for localStorage\nconst old = store[\"planner:todo\"];\nif (old) {\n  store[\"notebook:today\"] += \"\\n\" + old;   // move the lines onto today's page\n  delete store[\"planner:todo\"];             // localStorage.removeItem('planner:todo')\n}\nconsole.log(JSON.stringify(store));",
+    "result": "{\"notebook:today\":\"gym\\nmilk\\ncall mum\"}",
+    "parts": [
+      [
+        "if (old)",
+        "only when there is something left in the old place"
+      ],
+      [
+        "+= \"\\n\" + old",
+        "add it to the new place, don't replace what is there"
+      ],
+      [
+        "removeItem / delete",
+        "empty the old place, so the next load has nothing to move"
+      ]
+    ],
+    "use": "renaming a saved key, or moving data when an app changes shape",
+    "explain": "Emptying the old key is what makes it run only once: next time there is nothing to move. Save the new place first, then empty the old one, so nothing is lost if the page closes in between.",
+    "example": "the notebook moving leftover planner:todo lines onto today's page",
+    "builtFrom": "",
+    "remember": "Copy across, then clear the old box.",
     "mastered": false
   },
   {
@@ -6985,79 +7143,6 @@
     "example": "gym/index.html: readFile (phone Sync)"
   },
   {
-    "id": "javascript-234",
-    "category": "Objects and arrays",
-    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
-    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
-    "result": "the same days, in date order: both devices write the same text",
-    "parts": [
-      [
-        "Object.entries(days)",
-        "the object as [key, value] pairs"
-      ],
-      [
-        ".sort(([a], [b]) => ...)",
-        "sort the pairs by key"
-      ],
-      [
-        "Object.fromEntries(...)",
-        "turn the pairs back into an object"
-      ]
-    ],
-    "builtFrom": "Object.fromEntries",
-    "example": "gym/cloud.js: mergeDays"
-  },
-  {
-    "id": "javascript-258",
-    "category": "Strings and regex",
-    "what": "Base64 of text with Japanese (UTF-8) in it",
-    "syntax": "const b = new TextEncoder().encode(text); let s = ''; for (const x of b) s += String.fromCharCode(x); const b64 = btoa(s);",
-    "result": "btoa alone throws on characters like エ; turning the text into UTF-8 bytes first makes it work",
-    "parts": [
-      [
-        "new TextEncoder().encode(text)",
-        "the text as UTF-8 bytes (a Uint8Array)"
-      ],
-      [
-        "String.fromCharCode(x)",
-        "one byte as a one-letter string, so btoa accepts it"
-      ],
-      [
-        "btoa(s)",
-        "bytes → Base64 text"
-      ],
-      [
-        "new TextDecoder().decode(bytes)",
-        "the way back: bytes → text"
-      ]
-    ],
-    "builtFrom": "TextEncoder, btoa (Web APIs)",
-    "example": "gym/cloud.js: githubFile toB64 / fromB64"
-  },
-  {
-    "id": "javascript-259",
-    "category": "Async and timers",
-    "what": "fetch with a token and no cached answer",
-    "syntax": "const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });",
-    "result": "every check asks the server again, so a change made on another device shows up",
-    "parts": [
-      [
-        "Authorization: `Bearer ${token}`",
-        "proves who you are to the API"
-      ],
-      [
-        "cache: 'no-store'",
-        "never answer from the browser's cache"
-      ],
-      [
-        "r.ok / r.status",
-        "true for 200–299 / the number, e.g. 401 bad token, 404 not found"
-      ]
-    ],
-    "builtFrom": "fetch (Web API)",
-    "example": "gym/cloud.js: githubFile read()"
-  },
-  {
     "id": "javascript-260",
     "category": "Storage, files and pages",
     "what": "Save a file in a GitHub repo from a web page",
@@ -7085,49 +7170,26 @@
     "example": "gym/cloud.js: githubFile write()"
   },
   {
-    "id": "javascript-261",
-    "category": "Events",
-    "what": "Beep over the music in your headphones (iPhone)",
-    "syntax": "if (navigator.audioSession) navigator.audioSession.type = 'transient';",
-    "result": "the page's short sounds play on top of music or YouTube instead of losing the sound to them",
+    "id": "javascript-234",
+    "category": "Objects and arrays",
+    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
+    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
+    "result": "the same days, in date order: both devices write the same text",
     "parts": [
       [
-        "navigator.audioSession",
-        "Safari's Audio Session API (missing in older browsers, so check first)"
+        "Object.entries(days)",
+        "the object as [key, value] pairs"
       ],
       [
-        "'transient'",
-        "short alerts that mix with other audio"
+        ".sort(([a], [b]) => ...)",
+        "sort the pairs by key"
       ],
       [
-        "'playback'",
-        "a music player: only one at a time, the other audio stops it"
+        "Object.fromEntries(...)",
+        "turn the pairs back into an object"
       ]
     ],
-    "builtFrom": "Audio Session API (W3C draft, Safari)",
-    "example": "gym/index.html: audioOn()"
-  },
-  {
-    "id": "javascript-262",
-    "category": "DOM",
-    "what": "Set a CSS variable from JavaScript",
-    "syntax": "el.style.setProperty('--s', (window.innerHeight - 150) / 964);",
-    "result": "CSS that uses var(--s) updates at once, e.g. transform: scale(var(--s)) shrinks the phone to fit the window",
-    "parts": [
-      [
-        "el.style.setProperty(name, value)",
-        "set one CSS property on this element, custom ones (--name) too"
-      ],
-      [
-        "'--s'",
-        "a CSS variable: its name starts with two dashes"
-      ],
-      [
-        "var(--s)",
-        "reads it in the CSS"
-      ]
-    ],
-    "builtFrom": "CSSStyleDeclaration.setProperty",
-    "example": "gym.html: the iPhone frame's fit()"
+    "builtFrom": "Object.fromEntries",
+    "example": "gym/cloud.js: mergeDays"
   }
 ]
