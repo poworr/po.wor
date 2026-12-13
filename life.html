@@ -27,14 +27,13 @@
 
     <div class="planner-bar">
       <span>
-        <!-- One dot: point at it or click it to pick day, week, month or todo -->
+        <!-- One dot: point at it or click it to pick day, week, month or note -->
         <span class="views" id="views">
-          <button id="views-dot" aria-label="day, week, month or todo" aria-expanded="false">•</button>
+          <button id="views-dot" aria-label="day, week, month or note" aria-expanded="false">•</button>
           <span class="view-list">
             <button data-view="day">day <kbd>⌥d</kbd></button>
             <button data-view="week">week <kbd>⌥w</kbd></button>
             <button data-view="month">month <kbd>⌥m</kbd></button>
-            <button data-view="todo">todo <kbd>⌥/</kbd></button>
             <button data-view="note">note <kbd>⌥n</kbd></button>
           </span>
         </span>
@@ -56,7 +55,7 @@
         <button id="today">today</button>
         <button id="next" aria-label="Forward">&gt;</button>
       </span>
-      <!-- Says where a todo task went -->
+      <!-- A short message: saved, imported … -->
       <span class="planner-note" id="note" hidden></span>
     </div>
 
@@ -79,9 +78,6 @@
 
     <!-- Todo: one list of everything you want to do. Tab makes a sub-task.
          End a line with @fri, @11-30, @today or @tomorrow and press Enter to move it to that day. -->
-    <section id="todo-view" hidden>
-      <div class="doc" id="todo"></div>
-    </section>
 
 
     <!-- Note: to take notes, remember things and study (js/note.js).
@@ -146,8 +142,6 @@
     </section>
 
 
-    <!-- ctrl+m on a todo line: type the day to move it to -->
-    <input class="move" id="move" hidden placeholder="move to: fri  11-30  tomorrow">
 
     <!-- The list that pops up while you type (day and week) -->
     <ul class="suggest" id="suggest" hidden></ul>

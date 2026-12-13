@@ -1,9 +1,8 @@
-// planner.js: a plain-text planner with a day view, a week view, a month view and a todo list.
+// planner.js: a plain-text planner with a day view, a week view and a month view.
 //
 // Each day is one page of text, saved in this browser (localStorage) as
 // "planner:2026-11-27". Nothing is sent anywhere. The week view shows the
 // same pages, so what you write on a day in the week is also on that day.
-// The todo list is one more page, saved as "planner:todo".
 //
 // The bullets: what you type for each one, and its ctrl key.
 // (The symbols • × ○ ⊗ are also used in markDone and show, so change them there too.)
@@ -22,7 +21,7 @@ const $ = (id) => document.getElementById(id);
 // and write.html (it goes to note) open on it.
 const OWN = ['note'];
 
-// day, week, month, todo, or one of OWN
+// day, week, month, or one of OWN
 let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
@@ -44,8 +43,8 @@ function format(date, options) {
 
 // ===== Saving =====
 
-const TODO = 'todo';   // the todo list is saved like a day, with "todo" instead of a date
-// A page is a day (a Date), the todo list ('todo') or a note ('note:mx44g8bx', js/note.js)
+const TODO = 'todo';   // the old todo list, saved like a day with "todo" instead of a date (moved to today below)
+// A page is a day (a Date) or a note ('note:mx44g8bx', js/note.js)
 function nameOf(date) {
   return 'planner:' + (typeof date === 'string' ? date : keyOf(date));
 }
@@ -65,6 +64,18 @@ function save(date, text) {
   }
 }
 
+// The todo view is gone: what was left on the todo list goes to the end of today's page, once
+{
+  const left = load(TODO);
+  if (left.trim()) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const mine = load(today).replace(/\n+$/, '');
+    save(today, mine ? mine + '\n' + left : left);
+    save(TODO, '');   // emptied, with a time, so the other devices empty it too
+  }
+}
+
 // ===== Draw the view =====
 
 function render() {
@@ -75,16 +86,14 @@ function render() {
   $('day-view').hidden = view !== 'day';
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
-  $('todo-view').hidden = view !== 'todo';
   $('note-view').hidden = view !== 'note';
   const own = OWN.includes(view);
-  $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
+  $('days').hidden = own;
   $('title').hidden = own;
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
   else weekShown = false;
   if (view === 'month') renderMonth();
-  if (view === 'todo') renderTodo();
   if (view === 'note') window.showNotes?.();     // js/note.js
 }
 
@@ -237,14 +246,6 @@ function renderMonth() {
   }
 }
 
-// Todo: one list of everything you want to do
-function renderTodo() {
-  $('title').textContent = 'todo';
-  current = null;
-  at = -1;
-  makeDoc($('todo'), TODO, '• list what you want to do…');
-}
-
 // Boxes get taller as you write
 function grow(box) {
   box.style.height = 'auto';
@@ -268,11 +269,11 @@ function step(n) {
   render();
 }
 
-// ===== The dot: day, week, month, todo, note =====
-// Point at it (or click it) to see the list. Or use the keys: option + d w m / n,
+// ===== The dot: day, week, month, note =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m n,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'todo', 'note'];
+const VIEWS = ['day', 'week', 'month', 'note'];
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
@@ -294,7 +295,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyN: 'note' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
@@ -318,7 +319,7 @@ function setReading(on) {
 }
 
 // ===== Keys (when you're not typing) =====
-//   v  view mode    t  today    ← →  back / forward   (day, week, month, todo: option keys, above)
+//   v  view mode    t  today    ← →  back / forward   (day, week, month, note: option keys, above)
 //   enter  start writing (today's page)    esc  stop writing, close the ⋯ settings
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -592,16 +593,8 @@ page.addEventListener('input', () => {
       parts[1] = indent + parts[1];
       caret += indent.length;
     }
-    const date = current.date === TODO && parts.length === 2 && dateOf(parts[0]);
-    if (date) {   // a todo ending in @fri: it moves to that day, and you keep typing where it was
-      current.lines[at] = parts[0];
-      moveTask(current, at, date);
-      current.lines.splice(at, 0, parts[1]);
-      edit(current, at, Math.max(caret, 0));
-    } else {
-      current.lines.splice(at, 1, ...parts);
-      edit(current, at + parts.length - 1, Math.max(caret, 0));
-    }
+    current.lines.splice(at, 1, ...parts);
+    edit(current, at + parts.length - 1, Math.max(caret, 0));
   }
   suggest();
 });
@@ -642,9 +635,6 @@ page.addEventListener('keydown', (event) => {
     lines[at] = change < 0 ? page.value.slice(-change) : '  ' + page.value;
     saveDoc(current);
     go = [at, Math.max(caret + change, 0)];
-  } else if (event.key === 'm' && event.ctrlKey && current.date === TODO) {
-    event.preventDefault();
-    openMove();
   }
   if (go) {
     event.preventDefault();
@@ -833,46 +823,7 @@ page.addEventListener('keydown', (event) => {
   replace(s, s, event.key + close, s + 1, s + 1);
 });
 
-// ===== Todo: move a task to a day =====
-// End a todo line with @fri, @11-30, @2026-11-30, @today or @tomorrow and press Enter.
-// Or press ctrl+m on the line and type the day. The task and its sub-tasks leave the list
-// and go to the end of that day's page.
-
-const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-
-// The day an @word at the end of a line means (or null)
-function dateOf(line) {
-  const m = line.match(/(?:^|\s)@([\w-]+)\s*$/);
-  if (!m) return null;
-  const word = m[1].toLowerCase();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (word === 'today') return today;
-  if (word === 'tomorrow') return addDays(today, 1);
-  const n = DAYS.findIndex((name) => word.length >= 3 && name.startsWith(word));   // fri, friday
-  if (n !== -1) return addDays(today, (n - today.getDay() + 7) % 7 || 7);         // the next one, not today
-  const d = word.match(/^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/);                     // 11-30 or 2026-11-30
-  if (!d) return null;
-  const date = new Date(d[1] || today.getFullYear(), d[2] - 1, d[3]);
-  if (date.getMonth() !== d[2] - 1) return null;                                  // no 2-31
-  if (!d[1] && date < today) date.setFullYear(date.getFullYear() + 1);            // 1-5 in november: next january
-  return date;
-}
-
-// Move line i and its sub-tasks (the lines under it that start further in) to the end of a day
-function moveTask(doc, i, date) {
-  const indent = doc.lines[i].match(/^ */)[0].length;
-  let end = i + 1;
-  while (end < doc.lines.length && doc.lines[end].match(/^ */)[0].length > indent) end++;
-  const task = doc.lines.splice(i, end - i).map((line) => line.slice(indent));
-  task[0] = task[0].replace(/\s*@[\w-]+\s*$/, '');   // the @fri is done with
-  const lines = load(date) ? load(date).split('\n') : [];
-  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();   // no empty lines in between
-  save(date, lines.concat(task).join('\n'));
-  saveDoc(doc);
-  showNote('moved to ' + format(date, { weekday: 'short', day: 'numeric', month: 'short' }));
-}
-
+// A short message next to < today > (saved, imported …)
 let noteTimer;
 function showNote(text) {
   $('note').textContent = text;
@@ -880,36 +831,6 @@ function showNote(text) {
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => { $('note').hidden = true; }, 3000);
 }
-
-// ctrl+m: a small box under the line asks which day
-let moving = null;   // the todo line waiting for a day: { doc, i }
-function openMove() {
-  moving = { doc: current, i: at };
-  const spot = page.getBoundingClientRect();
-  const where = $('move').parentElement.getBoundingClientRect();
-  $('move').style.left = (spot.left - where.left) + 'px';
-  $('move').style.top = (spot.bottom - where.top) + 'px';
-  $('move').value = '';
-  $('move').hidden = false;
-  $('move').focus();
-}
-$('move').addEventListener('keydown', (event) => {
-  const { doc, i } = moving;
-  if (event.key === 'Escape') {   // never mind: back to the line
-    $('move').hidden = true;
-    edit(doc, i, doc.lines[i].length);
-  }
-  if (event.key !== 'Enter') return;
-  const date = dateOf('@' + $('move').value.trim());
-  if (!date) return $('move').select();   // not a day: try again
-  $('move').hidden = true;
-  current = null;   // no line is open while it moves
-  at = -1;
-  moveTask(doc, i, date);
-  if (!doc.lines.length) doc.lines.push('');
-  draw(doc);
-});
-$('move').addEventListener('blur', () => { $('move').hidden = true; });
 
 // ===== Selecting across lines, like VS Code =====
 // The text box usually holds the one line you're on. To select across lines, the lines
@@ -1047,7 +968,7 @@ document.addEventListener('mouseup', (event) => {
 });
 
 // ===== Right-click on selected text: a menu to change it =====
-// Select some text on a line (on the day or the todo list) and right-click it.
+// Select some text on a line (on a day) and right-click it.
 // shift + right-click, or right-click with nothing selected: the browser's own menu.
 // ↑ ↓ and enter pick from the menu, esc closes it.
 
@@ -1338,11 +1259,9 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\n/t and space  the time   /d  the date   /n  both     ctrl+;  the date   ctrl+shift+;  the time' +
   '\n\ntab  sub-task   shift+tab  back out' +
   '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
-  '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
-  '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥n  note' +
-  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing   ⋯  settings: view mode, export, import, autosave';
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  note' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing   ⋯  settings: view mode, export, import, autosave';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {
