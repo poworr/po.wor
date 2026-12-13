@@ -1,4 +1,4 @@
-// fresh.js: the newest .life, every time you open it.
+// fresh.js: the newest page, every time you open it.
 // GitHub Pages lets a browser keep each file for 10 minutes, so right after an update a phone can mix
 // a new page with old code (a new button that the old code never turns on).
 // So when the page opens, and when you come back to it: ask the site for each file again

@@ -1,18 +1,18 @@
 {
   "manifest_version": 3,
-  "name": ".life",
+  "name": "notebook",
   "version": "1.0",
-  "description": "A small .life: add to today's page, see today's notes, tick your habits.",
+  "description": "A small notebook: add to today's page and see today's notes.",
   "action": {
     "default_popup": "popup.html",
-    "default_title": ".life"
+    "default_title": "notebook"
   },
   "host_permissions": ["https://poworr.github.io/*"],
   "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+L", "mac": "Alt+Shift+L" },
-      "description": "Open .life"
+      "description": "Open notebook"
     }
   }
 }

@@ -1,11 +1,11 @@
-// sync.js: the same planner, notes and habits on your phone and your Mac.
+// sync.js: the same planner and notes on your phone and your Mac.
 // Everything meets in one private GitHub gist (a small file in your GitHub account).
 // Before it leaves this device it's locked with your passphrase (AES-GCM, built into the browser),
 // so GitHub only ever stores scrambled text. The newest page wins, the same as the autosave file (js/backup.js merge).
 //   on opening the page, and coming back to it: fetch, bring in what's newer, send back the result
 //   2 seconds after a change (js/backup.js autosave calls syncSoon): the same
 // The token and the passphrase stay in this browser only (localStorage 'po.wor:sync').
-// Set up in ⋯ → auto sync (life.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
+// Set up in ⋯ → auto sync (notebook.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
 
 (() => {
 
@@ -139,35 +139,37 @@ function openBox() {
   box.showModal();
 }
 
-document.getElementById('cloud-sync').addEventListener('click', openBox);
-document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
-document.getElementById('sync-now').addEventListener('click', () => sync());
-document.getElementById('sync-off').addEventListener('click', () => {
-  localStorage.removeItem('po.wor:sync');
-  localStorage.removeItem('po.wor:sync-time');
-  localStorage.removeItem('po.wor:sync-error');
-  showStatus();
-  document.getElementById('sync-box').close();
-});
-document.getElementById('sync-start').addEventListener('click', async () => {
-  const token = document.getElementById('sync-token').value.trim();
-  const pass = document.getElementById('sync-pass').value;
-  const message = document.getElementById('sync-message');
-  if (!token || pass.length < 8) { message.textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
-  message.textContent = 'connecting…';
-  try {
-    const gist = await findGist(token);
-    localStorage.setItem('po.wor:sync', JSON.stringify({ token, gist, pass }));
-    document.getElementById('sync-token').value = '';
-    document.getElementById('sync-pass').value = '';
-    await sync();
-    const error = localStorage.getItem('po.wor:sync-error');
-    if (error) { localStorage.removeItem('po.wor:sync'); message.textContent = error; showStatus(); return; }
+if (document.getElementById('sync-box')) {   // the buttons live on notebook.html; other pages (study.html) only sync
+  document.getElementById('cloud-sync').addEventListener('click', openBox);
+  document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
+  document.getElementById('sync-now').addEventListener('click', () => sync());
+  document.getElementById('sync-off').addEventListener('click', () => {
+    localStorage.removeItem('po.wor:sync');
+    localStorage.removeItem('po.wor:sync-time');
+    localStorage.removeItem('po.wor:sync-error');
+    showStatus();
     document.getElementById('sync-box').close();
-  } catch (e) {
-    message.textContent = e.message === 'Failed to fetch' ? 'no internet' : e.message;
-  }
-});
+  });
+  document.getElementById('sync-start').addEventListener('click', async () => {
+    const token = document.getElementById('sync-token').value.trim();
+    const pass = document.getElementById('sync-pass').value;
+    const message = document.getElementById('sync-message');
+    if (!token || pass.length < 8) { message.textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
+    message.textContent = 'connecting…';
+    try {
+      const gist = await findGist(token);
+      localStorage.setItem('po.wor:sync', JSON.stringify({ token, gist, pass }));
+      document.getElementById('sync-token').value = '';
+      document.getElementById('sync-pass').value = '';
+      await sync();
+      const error = localStorage.getItem('po.wor:sync-error');
+      if (error) { localStorage.removeItem('po.wor:sync'); message.textContent = error; showStatus(); return; }
+      document.getElementById('sync-box').close();
+    } catch (e) {
+      message.textContent = e.message === 'Failed to fetch' ? 'no internet' : e.message;
+    }
+  });
+}
 
 // Fetch when the page opens, and when you come back to it
 addEventListener('focus', () => sync());

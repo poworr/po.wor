@@ -1,4 +1,4 @@
-// Japanese Writing Practice: in note, in .life (life.html#note/japanese, "japanese practice" under the list of notes).
+// Japanese Writing Practice: on the study page (study.html#japanese, js/study.js).
 // Questions and model writings come from SAMPLES in js/japanese-data.js.
 // It's all inside (() => { ... })() so its names ($, current, save, load, show ...) stay apart from js/planner.js,
 // and its ids start with jp-.
