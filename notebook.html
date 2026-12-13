@@ -80,24 +80,34 @@
          End a line with @fri, @11-30, @today or @tomorrow and press Enter to move it to that day. -->
 
 
-    <!-- Note: to take notes and remember things (js/note.js).
-         The list of notes on the left (⌥s hides it), the open note on the right: one line per row, like the day.
-         Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
+    <!-- Notes: pages to take notes and remember things (js/note.js), linked with [[name]] and #tags (js/links.js).
+         #note is the home: the dot graph (js/graph.js), search, tags and every page. #note/id is one page:
+         one line per row, like the day. Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
          Japanese practice, programming and flashcards are on the study page (study.html). -->
     <section id="note-view" hidden>
-      <!-- hide or show the list of notes (or cmd + b, option + s) -->
-      <button class="note-side-toggle" id="note-side-toggle" title="hide the list (⌘b)" aria-label="hide the list">‹</button>
-      <div class="note-layout" id="note-layout">
-        <aside class="note-side">
-          <button id="note-new" title="new note (n)">+ new</button>
-          <ul class="note-list" id="note-list"></ul>
-        </aside>
-        <div class="note-main">
-          <div class="doc" id="note-doc"></div>
-          <!-- How to use each block in this note (js/note.js drawHow) -->
-          <div class="note-how" id="note-how"></div>
-          <p class="habit-help" id="note-help">/ at the start of a line: a block (/m and space: a mind map) · ‹ or ⌘b hides the list · hold ctrl to see the keys</p>
+      <div class="note-home" id="note-home" hidden>
+        <div class="note-graph" id="note-graph"></div>
+        <div class="note-find">
+          <input id="note-search" type="search" placeholder="search notes, or #tag" autocomplete="off" aria-label="search notes">
+          <button id="note-new" title="new page (n)">+ new page</button>
         </div>
+        <div class="note-tags" id="note-tags"></div>
+        <ul class="note-pages" id="note-pages"></ul>
+      </div>
+      <div class="note-one" id="note-one" hidden>
+        <div class="note-top">
+          <button id="note-back" title="all notes">‹ notes</button>
+          <div class="note-more">
+            <button id="note-more" aria-label="more" aria-expanded="false">⋯</button>
+            <div class="note-more-menu" id="note-more-menu" hidden><button id="note-delete">delete page</button></div>
+          </div>
+        </div>
+        <div class="doc" id="note-doc"></div>
+        <!-- Under the page: who links here, and tags you may want to add (js/note.js drawUnder) -->
+        <div class="note-under" id="note-under"></div>
+        <!-- How to use each block in this note (js/note.js drawHow) -->
+        <div class="note-how" id="note-how"></div>
+        <p class="habit-help" id="note-help">[[name]] links a page · #word tags it · / at the start of a line: a block · hold ctrl to see the keys</p>
       </div>
     </section>
 
@@ -157,6 +167,8 @@
   <script src="js/backup.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/planner.js"></script>
+  <script src="js/links.js"></script>
+  <script src="js/graph.js"></script>
   <script src="js/note.js"></script>
 </body>
 </html>

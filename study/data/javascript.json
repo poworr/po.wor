@@ -845,6 +845,99 @@
     "mastered": false
   },
   {
+    "id": "javascript-267",
+    "category": "Strings and regex",
+    "what": "lookbehind (?<=…): match only after something, without taking it",
+    "syntax": "const text = \"a#b plan #日本 #work-2\";\nconsole.log(text.match(/(?<=^|\\s)#[\\p{L}\\p{N}_-]+/gu));",
+    "result": "[ '#日本', '#work-2' ]",
+    "parts": [
+      [
+        "(?<=^|\\s)",
+        "only where the start of the text or a space comes just before; the space isn't part of the match"
+      ],
+      [
+        "[\\p{L}\\p{N}_-]+",
+        "letters of any language, digits, _ and -"
+      ],
+      [
+        "u",
+        "needed for \\p{…}"
+      ],
+      [
+        "g",
+        "every match, not just the first"
+      ]
+    ],
+    "use": "finding #tags or @names, but not the # in the middle of a word like a#b",
+    "explain": "The older way, (^|\\s)#…, takes the space into the match, so you have to read group 2. Lookbehind leaves it out.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "Lookbehind looks, but doesn't take.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-268",
+    "category": "Strings and regex",
+    "what": "matchAll: every match with its groups",
+    "syntax": "const text = \"see [[Gym plan]] and [[ Japanese ]], not [[]]\";\nconst links = [...text.matchAll(/\\[\\[([^[\\]\\n]+?)\\]\\]/g)].map((m) => m[1].trim());\nconsole.log(links);",
+    "result": "[ 'Gym plan', 'Japanese' ]",
+    "parts": [
+      [
+        "text.matchAll(re)",
+        "every match, each one with its groups; re must have the g flag"
+      ],
+      [
+        "[...…]",
+        "matchAll gives an iterator: spread it into an array"
+      ],
+      [
+        "m[1]",
+        "what the first ( ) group caught"
+      ],
+      [
+        "[^[\\]\\n]+?",
+        "one or more characters that aren't [, ] or a new line, as few as possible"
+      ]
+    ],
+    "use": "pulling [[links]], #tags or numbers with their parts out of a text",
+    "explain": "text.match(/…/g) gives only the whole matches, without groups. matchAll keeps the groups.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "match gives the words; matchAll gives the words and their groups.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-269",
+    "category": "Strings and regex",
+    "what": "escape text before new RegExp: rename every [[old]]",
+    "syntax": "const escape = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\nconst old = \"C++ (notes)\";\nconst re = new RegExp(\"\\\\[\\\\[\\\\s*\" + escape(old) + \"\\\\s*\\\\]\\\\]\", \"gi\");\nconsole.log(\"read [[c++ (notes)]] and [[ C++ (notes) ]]\".replace(re, \"[[C++]]\"));",
+    "result": "read [[C++]] and [[C++]]",
+    "parts": [
+      [
+        "new RegExp(text, flags)",
+        "build a regex from a string, when part of it comes from data"
+      ],
+      [
+        "escape(s)",
+        "put a \\ before every character that means something in a regex, like + ( ) ."
+      ],
+      [
+        "\"\\\\$&\"",
+        "in replace, $& is what matched: so each one becomes \\ plus itself"
+      ],
+      [
+        "\"\\\\[\"",
+        "inside a string you write \\\\ to get one \\ in the regex"
+      ]
+    ],
+    "use": "search, highlight or rename with words someone typed",
+    "explain": "Without escaping, the + in \"C++\" would mean \"one or more\" and the ( ) would be a group, so the regex wouldn't find the name.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "Typed text goes into a regex only after escaping.",
+    "mastered": false
+  },
+  {
     "id": "javascript-231",
     "category": "Strings and regex",
     "what": "encodeURIComponent: put any text safely into a link",
@@ -1508,6 +1601,64 @@
     ],
     "builtFrom": "Date.parse",
     "example": "gym/trainer.js: days (how long until 4 full weeks)"
+  },
+  {
+    "id": "javascript-275",
+    "category": "Numbers, Math and dates",
+    "what": "a force layout step: push apart, pull together, slow down",
+    "syntax": "const a = { x: 0, vx: 0 }, b = { x: 10, vx: 0 };\nconst rest = 60, strength = 0.05;\nfor (let frame = 0; frame < 40; frame++) {\n  const d = b.x - a.x;\n  const f = 900 / (d * d) + (rest - d) * strength;   // push apart + spring towards rest\n  a.vx -= f; b.vx += f;\n  for (const n of [a, b]) { n.vx *= 0.6; n.x += n.vx; }\n}\nconsole.log(Math.round(b.x - a.x));",
+    "result": "64",
+    "parts": [
+      [
+        "900 / (d * d)",
+        "every pair pushes apart, harder when close"
+      ],
+      [
+        "(rest - d) * strength",
+        "a line pulls like a spring towards its rest length"
+      ],
+      [
+        "vx *= 0.6",
+        "friction: it slows down, so it settles"
+      ],
+      [
+        "x += vx",
+        "move by the speed"
+      ]
+    ],
+    "use": "graphs of notes or friends where linked dots sit close and others spread out",
+    "explain": "They settle where the push and the pull are equal: here at about 64, a little past the rest length of 60.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "Push, pull, slow down, move. Repeat until still.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-264",
+    "category": "Numbers, Math and dates",
+    "what": "Read a typed number, with a comma or a point",
+    "syntax": "const v = Number(text.trim().replace(',', '.'));\nif (!text.trim() || !Number.isFinite(v)) return null;",
+    "result": "'62,5' and '62.5' both give 62.5; 'abc' gives NaN, so null (keep the old value)",
+    "parts": [
+      [
+        "Number(s)",
+        "the whole text as a number, or NaN if any of it isn't one (parseFloat would read '62abc' as 62)"
+      ],
+      [
+        "replace(',', '.')",
+        "some keyboards type a comma for the decimal point"
+      ],
+      [
+        "Number.isFinite(v)",
+        "false for NaN and Infinity"
+      ],
+      [
+        "!text.trim()",
+        "Number('') is 0, so an empty box must be checked first"
+      ]
+    ],
+    "builtFrom": "Number, Number.isFinite",
+    "example": "gym: Logic.typed()"
   },
   {
     "id": "seed-23",
@@ -3709,6 +3860,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-234",
+    "category": "Objects and data",
+    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
+    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
+    "result": "the same days, in date order: both devices write the same text",
+    "parts": [
+      [
+        "Object.entries(days)",
+        "the object as [key, value] pairs"
+      ],
+      [
+        ".sort(([a], [b]) => ...)",
+        "sort the pairs by key"
+      ],
+      [
+        "Object.fromEntries(...)",
+        "turn the pairs back into an object"
+      ]
+    ],
+    "builtFrom": "Object.fromEntries",
+    "example": "gym/cloud.js: mergeDays"
+  },
+  {
     "id": "seed-25",
     "category": "DOM",
     "what": "querySelector and textContent: find, then change the text",
@@ -4089,6 +4263,33 @@
     "example": "the .life self-update (js/fresh.js)",
     "builtFrom": "",
     "remember": "Scripts have src, stylesheets have href.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-270",
+    "category": "DOM",
+    "what": "a sharp canvas on retina: size times devicePixelRatio",
+    "syntax": "const dpr = window.devicePixelRatio || 1;\nconst w = canvas.clientWidth, h = canvas.clientHeight;   // its size on the page\ncanvas.width = w * dpr;\ncanvas.height = h * dpr;\nconst ctx = canvas.getContext(\"2d\");\nctx.setTransform(dpr, 0, 0, dpr, 0, 0);   // now draw in page pixels as usual\nctx.fillRect(10, 10, 20, 20);",
+    "result": "crisp lines and dots on an iPhone or a retina Mac instead of blurry ones",
+    "parts": [
+      [
+        "devicePixelRatio",
+        "screen pixels per page pixel: 2 or 3 on retina screens"
+      ],
+      [
+        "canvas.width / height",
+        "how many pixels the canvas really has"
+      ],
+      [
+        "ctx.setTransform(dpr, 0, 0, dpr, 0, 0)",
+        "scale everything you draw, so 10 still means 10 page pixels"
+      ]
+    ],
+    "use": "charts, graphs and drawings on a canvas",
+    "explain": "A canvas only has the pixels you give it. 300 wide on a 2× screen is stretched to 600 screen pixels, which looks blurry.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "Give the canvas the screen's pixels, then scale back down.",
     "mastered": false
   },
   {
@@ -4586,6 +4787,33 @@
     "explain": "Instead of checking positions on every scroll, the browser tells you when a watched element enters or leaves view.",
     "remember": "Stop the expensive work when isIntersecting goes false, and disconnect() the observer when the tiles are removed.",
     "use": "lazy loading, starting animations only when visible",
+    "mastered": false
+  },
+  {
+    "id": "javascript-274",
+    "category": "DOM",
+    "what": "ResizeObserver: run when an element changes size",
+    "syntax": "const box = document.getElementById(\"graph\");\nnew ResizeObserver(() => redraw()).observe(box);",
+    "result": "redraw runs when the box gets wider or narrower, even when the window doesn't change",
+    "parts": [
+      [
+        "new ResizeObserver(fn)",
+        "fn runs whenever a watched element changes size"
+      ],
+      [
+        ".observe(box)",
+        "watch this element (it also runs once at the start)"
+      ],
+      [
+        ".disconnect()",
+        "stop watching"
+      ]
+    ],
+    "use": "canvases and charts that must fit a panel that opens, closes or is dragged",
+    "explain": "resize on window misses a side panel opening or a phone rotating its layout. ResizeObserver watches the element itself.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "Watch the box, not the window.",
     "mastered": false
   },
   {
@@ -5437,6 +5665,68 @@
     ],
     "builtFrom": "Element.setPointerCapture",
     "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
+  },
+  {
+    "id": "javascript-272",
+    "category": "Events",
+    "what": "pinch zoom: a Map of pointers",
+    "syntax": "const pointers = new Map();   // pointerId → { x, y }\nlet zoom = 1, last = 0;\nconst gap = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };\nfunction down(e) { pointers.set(e.pointerId, { x: e.x, y: e.y }); if (pointers.size === 2) last = gap(); }\nfunction move(e) {\n  pointers.set(e.pointerId, { x: e.x, y: e.y });\n  if (pointers.size === 2) { const d = gap(); zoom *= d / last; last = d; }\n}\ndown({ pointerId: 1, x: 100, y: 100 });\ndown({ pointerId: 2, x: 200, y: 100 });\nmove({ pointerId: 2, x: 300, y: 100 });   // fingers twice as far apart\nconsole.log(zoom);",
+    "result": "2",
+    "parts": [
+      [
+        "new Map()",
+        "one entry per finger, by e.pointerId"
+      ],
+      [
+        "pointers.size === 2",
+        "two fingers: a pinch; one: a drag"
+      ],
+      [
+        "zoom *= d / last",
+        "fingers twice as far apart, twice the zoom"
+      ],
+      [
+        "pointerup",
+        "pointers.delete(e.pointerId) when a finger lifts"
+      ]
+    ],
+    "use": "zooming maps, graphs and pictures with two fingers",
+    "explain": "With touch-action: none in CSS on the element, the browser stops scrolling and zooming the page itself, so your code gets the moves.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "One finger drags, two fingers pinch: count the Map.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-273",
+    "category": "Events",
+    "what": "wheel zoom: passive false, then preventDefault",
+    "syntax": "canvas.addEventListener(\"wheel\", (e) => {\n  e.preventDefault();                  // don't scroll the page\n  zoom *= Math.exp(-e.deltaY * 0.001); // wheel down: smaller, up: bigger\n  draw();\n}, { passive: false });",
+    "result": "the wheel or a trackpad pinch zooms the graph instead of scrolling the page",
+    "parts": [
+      [
+        "\"wheel\"",
+        "mouse wheel and trackpad scrolling (a trackpad pinch too, with ctrlKey)"
+      ],
+      [
+        "{ passive: false }",
+        "promise the browser you might call preventDefault"
+      ],
+      [
+        "e.deltaY",
+        "how far it scrolled; minus is up"
+      ],
+      [
+        "Math.exp(…)",
+        "smooth zoom: the same step in and out"
+      ]
+    ],
+    "use": "zooming maps, graphs and pictures on a computer",
+    "explain": "Browsers treat wheel listeners on the page as passive, so preventDefault is ignored unless you say passive: false.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "To stop the scroll, first say you're not passive.",
+    "mastered": false
   },
   {
     "id": "javascript-239",
@@ -6420,6 +6710,37 @@
     "example": "gym/cloud.js: githubFile read()"
   },
   {
+    "id": "javascript-271",
+    "category": "Async and timers",
+    "what": "requestAnimationFrame: a loop that runs once per frame",
+    "syntax": "let heat = 1, frame = 0, id;\nfunction tick() {\n  heat *= 0.975;           // cool down a little each frame\n  frame++;\n  draw();\n  if (heat < 0.01) { cancelAnimationFrame(id); return; }   // still: stop\n  id = requestAnimationFrame(tick);\n}\nid = requestAnimationFrame(tick);",
+    "result": "about 180 frames (3 seconds at 60 a second), then it stops",
+    "parts": [
+      [
+        "requestAnimationFrame(tick)",
+        "run tick just before the next screen update, about 60 times a second"
+      ],
+      [
+        "id",
+        "what you need to cancel it"
+      ],
+      [
+        "cancelAnimationFrame(id)",
+        "stop the next frame"
+      ],
+      [
+        "heat *= 0.975",
+        "shrink a little each frame, so the loop knows when to stop"
+      ]
+    ],
+    "use": "animations, games and graphs that move",
+    "explain": "Better than setInterval for drawing: it matches the screen, and it pauses while the tab is hidden.",
+    "example": "the notebook's notes: [[links]], #tags and the dot graph",
+    "builtFrom": "",
+    "remember": "One frame at a time; ask again for the next.",
+    "mastered": false
+  },
+  {
     "id": "javascript-39",
     "category": "Storage, files and pages",
     "what": "localStorage: save in the browser",
@@ -7191,55 +7512,5 @@
     ],
     "builtFrom": "GitHub REST API: repository contents",
     "example": "gym/cloud.js: githubFile write()"
-  },
-  {
-    "id": "javascript-234",
-    "category": "Objects and arrays",
-    "what": "Object.fromEntries: pairs back into an object (here, sorted)",
-    "syntax": "const sorted = Object.fromEntries(Object.entries(days).sort(([a], [b]) => (a < b ? -1 : 1)));",
-    "result": "the same days, in date order: both devices write the same text",
-    "parts": [
-      [
-        "Object.entries(days)",
-        "the object as [key, value] pairs"
-      ],
-      [
-        ".sort(([a], [b]) => ...)",
-        "sort the pairs by key"
-      ],
-      [
-        "Object.fromEntries(...)",
-        "turn the pairs back into an object"
-      ]
-    ],
-    "builtFrom": "Object.fromEntries",
-    "example": "gym/cloud.js: mergeDays"
-  },
-  {
-    "id": "javascript-264",
-    "category": "Numbers",
-    "what": "Read a typed number, with a comma or a point",
-    "syntax": "const v = Number(text.trim().replace(',', '.'));\nif (!text.trim() || !Number.isFinite(v)) return null;",
-    "result": "'62,5' and '62.5' both give 62.5; 'abc' gives NaN, so null (keep the old value)",
-    "parts": [
-      [
-        "Number(s)",
-        "the whole text as a number, or NaN if any of it isn't one (parseFloat would read '62abc' as 62)"
-      ],
-      [
-        "replace(',', '.')",
-        "some keyboards type a comma for the decimal point"
-      ],
-      [
-        "Number.isFinite(v)",
-        "false for NaN and Infinity"
-      ],
-      [
-        "!text.trim()",
-        "Number('') is 0, so an empty box must be checked first"
-      ]
-    ],
-    "builtFrom": "Number, Number.isFinite",
-    "example": "gym: Logic.typed()"
   }
 ]

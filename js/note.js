@@ -2,7 +2,8 @@
 //
 // A note is a page like a day: one line per row, and the line you're on is the text box (js/planner.js does the typing).
 // It's saved like a day, as 'planner:note:mx44g8bx', so export, import and autosave already have it (js/backup.js).
-// The first line is its name in the list.
+// The first line is its name. [[name]] on any line links to it, #word tags it (js/links.js).
+// #note is the home: the dot graph (js/graph.js), search, tags and every page.
 //
 // Blocks: a line that is just /cornell (or /cards, /map ...) starts a block, and every line under it,
 // up to the next block, looks like that block. Type / at the start of a line to pick one from a list.
@@ -76,48 +77,32 @@ const BLOCKS = [
 // ===== Notes =====
 
 const isNote = (doc) => String(doc.date).startsWith('note:');
-let openId = '';       // the note on screen
+let openId = '';       // the page on screen ('' on the home)
+let openName = '';     // its name when it opened: a new name updates every [[link]] to it
 
-function noteIds() {
-  return Object.keys(localStorage).filter((n) => n.startsWith('planner:note:')).map((n) => n.slice('planner:note:'.length));
-}
 function textOf(id) {
   return localStorage.getItem('planner:note:' + id) || '';
 }
-// Its name: the first line that isn't a /block, without # or a bullet
-function nameOf(id) {
-  const line = textOf(id).split('\n').find((l) => l.trim() && !labelOf(l));
-  return line ? line.trim().replace(/^(#{1,6}|>|[•×○⊗–=])\s+/, '') : 'untitled';
-}
-// Newest changed on top
-function sortedIds() {
-  const times = stamps();
-  return noteIds().sort((a, b) => (times['planner:note:' + b] || 0) - (times['planner:note:' + a] || 0));
-}
+const nameOf = (id) => noteName(textOf(id));   // js/links.js
+const DAY = /^planner:(\d{4}-\d{2}-\d{2})$/;   // a day's save name
 
-function drawList() {
-  const ids = sortedIds();
-  if (openId && !ids.includes(openId)) ids.unshift(openId);   // a new note, nothing typed yet
-  $('note-list').innerHTML = '';
-  for (const id of ids) {
-    const li = document.createElement('li');
-    li.textContent = id === openId && !textOf(id).trim() ? 'untitled' : nameOf(id);
-    li.classList.toggle('on', id === openId);
-    li.addEventListener('click', () => openNote(id));
-    $('note-list').appendChild(li);
-  }
-}
-
+// One page
 function openNote(id, writing) {
+  leaveNote();
   openId = id;
+  openName = nameOf(id);
   history.replaceState(null, '', '#note/' + id);
+  window.stopGraph?.();
+  $('note-home').hidden = true;
+  $('note-one').hidden = false;
+  $('note-more-menu').hidden = true;
   page.blur();
   shown = [];
   current = null;
   at = -1;
   makeDoc($('note-doc'), 'note:' + id, '# a name, then / for a block…');
-  drawList();
   drawHow();
+  drawUnder();
   const doc = shown[0];
   if (writing) edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
 }
@@ -126,15 +111,169 @@ function newNote() {
   openNote(Date.now().toString(36), true);
 }
 
-// The other notes, one step up or down the list
-function stepNote(n) {
-  const all = sortedIds();
-  if (openId && !all.includes(openId)) all.unshift(openId);
-  const i = all.indexOf(openId);
-  const next = all[Math.max(0, Math.min(all.length - 1, i + n))];
-  if (next && next !== openId) openNote(next);
+// You renamed the page (its first line): every [[old name]] in every note and day becomes [[new name]]
+function leaveNote(force) {
+  if (!openId || (!force && document.activeElement === page && current && isNote(current))) return;   // still writing
+  const now = textOf(openId).trim() ? nameOf(openId) : '';
+  if (openName && openName !== 'untitled' && now && now !== 'untitled' && now.toLowerCase() !== openName.toLowerCase() &&
+      !findNote(openName) && !findNote(now, openId)) {
+    // the old [[links]] were this page's (no other page has the old name) and no other page has the new one
+    renameLinks(openName, now);
+  }
+  openName = now;
+}
+// The page goes away (reload, close, another page, the phone puts it away): a new name counts too
+addEventListener('pagehide', () => leaveNote(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) leaveNote(true); });
+function renameLinks(from, to) {
+  const old = new RegExp('\\[\\[\\s*' + from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\]\\]', 'gi');
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith('planner:note:') && !DAY.test(key)) continue;
+    const text = localStorage.getItem(key);
+    const changed = text.replace(old, () => '[[' + to + ']]');   // a function: a $ in the name stays a $
+    if (changed !== text) save(key.slice('planner:'.length), changed);
+  }
+  for (const doc of shown) doc.lines = load(doc.date).split('\n');   // what's on screen gets the new text too
+}
+// planner.js draws again (another view, an import): check for a new name first
+window.leaveNote = leaveNote;
+
+// ⋯ → delete page (it asks first)
+$('note-more').addEventListener('click', () => {
+  $('note-more-menu').hidden = !$('note-more-menu').hidden;
+  $('note-more').setAttribute('aria-expanded', !$('note-more-menu').hidden);
+});
+$('note-delete').addEventListener('click', () => {
+  $('note-more-menu').hidden = true;
+  if (!confirm('delete "' + nameOf(openId) + '"? this can\'t be undone')) return;
+  page.blur();
+  save('note:' + openId, '');   // an empty note is gone (and gone on your other devices too)
+  openId = '';
+  openName = '';
+  showHome();
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.note-more')) $('note-more-menu').hidden = true;
+});
+$('note-back').addEventListener('click', () => showHome());
+
+// ===== Under a page: linked from, and add #tag? =====
+
+function drawUnder() {
+  const box = $('note-under');
+  box.innerHTML = '';
+  if (!openId) return;
+  const name = (current && current.date === 'note:' + openId ? noteName(current.lines.join('\n')) : nameOf(openId)).toLowerCase();
+  const text = current && current.date === 'note:' + openId ? current.lines.join('\n') : textOf(openId);
+
+  // every note and day with [[this name]]
+  const from = [];
+  if (name !== 'untitled') {
+    for (const n of allNotes()) {
+      if (n.id !== openId && linksIn(n.text).some((l) => l.toLowerCase() === name)) from.push(button(n.name, () => openNote(n.id)));
+    }
+    for (const key of Object.keys(localStorage).filter((k) => DAY.test(k)).sort().reverse()) {
+      if (!linksIn(localStorage.getItem(key)).some((l) => l.toLowerCase() === name)) continue;
+      const date = new Date(key.match(DAY)[1] + 'T00:00');
+      from.push(button(format(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), () => {
+        day = date;
+        goTo('day');
+      }));
+    }
+  }
+  if (from.length) box.append(div('note-under-line', div('note-label', 'linked from'), div('note-under-list', ...from)));
+
+  // tags you already use somewhere, whose word is on this page
+  const mine = tagsIn(text);
+  const words = text.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ');
+  const add = allTags().filter((t) => !mine.includes(t) &&
+    new RegExp('(^|[^\\p{L}\\p{N}_])' + t + '($|[^\\p{L}\\p{N}_])', 'iu').test(words)).slice(0, 5);
+  if (add.length) box.append(div('note-under-line', div('note-label', 'add a tag?'),
+    div('note-under-list', ...add.map((t) => button('#' + t, () => addTag(t))))));
+}
+function button(text, onClick) {
+  const b = Object.assign(document.createElement('button'), { textContent: text });
+  b.addEventListener('mousedown', (event) => event.preventDefault());   // keep typing where you were
+  b.addEventListener('click', onClick);
+  return b;
+}
+function allTags() {
+  const all = new Set();
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('planner:note:') || DAY.test(key)) for (const t of tagsIn(localStorage.getItem(key))) all.add(t);
+  }
+  return [...all];
+}
+// The tags line is the last line, when it has only tags; else a new last line
+function addTag(tag) {
+  const doc = shown.find((d) => d.date === 'note:' + openId);
+  if (!doc) return;
+  page.blur();
+  const lines = doc.lines;
+  while (lines.length > 1 && !lines[lines.length - 1].trim()) lines.pop();
+  const last = lines.length - 1;
+  if (/^\s*(#[\p{L}\p{N}_-]+\s*)+$/u.test(lines[last])) lines[last] = lines[last].trimEnd() + ' #' + tag;
+  else lines.push('#' + tag);
+  saveDoc(doc);
+  draw(doc);
+  drawUnder();
 }
 
+// ===== The home: the graph, search, tags and every page =====
+
+function showHome(query) {
+  leaveNote();
+  page.blur();
+  openId = '';
+  openName = '';
+  shown = [];
+  current = null;
+  history.replaceState(null, '', '#note');
+  $('note-one').hidden = true;
+  $('note-home').hidden = false;
+  if (query !== undefined) $('note-search').value = query;
+  drawHome();
+}
+window.showHome = showHome;
+
+function drawHome() {
+  const notes = allNotes().filter((n) => n.text.trim());
+  const q = $('note-search').value.trim().toLowerCase();
+  const tagged = q.startsWith('#') ? q.slice(1) : '';
+  const fits = (n) => !q || (tagged ? tagsIn(n.text).includes(tagged) : n.text.toLowerCase().includes(q));
+
+  // the tags, most used first
+  const count = {};
+  for (const n of notes) for (const t of tagsIn(n.text)) count[t] = (count[t] || 0) + 1;
+  $('note-tags').innerHTML = '';
+  for (const t of Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b))) {
+    const b = button('#' + t + ' ' + count[t], () => { $('note-search').value = tagged === t ? '' : '#' + t; drawHome(); });
+    b.classList.toggle('on', tagged === t);
+    $('note-tags').append(b);
+  }
+
+  // every page (newest changed first)
+  $('note-pages').innerHTML = '';
+  const named = (n) => Boolean(q) && !tagged && n.name.toLowerCase().includes(q);
+  for (const n of notes.filter(fits).sort((a, b) => named(b) - named(a))) {   // a name that matches comes first
+    const li = document.createElement('li');
+    li.append(div('note-page-name', n.name), div('note-page-tags', tagsIn(n.text).map((t) => '#' + t).join(' ')));
+    li.addEventListener('click', () => openNote(n.id));
+    $('note-pages').append(li);
+  }
+  if (!$('note-pages').children.length) $('note-pages').append(div('note-muted', notes.length ? 'nothing found' : 'no pages yet: + new page, or [[a name]] on any line'));
+
+  // the dot graph (js/graph.js): every page, a line for each [[link]] and each shared tag
+  const ids = {};
+  for (const n of [...notes].reverse()) ids[n.name.toLowerCase()] = n.id;   // two with one name: the newest
+  window.drawGraph?.($('note-graph'), notes.map((n) => ({
+    id: n.id,
+    name: n.name,
+    links: linksIn(n.text).map((l) => ids[l.toLowerCase()]).filter((id) => id && id !== n.id),
+    tags: tagsIn(n.text)
+  })), openNote);
+}
+$('note-search').addEventListener('input', drawHome);
 $('note-new').addEventListener('click', newNote);
 
 // ===== The writings from the old write view become notes (once each) =====
@@ -159,18 +298,23 @@ function moveWritings() {
   if (any) autosave();
 }
 
-// js/planner.js calls this when you pick note (and after an import or the autosave file brings changes)
+// js/planner.js calls this when you pick notes (and after an import or the autosave file brings changes)
 window.showNotes = () => {
   if (document.activeElement === page && current && isNote(current)) return;   // never while you're typing
   moveWritings();
   const id = location.hash.startsWith('#note/') ? location.hash.slice('#note/'.length) : '';
-  const pick = id || openId || sortedIds()[0];
-  if (pick) openNote(pick);
-  else newNote();   // no notes yet: start one
+  if (id) openNote(id);
+  else showHome();
 };
 
-// The list's names change as you type the first line (and "how to use" as you add blocks)
-page.addEventListener('input', () => { if (current && isNote(current)) { drawList(); drawHow(); } });
+// What's under the page follows what you type (a moment after you stop)
+let underSoon;
+page.addEventListener('input', () => {
+  if (!current || !isNote(current)) return;
+  drawHow();
+  clearTimeout(underSoon);
+  underSoon = setTimeout(drawUnder, 300);
+});
 
 // ===== Blocks: how each line looks =====
 
@@ -475,15 +619,6 @@ document.addEventListener('keydown', (event) => {
     return;
   }
 
-  // cmd + b (like VS Code's sidebar) or option + s: show or hide the list of notes
-  const cmdB = event.metaKey && event.code === 'KeyB' && !event.altKey && !event.ctrlKey && !event.shiftKey;
-  const optS = event.altKey && event.code === 'KeyS' && !event.ctrlKey && !event.metaKey;
-  if (cmdB || optS) {
-    event.preventDefault();
-    toggleSide();
-    return;
-  }
-
   // option + ↑ ↓ on a /block line: the whole block moves past the block above or below
   if (event.target === page && event.altKey && !event.shiftKey && !event.metaKey && span === 1 &&
       (event.key === 'ArrowUp' || event.key === 'ArrowDown') && current && isNote(current) && labelOf(current.lines[at])) {
@@ -511,43 +646,19 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.target.closest('button, a')) return;
   const keys = {
     n: newNote,
-    j: () => stepNote(1),
-    k: () => stepNote(-1),
-    ArrowDown: () => stepNote(1),
-    ArrowUp: () => stepNote(-1),
-    Enter: () => openNote(openId, true)
+    Enter: () => openId && openNote(openId, true)
   };
   if (!keys[event.key]) return;
   event.preventDefault();
   keys[event.key]();
 }, true);
 
-// The list of notes on the left: ‹ (or cmd + b, option + s) hides it, › shows it again. It stays as you left it.
-// Phones: "notes ▾" opens the list on top of the note, and it closes again once you pick something.
-// What you do on a phone isn't remembered, so the computer keeps its own choice.
-const small = () => matchMedia('(max-width: 700px)').matches;
-function setSide(hide) {
-  $('note-layout').classList.toggle('no-side', hide);
-  $('note-side-toggle').textContent = small() ? (hide ? 'notes ▾' : 'notes ▴') : (hide ? '›' : '‹');
-  $('note-side-toggle').title = (hide ? 'show' : 'hide') + ' the list (⌘b)';
-  $('note-side-toggle').setAttribute('aria-label', (hide ? 'show' : 'hide') + ' the list');
-  if (!small()) localStorage.setItem('note-side', hide ? 'hidden' : '');
-}
-function toggleSide() {
-  setSide(!$('note-layout').classList.contains('no-side'));
-}
-$('note-side-toggle').addEventListener('click', toggleSide);
-setSide(small() || localStorage.getItem('note-side') === 'hidden');
-document.querySelector('.note-side').addEventListener('click', (event) => {   // phones: picked a note (or + new ...): close the list
-  if (small() && event.target.closest('li, button')) setSide(true);
-});
-
 // ===== Hold control to see the keys (js/planner.js puts these on top of its own) =====
 
 window.NOTE_KEYS =
   'note\n/ at the start of a line  start a block (↑ ↓ enter)     ⌥↑ ⌥↓ on a /block line  move the whole block' +
-  '\n⌘b or ⌥s  show or hide the list of notes     the first line is the note\'s name     empty a note to delete it' +
-  '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write' +
+  '\n[[name]]  a link to a page (made when it isn\'t there)     #word  a tag     the first line is the page\'s name (rename it there)' +
+  '\nnot typing:  n  new page    enter  write    ⋯  delete page' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 
 if (view === 'note') showNotes();   // the page opened on the note view (notebook.html#note)

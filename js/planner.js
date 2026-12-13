@@ -80,6 +80,7 @@ function save(date, text) {
 // ===== Draw the view =====
 
 function render() {
+  window.leaveNote?.();   // a page you renamed: its [[links]] follow first (js/note.js)
   shown = [];
   for (const button of document.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', button.dataset.view === view);
@@ -555,12 +556,22 @@ function show(line) {
   return p;
 }
 
-// An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside
+// An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside,
+// and [[links]] and #tags you can tap (js/links.js)
 const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
-  for (const part of text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`)/)) {
+  for (const part of text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#[\p{L}\p{N}_-]+)/u)) {
     if (!part) continue;
+    if (/^\[\[.+\]\]$/.test(part) || /^#[\p{L}\p{N}_-]+$/u.test(part)) {
+      const link = part[0] === '[';
+      const a = Object.assign(document.createElement('a'), { href: '#', textContent: link ? part.slice(2, -2) : part });
+      a.className = link ? 'wikilink' : 'hashtag';
+      if (link) a.dataset.link = part.slice(2, -2).trim();
+      else a.dataset.tag = part.slice(1).toLowerCase();
+      el.appendChild(a);
+      continue;
+    }
     const mark = Object.keys(INLINE).find((k) => part.length > 2 * k.length && part.startsWith(k) && part.endsWith(k));
     if (mark) {
       const inner = document.createElement(INLINE[mark]);
@@ -698,13 +709,19 @@ let tagMode = false;   // started with <
 function suggest() {
   const caret = page.selectionStart;
   const before = page.value.slice(0, caret);
+  const name = before.match(/\[\[([^[\]\n]*)$/);           // "[[" "[[tr" ...: a note's name (js/links.js)
   const tag = before.match(/<([a-z0-9]*)$/i);             // "<" "<h" "<bl" ...
   const word = before.match(/(?:^|[^a-z0-9])([a-z0-9]{2,})$/i);   // "h1" "bo" "quo" ...
   const typed = tag ? tag[1] : word ? word[1] : null;
   tagMode = Boolean(tag);
 
   picks = [];
-  if (typed !== null && caret === page.selectionEnd) {
+  if (name && caret === page.selectionEnd) {
+    const want = name[1].toLowerCase();
+    picks = allNotes().filter((n) => n.name.toLowerCase().includes(want) && n.name !== 'untitled')
+      .sort((a, b) => b.name.toLowerCase().startsWith(want) - a.name.toLowerCase().startsWith(want))
+      .slice(0, 8).map((n) => ({ name: n.name, text: n.name + ']]|', kind: 'link' }));
+  } else if (typed !== null && caret === page.selectionEnd) {
     for (const s of SNIPPETS) {
       if (!s.name.startsWith(typed.toLowerCase())) continue;
       if (s.md && !tagMode) picks.push({ name: s.name, text: s.md, kind: 'md' });
@@ -714,12 +731,12 @@ function suggest() {
   $('suggest').hidden = picks.length === 0;
   if (!picks.length) return;
 
-  from = caret - (tag ? tag[0].length : typed.length);
+  from = caret - (name ? name[1].length : tag ? tag[0].length : typed.length);
   picked = 0;
   $('suggest').innerHTML = '';
   picks.forEach((pick) => {
     const li = document.createElement('li');
-    li.textContent = pick.name.padEnd(12) + pick.text.replace('|', '').padEnd(28) + pick.kind;
+    li.textContent = pick.kind === 'link' ? '[[' + pick.name + ']]' : pick.name.padEnd(12) + pick.text.replace('|', '').padEnd(28) + pick.kind;
     li.addEventListener('mousedown', (event) => { event.preventDefault(); usePick(pick); });
     $('suggest').appendChild(li);
   });
