@@ -89,8 +89,20 @@
          Japanese practice, programming and flashcards are on the study page (study.html). -->
     <!-- Ideas: every idea block of every note, by its shape (js/scan.js) -->
     <section id="ideas-view" hidden>
-      <div class="note-tags ideas-filter" id="ideas-filter"></div>
-      <div class="ideas-grid" id="ideas-grid"></div>
+      <p class="note-muted ideas-stat" id="ideas-stat"></p>
+      <div class="resurface" id="ideas-resurface" hidden></div>
+      <div class="note-tags ideas-tabs" id="ideas-tabs">
+        <button type="button" data-tab="scan">scan</button>
+        <button type="button" data-tab="index">index</button>
+        <span class="ideas-tabs-gap"></span>
+        <button type="button" id="ideas-archived">show archived</button>
+        <button type="button" id="ideas-export" hidden title="the index as one Markdown file, for Obsidian">export .md</button>
+      </div>
+      <div id="ideas-scan">
+        <div class="note-tags ideas-filter" id="ideas-filter"></div>
+        <div class="ideas-grid" id="ideas-grid"></div>
+      </div>
+      <div class="ideas-index" id="ideas-index" hidden></div>
     </section>
 
     <section id="note-view" hidden>

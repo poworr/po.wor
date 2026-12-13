@@ -26,7 +26,7 @@ window.ideaOf = (line, noteId = null) => {
     shape: SHAPES.find((s) => SYMBOL[s] === m[1]),
     circled: m[6] === '1',
     status: m[5] || 'open',
-    createdAt: m[4] ? parseInt(m[4], 36) : null,
+    createdAt: m[4] && parseInt(m[4], 36) > 1e12 ? parseInt(m[4], 36) : null,   // an id that isn't a time (typed by hand): no date
     lastTouchedAt: m[7] ? parseInt(m[7], 36) : null
   };
 };

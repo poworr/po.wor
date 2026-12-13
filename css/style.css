@@ -1939,7 +1939,7 @@ footer > span {
 .ideas-filter {
   margin-bottom: 18px;
 }
-.planner .ideas-filter button[aria-pressed="true"] {   /* like a tag chip that's on, not a filled button */
+.planner #ideas-view button[aria-pressed="true"] {   /* like a tag chip that's on, not a filled button */
   color: var(--text);
   background: none;
   text-decoration: underline;
@@ -2001,4 +2001,81 @@ footer > span {
 @keyframes idea-flash {
   from { background: color-mix(in srgb, var(--text) 14%, transparent); }
   to { background: transparent; }
+}
+.ideas-stat {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.ideas-tabs-gap {
+  flex: 1;
+}
+.resurface {   /* once a week: 3 old circle ideas */
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+}
+.resurface-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.planner .resurface button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.planner .resurface button:hover {
+  color: var(--text);
+}
+.resurface-item {
+  margin-top: 10px;
+}
+.resurface-item .idea-full {
+  margin: 2px 0 4px;
+  font-size: 13px;
+}
+.resurface-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.planner .index-item {   /* one ◯ or ◌ in the index: keywords, then its note */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.index-item .note-muted {
+  font-size: 13px;
+}
+.index-item.used,
+.scan-item.archived,
+.index-item.archived {
+  opacity: 0.55;
+}
+.index-item.used .idea-kw::after {
+  content: ' ✓';
+  color: var(--muted);
+}
+.scan-item.archived .idea-kw::after,
+.index-item.archived .idea-kw::after {
+  content: ' (archived)';
+  color: var(--muted);
+  font-weight: normal;
 }
