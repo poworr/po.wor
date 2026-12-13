@@ -269,7 +269,7 @@ window.sumToIdea = async () => {
   sumButton.classList.add('busy');
   let keywords;
   try {
-    keywords = await summarizeToIdea(sel.text);   // js/ai.js
+    keywords = await summarizeToIdea(sel.text, (message) => { sumButton.textContent = message; });   // js/ai.js
   } catch (e) {
     showNote('sum to idea: ' + e.message + ' (your text is unchanged)');
     return;
