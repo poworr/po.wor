@@ -90,6 +90,7 @@ function merge(data) {
     let days = 0;
     const dayNames = new Set([...Object.keys(data.planner || {}), ...Object.keys(theirTimes).filter((n) => n.startsWith('planner:'))]);
     for (const name of dayNames) {
+      if (name === 'planner:todo') continue;   // the todo list is gone (js/planner.js): an old file can't bring it back
       const text = (data.planner || {})[name];
       if (theirTimes[name]) {   // their page has a time: take it if it's newer
         if (!newer(name)) continue;

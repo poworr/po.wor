@@ -71,8 +71,9 @@ function save(date, text) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const mine = load(today).replace(/\n+$/, '');
-    save(today, mine ? mine + '\n' + left : left);
-    save(TODO, '');   // emptied, with a time, so the other devices empty it too
+    // today keeps the time it had: a newer today from another device must still win over this one
+    localStorage.setItem(nameOf(today), mine ? mine + '\n' + left : left);
+    save(TODO, '');   // emptied, with a time, so the other devices empty it too (this also autosaves)
   }
 }
 

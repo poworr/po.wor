@@ -440,7 +440,10 @@ document.addEventListener('keydown', (event) => {
 });
 
 // ===== Start: the part the address names (programming when it names none) =====
-loadAutosave(() => {});   // autosave in Chrome and the Mac app works on this page too (js/backup.js)
+// autosave in Chrome and the Mac app works on this page too, and reads the file first (js/backup.js),
+// so what another device wrote comes in before you study
+loadAutosave(() => readAutosave());
+addEventListener('focus', () => readAutosave());
 function route() {
   const [part, more] = location.hash.slice(1).split('/');
   open(['flashcards', 'japanese'].includes(part) ? part : 'programming', more);

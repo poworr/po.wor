@@ -139,35 +139,37 @@ function openBox() {
   box.showModal();
 }
 
-document.getElementById('cloud-sync').addEventListener('click', openBox);
-document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
-document.getElementById('sync-now').addEventListener('click', () => sync());
-document.getElementById('sync-off').addEventListener('click', () => {
-  localStorage.removeItem('po.wor:sync');
-  localStorage.removeItem('po.wor:sync-time');
-  localStorage.removeItem('po.wor:sync-error');
-  showStatus();
-  document.getElementById('sync-box').close();
-});
-document.getElementById('sync-start').addEventListener('click', async () => {
-  const token = document.getElementById('sync-token').value.trim();
-  const pass = document.getElementById('sync-pass').value;
-  const message = document.getElementById('sync-message');
-  if (!token || pass.length < 8) { message.textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
-  message.textContent = 'connecting…';
-  try {
-    const gist = await findGist(token);
-    localStorage.setItem('po.wor:sync', JSON.stringify({ token, gist, pass }));
-    document.getElementById('sync-token').value = '';
-    document.getElementById('sync-pass').value = '';
-    await sync();
-    const error = localStorage.getItem('po.wor:sync-error');
-    if (error) { localStorage.removeItem('po.wor:sync'); message.textContent = error; showStatus(); return; }
+if (document.getElementById('sync-box')) {   // the buttons live on notebook.html; other pages (study.html) only sync
+  document.getElementById('cloud-sync').addEventListener('click', openBox);
+  document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
+  document.getElementById('sync-now').addEventListener('click', () => sync());
+  document.getElementById('sync-off').addEventListener('click', () => {
+    localStorage.removeItem('po.wor:sync');
+    localStorage.removeItem('po.wor:sync-time');
+    localStorage.removeItem('po.wor:sync-error');
+    showStatus();
     document.getElementById('sync-box').close();
-  } catch (e) {
-    message.textContent = e.message === 'Failed to fetch' ? 'no internet' : e.message;
-  }
-});
+  });
+  document.getElementById('sync-start').addEventListener('click', async () => {
+    const token = document.getElementById('sync-token').value.trim();
+    const pass = document.getElementById('sync-pass').value;
+    const message = document.getElementById('sync-message');
+    if (!token || pass.length < 8) { message.textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
+    message.textContent = 'connecting…';
+    try {
+      const gist = await findGist(token);
+      localStorage.setItem('po.wor:sync', JSON.stringify({ token, gist, pass }));
+      document.getElementById('sync-token').value = '';
+      document.getElementById('sync-pass').value = '';
+      await sync();
+      const error = localStorage.getItem('po.wor:sync-error');
+      if (error) { localStorage.removeItem('po.wor:sync'); message.textContent = error; showStatus(); return; }
+      document.getElementById('sync-box').close();
+    } catch (e) {
+      message.textContent = e.message === 'Failed to fetch' ? 'no internet' : e.message;
+    }
+  });
+}
 
 // Fetch when the page opens, and when you come back to it
 addEventListener('focus', () => sync());
