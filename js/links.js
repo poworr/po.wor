@@ -29,9 +29,9 @@ function allNotes() {
     });
 }
 // The note with this name (any case); two with the same name: the newest
-function findNote(name) {
+function findNote(name, but) {   // but: leave this note out
   const want = name.trim().toLowerCase();
-  const note = allNotes().find((n) => n.name.toLowerCase() === want);
+  const note = allNotes().find((n) => n.name.toLowerCase() === want && n.id !== but);
   return note ? note.id : '';
 }
 

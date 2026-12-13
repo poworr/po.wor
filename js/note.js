@@ -112,18 +112,25 @@ function newNote() {
 }
 
 // You renamed the page (its first line): every [[old name]] in every note and day becomes [[new name]]
-function leaveNote() {
-  if (!openId || (document.activeElement === page && current && isNote(current))) return;   // still writing
+function leaveNote(force) {
+  if (!openId || (!force && document.activeElement === page && current && isNote(current))) return;   // still writing
   const now = textOf(openId).trim() ? nameOf(openId) : '';
-  if (openName && openName !== 'untitled' && now && now !== 'untitled' && now !== openName) renameLinks(openName, now);
+  if (openName && openName !== 'untitled' && now && now !== 'untitled' && now.toLowerCase() !== openName.toLowerCase() &&
+      !findNote(openName) && !findNote(now, openId)) {
+    // the old [[links]] were this page's (no other page has the old name) and no other page has the new one
+    renameLinks(openName, now);
+  }
   openName = now;
 }
+// The page goes away (reload, close, another page, the phone puts it away): a new name counts too
+addEventListener('pagehide', () => leaveNote(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) leaveNote(true); });
 function renameLinks(from, to) {
   const old = new RegExp('\\[\\[\\s*' + from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\]\\]', 'gi');
   for (const key of Object.keys(localStorage)) {
     if (!key.startsWith('planner:note:') && !DAY.test(key)) continue;
     const text = localStorage.getItem(key);
-    const changed = text.replace(old, '[[' + to + ']]');
+    const changed = text.replace(old, () => '[[' + to + ']]');   // a function: a $ in the name stays a $
     if (changed !== text) save(key.slice('planner:'.length), changed);
   }
   for (const doc of shown) doc.lines = load(doc.date).split('\n');   // what's on screen gets the new text too
@@ -180,7 +187,7 @@ function drawUnder() {
   const mine = tagsIn(text);
   const words = text.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ');
   const add = allTags().filter((t) => !mine.includes(t) &&
-    new RegExp('(^|[^\\p{L}\\p{N}_])' + t.replace(/[-]/g, '\\-') + '($|[^\\p{L}\\p{N}_])', 'iu').test(words)).slice(0, 5);
+    new RegExp('(^|[^\\p{L}\\p{N}_])' + t + '($|[^\\p{L}\\p{N}_])', 'iu').test(words)).slice(0, 5);
   if (add.length) box.append(div('note-under-line', div('note-label', 'add a tag?'),
     div('note-under-list', ...add.map((t) => button('#' + t, () => addTag(t))))));
 }
