@@ -1879,3 +1879,19 @@ footer > span {
   white-space: pre-wrap;
   color: var(--muted);
 }
+.sum-button {   /* floats over the selected text */
+  position: fixed;
+  z-index: 30;
+  padding: 6px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--bg, #fff);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.sum-button[hidden] {
+  display: none;
+}

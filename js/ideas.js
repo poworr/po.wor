@@ -215,4 +215,48 @@ page.addEventListener('keydown', (event) => {
   page.blur();                              // and draws it as a block
 });
 
+// ===== Sum to idea: select text in a note, then the button (or ⌘⇧I) =====
+
+const sumButton = button('sum-button', 'Sum to idea');
+sumButton.hidden = true;
+sumButton.title = 'turn the selected text into an idea (⌘⇧I)';
+document.body.append(sumButton);
+let lastUp = null;   // where the mouse let go, to put the button there
+
+// What's selected in a note's text box (null: nothing)
+function selected() {
+  if (document.activeElement !== page || !current || !String(current.date).startsWith('note:')) return null;
+  const [s, e] = selection();   // without the spaces at its ends (js/planner.js)
+  const text = page.value.slice(s, e);
+  if (!text.trim()) return null;
+  return { doc: current, a: at, b: at + span - 1, value: page.value, s, e, text };
+}
+
+function placeButton() {
+  if (sumButton.disabled) return;   // busy: it stays where it is
+  if (!selected()) { sumButton.hidden = true; return; }
+  const box = page.getBoundingClientRect();
+  const near = lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
+  const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 44 : box.top - 40;
+  sumButton.hidden = false;
+  sumButton.style.left = Math.max(8, Math.min(x, innerWidth - sumButton.offsetWidth - 8)) + 'px';
+  sumButton.style.top = Math.max(8, y) + 'px';
+}
+document.addEventListener('selectionchange', placeButton);
+page.addEventListener('select', placeButton);
+page.addEventListener('keyup', placeButton);
+page.addEventListener('blur', () => setTimeout(placeButton));
+document.addEventListener('mouseup', (event) => { lastUp = { x: event.clientX, y: event.clientY, t: Date.now() }; setTimeout(placeButton, 30); });
+
+sumButton.addEventListener('mousedown', (event) => event.preventDefault());   // the text stays selected
+sumButton.addEventListener('click', () => window.sumToIdea());
+document.addEventListener('keydown', (event) => {
+  if (event.metaKey && event.shiftKey && !event.altKey && !event.ctrlKey && event.key.toLowerCase() === 'i' && selected()) {
+    event.preventDefault();
+    window.sumToIdea();
+  }
+});
+
+window.sumToIdea = () => showNote('sum to idea: coming in the next step');
+
 })();
