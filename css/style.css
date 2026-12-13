@@ -1756,3 +1756,17 @@ footer > span {
   .planner .note-under button,
   .planner .note-tags button { min-height: 36px; }
 }
+.note-graph {   /* the dot graph (js/graph.js) */
+  height: 420px;
+  border: 1px solid var(--line);
+}
+.note-graph canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;   /* a finger on it moves the graph, not the page */
+  cursor: grab;
+}
+@media (max-width: 700px) {
+  .note-graph { height: 300px; }
+}
