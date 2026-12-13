@@ -4639,6 +4639,29 @@
     "example": "gym.html: the iPhone frame's fit()"
   },
   {
+    "id": "javascript-263",
+    "category": "DOM",
+    "what": "Open the number keypad on a phone for a text box",
+    "syntax": "const i = document.createElement('input');\ni.inputMode = 'decimal';\ni.enterKeyHint = 'done';\nb.replaceChildren(i); i.focus(); i.select();",
+    "result": "the phone shows digits and a point instead of the full keyboard; the box replaces what was in b and is ready to type over",
+    "parts": [
+      [
+        "inputMode = 'decimal'",
+        "which keyboard: 'numeric' digits only, 'decimal' digits and a point"
+      ],
+      [
+        "enterKeyHint = 'done'",
+        "the label on the keyboard's Enter key"
+      ],
+      [
+        "focus() then select()",
+        "put the cursor in and select the old text, so typing replaces it (must run inside the tap, or iPhone shows no keyboard)"
+      ]
+    ],
+    "builtFrom": "HTMLElement.inputMode, enterKeyHint",
+    "example": "gym: typeNumber(), tap the kilos to type them"
+  },
+  {
     "id": "javascript-core-7",
     "category": "Events",
     "what": "event listener: run code when something happens",
@@ -5358,7 +5381,7 @@
     "mastered": false
   },
   {
-    "id": "javascript-263",
+    "id": "javascript-265",
     "category": "Events",
     "what": "a hash router: #part/more into two names",
     "syntax": "function route(hash) {\n  const [part, more] = hash.slice(1).split(\"/\");   // \"#programming/javascript\"\n  console.log(part || \"home\", more ?? \"-\");\n}\nroute(\"#programming/javascript\");\nroute(\"#japanese\");\nroute(\"\");\n// in a page: route(location.hash); addEventListener(\"hashchange\", () => route(location.hash));",
@@ -6559,7 +6582,7 @@
     "mastered": false
   },
   {
-    "id": "javascript-264",
+    "id": "javascript-266",
     "category": "Storage, files and pages",
     "what": "move an old key once: read it, move it, empty it",
     "syntax": "const store = { \"planner:todo\": \"milk\\ncall mum\", \"notebook:today\": \"gym\" };   // stands in for localStorage\nconst old = store[\"planner:todo\"];\nif (old) {\n  store[\"notebook:today\"] += \"\\n\" + old;   // move the lines onto today's page\n  delete store[\"planner:todo\"];             // localStorage.removeItem('planner:todo')\n}\nconsole.log(JSON.stringify(store));",
@@ -7191,5 +7214,32 @@
     ],
     "builtFrom": "Object.fromEntries",
     "example": "gym/cloud.js: mergeDays"
+  },
+  {
+    "id": "javascript-264",
+    "category": "Numbers",
+    "what": "Read a typed number, with a comma or a point",
+    "syntax": "const v = Number(text.trim().replace(',', '.'));\nif (!text.trim() || !Number.isFinite(v)) return null;",
+    "result": "'62,5' and '62.5' both give 62.5; 'abc' gives NaN, so null (keep the old value)",
+    "parts": [
+      [
+        "Number(s)",
+        "the whole text as a number, or NaN if any of it isn't one (parseFloat would read '62abc' as 62)"
+      ],
+      [
+        "replace(',', '.')",
+        "some keyboards type a comma for the decimal point"
+      ],
+      [
+        "Number.isFinite(v)",
+        "false for NaN and Infinity"
+      ],
+      [
+        "!text.trim()",
+        "Number('') is 0, so an empty box must be checked first"
+      ]
+    ],
+    "builtFrom": "Number, Number.isFinite",
+    "example": "gym: Logic.typed()"
   }
 ]

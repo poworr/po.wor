@@ -18,6 +18,15 @@ const fieldsFor = kind => FIELDS[kind].map(([key, label, step]) => ({ key, label
 const step = (value, size, dir) => Math.max(0, Math.round((value + size * dir) * 10) / 10);
 
 const num = v => String(Math.round(v * 10) / 10);
+// a number typed into a stepper (tap the number): a comma works as a point; reps, minutes and level are whole.
+// assist: the number is the kilos, on the side it is already on (help or belt). null: keep what was there.
+const WHOLE = ['reps', 'min', 'lvl'];
+function typed(text, key, was) {
+  const v = Number(String(text).trim().replace(',', '.'));
+  if (!String(text).trim() || !Number.isFinite(v) || v < 0 || v > 999) return null;
+  const n = WHOLE.includes(key) ? Math.round(v) : Math.round(v * 10) / 10;
+  return key === 'assist' && was < 0 ? -n : n;
+}
 // assisted dip / chin-up log one load in the 'assist' field: the machine's help above 0, bodyweight at 0,
 // kilos on a belt below 0 (old assist sets keep their meaning). + is harder: less help, then more on the belt.
 const LOAD_STEP = 2.5;
@@ -179,7 +188,7 @@ function fullBody(catalog, rand = Math.random, minutes = 60) {
   return out;
 }
 
-const api = { fullBody, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo, swaps };
+const api = { fullBody, typed, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo, swaps };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

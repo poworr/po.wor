@@ -829,6 +829,26 @@ Object.assign(MOVES, {
     const j = { pel: [0, 14, 0], lean: 0.2 + 0.35 * p, feet: [[-40, 5, -34], [-14, 5, 42]], knees: [[-1, 0, .3], [1, 0, .5]], toes: [[-2, -1, -11], [-11, -2, 2]] };
     return arms(j, SIDES.map(s => [s * 14, 4, 46 + 6 * p]), SIDES.map(s => [s, 0, -.3]));
   }),
+  // ankles: kneel and sit back on your heels, tops of the feet flat; lean back a little
+  ankleSit: hmv('SIT BACK · BREATHE', 1.35, 0.2, p => {
+    const j = { pel: [0, 37, -14], lean: 0.05 - 0.1 * p, feet: [[-10, 5, -36], [10, 5, -36]], knees: [[-.1, -.3, 1], [.1, -.3, 1]], toes: [[0, -1, -11], [0, -1, -11]] };
+    return arms(j, SIDES.map(s => [s * 12, 24, 10]), SIDES.map(s => [s, 0, -.3]));
+  }),
+  // feet: kneel with the toes tucked under, sit back on your heels
+  plantarSit: hmv('SIT BACK · BREATHE', 1.35, 0.2, p => {
+    const j = { pel: [0, 36 - 2 * p, -20], lean: 0.05, feet: [[-10, 11, -34], [10, 11, -34]], knees: [[-.1, -.3, 1], [.1, -.3, 1]], toes: [[0, -9, 7], [0, -9, 7]] };
+    return arms(j, SIDES.map(s => [s * 12, 33, 12]), SIDES.map(s => [s, 0, 0]));
+  }),
+  // hips + hamstrings: from a low lunge, rock back onto the back knee and straighten the front leg; 8 reps
+  hipHam: hmv('ROCK BACK ↔ FORWARD', 1.4, 0.2, p => {
+    const j = { pel: mix([0, 46, 4], [0, 45, -20], p), lean: 0.55 + 0.35 * p, feet: [[-10, 5, -46], [10, 6, 44]], knees: [[-.1, -1, -.1], mix([.1, .2, 1], [.1, 1, 0], p)], toes: [[0, -1, -11], mix([1, -4, 12], [1, 10, 4], p)] };
+    return arms(j, SIDES.map(s => [s * 20, 4, 30 - 12 * p]), SIDES.map(s => [s, 0, 0]));
+  }, true),
+  // the world's greatest stretch: deep lunge, back-leg hand on the floor, the other arm turns up to the sky; 8 reps
+  worldGreatest: hmv('TURN · REACH UP', 0.9, 0.3, p => {
+    const j = { pel: [0, 46, -4], lean: 0.95, twist: -0.9 * p, feet: [[-10, 8, -52], [12, 6, 38]], knees: [[-.1, -1, -.2], [.1, .2, 1]], toes: [[0, -6, 9], [0, -4, 12]] };
+    return arms(j, [[-4, 4, 34], mix([18, 4, 32], [24, 120, 26], p)], [[-1, 0, 0], mix([1, 0, 0], [1, 0, -.4], p)]);
+  }, true),
   backHug: hmv('HUG · BREATHE', 0.7, 0.15, p => {
     const j = STAND({ lean: 0.15 + 0.05 * p });
     return arms(j, SIDES.map(s => at(j, s, [-22, 58, 10])), SIDES.map(s => dirAt(j, s, [0, -.3, 1])));
@@ -870,6 +890,10 @@ const EX = {
   'Pigeon pose': E('pigeon', ['mat']),
   'Knee to opposite shoulder': E('kneeShoulder', ['mat']),
   '90/90 hip stretch': E('ninety', ['mat']),
+  'Ankle sits': E('ankleSit', ['mat']),
+  'Plantar stretch sits': E('plantarSit', ['mat']),
+  'Dynamic hip/hamstring stretch': E('hipHam', ['mat']),
+  "World's greatest stretch": E('worldGreatest', ['mat']),
   // push: chest
   'Assisted dip': E('dip', ['dipFrame']),
   'Chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, labels: ['PUSH →', 'SLOW BACK ←'] }),

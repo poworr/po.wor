@@ -3389,5 +3389,24 @@
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
     "mastered": false
+  },
+  {
+    "id": "css-122",
+    "category": "Grid",
+    "what": "Stack two labels in one spot, so a button keeps its size when its text changes",
+    "syntax": "button { display: inline-grid; }\nbutton .a, button .b { grid-area: 1 / 1; }\nbutton .b, button.ask .a { visibility: hidden; }\nbutton.ask .b { visibility: visible; }",
+    "result": "both labels sit in the same cell, so the button is as wide as the longer one; switching shows the other without the button moving",
+    "parts": [
+      [
+        "grid-area: 1 / 1",
+        "row 1, column 1: both children in the same cell, on top of each other"
+      ],
+      [
+        "visibility: hidden",
+        "invisible but still takes its space (display:none would not)"
+      ]
+    ],
+    "builtFrom": "CSS Grid, visibility",
+    "example": "gym: the set chip turns into 'delete?' in place"
   }
 ]

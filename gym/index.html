@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>gym</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <meta name="claude:search" content="A one-screen workout log for one gym's machines, cables and dumbbells. Pick an exercise, watch a moving shaded ASCII figure do it with the working muscles glowing, see where to feel it on a body map, and log sets with big plus and minus buttons. Push, pull and legs buttons build a day's workout. Dark, terminal-like look.">
 <style>
   /* VOICE: a quiet training log; numbers big, words few.
@@ -75,7 +78,7 @@
   /* the day as a list (phone): small moving figure left, name, sets and best right; tap one for the big view */
   /* the list view: the day's exercises take the place of the figure and the log */
   .daylist { flex:1; min-height:0; overflow:auto; padding:10px; } .daylist[hidden] { display:none; }
-  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; text-align:right; }
+  .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; } .dlhead .hb { width:auto; height:34px; margin:0; padding:0 10px; font-size:13px; white-space:nowrap; }
   .daylist { overflow-x:hidden; } #dayList .prow.vlist { overflow-x:clip !important; overflow-y:visible; } /* Delete hides past the row's edge until swiped */
   #dayList .prow.vlist > .tile { position:relative; touch-action:pan-y; } #dayList .prow.vlist > .tile.swiping { transition:none; }
   .swdel { position:absolute; top:-1px; bottom:-1px; right:-97px; width:88px; padding:0; border:0; border-radius:0; background:#e5484d; color:#fff; font-weight:700; font-size:15px; }
@@ -84,6 +87,19 @@
   .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
   .pkview[hidden] { display:none; }
+  /* a past day (‹ › by the date, or a day in Calendar): what I did that day, ☆ to keep it as a set */
+  .pastview #stage, .pastview .title, .pastview #machrow, .pastview .lastbest, .pastview .log-panel, .pastview .cues, .pastview #plan, .pastview #dayList, .pastview .picker, .pastview .ppl-panel, .pastview .today-panel { display:none !important; }
+  .pastday[hidden] { display:none; } .pastday { flex:1; min-height:0; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .pdhead { display:flex; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--line); } .pdhead b { flex:1; font-size:16px; }
+  .restday { font-size:28px; font-weight:700; color:var(--rest, #0a84ff); text-align:center; padding:28px 0; }
+  .pdhead .star { width:44px; height:44px; font-size:24px; padding:0; border:0; color:var(--warn); } .pdhead .star.on { color:#ffd60a; }
+  .pdrow { display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; width:100%; border:0; border-bottom:1px solid #222; background:none; color:var(--fg); text-align:left; font-family:inherit; } .pdrow .dim { text-align:right; }
+  .pastday .pdlog { width:100%; height:44px; margin-top:8px; font-weight:700; }
+  .noex:not(.stretching) #gen { display:none !important; } /* the blank page has the same buttons */
+  #pastDay { touch-action:pan-y; } .sesdots { display:flex; align-items:center; justify-content:center; gap:2px; margin-top:6px; } .sesdots button { border:0; background:none; font-size:18px; width:36px; height:36px; padding:0; color:var(--fg); } .sesdots .dim { font-size:11px; margin-left:6px; }
+  .daystep { width:36px; min-height:40px; padding:0; font-size:20px; flex:none; } .daystep:disabled { opacity:.3; }
+  @media (max-width:760px) { .daystep { width:26px; min-height:34px; font-size:17px; border:0; } .brand .dates { gap:2px; } .pastday-on .clock { display:none; } }
+  #askSheet .inner.ask { overflow:auto; } /* lots of sets: the menu scrolls */
   :is(#sheet, #dayList) .prow.vlist { flex-direction:column; overflow-x:visible; scroll-snap-type:none; gap:8px; }
   :is(#sheet, #dayList) .prow.vlist .tile { flex:none; display:grid; grid-template-columns:88px 1fr; grid-template-rows:auto auto auto 1fr; column-gap:12px; row-gap:2px; align-items:start; padding:6px; border:1px solid var(--line); }
   :is(#sheet, #dayList) .prow.vlist .tile .art { grid-row:1 / 5; width:88px; } :is(#sheet, #dayList) .prow.vlist .tile b { font-size:16px; padding-top:4px; }
@@ -247,12 +263,15 @@
   .step { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; gap:6px; }
   .step button { height:48px; font-size:22px; }
   .step .val { text-align:center; }
-  .step .val b { font-size:26px; }
+  .step .val b { font-size:26px; cursor:text; }
+  .step .val .tval { width:4.2ch; font:inherit; font-weight:700; text-align:center; color:var(--fg); background:transparent; border:0; border-bottom:2px solid var(--hot); border-radius:0; padding:0; outline:none; }
   .step .val small { display:block; color:var(--dim); font-size:11px; }
   .add { width:100%; padding:14px; font-size:16px; font-weight:700; background:var(--hot); border-color:var(--hot); color:#111; border-radius:10px; margin-top:10px; }
   .sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; min-height:28px; }
   .sets button { padding:5px 9px; border-radius:999px; font-size:12px; }
-  .sets button.ask { border-color:#e5484d; color:#ff8a8d; }
+  #sets button.del { border-color:#e5484d; color:#ff8a8d; } /* not .ask: that is the popup's class */
+  #sets button .cl, #sets button .cq { grid-area:1/1; } #sets button { display:inline-grid; justify-items:center; } /* 'delete?' sits where the set was, so the 2nd tap lands */
+  #sets button .cq, #sets button.del .cl { visibility:hidden; } #sets button.del .cq { visibility:visible; }
   .sets button .wait { color:var(--warn); }
   .review { font-size:12px; line-height:1.35; margin-bottom:8px; display:flex; flex-direction:column; gap:2px; }
   .review .push { color:var(--fg); font-weight:700; }
@@ -279,6 +298,9 @@
   .hist .nav button { width:72px; min-height:52px; font-size:22px; }
   .hist .day { padding:8px 10px; border:1px solid var(--line); border-radius:10px; text-align:left; width:100%; background:var(--panel); color:var(--fg); }
   .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
+  .finish, .newses { width:100%; height:40px; margin-top:10px; font-weight:700; } .finrow { display:flex; gap:8px; margin-top:10px; } .finrow > button { flex:1; margin-top:0; min-width:0; white-space:nowrap; } .finish.on { border-color:var(--ex); color:var(--ex); }
+  .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
+  .hist .dgo { border:0; padding:0; min-height:0; text-align:left; text-decoration:underline; text-underline-offset:3px; } .hist .day.sel[data-d] { cursor:pointer; }
   .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
   .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
   .hist .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
@@ -346,7 +368,7 @@
     .pkstep { flex:none; width:44px; min-height:44px; padding:0; font-size:22px; } .pkstep:disabled { opacity:.3; }
     .picker .dim { font-weight:400; font-size:12px; }
     .stage { order:3; }
-    #dayList { order:3; }
+    #dayList, #pastDay { order:3; }
     .machrow { order:3; padding:6px 10px; }
     .stretching .app { grid-template-rows:auto auto minmax(0,1fr); }
     .noex:not(.stretching) .app { grid-template-rows:auto auto minmax(0,1fr); } /* no picker or log: the stage fills the rest */
@@ -366,7 +388,7 @@
     .steppers.three .step { grid-template-columns:30px 1fr 30px; gap:2px; }
     .steppers.three .val b { font-size:18px; }
     .add { padding:12px; margin-top:8px; }
-    .sets { margin-top:8px; max-height:58px; overflow:auto; }
+    .sets { margin-top:8px; max-height:58px; overflow:auto; } #sets { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; max-height:none; scrollbar-width:none; } #sets button { flex:none; white-space:nowrap; } /* one row of chips, swipe it sideways */
     .review { margin-bottom:6px; font-size:11.5px; }
     .review { flex-direction:row; align-items:center; gap:8px; }
     .review span:not(.push) { display:none; } /* phone: the main line only */
@@ -410,6 +432,8 @@
   .tile .art img { background:#fff; }
   .tile .art i { position:absolute; right:6px; top:6px; width:24px; height:24px; border-radius:12px; background:rgb(255,106,61); color:#111; font-style:normal; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .tile b { font-size:12.5px; line-height:1.25; }
+  .ahead { grid-column:1/-1; font-size:12px; color:var(--dim); margin-top:4px; }
+  button.aback { text-align:left; height:34px; padding:0 10px; color:var(--fg); }
   .tile small { font-size:11px; color:var(--dim); }
   .gen .sep { flex-basis:100%; height:0; }
   .sbar { position:absolute; left:8px; right:8px; top:8px; display:flex; flex-direction:column; gap:4px; padding:8px 10px; border:1px solid var(--hot); border-radius:10px; background:rgba(11,11,11,.9); }
@@ -562,12 +586,22 @@
   }
   /* the page never zooms: no pinch, no double-tap (the figure keeps its own pinch, inside its canvas) */
   html, body { touch-action:pan-x pan-y; }
+  /* phone: every button at least 44 px, the size of a fingertip (Apple's minimum) */
+  @media (max-width: 760px) {
+    button, select, .atools a, a.pvicon { min-height:44px; }
+    .daystep, .atools button, .atools a, .bhead [data-close], .pvicon { min-width:44px; }
+    .daystep { min-height:44px; }
+    .machrow .mrinfo, .machrow .mrform { min-width:44px; min-height:44px; }
+    .steppers .step, .steppers.three .step { grid-template-columns:44px 1fr 44px; }
+    .steppers.three { flex-wrap:wrap; } .steppers.three .step { flex:1 1 40%; } /* cardio's three: two on a row */
+    .ghsteps a { display:inline-block; padding:15px 0; margin:-15px 0; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="col">
-    <div class="panel brand"><span class="dates"><button class="datebtn" id="date" aria-label="open history"></button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
+    <div class="panel brand"><span class="dates"><button class="daystep" id="dayPrev" aria-label="the day before">‹</button><button class="datebtn" id="date" aria-label="open history"></button><button class="daystep" id="dayNext" aria-label="the next day">›</button><span class="clock" id="clock"></span><button class="todaybtn" id="todayBtn" hidden>Today</button><button class="todaybtn" id="setBtn" aria-label="settings">⚙</button></span><button class="sync" id="sync" aria-label="sync now"><i></i><span>this device</span></button></div>
     <div class="panel ppl-panel"><div class="ppl" id="ppl">
       <!-- filled by pplHTML(): my presets, + New, FREE, STRETCH -->
     </div><div class="gen" id="gen" hidden></div></div>
@@ -582,10 +616,11 @@
 
   <div class="col">
     <div class="panel daylist" id="dayList" hidden></div>
+    <div class="panel pastday" id="pastDay" hidden></div>
     <div class="title"><h1 id="name"></h1></div>
     <div class="stage" id="stage">
       <canvas id="fig" aria-label="moving figure showing the exercise"></canvas>
-      <div class="empty" id="empty"><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate full body</button></div>
+      <div class="empty" id="empty"><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate full body</button><div id="emptySes"></div></div>
       <div class="placeholder" id="ph" hidden></div>
       <button class="photo" id="photo" aria-label="photo of the machine, tap to enlarge"><img id="photoImg" alt=""></button>
       <div class="figbar" id="figbar">
@@ -620,6 +655,7 @@
       <div class="rest" id="rest" hidden><span class="dim">REST</span><b id="restT">2:00</b><button id="restMore">+30 s</button><button id="restSkip">Skip</button></div>
       <div class="effort" id="effort" hidden><span class="dim">last set felt</span><button data-e="easy">Easy</button><button data-e="good">Good</button><button data-e="max">Max</button></div>
       <div class="sets" id="sets"></div>
+      <div class="finrow"><button class="newses" id="newSes">+ New session</button><button class="finish" id="finish">✓ Finish today</button></div>
     </div>
     <div class="panel today today-panel" style="flex:1;min-height:0;overflow:auto">
       <div class="dim" style="margin-bottom:4px">TODAY</div>
@@ -678,9 +714,12 @@
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
+    <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate full body, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
+    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or in Calendar: tap a day to open it, tap it again to go there) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
+    <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
-    <li><b>Phone and Mac.</b> Best: <i>GitHub sync</i> in ⚙ Settings. Connect once on each device with a private repo and a token, and they stay in step by themselves: changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings shows when it last synced, and so does the top right. Without it, they meet in one file, iCloud Drive/po.wor/gym.json: on the phone tap <i>⟳ Sync</i> and pick gym.json; on the Mac in Chrome pick that file once in ⚙ Settings.</li>
+    <li><b>Phone and Mac.</b> <i>Auto sync</i> in ⚙ Settings, the same as .life's: where .life's auto sync is on, it's on here by itself; otherwise paste a token (only <b>gist</b> ticked) and your passphrase once on each device. Changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings and the top right show when it last synced. The iCloud file (iCloud Drive/po.wor/gym.json) still works as a backup.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
     <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
@@ -702,7 +741,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 38;
+const APP_V = 52;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -716,17 +755,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=38"></script>
-<script src="catalog.js?v=38"></script>
-<script src="logic.js?v=38"></script>
-<script src="sync.js?v=38"></script>
-<script src="cloud.js?v=38"></script>
-<script src="progress.js?v=38"></script>
-<script src="history.js?v=38"></script>
-<script src="trainer.js?v=38"></script>
-<script src="stretch.js?v=38"></script>
-<script src="figure.js?v=38"></script>
-<script src="poses.js?v=38"></script>
+<script src="bodymap.js?v=52"></script>
+<script src="catalog.js?v=52"></script>
+<script src="logic.js?v=52"></script>
+<script src="sync.js?v=52"></script>
+<script src="cloud.js?v=52"></script>
+<script src="progress.js?v=52"></script>
+<script src="history.js?v=52"></script>
+<script src="trainer.js?v=52"></script>
+<script src="stretch.js?v=52"></script>
+<script src="figure.js?v=52"></script>
+<script src="poses.js?v=52"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -757,14 +796,27 @@ let fileHandle = null; // Chrome: the gym.json you picked
 const cloud = (() => { try { return Cloud.createFileSync({ storage: localStorage,
   onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
   onStatus: st => { syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
-// ---- GitHub: automatic sync through gym.json in your own private repo (cloud.js githubFile) ----
-// The repo name and token stay on this device only (plain localStorage, never synced or backed up).
-const GH_REPO = 'gym.gh.repo', GH_TOKEN = 'gym.gh.token', GH_EVERY = 15; // seconds between checks while open
-const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+// ---- GitHub: automatic sync through a private gist, the same way as .life's auto sync (cloud.js gistFile) ----
+// A token that may only touch gists and a passphrase that locks the data. Where .life's auto sync is on in this
+// browser (localStorage 'po.wor:sync', the same site), the gym uses its token and passphrase by itself.
+// All of it stays on this device (plain localStorage, never synced or backed up).
+const GH_CFG = 'gym.gh.sync', GH_GIST = 'gym.gh.gist', GH_EVERY = 15; // seconds between checks while open
+try { localStorage.removeItem('gym.gh.repo'); localStorage.removeItem('gym.gh.token'); } catch { /* the old repo setup */ }
+const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };
+function ghCfg() { // {token, pass, life} or null
+  const own = lsJSON(GH_CFG); if (own && own.off) return null; if (own && own.token) return own;
+  const life = lsJSON('po.wor:sync'); return life && life.token && life.pass ? { token: life.token, pass: life.pass, life: true } : null;
+}
 const gh = (() => { try { return Cloud.createFileSync({ storage: localStorage, label: 'GitHub', delay: 1500,
   onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
   onStatus: () => { syncLabel(); ghShow(); } }); } catch { return null; } })();
-function ghOn() { if (gh && lsGet(GH_REPO) && lsGet(GH_TOKEN)) gh.setFile(Cloud.githubFile({ repo: lsGet(GH_REPO), token: lsGet(GH_TOKEN) })); }
+let ghFor = ''; // the token the gist id belongs to
+function ghOn() {
+  const c = ghCfg(); if (!gh) return; if (!c) return gh.setFile(null);
+  if (ghFor && ghFor !== c.token) try { localStorage.removeItem(GH_GIST); } catch { /* */ }
+  ghFor = c.token;
+  gh.setFile(Cloud.gistFile({ token: c.token, pass: c.pass, gist: lsJSON(GH_GIST) || '', onGist: id => { try { localStorage.setItem(GH_GIST, JSON.stringify(id)); } catch { /* */ } } }));
+}
 window.gymCloud = { changed: k => { if (cloud) cloud.changed(k); if (gh) gh.changed(k); } }; // every save goes to both
 const hms = t => new Date(t).toTimeString().slice(0, 8);
 const secsAgo = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago`; };
@@ -838,9 +890,10 @@ function phoneSyncTap() {
 }
 if (gh) {
   ghOn(); setTimeout(() => gh.sync(), 0);
-  window.addEventListener('focus', () => gh.sync());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) gh.sync(); });
-  setInterval(() => { if (!document.hidden) gh.sync(); }, GH_EVERY * 1000);
+  const ghCheck = () => { if (!gh.hasFile() && ghCfg()) ghOn(); gh.sync(); }; // .life's auto sync turned on since: use it
+  window.addEventListener('focus', ghCheck);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ghCheck(); });
+  setInterval(() => { if (!document.hidden) ghCheck(); }, GH_EVERY * 1000);
   setInterval(ghShow, 1000); // the "… s ago" in Settings
 }
 if (cloud) {
@@ -856,7 +909,7 @@ function iCloudLabel() { // the top-right button when not on claude.ai
   if (gh && gh.hasFile()) { // GitHub on: its status here
     const t = gh.status().msg || 'GitHub…';
     $('sync').className = 'sync' + (gh.status().ok && gh.status().msg ? ' live' : '');
-    $('sync').lastElementChild.textContent = t; $('sync').title = t; return;
+    $('sync').lastElementChild.innerHTML = esc(t).replace(/^GitHub /, '<span class="more">GitHub </span>'); $('sync').title = t; return; // phone: ✓ 17:28
   }
   const t = !cloud ? 'this device' : cloud.hasFile() ? (cloud.status().msg || 'iCloud…') : CAN_PICK ? (fileHandle ? 'iCloud: tap to turn on' : 'iCloud: pick file') : phoneSync.step === 'save' ? 'Tap to save ⇪' : phoneSync.msg ? phoneSync.msg : '⟳ Sync';
   $('sync').className = 'sync' + (cloud && cloud.hasFile() && cloud.status().ok ? ' live' : '');
@@ -885,6 +938,15 @@ setInterval(() => { if (synced) syncLabel(); }, 30000);
 const today = () => Logic.localDay(new Date());
 let activeDay = null; // a past day picked in History; null = live today (follows midnight)
 const day = () => activeDay || today();
+let pastLog = false; // on a past day: false = see what I did (the past view), true = log more on it
+function goDay(d) { // ‹ › and Calendar: open a day; today is the normal screen
+  if (d && !/^\d{4}-\d\d-\d\d$/.test(d)) return; // only a real day
+  leaveStretch(); // a day is shown in the Log, not under Stretch
+  activeDay = !d || d >= today() ? null : d; pastLog = false; askDel = null;
+  delete sesPick[today()]; if (activeDay) sesPick[activeDay] = 1;
+  if (!$('hist').hidden) $('hist').hidden = true;
+  startValues(); draw();
+}
 
 // ---------- figure ----------
 let scrubbing = false;
@@ -1074,7 +1136,13 @@ $('sheetAlbum').onclick = () => { $('sheet').classList.remove('open'); openAlbum
 $('sheet').onclick = e => { if (e.target.id === 'sheet') $('sheet').classList.remove('open'); };
 
 // ---------- day plan ----------
-const planNow = () => sync.planFor(day());
+// sessions: a day can have more than one workout (Session 1, 2, …); each has its own plan and sets
+const sesPick = {}; // the session shown for a day (this visit only); none: the day's last one
+const sesCount = d => Hist.sessionCount(k => sync.planFor(k), d);
+const sesNow = () => { const n = sesCount(day()), k = sesPick[day()]; return k ? Math.min(k, n + 1) : n; }; // n + 1: a new one being chosen
+const pk = () => Hist.planKey(day(), sesNow()); // where this session's plan is kept
+const sesTag = f => (sesNow() > 1 ? { ...f, ses: sesNow() } : f); // a set of session 2+ says so
+const planNow = () => sync.planFor(pk());
 // what to train and for how long: remembered on this device, last used per day type
 const GEN_KEY = 'gym.gen.v1', TIMES = [45, 60, 75, 90];
 const LABEL = { chest: 'Chest', shoulders: 'Shoulders', triceps: 'Triceps', back: 'Back', reardelts: 'Rear delts', biceps: 'Biceps', forearms: 'Forearms', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', abs: 'Abs' };
@@ -1087,7 +1155,7 @@ function genPrefs() {
 function makeDay(type, keep) {
   const g = genPrefs(), muscles = g[type], minutes = g.minutes;
   const items = Logic.generateDay(type, CATALOG, Math.random, { muscles, minutes });
-  sync.setPlan(day(), { type, items, muscles, minutes });
+  sync.setPlan(pk(), { type, items, muscles, minutes });
   if (keep && items.some(i => i.n === cur.n)) return draw();
   if (items[0]) select(byName[items[0].n]);
 }
@@ -1107,6 +1175,8 @@ function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
 // ---------- stretching: my stretches in my order (saved on this device), guided by a timer ----------
 const SKEY = 'gym.stretch.v1';
 const loadRoutine = () => { try { return Stretch.pick(JSON.parse(store.getItem(SKEY))); } catch { return Stretch.pick(); } };
+{ const ADD = 'gym.stretch.added.v48'; // once: the mobility four go at the end of a routine I saved (nothing saved: the default has them)
+  try { const saved = JSON.parse(store.getItem(SKEY)); if (!store.getItem(ADD) && Array.isArray(saved)) { const n = Stretch.withAdded(saved); if (n.length > saved.length) store.setItem(SKEY, JSON.stringify(n)); store.setItem(ADD, '1'); } } catch { /* private window */ } }
 let ROUT = loadRoutine(), ST = Stretch.steps(ROUT), NSTRETCH = ROUT.length;
 // No timer: the time is only a guide; Done ✓ ticks the stretch for today and goes to the next one
 let noTimer = (() => { try { return store.getItem('gym.stretch.notimer') === '1'; } catch { return false; } })();
@@ -1331,7 +1401,7 @@ const presetHeat = names => { const h = Stretch.heat(names.filter(n => byName[n]
 const pplHTML = () => {
   const p = planNow(), x = presetOf(p), n = p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]).length : 0;
   const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
-  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${stretching ? '' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
+  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${!stretching && sesCount(day()) > 1 ? ` <span class="dim">· S${sesNow()}</span>` : ''}${stretching ? '' : Hist.isFinished(marks(), day()) ? ' <span class="dim">· ✓ FINISHED</span>' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
     `<button class="pplus" data-dayopen aria-label="choose today's workout">+</button>`;
 };
 const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
@@ -1342,7 +1412,7 @@ function openDayMenu() {
   $('askSheet').onclick = e => {
     const b = e.target.closest('button'); if (e.target.id !== 'askSheet' && !b) return;
     $('askSheet').classList.remove('open'); $('askSheet').onclick = null;
-    if (!b || b.dataset.no !== undefined) return;
+    if (!b || b.dataset.no !== undefined) { if (!planNow() && sesNow() > 1) { delete sesPick[day()]; draw(); } return; } // a new session left unchosen
     if (b.dataset.gen !== undefined) { leaveStretch(); return openGen(); }
     pickDay(b);
   };
@@ -1351,12 +1421,12 @@ function openDayMenu() {
 function loadPreset(id) {
   const x = presetList().find(y => y.id === id); if (!x) return;
   const items = presetItems(x.names);
-  sync.setPlan(day(), { type: x.kind, items, preset: x.id, name: x.name });
+  sync.setPlan(pk(), { type: x.kind, items, preset: x.id, name: x.name });
   if (!items.length) { goEmpty(); return draw(); }
   select(byName[items[0].n]);
 }
 function loadDay(type) { // FREE: pick anything, today only
-  const p = planNow(); if (!p || p.type !== 'free' || p.preset) sync.setPlan(day(), { type: 'free', items: [] });
+  const p = planNow(); if (!p || p.type !== 'free' || p.preset) sync.setPlan(pk(), { type: 'free', items: [] });
   if (emptyDay()) goEmpty(); return draw();
 }
 // a small question in the page: claude.ai blocks the browser's prompt() and confirm().
@@ -1399,7 +1469,7 @@ function redrawEdit() { // the top row, the ticks in the album
 function saveEdit() { // on close: keep the preset, load it for today
   const list = presetList(), x = { id: edit.id, name: edit.name, kind: edit.type, names: edit.names.slice() };
   savePresets(list.some(y => y.id === x.id) ? list.map(y => y.id === x.id ? x : y) : [...list, x]);
-  sync.setPlan(day(), { type: x.kind, items: presetItems(x.names), preset: x.id, name: x.name });
+  sync.setPlan(pk(), { type: x.kind, items: presetItems(x.names), preset: x.id, name: x.name });
   const f = nextInPlan(); if (f && (f !== cur || noEx)) return select(f);
   if (emptyDay()) goEmpty(); draw();
 }
@@ -1409,13 +1479,23 @@ const albumPicked = () => album.mode === 'stretch' ? ROUT.map(r => r.n) : album.
 function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
   if (album.mode === 'stretch') return Stretch.LIBRARY.map(r => `<button class="tile ${picked.has(r.n) ? 'on' : ''}" data-pick-ex="${esc(r.n)}"><div class="art"><canvas class="amini" data-pv="${esc(r.n)}"></canvas>${picked.has(r.n) ? '<i>✓</i>' : ''}</div><b>${esc(r.n)}</b><small>${r.sides === 2 ? `${r.secs} s each side` : `${r.secs} s`}</small></button>`).join('');
-  const list = CATALOG.filter(e => c === 'all' || (c === 'day' ? e.day === edit.type : e.c === c));
+  if (c === 'machine' && !album.eq) return machineTiles();
+  const list = CATALOG.filter(e => c === 'all' || (c === 'machine' ? e.eq === album.eq : c === 'day' ? e.day === edit.type : e.c === c));
+  const back = c === 'machine' ? `<button class="ahead aback" data-aeq="">‹ all machines · ${esc(eqById[album.eq].n)}</button>` : '';
   // each tile: tap the picture for the big preview; + adds (− takes out), i the how-to card, ▶ the form video
-  return list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
+  return back + list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
     `<span class="atools"><button class="aadd" data-aadd="${esc(e.n)}" aria-label="add or take out">${picked.has(e.n) ? '−' : '+'}</button><button data-ainfo="${esc(e.n)}" aria-label="how to do it">i</button><a href="${formURL(e.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`).join('');
 }
+// Machines chip: every machine at the gym (photo, name at the gym, how many exercises), grouped; tap one for its exercises
+function machineTiles() {
+  const groups = [['machine', 'Strength machines'], ['free', 'Free weights'], ['functional', 'Cables'], ['cardio', 'Cardio']];
+  return groups.map(([g, label]) => `<div class="ahead">${label}</div>` + EQUIP.filter(q => q.g === g).map(q => {
+    const n = CATALOG.filter(e => e.eq === q.id).length;
+    return `<button class="tile" data-aeq="${q.id}"><div class="art"><img data-photo="${q.id}" alt="" hidden></div><b>${esc(q.n)}${q.x > 1 ? ` ×${q.x}` : ''}</b><small>${esc(q.jp)} · ${n} exercise${n === 1 ? '' : 's'}</small></button>`;
+  }).join('')).join('');
+}
 function albumHTML() {
-  const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
+  const chips = album.mode === 'stretch' ? [] : [...(album.mode === 'edit' && Logic.GROUPS[edit.type] ? [['day', edit.type.toUpperCase()]] : []), ['machine', 'Machines'], ...CATS.map(([k, en]) => [k, en]), ['all', 'All']];
   const title = { edit: esc(edit ? edit.name : ''), free: 'Add to today', change: 'Choose an exercise', stretch: 'Choose stretches · tap to add or remove' }[album.mode];
   const top = album.mode !== 'edit' ? '' : `<div class="ebar"><button data-erename>Rename</button>${Logic.GROUPS[edit.type] ? '<button data-emuscles>Muscles</button><button data-eshuffle>Shuffle</button>' : ''}${presetList().some(y => y.id === edit.id) ? '<button data-edelete>Delete</button>' : ''}</div><div class="etop" id="etop">${stripHTML()}</div><div class="dim">tap to add or remove</div>`;
   return `<div class="bhead"><b>${title}</b><button data-close>${album.mode === 'change' ? '✕' : 'Done'}</button></div>` + top +
@@ -1435,7 +1515,7 @@ function watchTiles(root) {
 function dropAlbum() { dropTiles($('albumIn')); }
 function drawAlbum() { dropAlbum(); $('albumIn').innerHTML = albumHTML(); fillPhotos($('albumIn')); watchTiles($('albumIn')); if ($('etop')) watchTiles($('etop')); }
 function openAlbum(mode) {
-  album.mode = mode;
+  album.mode = mode; album.eq = null;
   album.chip = mode === 'edit' ? (Logic.GROUPS[edit.type] ? 'day' : 'all') : mode === 'change' ? cur.c : 'all';
   $('albumSheet').classList.add('open'); drawAlbum();
 }
@@ -1448,7 +1528,8 @@ $('albumSheet').onclick = e => {
   const ai = e.target.closest('[data-ainfo]'); if (ai) return showInfo(ai.dataset.ainfo);
   const tile = e.target.closest('#agrid [data-pick-ex]'); if (tile && !e.target.closest('button')) return openPv(tile.dataset.pickEx, 'album');
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.chip) { album.chip = b.dataset.chip; return drawAlbum(); }
+  if (b.dataset.chip) { album.chip = b.dataset.chip; album.eq = null; return drawAlbum(); }
+  if (b.dataset.aeq !== undefined) { album.eq = b.dataset.aeq || null; return drawAlbum(); }
   if (album.mode === 'edit') { // the editor's own buttons
     const d = b.dataset, mv = (i, j) => { [edit.names[i], edit.names[j]] = [edit.names[j], edit.names[i]]; };
     if (d.eleft) { mv(+d.eleft, +d.eleft - 1); return redrawEdit(); }
@@ -1461,7 +1542,7 @@ $('albumSheet').onclick = e => {
       ask(`Delete the preset "${edit.name}"? Sets you logged stay.`, { ok: 'Delete' }).then(y => {
         if (!y || !edit) return;
         const id = edit.id, p = planNow(); edit = null; savePresets(presetList().filter(x => x.id !== id));
-        if (p && p.preset === id) sync.setPlan(day(), { type: 'free', items: p.items });
+        if (p && p.preset === id) sync.setPlan(pk(), { type: 'free', items: p.items });
         closeAlbum();
       });
       return;
@@ -1475,7 +1556,7 @@ function albumPick(n) { // add or remove (or do now), from the preview
   if (album.mode === 'edit') { const i = edit.names.indexOf(n); if (i < 0) edit.names.push(n); else edit.names.splice(i, 1); redrawEdit(); return; }
   if (album.mode === 'free') {
     const p = planNow() || { type: 'free', items: [] }, items = p.items.filter(x => x.n !== n);
-    sync.setPlan(day(), { ...p, items: items.length === p.items.length ? [...p.items, Logic.item(byName[n])] : items });
+    sync.setPlan(pk(), { ...p, items: items.length === p.items.length ? [...p.items, Logic.item(byName[n])] : items });
     const f = nextInPlan(); if (f && (f !== cur || noEx)) select(f); else if (emptyDay()) goEmpty(); // the main view follows the first exercise
   }
   const b = [...document.querySelectorAll('#agrid .tile')].find(x => x.dataset.pickEx === n); if (!b) return;
@@ -1554,7 +1635,7 @@ const moveInDay = (k, by) => moveDayTo(k, k + by);
 function removeFromDay(k) { // ✕ in Edit: take exercise k out of today (and out of its preset)
   const p = planNow(), items = p.items.filter(i => byName[i.n]); if (!items[k]) return;
   const gone = items.splice(k, 1)[0];
-  sync.setPlan(day(), { ...p, items });
+  sync.setPlan(pk(), { ...p, items });
   const x = presetOf(p); if (x && ['push', 'pull', 'legs'].includes(x.id)) trEdit(t => { t.no[x.id] = [...new Set([...(t.no[x.id] || []), gone.n])]; }); // the trainer won't suggest it again
   if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
   if (!items.length) { goEmpty(); return draw(); }
@@ -1564,7 +1645,7 @@ function removeFromDay(k) { // ✕ in Edit: take exercise k out of today (and ou
 function moveDayTo(k, j) { // move exercise k to place j (← →, or a drag)
   const p = planNow(), items = p.items.filter(i => byName[i.n]); if (j < 0 || j >= items.length || j === k) return;
   items.splice(j, 0, items.splice(k, 1)[0]);
-  sync.setPlan(day(), { ...p, items });
+  sync.setPlan(pk(), { ...p, items });
   const x = presetOf(p); if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
   draw();
 }
@@ -1588,23 +1669,26 @@ function setView(list) { listView = list; try { store.setItem('gym.view', list ?
 function dayListHTML() {
   const p = planNow(); if (!p || !Array.isArray(p.items)) return '';
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
-  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length} done</span></div>`;
+  const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length}</span>${headBtns()}</div>`;
   const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
-  return head + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
+  return head + sesDots() + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
 }
 let openRow = null; // the list row swiped open on Delete
 function closeSwipe() { if (openRow) { openRow.style.transform = ''; openRow = null; } }
 const rowOpen = () => !!openRow && document.contains(openRow);
 $('viewBtn').onclick = () => setView(!listView);
 $('dayList').onclick = e => {
-  if (Date.now() - lastDrop < 400) return; // the end of a drag, not a tap
-  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   const c = k => e.target.closest(`[data-${k}]`);
+  if (!c('ldel') && Date.now() - lastDrop < 400) return; // the end of a drag, not a tap (a swipe's click lands on the row, never on Delete)
+  if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
   if (c('ldel')) { // swiped open, Delete: ask first
     const k = +c('ldel').dataset.ldel, p = planNow(), it = p.items.filter(i => byName[i.n])[k], x = presetOf(p); if (!it) return;
     return ask(`Delete ${it.n}${x ? ` from ${x.name}` : ' from today'}?`, { ok: 'Delete' }).then(yes => { if (yes) removeFromDay(k); else closeSwipe(); });
   }
   if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
+  if (c('lfin')) return askFinish();
+  if (c('sesnew')) return newSession();
+  if (c('ses')) return goSes(+c('ses').dataset.ses);
   if (c('ladd')) { const p = planNow(); return p.type === 'free' && !p.preset ? openAlbum('free') : openEdit(p); } // as + on the day: a preset opens its editor
   const lp = e.target.closest('[data-lplus]'); if (lp) return quickSet(lp.dataset.lplus);
   const ls = e.target.closest('[data-lswap]'); if (ls) return showSwap(ls.dataset.lswap);
@@ -1716,7 +1800,7 @@ function trainerTap(b) {
   else if (b.dataset.tapply !== undefined) {
     const names = T.r.items.map(i => i.n), p = planNow();
     savePresets(presetList().map(y => y.id === id ? { ...y, names } : y));
-    sync.setPlan(day(), { ...p, items: presetItems(names) });
+    sync.setPlan(pk(), { ...p, items: presetItems(names) });
     if (!names.includes(cur && cur.n)) return select(byName[names[0]]);
   }
   draw();
@@ -1783,8 +1867,8 @@ for (const id of ['plan', 'sheetPlan']) dragToOrder($(id));
 
 // ---------- logging ----------
 function countToday() {
-  const out = {}, d = day();
-  for (const s of sync.all()) if (s.date === d) out[s.ex] = (out[s.ex] || 0) + 1;
+  const out = {}, d = day(), k = sesNow();
+  for (const s of sync.all()) if (s.date === d && Hist.inSession(s, k)) out[s.ex] = (out[s.ex] || 0) + 1;
   return out;
 }
 function startValues() {
@@ -1794,17 +1878,30 @@ function startValues() {
 }
 function fmt(k) { return k === 'km' ? val[k].toFixed(1) : k === 'assist' ? Logic.loadShow(val[k]) : String(val[k]); }
 function drawSteppers() {
+  if (document.activeElement && document.activeElement.classList.contains('tval')) return; // typing a number: leave it
   $('steppers').classList.toggle('three', Logic.fieldsFor(cur.k).length === 3);
   $('steppers').innerHTML = Logic.fieldsFor(cur.k).map(f =>
     f.key === 'assist' // one load: − is more help, + is less help, then bodyweight, then a belt
-      ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b>${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
-      : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b>${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
+      ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b data-type="assist">${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
+      : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b data-type="${f.key}">${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
 }
 $('steppers').onclick = e => {
+  if (e.target.closest('.tval')) return; // already typing
+  const t = e.target.closest('[data-type]'); if (t) return typeNumber(t);
   const b = e.target.closest('button'); if (!b) return;
   const f = Logic.fieldsFor(cur.k).find(x => x.key === b.dataset.k);
   touched = true; val[f.key] = f.key === 'assist' ? Logic.loadStep(val.assist, +b.dataset.d) : Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
 };
+// tap a number between − and +: a box with the number keypad; Enter or tapping away keeps it, Esc puts it back
+function typeNumber(b) {
+  const k = b.dataset.type, i = document.createElement('input');
+  i.className = 'tval'; i.inputMode = 'decimal'; i.enterKeyHint = 'done'; i.setAttribute('aria-label', 'type the ' + k);
+  i.value = k === 'assist' ? String(Math.abs(val.assist)) : fmt(k);
+  let keep = true;
+  i.onkeydown = e => { if (e.key === 'Enter') i.blur(); if (e.key === 'Escape') { keep = false; i.blur(); } };
+  i.onblur = () => { const v = keep ? Logic.typed(i.value, k, val[k]) : null; if (v !== null) { touched = true; val[k] = v; } i.remove(); drawSteppers(); };
+  b.replaceChildren(i); i.focus(); i.select();
+}
 // ---------- rest timer: 2 minutes after each set, then the same alert as stretching ----------
 const RESTS = [60, 90, 120, 150, 180];
 let restSecs = (() => { try { const v = +store.getItem('gym.rest'); return RESTS.includes(v) ? v : 120; } catch { return 120; } })();
@@ -1833,12 +1930,12 @@ function quickSet(n) {
   if (!from) { listView = false; return select(e); } // no log yet: the big view, to find the weight
   const fields = {}; for (const f of Logic.fieldsFor(e.k)) fields[f.key] = from[f.key];
   const T = Progress.target(sync.all(), e, day(), CATALOG); if (!s.today.length && e.k === 'kg' && T.why === 'up') fields.kg = T.kg;
-  touched = true; sync.add(fields, n, day()); startRest(); draw();
+  touched = true; sync.add(sesTag(fields), n, day()); startRest(); draw();
 }
 $('add').onclick = () => {
   const fields = {}; for (const f of Logic.fieldsFor(cur.k)) fields[f.key] = val[f.key];
   const before = cur.k === 'kg' ? Progress.beat(sync.all(), cur.n, day()) : null;
-  touched = true; sync.add(fields, cur.n, day()); askDel = null;
+  touched = true; sync.add(sesTag(fields), cur.n, day()); askDel = null;
   startRest();
   if (!before) return;
   const after = Progress.beat(sync.all(), cur.n, day()), more = after.today > (before.today === null ? -Infinity : before.today);
@@ -1884,6 +1981,45 @@ const fmtD = (d, o) => toDate(d).toLocaleDateString('en-GB', o);
 const DAYS_KEY = 'gym.days.v1';
 const marks = () => { try { return JSON.parse(store.getItem(DAYS_KEY)) || {}; } catch { return {}; } };
 function setMark(d, s) { const m = marks(); m[d] = { s: m[d] && m[d].s === s ? '' : s, t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); } // tap again: off
+// ---- Finish today: a summary, then the day is marked done (Calendar, top row); tap again to undo ----
+const finishBtn = () => { const f = Hist.isFinished(marks(), day()); return `<div class="finrow"><button class="newses" data-sesnew>+ New session</button><button class="finish ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished · undo' : '✓ Finish today'}</button></div>`; };
+const headBtns = () => { const f = Hist.isFinished(marks(), day()); return `<button class="newses hb" data-sesnew>+ New session</button><button class="finish hb ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished' : '✓ Finish'}</button>`; }; // the same two, small, next to the name
+// + New session: a blank session (a free day) for today: + Add exercise, ⚡ Generate full body, or + at the top for a set
+function newSession() {
+  if (activeDay) goDay(null);
+  if (Hist.isFinished(marks(), day())) store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), day(), Date.now()))); // training again: not finished
+  sesPick[day()] = sesCount(day()) + 1; sync.setPlan(pk(), { type: 'free', items: [] });
+  restEnd = 0; restOverAt = 0; showRest(); listView = false; goEmpty(); draw();
+}
+function askFinish() {
+  const d = day();
+  if (Hist.isFinished(marks(), d)) { store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), d, Date.now()))); return draw(); } // undo
+  const sets = sync.all().filter(x => x.date === d), exs = new Set(sets.map(x => x.ex)), p = planNow(), bests = bestsIn(sync.all(), d, d);
+  const what = presetOf(p) ? presetOf(p).name : p ? String(p.name || p.type) : '';
+  $('askIn').innerHTML = `<b>Finish ${d === today() ? 'today' : fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' })}?</b><div class="fsum">` +
+    (sets.length ? `<span>${esc(what.toUpperCase())}${what ? ' · ' : ''}${exs.size} exercise${exs.size === 1 ? '' : 's'} · ${sets.length} set${sets.length === 1 ? '' : 's'}</span>` : '<span class="dim">No sets logged.</span>') +
+    (bests.length ? `<span class="up">NEW BEST: ${bests.join(' · ')}</span>` : '') +
+    `</div><div class="askb"><button data-no>Cancel</button><button class="add" data-yes>✓ Finish</button></div>`;
+  $('askSheet').onclick = e => {
+    const yes = e.target.closest('[data-yes]'); if (!yes && e.target.id !== 'askSheet' && !e.target.closest('[data-no]')) return;
+    $('askSheet').classList.remove('open'); $('askSheet').onclick = null; if (!yes) return;
+    store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), d, Date.now())));
+    restEnd = 0; restOverAt = 0; showRest(); keepAwake(false);
+    if (!nextInPlan()) { listView = false; goEmpty(); } // all done: the list of what I did
+    draw();
+  };
+  $('askSheet').classList.add('open');
+}
+$('finish').onclick = askFinish;
+$('newSes').onclick = newSession;
+// ---- save a past day as one of my sets (Calendar): its exercises in the order I did them ----
+async function saveDayAsSet(d) {
+  const names = dayNames(d); if (!names.length) return;
+  const p = planNow(), what = presetOf(p) ? presetOf(p).name : p && p.type !== 'free' ? String(p.name || p.type) : 'Workout';
+  const name = ((await ask('Name of the new set', { value: `${what[0].toUpperCase() + what.slice(1)} ${fmtD(d, { day: 'numeric', month: 'short' })}`.slice(0, 24), ok: 'Save' })) || '').slice(0, 24); if (!name) return;
+  savePresets([...presetList(), { id: 'p' + Date.now().toString(36), name, kind: 'free', names }]);
+  const t = $('toast'); t.innerHTML = `SAVED<small>${esc(name)} · + at the top</small>`; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+}
 function dayInfo() {
   const all = sync.all(), mk = marks(), setDays = new Set(all.map(s => s.date)), start = Hist.startDay(all, mk);
   return { all, mk, setDays, start, st: d => Hist.dayStatus(d, setDays, mk, today(), start) };
@@ -1977,7 +2113,7 @@ function showSetType(n) {
     if (x('ssadd')) { // the partner goes right after this exercise in today's plan
       const pl = planNow() || { type: 'free', items: [] }, items = pl.items.filter(i => i.n !== x('ssadd')), k = items.findIndex(i => i.n === n);
       items.splice(k < 0 ? items.length : k + 1, 0, Logic.item(byName[x('ssadd')]));
-      sync.setPlan(day(), { ...pl, items }); draw(); return showSetType(n);
+      sync.setPlan(pk(), { ...pl, items }); draw(); return showSetType(n);
     }
     if (x('ssgo')) { close(); return select(byName[x('ssgo')]); }
     if (x('ssinfo')) { dropTiles($('askIn')); return showInfo(x('ssinfo')); }
@@ -2006,7 +2142,7 @@ function showSwap(n) {
 }
 function swapInDay(from, to) {
   const p = planNow(), x = byName[to]; if (!x) return;
-  if (p && Array.isArray(p.items) && p.items.some(i => i.n === from)) sync.setPlan(day(), { ...p, items: p.items.map(i => i.n === from ? Logic.item(x) : i) }); // the preset is not touched
+  if (p && Array.isArray(p.items) && p.items.some(i => i.n === from)) sync.setPlan(pk(), { ...p, items: p.items.map(i => i.n === from ? Logic.item(x) : i) }); // the preset is not touched
   if (cur && cur.n === from) return select(x);
   draw();
 }
@@ -2054,7 +2190,7 @@ $('genSheet').onclick = e => {
   if (e.target.closest('[data-gundo]') && gen.undo) { gen.items.splice(gen.undo.k, 0, gen.undo.it); gen.undo = null; return drawGen(); }
   if (e.target.closest('[data-gok]') && gen.items.length) {
     const items = gen.items; closeGen(); if (stretching) leaveStretch();
-    sync.setPlan(day(), { type: 'free', items }); select(byName[items[0].n]);
+    sync.setPlan(pk(), { type: 'free', items }); select(byName[items[0].n]);
   }
 };
 { let g = null; // one finger on a row: sideways = swipe out, on ≡ = move
@@ -2079,6 +2215,7 @@ $('genSheet').onclick = e => {
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', e => { if (g) { g.row.style.transform = ''; g = null; } });
 }
+const isRest = d => dayInfo().st(d) === 'rest'; // a rest day: the log just says Rest
 const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
 // month: each tap goes blank → exercise → rest → blank
 function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
@@ -2109,8 +2246,9 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
   const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : `<button class="logday" data-log="${d}">${d === day() ? 'Back to logging' : 'Log'} ${d === today() ? 'today' : name} →</button>`;
-  return `<div class="day sel st-${I.st(d) || 'none'}"><div class="ln"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b><span class="stt">${ST_TEXT[I.st(d)]}</span></div>` +
+    : '';
+  const title = `${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}`;
+  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln">${d > today() ? `<b>${title}</b>` : `<button class="dgo" data-goday="${d}"><b>${title}</b> →</button>`}<span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
     marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
     (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
 }
@@ -2183,7 +2321,7 @@ function histHTML() {
   }
   return `<div class="in">${top}${body}</div>`;
 }
-function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = day(); $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); }
+function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = null; $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); } // every day starts closed
 $('date').onclick = openHist;
 // the time now, to the second
 const tick = () => { $('clock').textContent = new Date().toTimeString().slice(0, 8); };
@@ -2208,16 +2346,16 @@ function gymReload() {
 window.gymReload = gymReload;
 function ghHTML() {
   if (!gh) return '';
-  if (gh.hasFile()) return `<h3>GitHub sync</h3><div class="ghstat" id="ghStat"></div>` +
-    `<div class="dim cloudtxt">Repo <b>${esc(lsGet(GH_REPO))}</b> · file gym.json. Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it. So a set logged on the Mac shows on the iPhone within about ${GH_EVERY} s.</div>` +
-    `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Disconnect</button></div>`;
-  return `<h3>GitHub sync</h3><div class="dim cloudtxt">Mac and iPhone stay in step by themselves, through one file in a private repo of yours. Once on each device:</div>` +
-    `<ol class="dim cloudtxt ghsteps"><li>On GitHub, make a <b>private</b> repo, e.g. <b>gym-data</b> (New repository → Private).</li>` +
-    `<li>Make a token: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens</a>. Repository access: <b>Only select repositories → gym-data</b>. Permissions → Repository → <b>Contents: Read and write</b>. Generate, then copy it.</li>` +
-    `<li>Type the repo and paste the token here, then Connect. On your other device, do the same (the same token works).</li></ol>` +
-    `<div class="ghform"><input id="ghRepo" placeholder="your-name/gym-data" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(lsGet(GH_REPO))}">` +
-    `<input id="ghTok" type="password" placeholder="token (github_pat_…)" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
-    `<div class="sopt row"><button data-ghon>Connect</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
+  const c = ghCfg();
+  if (c) return `<h3>Auto sync (GitHub)</h3><div class="ghstat" id="ghStat"></div>` +
+    `<div class="dim cloudtxt">${c.life ? 'Using the token and passphrase from .life\'s auto sync on this device.' : 'On, with your token and passphrase.'} Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it.</div>` +
+    `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Turn off</button></div>`;
+  return `<h3>Auto sync (GitHub)</h3><div class="dim cloudtxt">Mac and iPhone stay the same by themselves, like .life's auto sync (if that's on, the same token and passphrase work here).</div>` +
+    `<ol class="dim cloudtxt ghsteps"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=po.wor%20sync" target="_blank" rel="noopener">Make a token</a> with only <b>gist</b> ticked, and copy it.</li>` +
+    `<li>Paste it, pick a passphrase (8 letters or more; the same on every device), tap Turn on. Do the same on your other device.</li></ol>` +
+    `<div class="ghform"><input id="ghTok" type="password" placeholder="token (ghp_…)" autocapitalize="off" autocomplete="off" spellcheck="false">` +
+    `<input id="ghPass" type="password" placeholder="passphrase" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
+    `<div class="sopt row"><button data-ghon>Turn on</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
 }
 function syncHTML() {
   if (!cloud) return '';
@@ -2244,18 +2382,23 @@ $('setSheet').onclick = async e => {
   if (d.sgym) setGym(d.sgym);
   else if (d.srest) setRest(+d.srest);
   else if (d.salert) setAlert(d.salert);
-  else if (d.ghon !== undefined) { // connect: check it works before keeping it
-    const repo = $('ghRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, ''), token = $('ghTok').value.trim();
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('ghErr').textContent = 'type the repo as name/repo and paste the token'; return; }
+  else if (d.ghon !== undefined) { // turn on: check it works before keeping it
+    const token = $('ghTok').value.trim(), pass = $('ghPass').value;
+    if (!token || pass.length < 8) { $('ghErr').textContent = 'paste the token, and pick a passphrase of 8 or more letters'; return; }
     $('ghErr').textContent = 'connecting…';
-    try { localStorage.setItem(GH_REPO, repo); localStorage.setItem(GH_TOKEN, token); } catch { /* private mode */ }
+    const before = localStorage.getItem(GH_CFG); // put back if this doesn't work
+    try { localStorage.setItem(GH_CFG, JSON.stringify({ token, pass })); } catch { /* private mode */ }
     ghOn(); await gh.sync();
-    if (!gh.status().ok) { const m = gh.status().msg; try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel(); $('setIn').innerHTML = setHTML(); $('ghErr').textContent = m; return; }
+    if (!gh.status().ok) {
+      const m = gh.status().msg;
+      try { if (before == null) localStorage.removeItem(GH_CFG); else localStorage.setItem(GH_CFG, before); } catch { /* */ }
+      ghOn(); syncLabel(); $('setIn').innerHTML = setHTML(); if ($('ghErr')) $('ghErr').textContent = m; return;
+    }
   }
   else if (d.ghsync !== undefined) { await gh.sync(); return; }
   else if (d.ghoff !== undefined) {
-    if (!await ask('Stop GitHub sync on this device? Your log stays here and in the repo.', { ok: 'Disconnect' })) return;
-    try { localStorage.removeItem(GH_TOKEN); } catch { /* */ } gh.setFile(null); syncLabel();
+    if (!await ask('Turn off auto sync for the gym on this device? Your log stays here and in the gist.', { ok: 'Turn off' })) return;
+    try { localStorage.setItem(GH_CFG, JSON.stringify({ off: true })); } catch { /* */ } ghOn(); syncLabel();
   }
   else if (d.psync !== undefined) return phoneSyncTap();
   else if (d.csave !== undefined) return phoneSave();
@@ -2266,12 +2409,48 @@ $('setSheet').onclick = async e => {
   else if (d.sren) { const l = presetList().slice(), i = +d.sren, v = await ask('New name', { value: l[i].name, ok: 'Rename' }); if (!v) return; l[i] = { ...l[i], name: v.slice(0, 24) }; savePresets(l); draw(); }
   else if (d.sdel) {
     const l = presetList(), x = l[+d.sdel]; if (!await ask(`Delete the preset "${x.name}"? Sets you logged stay.`, { ok: 'Delete' })) return;
-    const p = planNow(); savePresets(l.filter(y => y.id !== x.id)); if (p && p.preset === x.id) sync.setPlan(day(), { type: 'free', items: p.items }); draw();
+    const p = planNow(); savePresets(l.filter(y => y.id !== x.id)); if (p && p.preset === x.id) sync.setPlan(pk(), { type: 'free', items: p.items }); draw();
   }
   $('setIn').innerHTML = setHTML();
 };
-$('todayBtn').onclick = () => { activeDay = null; startValues(); draw(); };
+$('todayBtn').onclick = () => goDay(null);
+$('dayPrev').onclick = () => goDay(shiftDay(day(), -1));
+$('dayNext').onclick = () => goDay(shiftDay(day(), 1));
+const swipeTip = n => `<span class="dim">swipe ← → for the other session${n > 2 ? 's' : ''}</span>`;
+function sesDots(tip = '') { const n = sesCount(day()), k = sesNow(); return n > 1 ? `<div class="sesdots">${Array.from({ length: n }, (_, i) => `<button data-ses="${i + 1}" class="${i + 1 === k ? 'on' : ''}" aria-label="session ${i + 1}">${i + 1 === k ? '●' : '○'}</button>`).join('')}${tip}</div>` : ''; }
+$('emptySes').onclick = e => { const b = e.target.closest('[data-ses]'); if (b) goSes(+b.dataset.ses); };
+function goSes(k) { const n = sesCount(day()); if (k < 1 || k > n) return; sesPick[day()] = k; askDel = null; const f = nextInPlan(); if (f && !activeDay) select(f); else { goEmpty(); draw(); } }
+{ let st = null; // swipe the list sideways: the next (finger to the left) or the session before
+  $('pastDay').addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY }; });
+  $('pastDay').addEventListener('pointerup', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { lastDrop = Date.now(); goSes(sesNow() + (dx < 0 ? 1 : -1)); } });
+  $('pastDay').addEventListener('pointercancel', () => { st = null; }); }
+// the past view: that day's exercises and sets, ☆ saves them as one of my sets
+const sesSets = () => { const k = sesNow(); return sync.all().filter(x => Hist.inSession(x, k)); }; // the shown session's sets
+const dayNames = d => Hist.dayLines(sesSets(), d, kindOf).map(l => l.n).filter(n => byName[n]);
+const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
+function pastHTML() {
+  const d = day(), k = sesNow(), n = sesCount(d), lines = Hist.dayLines(sesSets(), d, kindOf), mark = Hist.typeMark(planNow()), kept = savedAs(dayNames(d));
+  const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (n > 1 ? ` · SESSION ${k} of ${n}` : '');
+  const dots = sesDots(swipeTip(n));
+  return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
+    (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
+    (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
+    (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
+    dots + `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
+}
+$('pastDay').onclick = e => {
+  if (Date.now() - lastDrop < 400) return; // the end of a swipe
+  if (e.target.closest('[data-pdlog]')) { pastLog = true; return draw(); }
+  const sb = e.target.closest('[data-ses]'); if (sb) return goSes(+sb.dataset.ses);
+  const ex = e.target.closest('[data-pdex]'); if (ex && byName[ex.dataset.pdex]) { pastLog = true; return select(byName[ex.dataset.pdex]); } // tap one: its log, to add a set
+  const st = e.target.closest('[data-star]'); if (!st) return;
+  if (savedAs(dayNames(day()))) return; // already one of my sets
+  saveDayAsSet(day()).then(draw);
+};
 $('hist').onclick = e => {
+  const go = e.target.closest('[data-goday]'); if (go) return goDay(go.dataset.goday); // the date: go to that day (data-go is the ‹ › week arrows)
+  const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { hist.sel = null; $('hist').innerHTML = histShown = histHTML(); return; } // tap the open day: close it
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
   if (b.dataset.close !== undefined) { $('hist').hidden = true; return; }
@@ -2280,24 +2459,28 @@ $('hist').onclick = e => {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
     hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick && hist.view === 'week' ? null : b.dataset.pick; }
+  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick ? null : b.dataset.pick; } // tap: open / close it
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
   else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
-  else if (b.dataset.log) { activeDay = b.dataset.log === today() ? null : b.dataset.log; $('hist').hidden = true; startValues(); draw(); return; }
   $('hist').innerHTML = histShown = histHTML();
   if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
 };
 
 // ---------- drawing ----------
 function draw() {
-  document.body.classList.toggle('noex', noEx);
-  { const on = listView && !noEx && !stretching; document.body.classList.toggle('listview', on); $('dayList').hidden = !on;
+  const pNow = planNow(), allDone = noEx && !stretching && !activeDay && !!pNow && Array.isArray(pNow.items) && pNow.items.some(i => byName[i.n]) && !nextInPlan(); // all done: the ☰ list
+  const blank = noEx && !allDone; // nothing to show: the blank page
+  document.body.classList.toggle('noex', blank);
+  { const on = (listView || allDone) && !blank && !stretching; document.body.classList.toggle('listview', on); $('dayList').hidden = !on;
     $('viewBtn').textContent = on ? '▣' : '☰'; $('viewBtn').setAttribute('aria-label', on ? 'show the big view' : 'show today as a list');
-    $('viewBtn').hidden = noEx || stretching;
+    $('viewBtn').hidden = blank || stretching || allDone;
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
-  if (noEx) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
+  if (blank) { $('emptySes').innerHTML = sesDots(); }
+  if (blank) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p && isRest(day()) ? 'Rest' : !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay;
+  $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
+  { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
+    if (on) { const h = pastHTML(); if ($('pastDay')._html !== h) $('pastDay').innerHTML = $('pastDay')._html = h; } }
   if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost
   syncLabel();
   bindChoose($('list'), $('cats'), $('mode'));
@@ -2353,8 +2536,10 @@ function draw() {
   $('effort').hidden = !lastSet || cur.k === 'cardio';
   $('effort').querySelectorAll('button').forEach(b => b.classList.toggle('on', !!lastSet && lastSet.e === b.dataset.e));
   const pend = sync.pendingIds();
-  $('sets').innerHTML = s.today.map((x, i) => `<button data-id="${esc(x.id)}" class="${askDel === x.id ? 'ask' : ''}" title="${pend.has(x.id) ? 'waiting to sync' : ''}">${askDel === x.id ? 'delete?' : `${i + 1}. ${esc(Logic.formatSet(x, cur.k))}${x.e ? ` · ${{ easy: 'E', good: 'G', max: 'M' }[x.e] || ''}` : ''}`}${pend.has(x.id) ? ' <span class="wait">•</span>' : ''}</button>`).join('')
+  const sk = sesNow(), setsH = s.today.filter(x => Hist.inSession(x, sk)).map((x, i) => `<button data-id="${esc(x.id)}" class="${askDel === x.id ? 'del' : ''}" title="${pend.has(x.id) ? 'waiting to sync' : ''}"><span class="cl">${i + 1}. ${esc(Logic.formatSet(x, cur.k))}${x.e ? ` · ${{ easy: 'E', good: 'G', max: 'M' }[x.e] || ''}` : ''}${pend.has(x.id) ? ' <span class="wait">•</span>' : ''}</span><span class="cq">delete?</span></button>`).join('')
     || '<span class="dim">no sets yet</span>';
+  if ($('sets')._html !== setsH) $('sets').innerHTML = $('sets')._html = setsH;
+  { const f = Hist.isFinished(marks(), day()); $('finish').classList.toggle('on', f); $('finish').textContent = f ? '✓ Finished · undo' : '✓ Finish today'; } // redraw only on change, so a tap isn't lost
   const rows = Object.entries(done).map(([n, c]) => `<div class="row"><span>${esc(n)}</span><span class="dim">${c} set${c > 1 ? 's' : ''}</span></div>`).join('');
   const trained = heatHTML(Object.entries(countToday()).filter(([n]) => byName[n]).map(([n, sets]) => ({ f: byName[n].f, sides: sets })), 'what you trained today: darker orange = more sets');
   $('today').innerHTML = rows ? trained + rows : '<span class="dim">nothing logged yet</span>';
