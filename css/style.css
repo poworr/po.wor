@@ -1909,3 +1909,28 @@ footer > span {
   color: var(--text);
   font: inherit;
 }
+.planner .idea-regen {   /* ↻ other keywords */
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+}
+.idea:hover .idea-regen,
+.idea-regen:focus-visible,
+.idea.busy .idea-regen {
+  opacity: 1;
+}
+@media (hover: none) {
+  .planner .idea-regen { opacity: 1; }   /* phones: no hover, so always there */
+}
+.idea.busy .idea-regen {
+  animation: idea-spin 1s linear infinite;
+  cursor: progress;
+}
+@keyframes idea-spin {
+  to { transform: rotate(360deg); }
+}

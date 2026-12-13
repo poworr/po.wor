@@ -1,8 +1,9 @@
 // ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js).
 // One function, summarizeToIdea(text) → keywords, in front of the providers below.
 // It tries them in order and uses the first that can run here.
-// A provider: { name, available() → true/false, summarize(text, progress) → the model's answer }
+// A provider: { name, available() → true/false, summarize(text, progress, avoid) → the model's answer }
 //   progress(message): shown on the button while it works (like the model downloading)
+//   avoid: the keywords it gave last time (regenerate): asks for different ones
 
 const IDEA_PROMPT =
   'Turn the following personal note into one idea written as 3–7 simple keywords.\n' +
@@ -34,12 +35,14 @@ async function chromeApi() {
   }
   return null;
 }
+// What the model is asked: your text, and for regenerate the keywords not to give again
+const ask = (text, avoid) => (avoid ? text + '\n\n(Use different keywords than: ' + avoid + ')' : text);
 const downloading = (progress) => (m) => m.addEventListener('downloadprogress', (e) => progress?.('downloading the AI model ' + Math.round(e.loaded * 100) + '%'));
 
 const chrome = {
   name: "Chrome's built-in AI",
   available: async () => !!(await chromeApi()),
-  async summarize(text, progress) {
+  async summarize(text, progress, avoid) {
     const use = await chromeApi();
     if (!use) throw new Error("Chrome's built-in AI isn't on this device");
     if (use.state === 'downloadable' && navigator.userActivation && !navigator.userActivation.isActive) {
@@ -52,7 +55,7 @@ const chrome = {
         initialPrompts: [{ role: 'system', content: IDEA_PROMPT }],
         monitor: downloading(progress)
       });
-      try { return await session.prompt(text); } finally { session.destroy?.(); }
+      try { return await session.prompt(ask(text, avoid)); } finally { session.destroy?.(); }
     }
     const summarizer = await self.Summarizer.create({ type: 'headline', format: 'plain-text', length: 'short', sharedContext: IDEA_PROMPT, monitor: downloading(progress) });
     try { return await summarizer.summarize(text, { context: IDEA_PROMPT }); } finally { summarizer.destroy?.(); }
@@ -79,7 +82,7 @@ async function ollamaModels() {
 const ollama = {
   name: 'Ollama',
   available: async () => !!(await ollamaModels()),
-  async summarize(text) {
+  async summarize(text, progress, avoid) {
     const models = await ollamaModels();
     if (!models) throw new Error("Ollama isn't running (or doesn't allow this site: OLLAMA_ORIGINS)");
     const want = aiSettings().ollamaModel;
@@ -87,7 +90,8 @@ const ollama = {
     if (!model) throw new Error(want ? 'Ollama has no model called ' + want + ' (ollama pull ' + want + ')' : 'Ollama has no models yet (ollama pull gemma3)');
     const answer = await fetch(OLLAMA + '/api/chat', {
       method: 'POST',
-      body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: IDEA_PROMPT }, { role: 'user', content: text }] })
+      body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: IDEA_PROMPT }, { role: 'user', content: ask(text, avoid) }],
+        ...(avoid ? { options: { temperature: 1 } } : {}) })   // regenerate: more variety
     });
     if (!answer.ok) throw new Error('Ollama: ' + (await answer.text()).slice(0, 100));
     return (await answer.json()).message.content;
@@ -131,7 +135,7 @@ function cleanKeywords(answer) {
 }
 
 // text → keywords. Throws an Error with a message for people when no provider can do it.
-async function summarizeToIdea(text, progress) {
+async function summarizeToIdea(text, progress, avoid) {
   const why = [];   // why each one couldn't, for the message
   for (const id of ideaAI.order) {
     const p = ideaAI.providers[id];
@@ -140,7 +144,7 @@ async function summarizeToIdea(text, progress) {
         why.push(id === 'ollama' ? "Ollama isn't running (or doesn't allow this site)" : p.name + " isn't on this device");
         continue;
       }
-      const keywords = cleanKeywords(await p.summarize(text, progress));
+      const keywords = cleanKeywords(await p.summarize(text, progress, avoid));
       if (keywords) return keywords;
       why.push(p.name + ' gave no keywords');
     } catch (e) {

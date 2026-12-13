@@ -145,6 +145,30 @@ window.ideaLook = (doc, i) => {
   el.append(Object.assign(document.createElement('div'), { className: 'idea-top' }));
   el.firstChild.append(shape, words);
 
+  // ↻ other keywords from the same full text
+  if (idea.fullText) {
+    const again = button('idea-regen', '↻');
+    again.title = 'other keywords';
+    again.setAttribute('aria-label', 'other keywords');
+    again.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      if (again.disabled) return;
+      again.disabled = true;
+      el.classList.add('busy');
+      try {
+        const keywords = await summarizeToIdea(idea.fullText, null, idea.keywords);   // js/ai.js
+        const j = doc.lines.findIndex((l) => ideaOf(l)?.id === idea.id);   // where it is now
+        if (j >= 0) change(doc, j, (it) => { it.keywords = keywords; });
+      } catch (e) {
+        showNote('other keywords: ' + e.message + ' (the idea is unchanged)');
+      } finally {
+        again.disabled = false;
+        el.classList.remove('busy');
+      }
+    });
+    el.firstChild.append(again);
+  }
+
   // (full text): hidden until you tap it
   if (idea.fullText) {
     const toggle = button('idea-toggle', '(full text)');
@@ -295,9 +319,30 @@ window.sumToIdea = async () => {
   if (!after.startsWith('\n') && tail.length && !tail[0].trim()) tail.shift();
   const now = Date.now();
   const idea = { id: now.toString(36), keywords, fullText: sel.text, shape: 'bullet', circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
+  const was = doc.lines.slice(sel.a, sel.b + 1);
   doc.lines.splice(sel.a, sel.b - sel.a + 1, ...head, ideaLine(idea), ...tail);
+  undos.push({ doc, id: idea.id, head, tail, was });
+  if (undos.length > 20) undos.shift();
   saveDoc(doc);
   draw(doc);
 };
+
+// ⌘Z (when you're not typing): the last Sum to idea goes back to your plain text, as it was.
+// While typing, ⌘Z is the browser's own undo in the text box.
+const undos = [];
+document.addEventListener('keydown', (event) => {
+  if (!event.metaKey || event.shiftKey || event.altKey || event.ctrlKey || event.key.toLowerCase() !== 'z') return;
+  if (event.target.closest?.('input, textarea, select') || !undos.length) return;
+  const { doc, id, head, tail, was } = undos[undos.length - 1];
+  const j = doc.lines.findIndex((l) => ideaOf(l)?.id === id);
+  const around = j >= 0 && doc.lines.slice(j - head.length, j).join('\n') === head.join('\n') &&
+    doc.lines.slice(j + 1, j + 1 + tail.length).join('\n') === tail.join('\n');
+  undos.pop();
+  if (!around) { showNote("can't undo: the lines around that idea changed"); return; }
+  event.preventDefault();
+  doc.lines.splice(j - head.length, head.length + 1 + tail.length, ...was);
+  saveDoc(doc);
+  draw(doc);
+});
 
 })();
