@@ -327,6 +327,8 @@ window.noteLook = (doc, i) => {
   if (label) return div('note-label', label);
   if (!line.trim()) return null;
   const { name, start } = blockAt(lines, i);
+  const idea = name !== 'code' && window.ideaLook?.(doc, i);   // an idea line, in any block but code (js/ideas.js)
+  if (idea) return idea;
   let m;
 
   switch (name) {
