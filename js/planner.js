@@ -17,10 +17,10 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-// The views with their own top line and keys, each in its own file (js/habit.js, js/note.js).
-// The address says which one is open (#habit, #note/id), so a reload, a bookmark
-// and habit.html, write.html and japanese.html (they go to note) open on them.
-const OWN = ['habit', 'note'];
+// The view with its own top line and keys, in its own file (js/note.js).
+// The address says when it's open (#note/id), so a reload, a bookmark
+// and write.html (it goes to note) open on it.
+const OWN = ['note'];
 
 // day, week, month, todo, or one of OWN
 let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
@@ -76,7 +76,6 @@ function render() {
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
   $('todo-view').hidden = view !== 'todo';
-  $('habit-view').hidden = view !== 'habit';
   $('note-view').hidden = view !== 'note';
   const own = OWN.includes(view);
   $('days').hidden = view === 'todo' || own;   // the todo list has no dates, so no < today >
@@ -86,7 +85,6 @@ function render() {
   else weekShown = false;
   if (view === 'month') renderMonth();
   if (view === 'todo') renderTodo();
-  if (view === 'habit') window.showHabits?.();   // js/habit.js (?.: it loads after this file)
   if (view === 'note') window.showNotes?.();     // js/note.js
 }
 
@@ -270,15 +268,15 @@ function step(n) {
   render();
 }
 
-// ===== The dot: day, week, month, todo, habit, note =====
-// Point at it (or click it) to see the list. Or use the keys: option + d w m / h n,
+// ===== The dot: day, week, month, todo, note =====
+// Point at it (or click it) to see the list. Or use the keys: option + d w m / n,
 // and option + ← → to go through them in order.
 
-const VIEWS = ['day', 'week', 'month', 'todo', 'habit', 'note'];
+const VIEWS = ['day', 'week', 'month', 'todo', 'note'];
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
-  // the address: #habit or #note for those, nothing for the rest (replaceState: no new back-button step)
+  // the address: #note for note, nothing for the rest (replaceState: no new back-button step)
   history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
   openViews(false);
   render();
@@ -296,7 +294,7 @@ document.addEventListener('click', (event) => { if (!$('views').contains(event.t
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyH: 'habit', KeyN: 'note' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', Slash: 'todo', KeyN: 'note' };
   let name = keys[event.code];
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
@@ -1343,12 +1341,12 @@ $('legend').textContent = BULLETS.map((b) =>
   '\ntodo: end a line with @fri @11-30 @today @tomorrow, then enter  moves it to that day' +
   '\ntodo: ctrl+m  type the day to move the line to' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥h  habit   ⌥n  note' +
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥/  todo   ⌥n  note' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month todo\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing   ⋯  settings: view mode, export, import, autosave';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Control' || view === 'habit') return;
+  if (event.key !== 'Control') return;
   $('legend').textContent = view === 'note' ? (window.NOTE_KEYS || '') + '\n\n' + LEGEND : LEGEND;   // note: its own keys on top (js/note.js)
   $('legend').hidden = false;
 });

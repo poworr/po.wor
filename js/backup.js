@@ -1,6 +1,6 @@
 // backup.js: one backup file with everything, so your writing can move to another computer.
-// Export saves every planner page, every writing and your habits in one file (it goes to Downloads).
-// Import reads it back in. The planner, habit and note pages all use this.
+// Export saves every planner page, every writing and your cards in one file (it goes to Downloads).
+// Import reads it back in. The planner and note pages use this.
 // Auto sync (js/sync.js, only if you set it up) sends a locked copy to your private GitHub gist.
 // Autosave (Chrome and Edge): pick a file on your computer once, and every change is saved
 // into it. Clearing the browser's history can't delete that file.
@@ -24,18 +24,26 @@ function stamp(name, time = Date.now()) {
   localStorage.setItem('po.wor:changed', JSON.stringify(all));
 }
 
-// Every planner page, every writing, the habits, and when each changed:
+// The habit tracker is gone: its saved habits are erased here, once on every device
+// (an old backup, the sync file or the gist can't bring them back either: merge skips them)
+if (localStorage.getItem('habit') !== null || 'habit' in stamps()) {
+  localStorage.removeItem('habit');
+  const all = stamps();
+  delete all.habit;
+  localStorage.setItem('po.wor:changed', JSON.stringify(all));
+}
+
+// Every planner page, every writing, the cards, and when each changed:
 // { kind: 'po.wor', planner: { "planner:2026-11-27": "• call mum", ... }, writings: [ { id, title, text }, ... ],
-//   habit: { habits: [...], marks: {...} }, changed: { "planner:2026-11-27": 1764225900000, "habit": ..., ... } }
+//   cards: {...}, changed: { "planner:2026-11-27": 1764225900000, "cards": ..., ... } }
 function backupData() {
   const planner = {};
   for (const name of Object.keys(localStorage)) {
     if (name.startsWith('planner:')) planner[name] = localStorage.getItem(name);
   }
   const writings = JSON.parse(localStorage.getItem('write')) || [];
-  const habit = JSON.parse(localStorage.getItem('habit')) || null;   // js/habit.js
   const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/note.js: how well you know each card
-  return JSON.stringify({ kind: 'po.wor', planner, writings, habit, cards, changed: stamps() }, null, 2);
+  return JSON.stringify({ kind: 'po.wor', planner, writings, cards, changed: stamps() }, null, 2);
 }
 
 function exportAll() {
@@ -66,7 +74,7 @@ function importAll(done) {
 // A page without a time (files from before 1 Dec 2026, or pages not changed since): nothing is lost:
 //   - a planner day you don't have comes in as it is; a day you have gets the lines it's missing added at the end
 //   - writings you don't have are added at the end; if one was changed on both computers, you keep both
-// The habits are one piece: the newest wins. Without a time, they only come in if you have none yet.
+// The habits are gone: an old file's habits are skipped.
 function merge(data) {
   // older files had the planner and the writings apart
   if (data.kind === 'planner') data = { kind: 'po.wor', planner: data.pages };
@@ -123,12 +131,6 @@ function merge(data) {
     }
     localStorage.setItem('write', JSON.stringify(writings));
 
-    let habits = false;
-    if (data.habit && (newer('habit') || (!theirTimes.habit && !localStorage.getItem('habit')))) {
-      localStorage.setItem('habit', JSON.stringify(data.habit));
-      if (theirTimes.habit) stamp('habit', theirTimes.habit);
-      habits = true;
-    }
     // the cards (js/note.js) the same way
     let cards = false;
     if (data.cards && (newer('cards') || (!theirTimes.cards && !localStorage.getItem('cards')))) {
@@ -136,10 +138,10 @@ function merge(data) {
       if (theirTimes.cards) stamp('cards', theirTimes.cards);
       cards = true;
     }
-    if (days || added || habits || cards) autosave();   // something came in: the file gets it too
+    if (days || added || cards) autosave();   // something came in: the file gets it too
 
     return 'imported: ' + days + ' planner ' + (days === 1 ? 'page' : 'pages') + ', ' +
-           added + (added === 1 ? ' writing' : ' writings') + (habits ? ', habits' : '') + (cards ? ', cards' : '');
+           added + (added === 1 ? ' writing' : ' writings') + (cards ? ', cards' : '');
   } catch (e) {
     return 'not saved: this browser blocked saving';   // like a private window
   }

@@ -1,4 +1,4 @@
-// sync.js: the same planner, notes and habits on your phone and your Mac.
+// sync.js: the same planner and notes on your phone and your Mac.
 // Everything meets in one private GitHub gist (a small file in your GitHub account).
 // Before it leaves this device it's locked with your passphrase (AES-GCM, built into the browser),
 // so GitHub only ever stores scrambled text. The newest page wins, the same as the autosave file (js/backup.js merge).

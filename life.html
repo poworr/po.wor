@@ -35,7 +35,6 @@
             <button data-view="week">week <kbd>⌥w</kbd></button>
             <button data-view="month">month <kbd>⌥m</kbd></button>
             <button data-view="todo">todo <kbd>⌥/</kbd></button>
-            <button data-view="habit">habit <kbd>⌥h</kbd></button>
             <button data-view="note">note <kbd>⌥n</kbd></button>
           </span>
         </span>
@@ -44,10 +43,10 @@
           <button id="settings-dot" aria-label="settings: view mode, export, import, autosave" aria-expanded="false">⋯</button>
           <span class="settings-list" id="settings-list" hidden>
             <button id="read" aria-pressed="false" title="view mode (v)">view mode <kbd>v</kbd></button>
-            <button id="export" title="save one backup file with everything: planner, writings and habits">export</button>
+            <button id="export" title="save one backup file with everything: planner, notes and cards">export</button>
             <button id="import" title="load a backup file">import</button>
             <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
-            <button id="cloud-sync" title="the same planner, notes and habits on your phone and your Mac, on its own (a private GitHub gist)">auto sync: set up</button>
+            <button id="cloud-sync" title="the same planner and notes on your phone and your Mac, on its own (a private GitHub gist)">auto sync: set up</button>
             <button id="sync" hidden title="pick iCloud Drive/po.wor/po.wor-autosave.json: the Mac's changes come in, and the phone's go back">sync file</button>
           </span>
         </span>
@@ -84,24 +83,6 @@
       <div class="doc" id="todo"></div>
     </section>
 
-    <!-- Habit: the habit tracker (js/habit.js fills it in). Month: days down the side, a note for each day,
-         one column per habit, and the sleep line. Year: one grid per habit, like GitHub. -->
-    <section id="habit-view" hidden>
-      <div class="habit-bar">
-        <span>
-          <button id="habit-show-month" title="month view (m)">month</button>
-          <button id="habit-show-year" title="year view (y)">year</button>
-          <button id="habit-before" title="before ([)">&lt;</button>
-          <span id="habit-month"></span>
-          <button id="habit-after" title="after (])">&gt;</button>
-        </span>
-      </div>
-      <div id="habit-month-view">
-        <div class="habit-scroll"><table class="habit-grid" id="habit-grid"></table></div>
-        <p class="habit-help">click a square, or hold ctrl to see the keys</p>
-      </div>
-      <div class="habit-scroll" id="habit-year-view" hidden></div>
-    </section>
 
     <!-- Note: to take notes, remember things and study (js/note.js).
          The list of notes on the left (⌥s hides it), the open note on the right: one line per row, like the day.
@@ -164,14 +145,6 @@
       </div>
     </section>
 
-    <!-- The box to add or change a habit: pick an icon, type the name, enter -->
-    <dialog class="picker" id="picker">
-      <form method="dialog" id="picker-form">
-        <div class="picker-icons" id="icons"></div>
-        <input class="picker-name" id="habit-text" placeholder="name" autocomplete="off" spellcheck="false">
-        <p class="habit-help">enter save · esc cancel · clear the name to remove the habit</p>
-      </form>
-    </dialog>
 
     <!-- ctrl+m on a todo line: type the day to move it to -->
     <input class="move" id="move" hidden placeholder="move to: fri  11-30  tomorrow">
@@ -187,7 +160,6 @@
 
     <!-- Shows while you hold control -->
     <pre class="legend" id="legend" hidden></pre>
-    <pre class="legend" id="habit-legend" hidden></pre>
 
     <!-- Phones: bullets just above the keyboard -->
     <div class="bullet-bar" id="bullet-bar" hidden></div>
@@ -197,7 +169,7 @@
   <dialog class="sync-box" id="sync-box">
     <div id="sync-setup">
       <h2>sync your phone and Mac</h2>
-      <p>Your planner, notes and habits meet in a private GitHub gist, locked with your passphrase.
+      <p>Your planner and notes meet in a private GitHub gist, locked with your passphrase.
          Use the same token and passphrase on every device.</p>
       <ol>
         <li>On GitHub: Settings → Developer settings → Personal access tokens → Tokens (classic) →
@@ -231,7 +203,6 @@
   <script src="js/backup.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/planner.js"></script>
-  <script src="js/habit.js"></script>
   <script src="js/japanese-data.js"></script>
   <script src="js/japanese.js"></script>
   <script src="js/note.js"></script>
