@@ -59,10 +59,55 @@ const chrome = {
   }
 };
 
+// ===== Ollama on this computer (localhost:11434), when Chrome's AI isn't here =====
+// Docs (checked 2026-12-14): docs.ollama.com/api/chat and /faq
+//   POST /api/chat { model, messages, stream: false } → { message: { content } };  GET /api/tags → { models: [{ name }] }
+//   Ollama only answers pages it allows: on poworr.github.io set OLLAMA_ORIGINS (see the comment in the ⋯ menu code).
+//   Chrome asks once to let the site reach this computer ("local network access").
+// The model: the one you typed in ⋯ → ollama model, or the first one Ollama has.
+const OLLAMA = 'http://localhost:11434';
+const aiSettings = () => { try { return JSON.parse(localStorage.getItem('po.wor:ai')) || {}; } catch (e) { return {}; } };
+async function ollamaModels() {
+  try {
+    const answer = await fetch(OLLAMA + '/api/tags', { signal: AbortSignal.timeout(2000) });
+    if (!answer.ok) return null;
+    return (await answer.json()).models.map((m) => m.name);
+  } catch (e) {
+    return null;   // not running, or it doesn't allow this site
+  }
+}
+const ollama = {
+  name: 'Ollama',
+  available: async () => !!(await ollamaModels()),
+  async summarize(text) {
+    const models = await ollamaModels();
+    if (!models) throw new Error("Ollama isn't running (or doesn't allow this site: OLLAMA_ORIGINS)");
+    const want = aiSettings().ollamaModel;
+    const model = want ? models.find((m) => m === want || m === want + ':latest') : models[0];
+    if (!model) throw new Error(want ? 'Ollama has no model called ' + want + ' (ollama pull ' + want + ')' : 'Ollama has no models yet (ollama pull gemma3)');
+    const answer = await fetch(OLLAMA + '/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: IDEA_PROMPT }, { role: 'user', content: text }] })
+    });
+    if (!answer.ok) throw new Error('Ollama: ' + (await answer.text()).slice(0, 100));
+    return (await answer.json()).message.content;
+  }
+};
+
+// ===== A cloud model: a stub. It would go through our own backend, never straight from the browser =====
+// (a key in the page could be read by anyone). Not in the order until there's a backend.
+const cloud = {
+  name: 'cloud AI',
+  available: async () => false,
+  summarize: async () => { throw new Error('the cloud AI needs a backend first'); }
+};
+
 window.ideaAI = {
-  order: ['chrome'],
+  order: ['chrome', 'ollama'],
   providers: {
     chrome,
+    ollama,
+    cloud,
     // stand-in until a real model is here: the first words that aren't small words
     fake: {
       name: 'stand-in keywords',
@@ -75,6 +120,8 @@ window.ideaAI = {
 // The model's answer → one short line of keywords
 function cleanKeywords(answer) {
   return answer
+    .replace(/<think>[\s\S]*?<\/think>/g, '')   // models that think out loud first
+    .trim()
     .replace(/^\s*(keywords?|idea)\s*:\s*/i, '')
     .split('\n').map((l) => l.replace(/^\s*([-*•\d.)]+\s+)/, '').trim()).filter(Boolean).join(', ')
     .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
@@ -85,17 +132,50 @@ function cleanKeywords(answer) {
 
 // text → keywords. Throws an Error with a message for people when no provider can do it.
 async function summarizeToIdea(text, progress) {
-  let last = null;
+  const why = [];   // why each one couldn't, for the message
   for (const id of ideaAI.order) {
     const p = ideaAI.providers[id];
     try {
-      if (!(await p.available())) { last = last || new Error(p.name + " isn't on this device"); continue; }
+      if (!(await p.available())) {
+        why.push(id === 'ollama' ? "Ollama isn't running (or doesn't allow this site)" : p.name + " isn't on this device");
+        continue;
+      }
       const keywords = cleanKeywords(await p.summarize(text, progress));
       if (keywords) return keywords;
-      last = new Error(p.name + ' gave no keywords');
+      why.push(p.name + ' gave no keywords');
     } catch (e) {
-      last = e;
+      why.push(e.message);
     }
   }
-  throw last || new Error('no AI is set up on this device');
+  throw new Error(why.join('; ') || 'no AI is set up on this device');
+}
+
+// ⋯ → ollama model: which Ollama model to use (empty: the first one Ollama has).
+// On the website, Ollama must allow it. On a Mac with the Ollama app, once in Terminal, then restart Ollama:
+//   launchctl setenv OLLAMA_ORIGINS "https://poworr.github.io"
+// (localhost and the Mac app are allowed already.)
+{
+  const row = document.getElementById('ollama-model');
+  const label = () => { row.textContent = 'ollama model: ' + (aiSettings().ollamaModel || 'first installed'); };
+  if (row) {
+    label();
+    row.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const input = Object.assign(document.createElement('input'), { className: 'ollama-model-edit', value: aiSettings().ollamaModel || '', placeholder: 'like gemma3:4b (empty: first installed)', spellcheck: false });
+      input.setAttribute('aria-label', 'ollama model');
+      const done = (keep) => {
+        if (keep) localStorage.setItem('po.wor:ai', JSON.stringify({ ...aiSettings(), ollamaModel: input.value.trim() }));
+        input.replaceWith(row);
+        label();
+      };
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); done(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); done(false); }
+      });
+      input.addEventListener('blur', () => { if (input.isConnected) done(true); });
+      row.replaceWith(input);
+      input.focus();
+    });
+  }
 }

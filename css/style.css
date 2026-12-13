@@ -1899,3 +1899,13 @@ footer > span {
   color: var(--muted);
   cursor: progress;
 }
+.ollama-model-edit {   /* ⋯ → ollama model */
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--muted);
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
