@@ -2089,6 +2089,25 @@
     "mastered": false
   },
   {
+    "id": "css-122",
+    "category": "Grid",
+    "what": "Stack two labels in one spot, so a button keeps its size when its text changes",
+    "syntax": "button { display: inline-grid; }\nbutton .a, button .b { grid-area: 1 / 1; }\nbutton .b, button.ask .a { visibility: hidden; }\nbutton.ask .b { visibility: visible; }",
+    "result": "both labels sit in the same cell, so the button is as wide as the longer one; switching shows the other without the button moving",
+    "parts": [
+      [
+        "grid-area: 1 / 1",
+        "row 1, column 1: both children in the same cell, on top of each other"
+      ],
+      [
+        "visibility: hidden",
+        "invisible but still takes its space (display:none would not)"
+      ]
+    ],
+    "builtFrom": "CSS Grid, visibility",
+    "example": "gym: the set chip turns into 'delete?' in place"
+  },
+  {
     "id": "seed-15",
     "category": "Positioning",
     "what": "absolute: place a box on its parent",
@@ -3368,6 +3387,33 @@
     "mastered": false
   },
   {
+    "id": "css-123",
+    "category": "Forms, tables and dialogs",
+    "what": "touch-action:pan-y: scroll up and down, leave sideways to your code",
+    "syntax": ".month {\n  touch-action: pan-y;\n}",
+    "result": "a finger still scrolls the page up and down, but a sideways swipe doesn't move the page, so JavaScript gets it",
+    "parts": [
+      [
+        "pan-y",
+        "the browser handles up and down moves only"
+      ],
+      [
+        "pan-x",
+        "the browser handles sideways moves only"
+      ],
+      [
+        "none",
+        "the browser handles nothing: no scroll, no zoom"
+      ]
+    ],
+    "use": "swipeable months, photo strips and cards inside a page that scrolls",
+    "explain": "",
+    "example": "the notebook's month view on a phone",
+    "builtFrom": "",
+    "remember": "pan-y = the page keeps y, you get x.",
+    "mastered": false
+  },
+  {
     "id": "css-116",
     "category": "Layout",
     "what": "margin-top: auto: push the last item to the bottom of a flex column",
@@ -3389,24 +3435,5 @@
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
     "mastered": false
-  },
-  {
-    "id": "css-122",
-    "category": "Grid",
-    "what": "Stack two labels in one spot, so a button keeps its size when its text changes",
-    "syntax": "button { display: inline-grid; }\nbutton .a, button .b { grid-area: 1 / 1; }\nbutton .b, button.ask .a { visibility: hidden; }\nbutton.ask .b { visibility: visible; }",
-    "result": "both labels sit in the same cell, so the button is as wide as the longer one; switching shows the other without the button moving",
-    "parts": [
-      [
-        "grid-area: 1 / 1",
-        "row 1, column 1: both children in the same cell, on top of each other"
-      ],
-      [
-        "visibility: hidden",
-        "invisible but still takes its space (display:none would not)"
-      ]
-    ],
-    "builtFrom": "CSS Grid, visibility",
-    "example": "gym: the set chip turns into 'delete?' in place"
   }
 ]

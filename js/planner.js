@@ -204,9 +204,20 @@ function weekColumn(date) {
 
 // Month: one box per day, Monday first, with the first lines of each day (tasks and events on top).
 // Click a day to open it.
+// Phones: the grid has dots, and the picked day's lines are under it to edit (tap it again: the whole day).
+// Swipe the grid sideways for the next or the previous month.
+let monthPick = null;   // the day under the grid (phones)
+let swiped = 0;         // when a swipe ended: the tap that follows it doesn't count
+
 function renderMonth() {
   const first = new Date(day.getFullYear(), day.getMonth(), 1);
   $('title').textContent = format(first, { month: 'long', year: 'numeric' });
+  const phone = narrow();
+  if (!monthPick || monthPick.getMonth() !== first.getMonth() || monthPick.getFullYear() !== first.getFullYear()) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    monthPick = today.getMonth() === first.getMonth() && today.getFullYear() === first.getFullYear() ? today : first;
+  }
 
   current = null;
   at = -1;
@@ -224,6 +235,8 @@ function renderMonth() {
 
     const box = document.createElement('div');
     box.className = 'month-day';
+    box.dataset.date = keyOf(date);
+    box.classList.toggle('picked', phone && keyOf(date) === keyOf(monthPick));
     box.classList.toggle('other', date.getMonth() !== first.getMonth());   // days of the month before or after
     const number = document.createElement('p');
     number.className = 'week-date';
@@ -242,10 +255,32 @@ function renderMonth() {
       list.appendChild(row);
     });
 
-    box.append(number, list);
-    box.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
+    box.append(number, monthDots(lines), list);
+    box.addEventListener('click', () => {
+      if (Date.now() - swiped < 400) return;   // that was a swipe
+      if (narrow() && keyOf(date) !== keyOf(monthPick)) {   // phones: the first tap shows its lines below
+        monthPick = date;
+        day = date;   // a grey day of the month before or after: go to that month
+        render();
+        return;
+      }
+      day = date; view = 'day'; render();   // open that day
+    });
     $('month').appendChild(box);
   }
+  $('month-pick').hidden = !phone;
+  if (phone) {
+    $('month-pick-date').textContent = format(monthPick, { weekday: 'short', day: 'numeric', month: 'short' });
+    makeDoc($('month-doc'), monthPick, '• start writing…');
+  }
+}
+// Up to 3 dots: one a line. Solid when there's something still to do (• ○), faint when it's done or notes
+function monthDots(lines) {
+  const dots = document.createElement('p');
+  dots.className = 'month-dots';
+  dots.classList.toggle('open', lines.some((line) => /^\s*[•○] /.test(line)));
+  dots.textContent = '•'.repeat(Math.min(3, lines.length));
+  return dots;
 }
 
 // Boxes get taller as you write
@@ -259,7 +294,7 @@ function grow(box) {
 for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => { goTo(button.dataset.view); });
 }
-$('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); render(); });
+$('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); monthPick = null; render(); });
 $('prev').addEventListener('click', () => { step(-1); });
 $('next').addEventListener('click', () => { step(1); });
 
@@ -278,6 +313,7 @@ function step(n) {
 const VIEWS = ['day', 'week', 'month', 'note'];
 function goTo(name) {
   page.blur();   // stop writing first
+  if (name === 'month') monthPick = null;   // the month opens on today (phones)
   view = name;
   // the address: #note for note, nothing for the rest (replaceState: no new back-button step)
   history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
@@ -521,6 +557,7 @@ function edit(doc, i, caret) {
 
 function saveDoc(doc) {
   save(doc.date, doc.lines.join('\n'));
+  if (doc.el.id === 'month-doc') monthDotsOf(doc);   // the month on a phone: that day's dots follow (typing, a • done, joined lines)
 }
 
 // What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
@@ -1315,3 +1352,25 @@ if (phone) {
 setUpTyping();
 
 render();
+
+// ===== The month on a phone (renderMonth above): dots follow typing, swipe for another month =====
+// The day under the grid changed: its dots follow (saveDoc calls this)
+function monthDotsOf(doc) {
+  const box = document.querySelector('.month-day[data-date="' + keyOf(doc.date) + '"]');
+  const lines = doc.lines.filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line));
+  box?.querySelector('.month-dots').replaceWith(monthDots(lines));
+}
+// Swipe the grid: the next or the previous month (phones)
+let swipeFrom = null;
+$('month').addEventListener('pointerdown', (event) => { swipeFrom = { x: event.clientX, y: event.clientY }; });
+$('month').addEventListener('pointerup', (event) => {
+  if (!swipeFrom || !narrow()) return;
+  const dx = event.clientX - swipeFrom.x, dy = event.clientY - swipeFrom.y;
+  swipeFrom = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+    swiped = Date.now();
+    step(dx < 0 ? 1 : -1);
+  }
+});
+// A phone turned, or a window made narrow or wide: the other month layout
+matchMedia('(max-width: 700px)').addEventListener('change', () => { if (view === 'month') render(); });

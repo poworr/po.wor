@@ -74,6 +74,11 @@
     <!-- Month: the whole month in a grid, Monday first. Click a day to open it. -->
     <section id="month-view" hidden>
       <div id="month"></div>
+      <!-- Phones: the day you tapped, to read and write (js/planner.js renderMonth) -->
+      <div class="month-pick" id="month-pick" hidden>
+        <p class="month-pick-date" id="month-pick-date"></p>
+        <div class="doc" id="month-doc"></div>
+      </div>
     </section>
 
     <!-- Todo: one list of everything you want to do. Tab makes a sub-task.

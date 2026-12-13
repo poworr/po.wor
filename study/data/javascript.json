@@ -131,6 +131,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-278",
+    "category": "Basics",
+    "what": "TDZ: a const can't be used before its line runs",
+    "syntax": "try {\n  console.log(page);   // runs before the line below\n} catch (e) {\n  console.log(e.message);\n}\nconst page = \"today\";\n\nconsole.log(open());   // fine: function declarations are ready from the start\nfunction open() { return \"opened\"; }",
+    "result": "Cannot access 'page' before initialization\nopened",
+    "parts": [
+      [
+        "TDZ",
+        "the \"temporal dead zone\": from the top of the scope until the const or let line runs"
+      ],
+      [
+        "const / let",
+        "exist from the top, but can't be read until their line has run"
+      ],
+      [
+        "function open() {}",
+        "hoisted: the whole function is ready from the start"
+      ]
+    ],
+    "use": "fixing \"Cannot access … before initialization\" errors",
+    "explain": "Code at the top of a script that runs right away (or calls a function that reads the const) hits the TDZ. Move that code below the const, or into a function that runs later.",
+    "example": "the notebook's month view on a phone",
+    "builtFrom": "",
+    "remember": "Functions are ready early; const waits for its line.",
+    "mastered": false
+  },
+  {
     "id": "javascript-core-3",
     "category": "Basics",
     "what": "operators: combine values",
@@ -4557,6 +4584,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-276",
+    "category": "DOM",
+    "what": "matchMedia change: run when the screen crosses a width",
+    "syntax": "const phone = matchMedia(\"(max-width: 700px)\");\nconst layout = () => console.log(phone.matches ? \"phone layout\" : \"wide layout\");\nlayout();                                   // once now\nphone.addEventListener(\"change\", layout);   // and each time it crosses 700px",
+    "result": "phone layout, or wide layout, now and again whenever the phone turns or the window is resized past 700px",
+    "parts": [
+      [
+        "matchMedia(\"(max-width: 700px)\")",
+        "a live answer to that @media question"
+      ],
+      [
+        "addEventListener(\"change\", fn)",
+        "fn runs only when the answer flips, not on every pixel of a resize"
+      ],
+      [
+        ".matches",
+        "which side you are on right now"
+      ]
+    ],
+    "use": "switching between a phone and a computer layout in code",
+    "explain": "Cheaper than listening to resize: it fires only when you cross the line. Call it once at the start too, because change doesn't fire on load.",
+    "example": "the notebook's month view on a phone",
+    "builtFrom": "",
+    "remember": "change fires on the crossing, not on every pixel.",
+    "mastered": false
+  },
+  {
     "id": "javascript-86",
     "category": "DOM",
     "what": "visualViewport: the part you can see",
@@ -5519,6 +5573,37 @@
     "example": ".life note board: drag a box by its top bar.",
     "builtFrom": "addEventListener, removeEventListener, clientX",
     "remember": "Down: start listening. Move: follow. Up: stop listening.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-277",
+    "category": "Events",
+    "what": "swipe or tap: compare dx and dy on pointerup",
+    "syntax": "let start = null, swipedAt = 0;\nfunction down(e) { start = { x: e.x, y: e.y }; }\nfunction up(e) {\n  const dx = e.x - start.x, dy = e.y - start.y;\n  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {\n    swipedAt = Date.now();\n    return dx < 0 ? \"next month\" : \"last month\";\n  }\n  return \"tap\";\n}\nfunction click() { return Date.now() - swipedAt < 400 ? \"ignore this click\" : \"open the day\"; }\ndown({ x: 300, y: 200 }); console.log(up({ x: 180, y: 220 }), \"/\", click());\ndown({ x: 300, y: 200 }); console.log(up({ x: 305, y: 202 }));",
+    "result": "next month / ignore this click\ntap",
+    "parts": [
+      [
+        "start = { x, y }",
+        "where the finger went down"
+      ],
+      [
+        "Math.abs(dx) > 50",
+        "moved far enough sideways"
+      ],
+      [
+        "> 1.5 * Math.abs(dy)",
+        "clearly more sideways than up or down, so it isn't a scroll"
+      ],
+      [
+        "Date.now() - swipedAt < 400",
+        "the browser sends a click after the finger lifts: skip it"
+      ]
+    ],
+    "use": "swiping between months, photos or cards, while a tap still opens things",
+    "explain": "Pair it with touch-action: pan-y in CSS, so the page still scrolls up and down but sideways moves come to your code.",
+    "example": "the notebook's month view on a phone",
+    "builtFrom": "",
+    "remember": "Far enough, sideways enough, and skip the click after.",
     "mastered": false
   },
   {
