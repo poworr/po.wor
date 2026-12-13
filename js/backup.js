@@ -35,15 +35,16 @@ if (localStorage.getItem('habit') !== null || 'habit' in stamps()) {
 
 // Every planner page, every writing, the cards, and when each changed:
 // { kind: 'po.wor', planner: { "planner:2026-11-27": "• call mum", ... }, writings: [ { id, title, text }, ... ],
-//   cards: {...}, changed: { "planner:2026-11-27": 1764225900000, "cards": ..., ... } }
+//   cards: {...}, answers: {...}, changed: { "planner:2026-11-27": 1764225900000, "cards": ..., ... } }
 function backupData() {
   const planner = {};
   for (const name of Object.keys(localStorage)) {
     if (name.startsWith('planner:')) planner[name] = localStorage.getItem(name);
   }
   const writings = JSON.parse(localStorage.getItem('write')) || [];
-  const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/note.js: how well you know each card
-  return JSON.stringify({ kind: 'po.wor', planner, writings, cards, changed: stamps() }, null, 2);
+  const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/study.js: how well you know each card
+  const answers = JSON.parse(localStorage.getItem('japanese-answers')) || null;   // js/study.js: your japanese answers
+  return JSON.stringify({ kind: 'po.wor', planner, writings, cards, answers, changed: stamps() }, null, 2);
 }
 
 function exportAll() {
@@ -131,17 +132,19 @@ function merge(data) {
     }
     localStorage.setItem('write', JSON.stringify(writings));
 
-    // the cards (js/note.js) the same way
+    // the cards and the japanese answers (js/study.js): one piece each, the newest wins
     let cards = false;
-    if (data.cards && (newer('cards') || (!theirTimes.cards && !localStorage.getItem('cards')))) {
-      localStorage.setItem('cards', JSON.stringify(data.cards));
-      if (theirTimes.cards) stamp('cards', theirTimes.cards);
-      cards = true;
+    for (const [part, name] of [['cards', 'cards'], ['answers', 'japanese-answers']]) {
+      if (data[part] && (newer(name) || (!theirTimes[name] && !localStorage.getItem(name)))) {
+        localStorage.setItem(name, JSON.stringify(data[part]));
+        if (theirTimes[name]) stamp(name, theirTimes[name]);
+        cards = true;
+      }
     }
     if (days || added || cards) autosave();   // something came in: the file gets it too
 
     return 'imported: ' + days + ' planner ' + (days === 1 ? 'page' : 'pages') + ', ' +
-           added + (added === 1 ? ' writing' : ' writings') + (cards ? ', cards' : '');
+           added + (added === 1 ? ' writing' : ' writings') + (cards ? ', study' : '');
   } catch (e) {
     return 'not saved: this browser blocked saving';   // like a private window
   }

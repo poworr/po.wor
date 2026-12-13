@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>study — po.wor</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="planner-page study-page">
+
+  <!-- Same header as the homepage -->
+  <header>
+    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
+    <a class="plan" href="life.html" aria-label=".life" data-tip=".life"><span>•</span></a>
+    <a class="box" href="box.html" aria-label="box" data-tip="Inside the box">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
+        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
+        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
+      </svg>
+    </a>
+  </header>
+
+  <!-- Study: japanese practice, programming and flashcards (js/study.js). Saved in this browser,
+       and carried to your other devices by autosave and sync (js/backup.js). -->
+  <main class="planner">
+    <div class="note-layout study-layout">
+      <aside class="note-side">
+        <button data-part="programming" title="what each syntax does, and which language to use">programming</button>
+        <button data-part="flashcards" title="review the cards from your notes">flashcards</button>
+        <button data-part="japanese" title="japanese writing practice">japanese practice</button>
+      </aside>
+      <div class="note-main">
+        <!-- Programming: what each syntax does, per language (study/data/*.json): how it works, then a table per topic -->
+        <div class="note-study" id="note-study-list" hidden></div>
+
+        <!-- Flashcards: every /cards, /term and /vocab line of your notes -->
+        <div class="note-card" id="note-card" hidden></div>
+
+      <!-- Japanese writing practice (questions and model writings in js/japanese-data.js).
+           練習: a question and the 3 points to answer, 答えを書く opens the box for your answer (saved as you type).
+           お手本: every model writing, also on 原稿用紙. -->
+      <section id="japanese-view" lang="ja" hidden>
+        <div class="buttons" role="tablist">
+          <button class="btn tab" role="tab" id="jp-tab-practice" aria-controls="jp-practice" aria-selected="true">練習</button>
+          <button class="btn tab" role="tab" id="jp-tab-good" aria-controls="jp-good" aria-selected="false">お手本</button>
+        </div>
+        <section id="jp-practice" role="tabpanel" aria-labelledby="jp-tab-practice">
+          <div class="panel">
+            <span class="tag" id="jp-q-level"></span>
+            <p class="question" id="jp-q-text"></p>
+            <!-- The 3 points your answer must cover, like the sub-questions on a real test -->
+            <p class="label">答えること</p>
+            <ol class="points" id="jp-q-points"></ol>
+          </div>
+          <div class="buttons">
+            <button class="btn" id="jp-answer">答えを書く</button>
+            <button class="btn" id="jp-next">次の問題</button>
+            <button class="btn" id="jp-show-example" aria-expanded="false">お手本を見る</button>
+          </div>
+          <!-- your answer to this question (js/study.js) -->
+          <textarea class="jp-mine" id="jp-mine" lang="ja" rows="8" placeholder="ここに答えを書く…" hidden></textarea>
+          <div class="panel" id="jp-example" hidden></div>
+        </section>
+        <section id="jp-good" role="tabpanel" aria-labelledby="jp-tab-good" hidden>
+          <div id="jp-gallery"></div>
+        </section>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
+       hidden until you point at the bottom -->
+  <footer>
+    <nav class="footer-nav" id="footer-nav"></nav>
+    <span>&copy; 2026 po.wor</span>
+  </footer>
+  <script src="js/footer.js"></script>
+  <script src="js/fresh.js"></script>   <!-- reloads once when the site has a newer version -->
+
+  <script src="js/backup.js"></script>
+  <script src="js/japanese-data.js"></script>
+  <script src="js/japanese.js"></script>
+  <script src="js/study.js"></script>
+</body>
+</html>

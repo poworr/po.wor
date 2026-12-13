@@ -1640,3 +1640,36 @@ footer > span {
 .sync-message:empty {
   display: none;
 }
+
+/* ===== study.html (js/study.js): programming, flashcards and japanese practice ===== */
+.study-layout .note-side button {   /* one part per row */
+  display: block;
+  margin: 0 0 6px;
+}
+.jp-mine {   /* your answer, under the question */
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 10px 12px;
+  font: inherit;
+  line-height: 1.8;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  resize: vertical;
+}
+@media (max-width: 700px) {   /* phones: the three parts in one row on top */
+  .study-layout .note-side {
+    display: flex;
+    gap: 20px;
+  }
+  .study-layout .note-side button {
+    min-height: 40px;
+    margin: 0;
+  }
+  .jp-mine {
+    font-size: 16px;   /* iPhones zoom into smaller text boxes */
+  }
+}
