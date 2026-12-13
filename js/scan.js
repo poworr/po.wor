@@ -79,7 +79,8 @@ function goToIdea(idea) {
   setTimeout(() => el.classList.remove('flash'), 2000);
 }
 
-window.showIdeas = () => {
+window.showIdeas = () => {   // each time you open it: all shapes the same, nothing open
+  only = null;
   openId = null;
   drawScan();
 };
