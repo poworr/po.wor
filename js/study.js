@@ -18,8 +18,8 @@ const div = (className, ...children) => {
 };
 
 // ===== The cards in your notes =====
-// The same block names as js/note.js BLOCKS: a line that is just /cards (or /cards 40 120 320 200) starts a block.
-const NAMES = ['plain', 'cornell', 'outline', 'cards', 'map', 'code', 'vocab', 'term', 'quote', 'book', 'song', 'details', 'compare', 'explain'];
+// The block names (js/blocks.js): a line that is just /cards (or /cards 40 120 320 200) starts a block.
+const NAMES = BLOCKS.map((b) => b.name);
 function labelOf(line) {
   const m = line.match(/^\/([a-z]+)(?:\s+\d+){0,4}\s*$/);
   return m && NAMES.includes(m[1]) ? m[1] : null;
@@ -205,10 +205,10 @@ function openStudy(lang) {
     start.append(cell('h3', 'note-study-head', 'start here: how programming works'), links);
   });
 
-  // flashcards: the cards of every note's /cards blocks (or r when not typing)
+  // flashcards: the cards of every note's /cards blocks
   const due = dueCards().length;
   const review = cell('button', '', 'review cards');
-  review.title = 'review the cards of every note (r)';
+  review.title = 'review the cards of every note';
   review.addEventListener('click', startReview);
   home.append(cell('h3', 'note-study-head', 'flashcards'), div('note-study-links', review, cell('span', 'note-muted', due ? due + ' due' : 'nothing due')));
 

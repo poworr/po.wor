@@ -811,8 +811,8 @@ footer > span {
 .month-day.other {
   opacity: 0.4;   /* days of the month before or after */
 }
-/* phones: the boxes are too narrow for text, so a day with something in it gets a dot */
-@media (max-width: 700px) {
+/* phones (and a phone turned sideways: js/planner.js PHONE_MONTH): the grid with dots, the picked day below */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .month-name,
   .month-day {
     padding: 0 2px 4px;
@@ -821,7 +821,7 @@ footer > span {
   .month-day .week-list {
     display: none;
   }
-  #month { touch-action: pan-y; }   /* a sideways swipe changes the month, up and down still scrolls */
+  #month { touch-action: pan-y pinch-zoom; }   /* a sideways swipe changes the month; scroll and pinch-zoom still work */
   .month-day {
     min-height: 48px;   /* a finger-sized day */
   }
@@ -850,7 +850,7 @@ footer > span {
   #month-doc.doc { min-height: 30vh; }
 }
 .month-dots { display: none; }   /* computers: the lines show in the box */
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .month-dots { display: block; }
 }
 
@@ -1048,13 +1048,6 @@ footer > span {
 .planner .note-side button:hover,
 .planner .note-side button.on {   /* .on: japanese practice is on screen */
   color: var(--text);
-}
-.note-model {   /* under a note that answers a japanese question */
-  margin-top: 16px;
-}
-.planner .note-model > button {
-  padding: 0;
-  color: var(--muted);
 }
 .note-muted {
   color: var(--muted);
@@ -1656,7 +1649,8 @@ footer > span {
 @media (max-width: 700px) {   /* phones: the three parts in one row on top */
   .study-layout .note-side {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;   /* a very narrow phone: the parts go on two rows */
+    gap: 4px 20px;
   }
   .study-layout .note-side button {
     min-height: 40px;

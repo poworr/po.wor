@@ -207,12 +207,15 @@ function weekColumn(date) {
 // Phones: the grid has dots, and the picked day's lines are under it to edit (tap it again: the whole day).
 // Swipe the grid sideways for the next or the previous month.
 let monthPick = null;   // the day under the grid (phones)
-let swiped = 0;         // when a swipe ended: the tap that follows it doesn't count
+let swiped = false;     // a swipe just ended: the click it makes doesn't count (the next touch clears it)
+// The phone month: a narrow screen, or a phone turned sideways (a touch screen that's short)
+const PHONE_MONTH = '(max-width: 700px), (pointer: coarse) and (max-height: 500px)';
+const phoneMonth = () => matchMedia(PHONE_MONTH).matches;
 
 function renderMonth() {
   const first = new Date(day.getFullYear(), day.getMonth(), 1);
   $('title').textContent = format(first, { month: 'long', year: 'numeric' });
-  const phone = narrow();
+  const phone = phoneMonth();
   if (!monthPick || monthPick.getMonth() !== first.getMonth() || monthPick.getFullYear() !== first.getFullYear()) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -257,8 +260,8 @@ function renderMonth() {
 
     box.append(number, monthDots(lines), list);
     box.addEventListener('click', () => {
-      if (Date.now() - swiped < 400) return;   // that was a swipe
-      if (narrow() && keyOf(date) !== keyOf(monthPick)) {   // phones: the first tap shows its lines below
+      if (swiped) { swiped = false; return; }   // that was a swipe
+      if (phoneMonth() && keyOf(date) !== keyOf(monthPick)) {   // phones: the first tap shows its lines below
         monthPick = date;
         day = date;   // a grey day of the month before or after: go to that month
         render();
@@ -598,16 +601,20 @@ function show(line) {
 const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
-  for (const part of text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#[\p{L}\p{N}_-]+)/u)) {
-    if (!part) continue;
-    if (/^\[\[.+\]\]$/.test(part) || /^#[\p{L}\p{N}_-]+$/u.test(part)) {
+  // split keeps what the ( ) found at the odd places: only those are marks, links or tags
+  // (so "**b**#x" doesn't make #x a tag: no space before it). A tag has a letter: #12 isn't one.
+  const parts = text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#(?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/u);
+  parts.forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 0) { el.append(part); return; }   // plain text
+    if ((/^\[\[.+\]\]$/.test(part) && part.slice(2, -2).trim()) || part[0] === '#') {   // [[ ]] with nothing in it stays text
       const link = part[0] === '[';
       const a = Object.assign(document.createElement('a'), { href: '#', textContent: link ? part.slice(2, -2) : part });
       a.className = link ? 'wikilink' : 'hashtag';
       if (link) a.dataset.link = part.slice(2, -2).trim();
       else a.dataset.tag = part.slice(1).toLowerCase();
       el.appendChild(a);
-      continue;
+      return;
     }
     const mark = Object.keys(INLINE).find((k) => part.length > 2 * k.length && part.startsWith(k) && part.endsWith(k));
     if (mark) {
@@ -618,7 +625,7 @@ function element(tag, text) {
     } else {
       el.append(part);
     }
-  }
+  });
   return el;
 }
 
@@ -755,7 +762,7 @@ function suggest() {
   picks = [];
   if (name && caret === page.selectionEnd) {
     const want = name[1].toLowerCase();
-    picks = allNotes().filter((n) => n.name.toLowerCase().includes(want) && n.name !== 'untitled')
+    picks = allNotes().filter((n) => n.name.toLowerCase().includes(want) && n.name !== 'untitled' && current?.date !== 'note:' + n.id)   // not the page you're on
       .sort((a, b) => b.name.toLowerCase().startsWith(want) - a.name.toLowerCase().startsWith(want))
       .slice(0, 8).map((n) => ({ name: n.name, text: n.name + ']]|', kind: 'link' }));
   } else if (typed !== null && caret === page.selectionEnd) {
@@ -1362,15 +1369,16 @@ function monthDotsOf(doc) {
 }
 // Swipe the grid: the next or the previous month (phones)
 let swipeFrom = null;
-$('month').addEventListener('pointerdown', (event) => { swipeFrom = { x: event.clientX, y: event.clientY }; });
+// Swiping while you type below the grid: the swipe wins (the keyboard closes, what you typed is saved)
+$('month').addEventListener('pointerdown', (event) => { swipeFrom = { x: event.clientX, y: event.clientY }; swiped = false; });
 $('month').addEventListener('pointerup', (event) => {
-  if (!swipeFrom || !narrow()) return;
+  if (!swipeFrom || !phoneMonth()) return;
   const dx = event.clientX - swipeFrom.x, dy = event.clientY - swipeFrom.y;
   swipeFrom = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-    swiped = Date.now();
+    swiped = true;
     step(dx < 0 ? 1 : -1);
   }
 });
 // A phone turned, or a window made narrow or wide: the other month layout
-matchMedia('(max-width: 700px)').addEventListener('change', () => { if (view === 'month') render(); });
+matchMedia(PHONE_MONTH).addEventListener('change', () => { if (view === 'month') render(); });
