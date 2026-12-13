@@ -95,7 +95,7 @@ function openNote(id, writing) {
   window.stopGraph?.();
   $('note-home').hidden = true;
   $('note-one').hidden = false;
-  $('note-more-menu').hidden = true;
+  closeMore();
   page.blur();
   shown = [];
   current = null;
@@ -139,13 +139,26 @@ function renameLinks(from, to) {
 window.leaveNote = leaveNote;
 
 // ⋯ → delete page (it asks first)
-$('note-more').addEventListener('click', () => {
-  $('note-more-menu').hidden = !$('note-more-menu').hidden;
-  $('note-more').setAttribute('aria-expanded', !$('note-more-menu').hidden);
-});
-$('note-delete').addEventListener('click', () => {
+function closeMore() {
   $('note-more-menu').hidden = true;
-  if (!confirm('delete "' + nameOf(openId) + '"? this can\'t be undone')) return;
+  $('note-more').setAttribute('aria-expanded', false);
+  $('note-delete').hidden = false;      // next time: "delete page" again, not the question
+  $('note-delete-ask').hidden = true;
+}
+$('note-more').addEventListener('click', () => {
+  if (!$('note-more-menu').hidden) return closeMore();
+  closeMore();
+  $('note-more-menu').hidden = false;
+  $('note-more').setAttribute('aria-expanded', true);
+});
+$('note-delete').addEventListener('click', () => {   // ask right here in the menu (a pop-up can be cancelled by the app)
+  $('note-delete-q').textContent = 'delete "' + nameOf(openId) + '"?';
+  $('note-delete').hidden = true;
+  $('note-delete-ask').hidden = false;
+});
+$('note-delete-no').addEventListener('click', closeMore);
+$('note-delete-yes').addEventListener('click', () => {
+  closeMore();
   page.blur();
   save('note:' + openId, '');   // an empty note is gone (and gone on your other devices too)
   openId = '';
@@ -153,7 +166,7 @@ $('note-delete').addEventListener('click', () => {
   showHome();
 });
 document.addEventListener('click', (event) => {
-  if (!event.target.closest('.note-more')) $('note-more-menu').hidden = true;
+  if (!event.target.closest('.note-more')) closeMore();   // a tap anywhere else: keep the page
 });
 $('note-back').addEventListener('click', () => showHome());
 
