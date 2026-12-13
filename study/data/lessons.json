@@ -5532,5 +5532,32 @@
         "Save the time only when you really reload: at 130s nothing is saved, so 175s is measured from 100s."
       ]
     }
+  },
+  {
+    "id": "javascript-47",
+    "lang": "javascript",
+    "level": "Advanced",
+    "title": "Dots that push apart and pull together",
+    "task": "Three notes sit on a line at x 0, 20 and 40, and only Gym and Food are linked. Each frame: every pair pushes apart with force 900 / d², each link pulls towards 60 apart with (60 - d) * 0.05, then every dot slows down (vx *= 0.6) and moves (x += vx). Make a lookup by id with Object.fromEntries for the links. Run 60 frames and print every dot's rounded x after frame 1 and frame 60.",
+    "solution": "// Three notes on a line. Gym and Food are linked; Japanese isn't linked to anything.\nconst nodes = [{ id: 'Gym', x: 0 }, { id: 'Food', x: 20 }, { id: 'Japanese', x: 40 }];\nconst links = [['Gym', 'Food']];\nconst byId = Object.fromEntries(nodes.map((n) => [n.id, n]));\nfor (const n of nodes) n.vx = 0;\n\nfor (let frame = 1; frame <= 60; frame++) {\n  for (let i = 0; i < nodes.length; i++) {          // every pair pushes apart\n    for (let j = i + 1; j < nodes.length; j++) {\n      const a = nodes[i], b = nodes[j];\n      const d = b.x - a.x;\n      const f = 900 / (d * d);\n      a.vx -= f; b.vx += f;\n    }\n  }\n  for (const [from, to] of links) {                 // a link pulls like a spring\n    const a = byId[from], b = byId[to];\n    const f = (60 - (b.x - a.x)) * 0.05;\n    a.vx -= f; b.vx += f;\n  }\n  for (const n of nodes) { n.vx *= 0.6; n.x += n.vx; }\n  if (frame === 1 || frame === 60) {\n    console.log('frame ' + frame + ':', nodes.map((n) => n.id + ' ' + Math.round(n.x)).join(', '));\n  }\n}\n",
+    "expected": "frame 1: Gym -3, Food 21, Japanese 42\nframe 60: Gym -47, Food 16, Japanese 91",
+    "remember": "Push every pair, pull every link, slow down, move. Again and again.",
+    "walkthrough": "This is how the notebook's dot graph places notes: no fixed spots, just forces, until it settles.\nbyId = Object.fromEntries(nodes.map(n => [n.id, n])) turns the list into a lookup, so a link ['Gym', 'Food'] finds its two dots with byId.Gym and byId.Food.\nThe push: for every pair (i < j, so each pair once), f = 900 / d². Close dots push hard and far ones hardly at all. a moves left (vx -= f) and b moves right (vx += f).\nThe pull: a link is a spring with a rest length of 60. Shorter than 60 pushes them apart, longer pulls them together, and 0.05 says how stiff it is.\nFriction: vx *= 0.6 takes away 40% of the speed every frame. Without it the dots would bounce forever.\nAfter 60 frames Gym and Food sit about 63 apart, close to the spring's 60. Japanese has no link to hold it, so it keeps drifting away (75 from Food and still going).\nIn the real graph this runs in requestAnimationFrame(tick), once per frame, and x and y both move, using Math.hypot for d.\nCommon mistake: no friction, or a push with no limit when d is 0. Dots on the same spot would get an infinite push. Start them at different places.",
+    "learn": [
+      "javascript-275",
+      "javascript-234",
+      "javascript-271"
+    ],
+    "useIt": "Graphs of notes, friends or topics, like the dot graph in the notebook.",
+    "challenge": {
+      "task": "Make it stop by itself. Start with heat = 1. Loop while heat > 0.05: count the frame, do the same push, pull and slow-down, but move by vx * heat, then cool with heat *= 0.975. Print \"still after N frames\" and every dot's rounded x.",
+      "setup": "const nodes = [{ id: 'Gym', x: 0 }, { id: 'Food', x: 20 }, { id: 'Japanese', x: 40 }];\nconst links = [['Gym', 'Food']];\nconst byId = Object.fromEntries(nodes.map((n) => [n.id, n]));\nfor (const n of nodes) n.vx = 0;\n\nlet heat = 1, frame = 0;\n// loop while heat > 0.05: count the frame, push every pair apart, pull each link,\n// slow down (vx *= 0.6), move by vx * heat, then cool: heat *= 0.975\n\nconsole.log('still after', frame, 'frames');\nconsole.log(nodes.map((n) => n.id + ' ' + Math.round(n.x)).join(', '));\n",
+      "solution": "const nodes = [{ id: 'Gym', x: 0 }, { id: 'Food', x: 20 }, { id: 'Japanese', x: 40 }];\nconst links = [['Gym', 'Food']];\nconst byId = Object.fromEntries(nodes.map((n) => [n.id, n]));\nfor (const n of nodes) n.vx = 0;\n\nlet heat = 1, frame = 0;\nwhile (heat > 0.05) {\n  frame++;\n  for (let i = 0; i < nodes.length; i++) {\n    for (let j = i + 1; j < nodes.length; j++) {\n      const a = nodes[i], b = nodes[j];\n      const d = b.x - a.x;\n      const f = 900 / (d * d);\n      a.vx -= f; b.vx += f;\n    }\n  }\n  for (const [from, to] of links) {\n    const a = byId[from], b = byId[to];\n    const f = (60 - (b.x - a.x)) * 0.05;\n    a.vx -= f; b.vx += f;\n  }\n  for (const n of nodes) { n.vx *= 0.6; n.x += n.vx * heat; }   // moves get smaller as it cools\n  heat *= 0.975;\n}\nconsole.log('still after', frame, 'frames');\nconsole.log(nodes.map((n) => n.id + ' ' + Math.round(n.x)).join(', '));\n",
+      "expected": "still after 119 frames\nGym -42, Food 20, Japanese 82",
+      "hints": [
+        "Multiplying the move by heat makes every step smaller as it cools, so even Japanese stops.",
+        "heat *= 0.975 goes 1, 0.975, 0.95… and drops under 0.05 after about 119 frames."
+      ]
+    }
   }
 ]
