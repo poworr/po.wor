@@ -80,6 +80,7 @@ function save(date, text) {
 // ===== Draw the view =====
 
 function render() {
+  window.leaveNote?.();   // a page you renamed: its [[links]] follow first (js/note.js)
   shown = [];
   for (const button of document.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', button.dataset.view === view);
@@ -565,7 +566,7 @@ function element(tag, text) {
     if (/^\[\[.+\]\]$/.test(part) || /^#[\p{L}\p{N}_-]+$/u.test(part)) {
       const link = part[0] === '[';
       const a = Object.assign(document.createElement('a'), { href: '#', textContent: link ? part.slice(2, -2) : part });
-      a.className = link ? 'wikilink' : 'tag';
+      a.className = link ? 'wikilink' : 'hashtag';
       if (link) a.dataset.link = part.slice(2, -2).trim();
       else a.dataset.tag = part.slice(1).toLowerCase();
       el.appendChild(a);

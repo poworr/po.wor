@@ -1004,26 +1004,11 @@ footer > span {
   font-size: 11px;
 }
 
-/* ===== Note view in notebook (js/note.js): the list of notes on the left, the note on the right ===== */
+/* ===== Notes in notebook (js/note.js), and the study page's side list (study.html) ===== */
 .note-layout {
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);
   gap: 32px;
-}
-.planner .note-side-toggle {   /* ‹ hides the list, › shows it */
-  display: block;
-  margin: 0 0 6px;
-  padding: 0;
-  color: var(--muted);
-}
-.planner .note-side-toggle:hover {
-  color: var(--text);
-}
-.note-layout.no-side {   /* option + s hides the list */
-  grid-template-columns: minmax(0, 1fr);
-}
-.note-layout.no-side .note-side {
-  display: none;
 }
 .note-side {
   font-size: 13px;
@@ -1042,23 +1027,6 @@ footer > span {
 .planner .note-model > button {
   padding: 0;
   color: var(--muted);
-}
-.note-list {
-  margin: 10px 0 20px;
-  padding: 0;
-  list-style: none;
-}
-.note-list li {
-  padding: 2px 0;
-  overflow: hidden;
-  color: var(--muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.note-list li:hover,
-.note-list li.on {   /* the note on screen */
-  color: var(--text);
 }
 .note-muted {
   color: var(--muted);
@@ -1485,22 +1453,15 @@ footer > span {
 .note-learn-img {
   max-width: 100%;
 }
-@media (max-width: 700px) {   /* phones: the list goes on top, closed until you tap "notes ▾" */
+@media (max-width: 700px) {   /* phones: the side list goes on top (study.html) */
   .note-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-  .planner .note-side-toggle {
-    min-height: 40px;
-    color: var(--text);
   }
   .note-side {
     font-size: 16px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
-  }
-  .note-list li {
-    padding: 8px 0;   /* finger-sized rows */
   }
   .planner .note-side > button {   /* + new, japanese practice, programming: a row each */
     display: block;
@@ -1680,15 +1641,118 @@ footer > span {
 
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
 .planner a.wikilink,
-.planner a.tag {
+.planner a.hashtag {
   color: inherit;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.planner a.tag {
+.planner a.hashtag {
   color: var(--muted);
   text-decoration: none;
 }
 .planner a.wikilink:hover,
-.planner a.tag:hover { text-decoration: underline; }
+.planner a.hashtag:hover { text-decoration: underline; }
+#note-doc.doc { min-height: 30vh; }   /* a page: what's under it (linked from) stays close */
+
+/* ===== Notes home and one page (js/note.js): graph, search, tags, pages; linked from and add a tag under a page ===== */
+.note-find {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0 10px;
+}
+.note-find input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.note-find input:focus { border-bottom-color: var(--line-hover); }
+.planner .note-find button,
+.planner .note-top button,
+.planner .note-under button,
+.planner .note-tags button {
+  padding: 0;
+  color: var(--muted);
+}
+.planner .note-find button:hover,
+.planner .note-top button:hover,
+.planner .note-under button:hover,
+.planner .note-tags button:hover,
+.planner .note-tags button.on { color: var(--text); }
+.note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.note-pages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-pages li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.note-pages li:hover .note-page-name { text-decoration: underline; }
+.note-page-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.note-page-tags {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.note-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.note-more { position: relative; }
+.note-more-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--box);
+  white-space: nowrap;
+}
+.note-under {
+  margin-top: 24px;
+  font-size: 13px;
+}
+.note-under-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+.note-under-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+@media (max-width: 700px) {   /* phones: finger-sized rows */
+  .note-find input { font-size: 16px; }   /* no zoom when you tap it */
+  .note-pages li { padding: 10px 0; }
+  .planner .note-top button,
+  .planner .note-under button,
+  .planner .note-tags button { min-height: 36px; }
+}

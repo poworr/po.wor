@@ -60,7 +60,7 @@ function openTag(tag) {
 
 // One tap on a link or a tag, anywhere: open it (capture: before the line starts typing or the day opens)
 document.addEventListener('click', (event) => {
-  const a = event.target.closest?.('.wikilink, .tag');
+  const a = event.target.closest?.('.wikilink, .hashtag');
   if (!a) return;
   event.preventDefault();
   event.stopPropagation();
