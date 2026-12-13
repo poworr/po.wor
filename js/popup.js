@@ -1,8 +1,8 @@
-// popup.js: the small .life for the Chrome extension (popup.html, shown inside extension/popup.html).
-// It reads and writes the same saved data as .life (life.html) in Chrome:
+// popup.js: the small notebook for the Chrome extension (popup.html, shown inside extension/popup.html).
+// It reads and writes the same saved data as notebook (notebook.html) in Chrome:
 //   today's page  'planner:2026-12-03'  (one line per note, like the day view)
 // Type a line and press enter: it goes at the end of today's page.
-// Start it with . o - x = for a bullet: ". call mum" becomes "• call mum", like in .life.
+// Start it with . o - x = for a bullet: ". call mum" becomes "• call mum", like in notebook.
 
 const $ = (id) => document.getElementById(id);
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -77,5 +77,5 @@ const now = new Date();
 $('date').textContent = DAYS[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
 drawToday();
 $('add').focus();
-// .life open in a tab changed something: show it here too
+// notebook open in a tab changed something: show it here too
 window.addEventListener('storage', () => { drawToday(); });

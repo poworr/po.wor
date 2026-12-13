@@ -269,7 +269,7 @@ async function loadAutosave(done) {
 // A phone can't keep a file open the way Chrome on the Mac does, so on the phone ⋯ → sync asks for it each time:
 // pick iCloud Drive/po.wor/po.wor-autosave.json, and what's newer in it comes in (merge, the newest wins).
 // If the phone has something newer, the share sheet saves it back: Save to Files → po.wor → Replace.
-// The Mac app and Chrome's autosave read the file again when you come back to .life.
+// The Mac app and Chrome's autosave read the file again when you come back to notebook.
 // done(label, message): label goes on the button, message (if any) shows on the page.
 let saveBackAs = '';   // the file's name, while the phone still has to save it back
 

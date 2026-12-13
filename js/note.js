@@ -1,4 +1,4 @@
-// note.js: the note view of .life (life.html#note): to take notes, remember things and study.
+// note.js: the notes view of notebook (notebook.html#note): to take notes and remember things.
 //
 // A note is a page like a day: one line per row, and the line you're on is the text box (js/planner.js does the typing).
 // It's saved like a day, as 'planner:note:mx44g8bx', so export, import and autosave already have it (js/backup.js).
@@ -550,6 +550,6 @@ window.NOTE_KEYS =
   '\nnot typing:  n  new note    j k  or  ↑ ↓  the next note    enter  write' +
   '\n\nblocks\n' + BLOCKS.map((b) => '/' + b.name.padEnd(9) + b.for).join('\n');
 
-if (view === 'note') showNotes();   // the page opened on the note view (life.html#note)
+if (view === 'note') showNotes();   // the page opened on the note view (notebook.html#note)
 
 })();

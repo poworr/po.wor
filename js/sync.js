@@ -5,7 +5,7 @@
 //   on opening the page, and coming back to it: fetch, bring in what's newer, send back the result
 //   2 seconds after a change (js/backup.js autosave calls syncSoon): the same
 // The token and the passphrase stay in this browser only (localStorage 'po.wor:sync').
-// Set up in ⋯ → auto sync (life.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
+// Set up in ⋯ → auto sync (notebook.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
 
 (() => {
 

@@ -937,7 +937,7 @@ footer > span {
   color: var(--muted);
 }
 
-/* ===== The Chrome extension's popup (popup.html): a small .life ===== */
+/* ===== The Chrome extension's popup (popup.html): a small notebook ===== */
 .popup-page {
   min-height: 0;
   background: var(--bg);
@@ -1004,7 +1004,7 @@ footer > span {
   font-size: 11px;
 }
 
-/* ===== Note view in .life (js/note.js): the list of notes on the left, the note on the right ===== */
+/* ===== Note view in notebook (js/note.js): the list of notes on the left, the note on the right ===== */
 .note-layout {
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);

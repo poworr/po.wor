@@ -4,7 +4,7 @@
 // To add a project: copy a line. name shows in the bubble, href is the page, icon is what you see.
 const PROJECTS = [
   { name: 'home',     href: 'index.html',    icon: '<img class="logo" src="images/logo.png" alt="">' },
-  { name: '.life',    href: 'life.html',     icon: '•' },
+  { name: 'notebook', href: 'notebook.html', icon: '•' },
   { name: 'study',    href: 'study.html',    icon:   // an open book
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' +
     '<path d="M12 6.5 C10 5 6.5 4.5 3.5 5 V18.5 C6.5 18 10 18.5 12 20 C14 18.5 17.5 18 20.5 18.5 V5 C17.5 4.5 14 5 12 6.5 Z"/><path d="M12 6.5 V20"/></svg>' },
