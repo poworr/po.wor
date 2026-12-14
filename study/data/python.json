@@ -1362,8 +1362,8 @@
     "id": "python-51",
     "category": "Functions",
     "what": "call over many lines: one setting per line",
-    "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"planner.html\",\n    width=1100,\n    height=800,\n)",
-    "result": "po.wor planner.html 1100 800 True",
+    "syntax": "def window(title, url, width=800, height=600, resizable=True):\n    print(title, url, width, height, resizable)\n\nwindow(\n    \"po.wor\",            # the title\n    \"notebook.html\",\n    width=1100,\n    height=800,\n)",
+    "result": "po.wor notebook.html 1100 800 True",
     "parts": [
       [
         "open (",
@@ -1380,7 +1380,7 @@
     ],
     "use": "readable calls with many settings",
     "explain": "A long call can be split over several lines while the brackets are open; Python reads it as one line. Put plain values first, then the name=value ones, one per line with a comment if it helps. The comma after the last one is allowed, and makes adding a line later easier.",
-    "example": "po.wor Mac app (app/powor.py): webview.create_window(\"po.wor\", str(SITE / \"planner.html\"), js_api=Notebook(), width=1100, height=800, text_select=True), one argument per line.",
+    "example": "po.wor Mac app (app/powor.py): webview.create_window(\"po.wor\", str(SITE / \"notebook.html\"), js_api=Notebook(), width=1100, height=800, text_select=True), one argument per line.",
     "builtFrom": "a call, with one argument per line inside ( )",
     "remember": "Brackets open = keep reading.",
     "mastered": false
@@ -1907,7 +1907,7 @@
     ],
     "use": "finding files next to your script",
     "explain": "__file__ is the path of the Python file that is running. resolve() makes it a full path from the top of the disk. .parent is the folder it is in, and .parent again goes one more folder up. That way the code finds its files wherever you run it from.",
-    "example": "po.wor Mac app (app/powor.py): SITE = Path(__file__).resolve().parent.parent: powor.py is in app/, and one up is the po.wor folder with planner.html.",
+    "example": "po.wor Mac app (app/powor.py): SITE = Path(__file__).resolve().parent.parent: powor.py is in app/, and one up is the po.wor folder with notebook.html.",
     "builtFrom": "Path( __file__ ), then .resolve(), then .parent as many times as you go up",
     "remember": ".parent = go up one.",
     "mastered": false

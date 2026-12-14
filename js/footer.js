@@ -14,11 +14,7 @@ const PROJECTS = [
   { name: 'box',      href: 'box.html',      icon:
     '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">' +
     '<path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>' +
-    '<path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/></svg>' },
-  { name: 'settings', href: 'settings.html', icon:   // a gear
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' +
-    '<circle cx="12" cy="12" r="3"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M5.3 18.7 L7 17 M17 7 L18.7 5.3"/>' +
-    '<circle cx="12" cy="12" r="7"/></svg>' }
+    '<path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/></svg>' }
 ];
 
 // The page you're on ("" is the home page)

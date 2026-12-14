@@ -17,8 +17,7 @@ const BULLETS = [
 const $ = (id) => document.getElementById(id);
 
 // The view with its own top line and keys, in its own file (js/note.js).
-// The address says when it's open (#note/id), so a reload, a bookmark
-// and write.html (it goes to note) open on it.
+// The address says when it's open (#note/id), so a reload and a bookmark open on it.
 const OWN = ['note', 'ideas'];   // ideas: js/scan.js
 
 // day, week, month, or one of OWN
@@ -189,7 +188,7 @@ function weekColumn(date) {
     row.dataset.i = i;
     row.append(show(line));
     row.addEventListener('click', (event) => {
-      if (!event.target.classList.contains('bullet') || reading) return;
+      if (!event.target.classList.contains('bullet')) return;
       event.stopPropagation();   // just mark it done, stay on the week
       lines[i] = markDone(line);
       save(date, lines.join('\n'));
@@ -359,33 +358,19 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   goTo(name);
 });
-$('read').addEventListener('click', () => setReading(!reading));
-
-// ===== View mode: read your notes without starting to type =====
-
-let reading = false;
-function setReading(on) {
-  reading = on;
-  $('read').setAttribute('aria-pressed', on);
-  document.querySelector('.planner').classList.toggle('reading', on);
-  if (on) page.blur();
-}
-
 // ===== Keys (when you're not typing) =====
-//   v  view mode    t  today    ← →  back / forward   (day, week, month, note: option keys, above)
-//   enter  start writing (today's page)    esc  stop writing, close the ⋯ settings
+//   t  today    ← →  back / forward   (day, week, month, note: option keys, above)
+//   enter  start writing (today's page)    (esc stops writing: the text box's own keys)
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
-  if (OWN.includes(view) && event.key !== 'Escape') return;   // they have their own keys; esc still closes the settings
+  if (OWN.includes(view)) return;   // they have their own keys
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
-    v: () => setReading(!reading),
     t: () => $('today').click(),
     ArrowLeft: () => $('prev').click(),
     ArrowRight: () => $('next').click(),
-    Enter: () => startWriting(),
-    Escape: () => openSettings(false)
+    Enter: () => startWriting()
   };
   if (!keys[event.key]) return;
   event.preventDefault();
@@ -394,7 +379,6 @@ document.addEventListener('keydown', (event) => {
 
 // Enter: write at the end of today's page (or the first page on screen)
 function startWriting() {
-  if (reading) return;
   if (!shown.length) { view = 'day'; render(); }   // the week and month have nothing to type on: go to the day
   const doc = shown.find((d) => typeof d.date !== 'string' && keyOf(d.date) === keyOf(new Date())) || shown[0];
   edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
@@ -530,7 +514,7 @@ function draw(doc) {
     row.dataset.i = i;   // which line it is
     row.append(typing() ? page : look(doc, i));
     row.addEventListener('click', (event) => {
-      if (typing() || reading) return;
+      if (typing()) return;
       if (String(getSelection())) return;   // you selected text (to copy it): don't start typing
       if (event.target.classList.contains('bullet')) {   // click a • or ○: done
         doc.lines[i] = markDone(doc.lines[i]);
@@ -551,7 +535,7 @@ function draw(doc) {
   doc.el.onmousedown = (event) => { if (event.target === doc.el) event.preventDefault(); };
   doc.el.onclick = (event) => {
     const last = doc.lines.length - 1;
-    if (event.target === doc.el && !String(getSelection()) && !reading) edit(doc, last, doc.lines[last].length);
+    if (event.target === doc.el && !String(getSelection())) edit(doc, last, doc.lines[last].length);
   };
 }
 
@@ -1022,7 +1006,7 @@ function blockKeys(event) {
 let dragFromBox = false;
 document.addEventListener('mousedown', (event) => { dragFromBox = event.target === page; });
 document.addEventListener('mouseup', (event) => {
-  if (reading || event.button !== 0) return;
+  if (event.button !== 0) return;
   const x = event.clientX, y = event.clientY;
   setTimeout(() => {   // after the browser has finished its own click and selection
     if (!dragFromBox) { blockFromSelection(); return; }
@@ -1248,7 +1232,7 @@ function blockFromSelection() {
 }
 
 document.addEventListener('contextmenu', (event) => {
-  if (event.shiftKey || reading) return;
+  if (event.shiftKey) return;
   const inPage = event.target === page && page.selectionStart !== page.selectionEnd;
   if (!inPage && !blockFromSelection()) return;
   event.preventDefault();
@@ -1276,33 +1260,9 @@ document.addEventListener('mousedown', (event) => { if (!menu.contains(event.tar
 window.addEventListener('scroll', () => { menu.hidden = true; });
 window.addEventListener('blur', () => { menu.hidden = true; });
 
-// ===== ⋯ settings: view mode, export, import, autosave and sync in a small box =====
-
-function openSettings(on) {
-  $('settings').classList.toggle('open', on);
-  $('settings-list').hidden = !on;   // hidden by the page itself too, so an old stylesheet in the browser's cache can't show it
-  $('settings-dot').setAttribute('aria-expanded', on);
-}
-$('settings-dot').addEventListener('click', (event) => {
-  event.stopPropagation();
-  openSettings(!$('settings').classList.contains('open'));
-});
-document.addEventListener('click', (event) => { if (!$('settings').contains(event.target)) openSettings(false); });
-
 // Autosave: every change also goes into a file on your computer (Chrome and Edge, js/backup.js).
-// It's turned on in settings.html; this page does the saving. After Chrome restarts it may need one click
-// on this page to go on: then ⋯ shows a dot and "autosave paused: turn on", nothing otherwise.
-function autosavePaused(paused) {
-  $('autosave').hidden = !paused;
-  $('settings-dot').classList.toggle('attention', paused);
-}
-$('autosave').addEventListener('click', () => setUpAutosave((message) => {
-  openSettings(false);
-  render();
-  showNote(message);
-  autosavePaused(false);
-}));
-loadAutosave((on) => { autosavePaused(on === false); syncFromFile(); });
+// It's turned on in the settings box (⌥, or the gear, js/settings.js); this page does the saving and the reading.
+loadAutosave(() => syncFromFile());
 
 // Read the autosave file when the page opens, when you come back to it, and when you stop
 // typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
@@ -1328,8 +1288,8 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  note' +
-  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nv  view mode   t  today   ← →  back / forward\nenter  start writing   esc  stop writing   ⋯  settings: view mode, export, import, autosave';
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  note   ⌥i  ideas   ⌥,  settings' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {

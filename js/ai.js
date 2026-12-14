@@ -77,9 +77,9 @@ const chrome = {
 // ===== Ollama on this computer (localhost:11434), when Chrome's AI isn't here =====
 // Docs (checked 2026-12-14): docs.ollama.com/api/chat and /faq
 //   POST /api/chat { model, messages, stream: false } → { message: { content } };  GET /api/tags → { models: [{ name }] }
-//   Ollama only answers pages it allows: on poworr.github.io set OLLAMA_ORIGINS (see the comment in the ⋯ menu code).
+//   Ollama only answers pages it allows: on poworr.github.io set OLLAMA_ORIGINS (the LaunchAgent io.powor.ollama does it on this Mac).
 //   Chrome asks once to let the site reach this computer ("local network access").
-// The model: the one you typed in ⋯ → ollama model, or the first one Ollama has.
+// The model: the one you typed in settings (⌥,) → ollama model, or the first one Ollama has.
 const OLLAMA = 'http://localhost:11434';
 const aiSettings = () => { try { return JSON.parse(localStorage.getItem('po.wor:ai')) || {}; } catch (e) { return {}; } };
 async function ollamaModels() {
@@ -116,7 +116,7 @@ const ollama = {
     return (await answer.json()).message.content;
   }
 };
-// The model to use: the one you typed in ⋯ → ollama model, or the first one Ollama has
+// The model to use: the one you typed in settings (⌥,) → ollama model, or the first one Ollama has
 async function ollamaModel() {
   const models = await ollamaModels();
   if (!models) throw new Error("Ollama isn't running (or doesn't allow this site: OLLAMA_ORIGINS)");
@@ -236,7 +236,7 @@ async function themeIdeas(ideas, themes = [], progress) {
   return out;
 }
 
-// ⋯ → ollama model: which Ollama model to use (empty: the first one Ollama has).
+// settings (⌥,) → ollama model: which Ollama model to use (empty: the first one Ollama has).
 // On the website, Ollama must allow it. On a Mac with the Ollama app, once in Terminal, then restart Ollama:
 //   launchctl setenv OLLAMA_ORIGINS "https://poworr.github.io"
 // (localhost and the Mac app are allowed already.)

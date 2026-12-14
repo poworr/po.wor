@@ -428,7 +428,7 @@
     ],
     "use": "status messages, error lines, empty lists",
     "explain": "In browsers today even a space or a line break inside the tag counts as text, so write <p id=\"msg\"></p> with nothing between the tags.",
-    "example": "po.wor settings (settings.html, css/style.css)",
+    "example": "po.wor settings: the message line in the notebook's settings box (css/style.css)",
     "builtFrom": "",
     "remember": "Nothing inside? Then nothing shows.",
     "mastered": false,
@@ -2319,6 +2319,37 @@
     "example": "Sticky headers, a chat button.",
     "remember": "sticky = a sticker that lands and stays. fixed = glued to the glass.",
     "mastered": false
+  },
+  {
+    "id": "css-134",
+    "what": "a faint fixed button: there, but never in the way",
+    "syntax": ".settings-gear {\n  position: fixed;\n  right: 14px;\n  bottom: 14px;\n  opacity: 0.25;            /* there, but never in the way of the text */\n  transition: opacity 0.15s;\n}\n.settings-gear:hover,\n.settings-gear:focus-visible {\n  opacity: 0.85;\n}",
+    "result": "a pale gear in the bottom right corner that stays put while you scroll, and gets clear when you point at it or Tab to it",
+    "parts": [
+      [
+        "position: fixed; right; bottom",
+        "pinned to the window's corner, not the page"
+      ],
+      [
+        "opacity: 0.25",
+        "faint until it's needed"
+      ],
+      [
+        ":hover, :focus-visible",
+        "clear for the mouse and the keyboard"
+      ],
+      [
+        "transition: opacity 0.15s",
+        "fades instead of jumping"
+      ]
+    ],
+    "use": "a settings, help or back-to-top button on a page that's mostly for reading or writing",
+    "explain": "Add :focus-visible next to :hover, or keyboard users land on a button they can hardly see.",
+    "example": "the notebook's settings gear (css/style.css)",
+    "builtFrom": "",
+    "remember": "Fixed in the corner, faint until you reach for it.",
+    "mastered": false,
+    "category": "Positioning"
   },
   {
     "id": "css-21",

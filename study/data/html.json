@@ -2067,7 +2067,7 @@
     ],
     "use": "sending people from an old address to the new page",
     "explain": "In the head, this sends the browser to another page after the number of seconds before the ; (0 = at once). It works even with JavaScript turned off. Add a normal link too, for anything that ignores it.",
-    "example": "po.wor: the old planner.html sends you on to life.html, so old links and bookmarks still work.",
+    "example": "po.wor used this when planner.html moved to life.html, so old links and bookmarks kept working (both pages are gone now).",
     "builtFrom": "a meta tag with http-equiv and content",
     "remember": "refresh, 0 seconds, url = the new page.",
     "mastered": false
