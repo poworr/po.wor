@@ -5786,7 +5786,7 @@
       ]
     ],
     "use": "calendars, tables and grids you can walk with the keyboard",
-    "explain": "No cursor variable to keep in sync: focus is the cursor. The same idea steps a number: on ↑ ↓ in an input, preventDefault and set Math.min(24, Math.max(1, value ± 0.5)).",
+    "explain": "No cursor variable to keep in sync: focus is the cursor. ↑ ↓ always mean the day above or below, even while typing the hours: Enter opens the box, ↑ ↓ save and focus .j-hours[data-n=\"n ± 1\"], Enter saves and stays, Esc cancels (javascript-314).",
     "example": "the notebook's month page (js/month.js, Keys: a cursor on the month)",
     "builtFrom": "",
     "remember": "Find your place, find the neighbour, focus it.",
