@@ -768,7 +768,8 @@ footer > span {
 .journal {
   --sum: minmax(240px, 1fr);
   display: grid;
-  grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 30px) 30px;
+  --habit-w: 30px;
+  grid-template-columns: 4.6em var(--sum) var(--habit-cols,) var(--habit-w);   /* --habit-cols: js/month.js */
   align-items: stretch;
 }
 .planner .journal button {   /* .planner: also wins over the phone's bigger buttons */
@@ -877,7 +878,7 @@ footer > span {
     min-width: 100%;
   }
   .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
-  .journal { grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 38px) 38px; }
+  .journal { --habit-w: 38px; }
 }
 /* Add or change a habit (js/month.js) */
 .habit-box form { display: grid; gap: 12px; }

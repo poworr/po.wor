@@ -52,7 +52,7 @@ function summary(text) {
     if (!line || /^(---|<hr\s*\/?>)$/i.test(line)) continue;
     const k = KINDS.findIndex(([start]) => start.test(line));
     if (k >= 0) counts[k]++;
-    else plain.push(line);
+    else if (line.replace(/<[^>]*>/g, '').trim()) plain.push(line.replace(/<[^>]*>/g, '').trim());   // <h2>…</h2>: only the words
   }
   const parts = KINDS.map(([, one, many], k) => counts[k] && counts[k] + ' ' + (counts[k] === 1 ? one : many)).filter(Boolean);
   return { parts, plain: plain.join(' / ') };
@@ -71,7 +71,10 @@ function drawMonth(date) {
   const data = habitsOf(ym);
   const grid = $('month');
   grid.replaceChildren();
-  grid.style.setProperty('--habits', data.habits.length);
+  // the habit columns: repeat(0, …) isn't allowed in CSS (it breaks the whole grid), so no habits: no columns at all
+  const n = data.habits.length;
+  if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--habit-w))');
+  else grid.style.removeProperty('--habit-cols');
 
   // the top row: two empty cells, then each habit (name up, icon under), then +
   grid.append(make('div', 'j-head'), make('div', 'j-head'));

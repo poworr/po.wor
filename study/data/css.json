@@ -2209,32 +2209,32 @@
   },
   {
     "id": "css-140",
-    "what": "repeat(var(--habits, 0), 30px): a column count set from JS",
-    "syntax": ".journal {\n  --sum: minmax(240px, 1fr);\n  display: grid;\n  grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 30px) 30px;\n}\n\n/* JavaScript */\ngrid.style.setProperty('--habits', data.habits.length);",
-    "result": "a date column, the day's line, one 30px column per habit (3 habits: 3 columns), and a 30px + column",
+    "what": "var(--habit-cols,): columns from JS, and the repeat(0) trap",
+    "syntax": ".journal {\n  --habit-w: 30px;\n  display: grid;\n  grid-template-columns: 4.6em var(--sum) var(--habit-cols,) var(--habit-w);\n}\n\n/* JavaScript: build the columns only when there are some */\nif (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--habit-w))');\nelse grid.style.removeProperty('--habit-cols');",
+    "result": "3 habits: date, line, 3 habit columns, +. No habits: date, line, + (and not every cell on its own row)",
     "parts": [
       [
-        "repeat(var(--habits, 0), 30px)",
-        "as many 30px columns as the variable says"
+        "repeat(0, 30px)",
+        "not allowed: the browser drops the whole grid-template-columns"
       ],
       [
-        "var(--habits, 0)",
-        "0 until the script sets it"
+        "var(--habit-cols,)",
+        "an empty fallback: no variable means nothing at all"
       ],
       [
-        "--sum: minmax(240px, 1fr)",
-        "a whole track size kept in a variable"
+        "setProperty / removeProperty",
+        "add the columns, or take the variable away"
       ],
       [
-        "setProperty('--habits', n)",
-        "the count comes from the data"
+        "--habit-w",
+        "one width a phone media query can change"
       ]
     ],
-    "use": "tables whose columns depend on the data: habits, people, days",
-    "explain": "The CSS keeps the layout and the script only says how many. A phone media query can change 30px to 38px without touching the script.",
+    "use": "grids whose number of columns comes from the data and can be zero",
+    "explain": "repeat(var(--habits, 0), 30px) looked fine until there were no habits: repeat(0, …) is invalid, so the whole rule was thrown away and the grid fell back to one column. Let the script write the repeat() only when n > 0.",
     "example": "the notebook's month page (css/style.css, js/month.js)",
     "builtFrom": "",
-    "remember": "JS says how many, CSS says how wide.",
+    "remember": "repeat needs at least 1; for none, leave it out.",
     "mastered": false,
     "category": "Grid"
   },
