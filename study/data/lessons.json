@@ -5586,5 +5586,59 @@
         "| 0 keeps h a 32-bit whole number, so a long id can't grow into a huge float."
       ]
     }
+  },
+  {
+    "id": "javascript-49",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Sort sticky notes into columns",
+    "task": "notes is a list of { text, theme } (theme is \"\" when it has none). Write columns(notes): group the texts by theme into a Map, then return [theme, texts] pairs with the biggest group first, the notes without a theme last, and equal groups a-z. Print each column as \"theme (count): text, text\", with \"unsorted\" for the empty theme.",
+    "solution": "const notes = [\n  { text: 'squat plan', theme: 'gym' },\n  { text: 'phone sync', theme: 'tools' },\n  { text: 'call mum', theme: '' },\n  { text: 'rest days', theme: 'gym' },\n  { text: 'backup notes', theme: 'tools' },\n  { text: 'meal prep', theme: 'food' },\n  { text: 'deadlift form', theme: 'gym' },\n];\n\n// [theme, notes] pairs: the biggest group first, the notes without a theme last\nfunction columns(notes) {\n  const map = new Map();\n  for (const note of notes) {\n    if (!map.has(note.theme)) map.set(note.theme, []);   // a new column the first time\n    map.get(note.theme).push(note.text);\n  }\n  return [...map].sort(([a, x], [b, y]) =>\n    (a === '') - (b === '')        // '' goes last\n    || y.length - x.length         // then the bigger column first\n    || a.localeCompare(b));        // then a-z\n}\n\nfor (const [theme, list] of columns(notes)) {\n  console.log((theme || 'unsorted') + ' (' + list.length + '): ' + list.join(', '));\n}\n",
+    "expected": "gym (3): squat plan, rest days, deadlift form\ntools (2): phone sync, backup notes\nfood (1): meal prep\nunsorted (1): call mum",
+    "remember": "Group into a Map, spread it into pairs, sort the pairs.",
+    "walkthrough": "The notebook's ideas board shows one column per theme, like sticky notes sorted on a wall.\nmap.has / map.set / push makes a group the first time a theme turns up, then adds to it. A Map keeps the themes in the order they first appeared.\n[...map] turns the Map into [theme, texts] pairs, so you can sort them.\nThe sort compares in three steps, joined with ||: (a === \"\") - (b === \"\") is 1 when only a is empty, so empty goes last. When that is 0, y.length - x.length puts the bigger column first. When that is 0 too, localeCompare sorts a-z.\nDestructuring in the arguments, ([a, x], [b, y]), names the theme and the list of each pair.\nCommon mistake: sorting with only the length. Then \"unsorted\" lands between the themes whenever it is big.",
+    "learn": [
+      "javascript-289",
+      "javascript-16",
+      "javascript-201"
+    ],
+    "useIt": "Kanban columns, tasks by project, photos by place: any list you show in groups, biggest first.",
+    "challenge": {
+      "task": "Give each theme a paper colour that stays the same: write papers(themes), which goes through the themes a-z and gives each PAPERS[hash(theme) % PAPERS.length], or the next free colour when another theme already has it. Return a Map from theme to colour.",
+      "setup": "const notes = [\n  { text: 'squat plan', theme: 'gym' },\n  { text: 'phone sync', theme: 'tools' },\n  { text: 'call mum', theme: '' },\n  { text: 'rest days', theme: 'gym' },\n  { text: 'backup notes', theme: 'tools' },\n  { text: 'meal prep', theme: 'food' },\n  { text: 'deadlift form', theme: 'gym' },\n];\n\nconst PAPERS = ['yellow', 'pink', 'blue'];\nconst hash = (text) => { let h = 7; for (const c of text) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };\n\nfunction columns(notes) {\n  const map = new Map();\n  for (const note of notes) {\n    if (!map.has(note.theme)) map.set(note.theme, []);\n    map.get(note.theme).push(note.text);\n  }\n  return [...map].sort(([a, x], [b, y]) => (a === '') - (b === '') || y.length - x.length || a.localeCompare(b));\n}\n\n// Map(theme → paper colour): go through the themes a-z; each takes PAPERS[hash % length], or the next free one\nfunction papers(themes) {\n}\n\nconst cols = columns(notes);\nconst paper = papers(cols.map(([t]) => t).filter(Boolean));\nfor (const [theme, list] of cols) {\n  console.log((theme ? theme + ' [' + paper.get(theme) + ']' : 'unsorted') + ': ' + list.join(', '));\n}\n",
+      "solution": "const notes = [\n  { text: 'squat plan', theme: 'gym' },\n  { text: 'phone sync', theme: 'tools' },\n  { text: 'call mum', theme: '' },\n  { text: 'rest days', theme: 'gym' },\n  { text: 'backup notes', theme: 'tools' },\n  { text: 'meal prep', theme: 'food' },\n  { text: 'deadlift form', theme: 'gym' },\n];\n\nconst PAPERS = ['yellow', 'pink', 'blue'];\nconst hash = (text) => { let h = 7; for (const c of text) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };\n\nfunction columns(notes) {\n  const map = new Map();\n  for (const note of notes) {\n    if (!map.has(note.theme)) map.set(note.theme, []);\n    map.get(note.theme).push(note.text);\n  }\n  return [...map].sort(([a, x], [b, y]) => (a === '') - (b === '') || y.length - x.length || a.localeCompare(b));\n}\n\n// Map(theme → paper colour): go through the themes a-z; each takes PAPERS[hash % length], or the next free one\nfunction papers(themes) {\n  const taken = new Set(), out = new Map();\n  for (const theme of [...themes].sort()) {\n    let n = hash(theme) % PAPERS.length;\n    for (let k = 0; k < PAPERS.length && taken.has(n); k++) n = (n + 1) % PAPERS.length;   // taken? the next one\n    taken.add(n);\n    out.set(theme, PAPERS[n]);\n  }\n  return out;\n}\n\nconst cols = columns(notes);\nconst paper = papers(cols.map(([t]) => t).filter(Boolean));\nfor (const [theme, list] of cols) {\n  console.log((theme ? theme + ' [' + paper.get(theme) + ']' : 'unsorted') + ': ' + list.join(', '));\n}\n",
+      "expected": "gym [pink]: squat plan, rest days, deadlift form\ntools [yellow]: phone sync, backup notes\nfood [blue]: meal prep\nunsorted: call mum",
+      "hints": [
+        "Keep a Set of the colour numbers already taken; while taken.has(n), n = (n + 1) % PAPERS.length.",
+        "Stop after PAPERS.length tries, so more themes than colours can never loop forever."
+      ]
+    }
+  },
+  {
+    "id": "javascript-50",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "A theme switcher that remembers",
+    "task": "storage (like localStorage) and html (like <html>) are given. Write use(theme): set html.dataset.theme to the theme, or to \"auto\" when it is not one of THEMES. Write setTheme(theme): save it in storage under \"theme\", then use it. The code at the end loads the page three times.",
+    "solution": "// stand-ins for the browser, so this runs anywhere\nconst storage = new Map();          // like localStorage\nconst html = { dataset: {} };       // like document.documentElement\nconst THEMES = ['auto', 'light', 'dark', 'blueprint'];\n\n// put the theme on <html>; anything unknown becomes auto\nfunction use(theme) {\n  html.dataset.theme = THEMES.includes(theme) ? theme : 'auto';\n}\n\n// a pick: remember it, then show it at once\nfunction setTheme(theme) {\n  storage.set('theme', theme);\n  use(theme);\n}\n\nconst load = (label) => { html.dataset = {}; use(storage.get('theme')); console.log(label + ': ' + html.dataset.theme); };   // a new page\n\nload('first visit');\nsetTheme('blueprint');\nload('after reload');\nstorage.set('theme', 'purple');     // an old or broken value\nload('unknown value');\n",
+    "expected": "first visit: auto\nafter reload: blueprint\nunknown value: auto",
+    "remember": "Save the pick, read it first thing in the head, put it on <html>.",
+    "walkthrough": "po.wor lets you pick auto, light, dark or blueprint on the settings page, and every page opens in that theme.\nThe pick is saved in localStorage, so it is still there after a reload. Here a Map stands in for it, and a plain object stands in for <html>, so the code runs anywhere.\nuse() writes data-theme on <html>. In the CSS, each theme has its own block, :root[data-theme=\"blueprint\"] { --bg: … }, so one attribute changes every colour.\nTHEMES.includes(theme) ? theme : \"auto\" guards against nothing being saved yet (a first visit) and against an old or broken value.\nsetTheme() saves first, then shows the theme at once, so the click and the next visit agree.\nOn the real site this runs in a <script> in <head>, before the page is drawn. Put it at the end of <body> and the page flashes the default colours first.\nCommon mistake: saving the pick but only reading it when the button is clicked. Then a reload forgets it.",
+    "learn": [
+      "javascript-297",
+      "css-130",
+      "javascript-185"
+    ],
+    "useIt": "Dark mode toggles, font size or language settings: anything picked once that every page should follow.",
+    "challenge": {
+      "task": "The CSS decides the colour from the theme and the device: auto follows the device, a picked theme doesn't. Write background(theme, deviceDark) the same way: for auto, BG.dark on a dark device and BG.light on a light one; otherwise BG[theme].",
+      "setup": "const BG = { light: '#F5F5F5', dark: '#000000', blueprint: '#1A4E8C' };\n\n// the background a visitor sees, like the CSS:\n// auto follows the device (deviceDark), a picked theme doesn't\nfunction background(theme, deviceDark) {\n}\n\nfor (const [theme, dark] of [['auto', false], ['auto', true], ['light', true], ['blueprint', false]]) {\n  console.log(theme + (dark ? ' on a dark Mac: ' : ' on a light Mac: ') + background(theme, dark));\n}\n",
+      "solution": "const BG = { light: '#F5F5F5', dark: '#000000', blueprint: '#1A4E8C' };\n\n// the background a visitor sees, like the CSS:\n// auto follows the device (deviceDark), a picked theme doesn't\nfunction background(theme, deviceDark) {\n  if (theme === 'auto') return deviceDark ? BG.dark : BG.light;\n  return BG[theme];\n}\n\nfor (const [theme, dark] of [['auto', false], ['auto', true], ['light', true], ['blueprint', false]]) {\n  console.log(theme + (dark ? ' on a dark Mac: ' : ' on a light Mac: ') + background(theme, dark));\n}\n",
+      "expected": "auto on a light Mac: #F5F5F5\nauto on a dark Mac: #000000\nlight on a dark Mac: #F5F5F5\nblueprint on a light Mac: #1A4E8C",
+      "hints": [
+        "Only auto looks at deviceDark: if (theme === \"auto\") return deviceDark ? BG.dark : BG.light;",
+        "Every other theme is just BG[theme]. In the CSS that is the :root:not([data-theme=…]) rule inside @media (prefers-color-scheme: dark)."
+      ]
+    }
   }
 ]

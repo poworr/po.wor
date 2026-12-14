@@ -6,6 +6,7 @@
   <title>notebook — po.wor</title>
   <link rel="icon" href="images/logo.png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
 </head>
 <body class="planner-page">
 
@@ -38,17 +39,14 @@
             <button data-view="ideas">ideas <kbd>⌥i</kbd></button>
           </span>
         </span>
-        <!-- ⋯: a small settings box with view mode, export, import and autosave -->
+        <!-- ⋯: view mode, and the way to settings.html (theme, autosave, sync, backup, AI).
+             When Chrome has paused autosave (after a restart), ⋯ gets a dot and one click here turns it back on. -->
         <span class="settings" id="settings">
-          <button id="settings-dot" aria-label="settings: view mode, export, import, autosave" aria-expanded="false">⋯</button>
+          <button id="settings-dot" aria-label="view mode and settings" aria-expanded="false">⋯</button>
           <span class="settings-list" id="settings-list" hidden>
             <button id="read" aria-pressed="false" title="view mode (v)">view mode <kbd>v</kbd></button>
-            <button id="export" title="save one backup file with everything: planner, notes and cards">export</button>
-            <button id="import" title="load a backup file">import</button>
-            <button id="autosave" hidden title="save everything into a file on this computer, after every change (Chrome)">autosave</button>
-            <button id="cloud-sync" title="the same planner and notes on your phone and your Mac, on its own (a private GitHub gist)">auto sync: set up</button>
-            <button id="ollama-model" title="Sum to idea uses Chrome's built-in AI, or Ollama on this computer: which Ollama model">ollama model</button>
-            <button id="sync" hidden title="pick iCloud Drive/po.wor/po.wor-autosave.json: the Mac's changes come in, and the phone's go back">sync file</button>
+            <button id="autosave" hidden title="Chrome paused saving into your autosave file after it restarted: click to go on">autosave paused: turn on</button>
+            <a href="settings.html" id="settings-link" title="theme, autosave, sync, backup, AI">settings</a>
           </span>
         </span>
       </span>
@@ -92,15 +90,18 @@
       <p class="note-muted ideas-stat" id="ideas-stat"></p>
       <div class="resurface" id="ideas-resurface" hidden></div>
       <div class="note-tags ideas-tabs" id="ideas-tabs">
-        <button type="button" data-tab="scan">scan</button>
+        <button type="button" data-tab="board">board</button>
         <button type="button" data-tab="index">index</button>
         <span class="ideas-tabs-gap"></span>
         <button type="button" id="ideas-archived">show archived</button>
         <button type="button" id="ideas-export" hidden title="the index as one Markdown file, for Obsidian">export .md</button>
       </div>
-      <div id="ideas-scan">
-        <div class="note-tags ideas-filter" id="ideas-filter"></div>
-        <div class="ideas-grid" id="ideas-grid"></div>
+      <div id="ideas-board">
+        <div class="note-tags ideas-filter" id="ideas-filter">
+          <span class="ideas-tabs-gap"></span>
+          <button type="button" id="ideas-sort" hidden title="your AI groups the ideas by what they're about">sort into themes</button>
+        </div>
+        <div class="board" id="ideas-columns"></div>
       </div>
       <div class="ideas-index" id="ideas-index" hidden></div>
     </section>
@@ -154,32 +155,6 @@
     <div class="bullet-bar" id="bullet-bar" hidden></div>
   </main>
 
-  <!-- ⋯ → sync: set up sync between your phone and your Mac (js/sync.js) -->
-  <dialog class="sync-box" id="sync-box">
-    <div id="sync-setup">
-      <h2>sync your phone and Mac</h2>
-      <p>Your planner and notes meet in a private GitHub gist, locked with your passphrase.
-         Use the same token and passphrase on every device.</p>
-      <ol>
-        <li>On GitHub: Settings → Developer settings → Personal access tokens → Tokens (classic) →
-            Generate new token. Tick only <b>gist</b>, set no expiry (or a long one), generate, copy it.</li>
-        <li>Paste it here, and pick a passphrase. If you forget the passphrase, the synced copy can't be read.</li>
-      </ol>
-      <label>token <input type="password" id="sync-token" autocomplete="off" spellcheck="false"></label>
-      <label>passphrase <input type="password" id="sync-pass" autocomplete="new-password"></label>
-      <button id="sync-start">start syncing</button>
-    </div>
-    <div id="sync-on" hidden>
-      <h2>sync is on</h2>
-      <p>Changes go to your other devices 2 seconds after you stop typing, and come in when you open notebook.</p>
-      <p class="note-muted" id="sync-status"></p>
-      <button id="sync-now">sync now</button>
-      <button id="sync-off">turn off on this device</button>
-    </div>
-    <p class="sync-message" id="sync-message"></p>
-    <button class="sync-close" id="sync-close" aria-label="close">close</button>
-  </dialog>
-
   <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
        hidden until you point at the bottom -->
   <footer>
@@ -196,6 +171,7 @@
   <script src="js/graph.js"></script>
   <script src="js/blocks.js"></script>
   <script src="js/ai.js"></script>      <!-- summarizeToIdea: text → keywords -->
+  <script src="js/cloud-ai.js"></script>   <!-- a cloud AI with your own key, when there's no local AI -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>
   <script src="js/scan.js"></script>   <!-- the ideas view -->

@@ -39,6 +39,7 @@ async function unlock(text, pass) {
   const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.data));
   return new TextDecoder().decode(data);
 }
+window.passLock = { lock, unlock };   // the AI keys use the same lock (js/cloud-ai.js)
 
 // ===== The gist =====
 async function ask(url, token, options = {}) {
@@ -139,7 +140,7 @@ function openBox() {
   box.showModal();
 }
 
-if (document.getElementById('sync-box')) {   // the buttons live on notebook.html; other pages (study.html) only sync
+if (document.getElementById('sync-box')) {   // the buttons live on settings.html; other pages (notebook, study) only sync
   document.getElementById('cloud-sync').addEventListener('click', openBox);
   document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
   document.getElementById('sync-now').addEventListener('click', () => sync());

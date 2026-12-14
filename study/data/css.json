@@ -408,6 +408,33 @@
     "mastered": false
   },
   {
+    "id": "css-133",
+    "what": ":empty: hide a box until it has text",
+    "syntax": "#settings-message:empty { display: none; }\n\n/* JavaScript */\n$('settings-message').textContent = 'Saved';   // now it shows\n$('settings-message').textContent = '';        // hidden again",
+    "result": "the message line takes no space until there is something to say",
+    "parts": [
+      [
+        ":empty",
+        "no children and no text at all"
+      ],
+      [
+        "display: none",
+        "gone, so it leaves no gap"
+      ],
+      [
+        "textContent = ''",
+        "empty it again to hide it"
+      ]
+    ],
+    "use": "status messages, error lines, empty lists",
+    "explain": "In browsers today even a space or a line break inside the tag counts as text, so write <p id=\"msg\"></p> with nothing between the tags.",
+    "example": "po.wor settings (settings.html, css/style.css)",
+    "builtFrom": "",
+    "remember": "Nothing inside? Then nothing shows.",
+    "mastered": false,
+    "category": "Selectors"
+  },
+  {
     "id": "css-5",
     "category": "Selectors",
     "what": ":first-child and :nth-child: pick by position",
@@ -476,6 +503,37 @@
     "example": "Icons and arrows without extra HTML.",
     "remember": "before = a prefix. after = a suffix.",
     "mastered": false
+  },
+  {
+    "id": "css-132",
+    "what": "::after with content '': a small dot on a button",
+    "syntax": "#settings-dot.attention { position: relative; }\n#settings-dot.attention::after {\n  content: '';          /* empty, but needed or nothing is drawn */\n  position: absolute;\n  top: 4px;\n  right: 2px;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;   /* a square becomes a circle */\n  background: currentColor;\n}",
+    "result": "a 6px dot in the button's top-right corner, in the same colour as its text, only while it has the class attention",
+    "parts": [
+      [
+        "content: ''",
+        "an empty box to draw on"
+      ],
+      [
+        "position: relative / absolute",
+        "the dot is placed inside the button's corner"
+      ],
+      [
+        "border-radius: 50%",
+        "round"
+      ],
+      [
+        "currentColor",
+        "the text colour, so it follows the theme"
+      ]
+    ],
+    "use": "unread or attention dots, badges, small markers",
+    "explain": "Turning the class on and off from JavaScript shows or hides the dot with no extra HTML.",
+    "example": "the notebook's ⋯ button when autosave is paused (css/style.css, js/planner.js)",
+    "builtFrom": "",
+    "remember": "Empty content, absolute, round, currentColor: a dot.",
+    "mastered": false,
+    "category": "Selectors"
   },
   {
     "id": "css-99",
@@ -712,6 +770,37 @@
     "builtFrom": "linear-gradient, background-size after /",
     "remember": "One thin line per tile, tiles repeat.",
     "mastered": false
+  },
+  {
+    "id": "css-131",
+    "what": "layered linear-gradients: a drafting grid with no image",
+    "syntax": "body {\n  background-color: #1A4E8C;\n  background-image:\n    linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),         /* strong rows */\n    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px),  /* strong columns */\n    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),         /* fine rows */\n    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);  /* fine columns */\n  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;\n  background-attachment: fixed;\n}",
+    "result": "blue drafting paper: a faint line every 20px, a brighter one every 100px, and the grid stays still while you scroll",
+    "parts": [
+      [
+        "linear-gradient(white 1px, transparent 1px)",
+        "a 1px line at the top of each tile, then nothing"
+      ],
+      [
+        "90deg",
+        "the same line turned on its side: columns"
+      ],
+      [
+        "background-size: a, b, c, d",
+        "one size per layer, in the same order"
+      ],
+      [
+        "background-attachment: fixed",
+        "the grid doesn't scroll with the page"
+      ]
+    ],
+    "use": "graph paper, blueprints, a design grid behind a canvas",
+    "explain": "Each gradient is one layer, and the first one listed is on top. Every layer repeats at its own size.",
+    "example": "po.wor's blueprint theme (css/style.css)",
+    "builtFrom": "",
+    "remember": "One gradient per line set, one size per layer.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
   },
   {
     "id": "css-82",
@@ -1516,6 +1605,33 @@
     "builtFrom": "two rules: the box and its children",
     "remember": "snap = click into place.",
     "mastered": false
+  },
+  {
+    "id": "css-128",
+    "what": "flex 0 0 150px and overflow-x auto: a row you swipe",
+    "syntax": "@media (max-width: 700px) {\n  .board-notes {\n    flex-direction: row;\n    overflow-x: auto;      /* scroll sideways instead of squeezing */\n  }\n  .postit {\n    flex: 0 0 150px;       /* don't grow, don't shrink, start at 150px */\n  }\n}",
+    "result": "on a phone each theme is one row of 150px post-its you swipe through",
+    "parts": [
+      [
+        "flex: 0 0 150px",
+        "grow 0, shrink 0, basis 150px: always 150px wide"
+      ],
+      [
+        "overflow-x: auto",
+        "a sideways scroll bar only when the row is too long"
+      ],
+      [
+        "flex-direction: row",
+        "the column turns into a row"
+      ]
+    ],
+    "use": "card rows, photo strips and chips on small screens",
+    "explain": "Without shrink 0, flex squeezes every card to fit and nothing scrolls.",
+    "example": "the notebook's ideas board on a phone (css/style.css)",
+    "builtFrom": "",
+    "remember": "0 0 means stay this wide: the row has to scroll.",
+    "mastered": false,
+    "category": "Box model and sizing"
   },
   {
     "id": "css-71",
@@ -2681,6 +2797,37 @@
     "mastered": false
   },
   {
+    "id": "css-130",
+    "what": ":root[data-theme]: a block of variables for each theme",
+    "syntax": ":root { color-scheme: light dark; --bg: #F5F5F5; --text: #1D1D1F; }\n\n/* auto: follow the device, unless a theme was picked */\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"], [data-theme=\"dark\"]) { --bg: #000000; --text: #F5F5F7; }\n}\n:root[data-theme=\"light\"] { color-scheme: light; }\n:root[data-theme=\"dark\"] { color-scheme: dark; --bg: #000000; --text: #F5F5F7; }\n:root[data-theme=\"blueprint\"] { color-scheme: dark; --bg: #1A4E8C; --text: #F4F8FF; }\n\nbody { background: var(--bg); color: var(--text); }",
+    "result": "the whole site changes colour with one attribute on <html>, and \"auto\" still follows the Mac's dark mode",
+    "parts": [
+      [
+        ":root[data-theme=\"x\"]",
+        "only when <html> has that data-theme"
+      ],
+      [
+        ":root:not([a], [b])",
+        "none of these themes is picked: that's auto"
+      ],
+      [
+        "color-scheme: dark",
+        "form controls and scroll bars turn dark too"
+      ],
+      [
+        "--bg, --text",
+        "every rule uses the variables, so only the theme blocks change"
+      ]
+    ],
+    "use": "light, dark and any extra themes without a second stylesheet",
+    "explain": "Without the :not(), dark mode on the device would also darken someone who picked light.",
+    "example": "po.wor's themes (css/style.css, js/theme.js)",
+    "builtFrom": "",
+    "remember": "One attribute on html, one block of variables per theme.",
+    "mastered": false,
+    "category": "Themes and variables"
+  },
+  {
     "id": "css-64",
     "category": "Themes and variables",
     "what": "variable override: a new value for one part",
@@ -2889,6 +3036,33 @@
     "example": "A playful hover effect.",
     "remember": "transform = move it without pushing anyone.",
     "mastered": false
+  },
+  {
+    "id": "css-129",
+    "what": "rotate(var(--tilt)): a different tilt for each element",
+    "syntax": ".postit {\n  transform: rotate(var(--tilt));\n  transition: transform 0.15s;\n}\n.postit:hover,\n.postit:focus-visible { transform: none; }\n\n/* JavaScript: note.style.setProperty('--tilt', '-1.5deg'); */",
+    "result": "every post-it leans its own way, and straightens when you point at it",
+    "parts": [
+      [
+        "var(--tilt)",
+        "a value each element can set for itself"
+      ],
+      [
+        "style.setProperty('--tilt', …)",
+        "set from JavaScript, per element"
+      ],
+      [
+        "transform: none on :hover",
+        "straighten it"
+      ]
+    ],
+    "use": "sticky notes, photos on a table, a hand-made look",
+    "explain": "One rule for all of them, one variable each. The tilt comes from a hash of the idea, so it stays the same after a redraw.",
+    "example": "the notebook's ideas board (css/style.css, js/scan.js tiltOf)",
+    "builtFrom": "",
+    "remember": "One rule, one variable each: each note leans its own way.",
+    "mastered": false,
+    "category": "Effects and animation"
   },
   {
     "id": "css-core-8",

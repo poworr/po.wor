@@ -1,9 +1,11 @@
-// ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js).
+// ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js),
+// and sort ideas into themes, for the ideas board (themeIdeas, js/scan.js).
 // One function, summarizeToIdea(text) → keywords, in front of the providers below.
 // It tries them in order and uses the first that can run here.
 // A provider: { name, available() → true/false, summarize(text, progress, avoid) → the model's answer }
 //   progress(message): shown on the button while it works (like the model downloading)
 //   avoid: the keywords it gave last time (regenerate): asks for different ones
+//   ask(system, user, schema, progress) → JSON text that fits schema (the board's themes; not every provider has it)
 
 const IDEA_PROMPT =
   'Turn the following personal note into one idea written as 3–7 simple keywords.\n' +
@@ -59,6 +61,16 @@ const chrome = {
     }
     const summarizer = await self.Summarizer.create({ type: 'headline', format: 'plain-text', length: 'short', sharedContext: IDEA_PROMPT, monitor: downloading(progress) });
     try { return await summarizer.summarize(text, { context: IDEA_PROMPT }); } finally { summarizer.destroy?.(); }
+  },
+  // Only the Prompt API can do this (the Summarizer only summarizes). responseConstraint: the answer fits the JSON schema.
+  async ask(system, user, schema, progress) {
+    const use = await chromeApi();
+    if (use?.api !== 'prompt') throw new Error("Chrome's built-in AI here can only summarize");
+    if (use.state === 'downloadable' && navigator.userActivation && !navigator.userActivation.isActive) {
+      throw new Error("click again to download Chrome's AI model");
+    }
+    const session = await self.LanguageModel.create({ ...use.options, initialPrompts: [{ role: 'system', content: system }], monitor: downloading(progress) });
+    try { return await session.prompt(user, { responseConstraint: schema }); } finally { session.destroy?.(); }
   }
 };
 
@@ -83,11 +95,7 @@ const ollama = {
   name: 'Ollama',
   available: async () => !!(await ollamaModels()),
   async summarize(text, progress, avoid) {
-    const models = await ollamaModels();
-    if (!models) throw new Error("Ollama isn't running (or doesn't allow this site: OLLAMA_ORIGINS)");
-    const want = aiSettings().ollamaModel;
-    const model = want ? models.find((m) => m === want || m === want + ':latest') : models[0];
-    if (!model) throw new Error(want ? 'Ollama has no model called ' + want + ' (ollama pull ' + want + ')' : 'Ollama has no models yet (ollama pull gemma3)');
+    const model = await ollamaModel();
     const answer = await fetch(OLLAMA + '/api/chat', {
       method: 'POST',
       body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: IDEA_PROMPT }, { role: 'user', content: ask(text, avoid) }],
@@ -95,11 +103,31 @@ const ollama = {
     });
     if (!answer.ok) throw new Error('Ollama: ' + (await answer.text()).slice(0, 100));
     return (await answer.json()).message.content;
+  },
+  // format: the JSON schema the answer must fit; temperature 0: the same ideas sort the same way
+  async ask(system, user, schema) {
+    const model = await ollamaModel();
+    const answer = await fetch(OLLAMA + '/api/chat', {
+      method: 'POST',
+      body: JSON.stringify({ model, stream: false, format: schema, options: { temperature: 0 },
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }] })
+    });
+    if (!answer.ok) throw new Error('Ollama: ' + (await answer.text()).slice(0, 100));
+    return (await answer.json()).message.content;
   }
 };
+// The model to use: the one you typed in ⋯ → ollama model, or the first one Ollama has
+async function ollamaModel() {
+  const models = await ollamaModels();
+  if (!models) throw new Error("Ollama isn't running (or doesn't allow this site: OLLAMA_ORIGINS)");
+  const want = aiSettings().ollamaModel;
+  const model = want ? models.find((m) => m === want || m === want + ':latest') : models[0];
+  if (!model) throw new Error(want ? 'Ollama has no model called ' + want + ' (ollama pull ' + want + ')' : 'Ollama has no models yet (ollama pull gemma3)');
+  return model;
+}
 
-// ===== A cloud model: a stub. It would go through our own backend, never straight from the browser =====
-// (a key in the page could be read by anyone). Not in the order until there's a backend.
+// ===== A cloud model with your own key: js/cloud-ai.js fills this in (and puts it last in the order) =====
+// The key is locked with a passphrase and stays in this browser; only used when Chrome's AI and Ollama can't run.
 const cloud = {
   name: 'cloud AI',
   available: async () => false,
@@ -152,6 +180,60 @@ async function summarizeToIdea(text, progress, avoid) {
     }
   }
   throw new Error(why.join('; ') || 'no AI is set up on this device');
+}
+
+// ===== Themes for the ideas board =====
+
+const THEME_PROMPT =
+  'Sort the ideas from a personal notebook into themes, by what each idea is about.\n' +
+  'Use 3–7 themes in all. A theme name is 1 or 2 simple lowercase words, like "travel" or "home projects".\n' +
+  'Every idea gets exactly one theme. Return JSON only.';
+const THEME_SCHEMA = {
+  type: 'object',
+  properties: { items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, theme: { type: 'string' } }, required: ['n', 'theme'] } } },
+  required: ['items']
+};
+
+// The first provider that can answer in JSON (same order as Sum to idea)
+async function askAI(system, user, schema, progress) {
+  const why = [];
+  for (const id of ideaAI.order) {
+    const p = ideaAI.providers[id];
+    if (!p.ask) continue;
+    try {
+      if (!(await p.available())) {
+        why.push(id === 'ollama' ? "Ollama isn't running (or doesn't allow this site)" : p.name + " isn't on this device");
+        continue;
+      }
+      return await p.ask(system, user, schema, progress);
+    } catch (e) {
+      why.push(e.message);
+    }
+  }
+  throw new Error(why.join('; ') || 'no AI is set up on this device');
+}
+
+// ideas [{ id, keywords }] → Map(id → theme). themes: the names already on the board, to put ideas in when they fit.
+// 40 ideas at a time, each round knowing the themes of the rounds before.
+async function themeIdeas(ideas, themes = [], progress) {
+  const out = new Map();
+  const known = new Set(themes);
+  for (let start = 0; start < ideas.length; start += 40) {
+    const part = ideas.slice(start, start + 40);
+    if (ideas.length > 40) progress?.('sorting ' + Math.min(start + 40, ideas.length) + ' / ' + ideas.length + '…');
+    const user = (known.size ? 'Themes already used (keep using them when an idea fits; a new theme only when none fits): ' + [...known].join(', ') + '\n\n' : '') +
+      'Ideas:\n' + part.map((idea, k) => (k + 1) + ': ' + idea.keywords).join('\n');
+    let items;
+    try { items = JSON.parse((await askAI(THEME_PROMPT, user, THEME_SCHEMA, progress)).replace(/^```(json)?|```$/g, '').trim()).items; } catch (e) {
+      throw new Error(e instanceof SyntaxError ? "the AI's answer wasn't readable, try again" : e.message);
+    }
+    for (const it of items || []) {
+      const idea = part[it.n - 1];
+      const theme = String(it.theme || '').toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
+      if (idea && theme && !out.has(idea.id)) { out.set(idea.id, theme); known.add(theme); }
+    }
+  }
+  return out;
 }
 
 // ⋯ → ollama model: which Ollama model to use (empty: the first one Ollama has).

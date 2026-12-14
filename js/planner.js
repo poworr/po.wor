@@ -185,6 +185,8 @@ function weekColumn(date) {
     const line = lines[i];
     const row = document.createElement('div');
     row.className = 'row';
+    row.dataset.page = keyOf(date);   // which day and line: select text here for Sum to idea (js/ideas.js)
+    row.dataset.i = i;
     row.append(show(line));
     row.addEventListener('click', (event) => {
       if (!event.target.classList.contains('bullet') || reading) return;
@@ -200,7 +202,10 @@ function weekColumn(date) {
   column.className = 'week-day';
   column.dataset.date = keyOf(date);
   column.append(heading, list);
-  column.addEventListener('click', () => { day = date; view = 'day'; render(); });   // open that day
+  column.addEventListener('click', () => {   // open that day (not when you just selected some text)
+    if (String(getSelection())) return;
+    day = date; view = 'day'; render();
+  });
   return column;
 }
 
@@ -250,19 +255,24 @@ function renderMonth() {
 
     const list = document.createElement('div');
     list.className = 'week-list';
-    const lines = load(date).split('\n')
-      .filter((line) => line.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(line))
-      .sort((a, b) => /^[•×○⊗] /.test(b.trim()) - /^[•×○⊗] /.test(a.trim()));
-    lines.forEach((line) => {
+    const all = load(date).split('\n');
+    const order = all.map((line, i) => i)
+      .filter((i) => all[i].trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(all[i]))
+      .sort((a, b) => /^[•×○⊗] /.test(all[b].trim()) - /^[•×○⊗] /.test(all[a].trim()));
+    const lines = order.map((i) => all[i]);
+    order.forEach((i) => {
       const row = document.createElement('div');
       row.className = 'row';
-      row.append(show(line));
+      row.dataset.page = keyOf(date);   // which day and line: select text here for Sum to idea (js/ideas.js)
+      row.dataset.i = i;
+      row.append(show(all[i]));
       list.appendChild(row);
     });
 
     box.append(number, monthDots(lines), list);
     box.addEventListener('click', () => {
       if (swiped) { swiped = false; return; }   // that was a swipe
+      if (String(getSelection())) return;       // you selected some text (for Sum to idea)
       if (phoneMonth() && keyOf(date) !== keyOf(monthPick)) {   // phones: the first tap shows its lines below
         monthPick = date;
         day = date;   // a grey day of the month before or after: go to that month
@@ -566,8 +576,10 @@ function saveDoc(doc) {
 }
 
 // What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
+// An idea line on a day draws as an idea block (js/ideas.js); a note's ideas come through its blocks (noteLook).
 function look(doc, i) {
-  return (window.noteLook && window.noteLook(doc, i)) || show(doc.lines[i]);
+  if (String(doc.date).startsWith('note:')) return (window.noteLook && window.noteLook(doc, i)) || show(doc.lines[i]);
+  return (window.ideaLook && window.ideaLook(doc, i)) || show(doc.lines[i]);
 }
 
 // What one line looks like when you're not typing on it
@@ -578,6 +590,8 @@ function show(line) {
     el.style.marginLeft = indent + 'ch';
     return el;
   }
+  const idea = window.ideaOf && ideaOf(line);   // an idea: its shape and keywords, small (js/ideas.js)
+  if (idea) return ideaSmall(idea);
   let m;
   if ((m = line.match(/^(#{1,6}) (.*)/))) return element('h' + m[1].length, m[2]);
   if (/^(---|<hr\s*\/?>)\s*$/i.test(line)) return document.createElement('hr');
@@ -706,7 +720,7 @@ page.addEventListener('blur', () => {
   setTimeout(() => {
     if (document.activeElement !== page && current) {
       const doc = current;
-      const line = doc.lines[at];
+      const left = at;
       const row = page.parentElement;
       const several = span > 1;
       const note = String(doc.date).startsWith('note:');   // a note: one line can change how the lines under it look
@@ -715,7 +729,7 @@ page.addEventListener('blur', () => {
       span = 1;
       // Only the line you left changes, so a click or a text selection on another line still works
       if (doc.lines.join('') === '' || several || note) draw(doc);   // empty page: show the placeholder
-      else if (row) row.replaceChildren(show(line));
+      else if (row) row.replaceChildren(look(doc, left));
     }
   });
 });
@@ -1274,31 +1288,21 @@ $('settings-dot').addEventListener('click', (event) => {
   openSettings(!$('settings').classList.contains('open'));
 });
 document.addEventListener('click', (event) => { if (!$('settings').contains(event.target)) openSettings(false); });
-for (const id of ['export', 'import', 'autosave']) $(id).addEventListener('click', () => openSettings(false));   // done: close it
 
-// ===== Export and import (js/backup.js): one file with every planner page and every writing =====
-
-$('export').addEventListener('click', exportAll);
-$('import').addEventListener('click', () => importAll((message) => { render(); showNote(message); }));
-
-// Autosave: every change also goes into a file on your computer (Chrome and Edge)
-function autosaveLabel(on) {
-  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on' : 'autosave: click to turn on';
-  if (on === 'app') $('autosave').title = 'the app saves into iCloud Drive/po.wor/po.wor-autosave.json';
-  else if (on) $('autosave').title = 'saving into a file on this computer. Click to pick a different file';
+// Autosave: every change also goes into a file on your computer (Chrome and Edge, js/backup.js).
+// It's turned on in settings.html; this page does the saving. After Chrome restarts it may need one click
+// on this page to go on: then ⋯ shows a dot and "autosave paused: turn on", nothing otherwise.
+function autosavePaused(paused) {
+  $('autosave').hidden = !paused;
+  $('settings-dot').classList.toggle('attention', paused);
 }
-$('autosave').hidden = !canAutosave;
-$('autosave').addEventListener('click', () => setUpAutosave((message) => { render(); showNote(message); autosaveLabel(inApp ? 'app' : true); }));
-loadAutosave((on) => { autosaveLabel(on); syncFromFile(); });
-
-// Sync on the phone (and other browsers that can't autosave): pick the Mac's autosave file (js/backup.js phoneSync).
-// The box stays open, so the button can say "synced 14:31" or "tap to save ⇪".
-$('sync').hidden = canAutosave;
-$('sync').addEventListener('click', () => phoneSync((label, message) => {
-  $('sync').textContent = label;
+$('autosave').addEventListener('click', () => setUpAutosave((message) => {
+  openSettings(false);
   render();
-  if (message) showNote(message);
+  showNote(message);
+  autosavePaused(false);
 }));
+loadAutosave((on) => { autosavePaused(on === false); syncFromFile(); });
 
 // Read the autosave file when the page opens, when you come back to it, and when you stop
 // typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
