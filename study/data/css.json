@@ -985,6 +985,37 @@
     "category": "Colours and backgrounds"
   },
   {
+    "id": "css-155",
+    "what": "a variable holding colour stops: a pen X from two gradients",
+    "syntax": ".j-mark[data-mark=\"done\"]::after {\n  --pen: transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px),\n         currentColor calc(50% + 0.8px), transparent calc(50% + 0.8px);\n  background: linear-gradient(45deg, var(--pen)), linear-gradient(-45deg, var(--pen));\n}",
+    "result": "an X drawn corner to corner in the text colour, like a pen tick in a box",
+    "parts": [
+      [
+        "--pen: a, b, c, d",
+        "a custom property can hold a whole list of stops"
+      ],
+      [
+        "linear-gradient(45deg, var(--pen))",
+        "one hard-stop line across the box"
+      ],
+      [
+        "-45deg",
+        "the same line the other way: together an X"
+      ],
+      [
+        "currentColor",
+        "the mark follows the text colour and the theme"
+      ]
+    ],
+    "use": "crosses, checks, hatching: any mark built from repeated gradient lines",
+    "explain": "Writing the four stops once and reusing them keeps both strokes identical; change the width in one place.",
+    "example": "the notebook's month page: the done and skip marks (css/style.css)",
+    "builtFrom": "",
+    "remember": "Store the stroke once, draw it twice.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
     "id": "css-146",
     "what": "background-size calc(100% / 23): 24 evenly spaced hour lines",
     "syntax": ".j-sleep {\n  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);   /* a 1px line at the left of each tile */\n  background-size: calc(100% / 23) 100%;   /* 23 gaps between hour 1 and hour 24 */\n  touch-action: none;   /* a drag sets the hours, it doesn't scroll */\n}",
@@ -2840,6 +2871,33 @@
     "builtFrom": "position, transform",
     "remember": "% in translate = % of itself.",
     "mastered": false
+  },
+  {
+    "id": "css-156",
+    "what": "the translate property: centre without touching transform",
+    "syntax": ".j-mark::after {\n  position: absolute;\n  left: 50%;\n  top: 50%;\n  width: calc(var(--sq) - 6px);\n  aspect-ratio: 1;          /* always a square, whatever the row's height */\n  translate: -50% -50%;     /* back by half its own size */\n}",
+    "result": "the mark sits exactly in the middle of the cell and stays square",
+    "parts": [
+      [
+        "translate: x y",
+        "its own property, separate from transform"
+      ],
+      [
+        "-50% -50%",
+        "half of the element's own width and height"
+      ],
+      [
+        "aspect-ratio: 1",
+        "the height follows the width"
+      ]
+    ],
+    "use": "centring badges and marks that may also get a transform: rotate or scale later",
+    "explain": "transform: translate(-50%, -50%) (css-87) is replaced by any later transform rule, so a hover rotate would undo the centring. The translate property adds to transform instead.",
+    "example": "the notebook's month page: the done and skip marks (css/style.css)",
+    "builtFrom": "",
+    "remember": "translate on its own: transform stays free.",
+    "mastered": false,
+    "category": "Positioning"
   },
   {
     "id": "css-69",
