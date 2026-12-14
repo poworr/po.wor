@@ -227,25 +227,23 @@ function typeHours(cell, n) {
   input.inputMode = 'decimal';
   input.setAttribute('aria-label', 'hours slept');
   let done = false;
-  const finish = (keepIt, byKey) => {
+  const finish = (keepIt, goTo = n) => {   // goTo: the day whose hours get the cursor after (keys only)
     if (done) return;
     done = true;
     const h = parseFloat(input.value);
     if (keepIt) setSleep(n, input.value.trim() === '' ? null : Number.isFinite(h) ? h : shown.data.sleep[n] ?? null);
     render();
-    if (byKey) $('month').querySelector('.j-hours[data-n="' + n + '"]')?.focus();   // the cursor stays on this day's hours
+    if (goTo) $('month').querySelector('.j-hours[data-n="' + goTo + '"]')?.focus();
   };
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); finish(true, true); }
-    if (event.key === 'Escape') { event.preventDefault(); finish(false, true); }
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {   // half an hour more or less
+    if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+    if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {   // save, and go to the day above or below
       event.preventDefault();
-      const h = parseFloat(input.value);
-      const next = Math.min(24, Math.max(1, (Number.isFinite(h) ? h : 7) + (event.key === 'ArrowUp' ? 0.5 : -0.5)));
-      input.value = hoursText(next);
+      finish(true, n + (event.key === 'ArrowUp' ? -1 : 1));
     }
   });
-  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('blur', () => finish(true, 0));
   cell.replaceWith(input);
   input.focus();
   input.select();
@@ -254,7 +252,8 @@ function typeHours(cell, n) {
 // ===== Keys: a cursor on the month =====
 // ↑ ↓ go to the day above or below, ← → across the row (date, what you wrote, each habit, the hours).
 // Enter or Space presses what the cursor is on: a date opens the day, a habit goes × → – → empty, the hours open to type.
-// On the hours, ↑ ↓ change them by half an hour. With no cursor yet, ↓ or ↑ starts on today; ← → still change the month.
+// To change the hours: Enter, type them, then Enter (or ↑ ↓ to save and go to the day above or below).
+// With no cursor yet, ↓ or ↑ starts on today; ← → still change the month.
 const cellsOf = (n) => [...$('month').querySelectorAll('button[data-n="' + n + '"]')];
 $('month').addEventListener('keydown', (event) => {
   const cell = event.target.closest('button[data-n]');
@@ -263,11 +262,6 @@ $('month').addEventListener('keydown', (event) => {
   event.stopPropagation();   // not js/planner.js's ← → (they change the month)
   const n = Number(cell.dataset.n);
   const up = event.key === 'ArrowUp', down = event.key === 'ArrowDown';
-  if (cell.classList.contains('j-hours') && (up || down)) {
-    setSleep(n, (shown.data.sleep[n] ?? 7) + (up ? 0.5 : -0.5));   // none yet: start from 7
-    moveDot(n);
-    return;
-  }
   const row = cellsOf(n), at = row.indexOf(cell);
   if (up || down) {
     const next = cellsOf(n + (up ? -1 : 1));
