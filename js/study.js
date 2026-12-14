@@ -48,9 +48,11 @@ function showPart(part) {
 for (const button of document.querySelectorAll('[data-part]')) {
   button.addEventListener('click', () => open(button.dataset.part));
 }
+// a new part or language is a step in the browser's history, so the back button returns to the one before
+const go = (hash) => { if (location.hash !== hash) history.pushState(null, '', hash); };
 function open(part, more) {
   if (part === 'flashcards') return startReview();
-  if (part === 'japanese') { showPart('japanese'); history.replaceState(null, '', '#japanese'); drawAnswer(); return; }
+  if (part === 'japanese') { showPart('japanese'); go('#japanese'); drawAnswer(); return; }
   openStudy(more);
 }
 
@@ -91,7 +93,7 @@ function dueCards() {
 function startReview() {
   reviewing = { queue: dueCards(), showing: false };
   showPart('flashcards');
-  history.replaceState(null, '', '#flashcards');
+  go('#flashcards');
   drawCard();
 }
 // esc: stop, and show how many are due with a button to start again
@@ -167,7 +169,7 @@ function openStudy(lang) {
   showPart('programming');
   if (lang && (STUDY.some(([id]) => id === lang) || START.includes(lang))) { openLanguage(lang); return; }
   studyLang = '';
-  history.replaceState(null, '', '#programming');
+  go('#programming');
   const box = $('note-study-list');
   box.innerHTML = '';
   const top = box.appendChild(div('note-study-top'));
@@ -257,7 +259,7 @@ function guideList(goals) {
 // a heading and a table per group. Click a group to jump to it. "how it works" and A–Z are their own pages.
 async function openLanguage(lang, section) {
   studyLang = lang;
-  history.replaceState(null, '', '#programming/' + lang);
+  go('#programming/' + lang);
   const name = (STUDY.find(([id]) => id === lang) || [lang, ''])[1];
   const [pages, cards, langs] = await Promise.all([getData('learn'), name ? getData(lang) : [], getData('langs').catch(() => [])]);
   const learn = pages.find((p) => p.id === lang);
@@ -449,6 +451,6 @@ function route() {
   open(['flashcards', 'japanese'].includes(part) ? part : 'programming', more);
 }
 route();
-addEventListener('hashchange', route);   // a link to another part of this page (only the # changes)
+addEventListener('popstate', route);   // back, forward, or a link to another part of this page (only the # changes)
 
 })();

@@ -51,7 +51,7 @@ function openLink(name) {
   }
   page.blur();
   view = 'note';
-  history.replaceState(null, '', '#note/' + id);
+  remember('#note/' + id);   // js/planner.js
   openViews(false);
   render();
 }
@@ -59,7 +59,7 @@ function openLink(name) {
 function openTag(tag) {
   page.blur();
   view = 'note';
-  history.replaceState(null, '', '#note');
+  remember('#note');
   openViews(false);
   render();
   window.showHome?.('#' + tag);
