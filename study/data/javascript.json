@@ -671,6 +671,37 @@
     "category": "Strings and regex"
   },
   {
+    "id": "javascript-311",
+    "what": "replace(/<[^>]*>/g, ''): strip the tags, keep the words",
+    "syntax": "const line = '<h2>Plan the <b>gym</b> week</h2>';\nconsole.log(line.replace(/<[^>]*>/g, ''));",
+    "result": "Plan the gym week",
+    "parts": [
+      [
+        "<",
+        "a tag starts"
+      ],
+      [
+        "[^>]*",
+        "anything that isn't >, as much as there is"
+      ],
+      [
+        ">",
+        "the tag ends"
+      ],
+      [
+        "/g, ''",
+        "every tag, replaced with nothing"
+      ]
+    ],
+    "use": "plain text from a line that may hold HTML: previews, counts, search",
+    "explain": "[^>]* stops at the first >, so each tag is removed on its own and the words between them stay. It's for showing text, not for making untrusted HTML safe.",
+    "example": "the notebook's month page: only the words of a heading line (js/month.js)",
+    "builtFrom": "",
+    "remember": "From < to the next >, gone.",
+    "mastered": false,
+    "category": "Strings and regex"
+  },
+  {
     "id": "javascript-51",
     "category": "Strings and regex",
     "what": "match: pull parts out of text",
