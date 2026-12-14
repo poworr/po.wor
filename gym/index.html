@@ -422,9 +422,11 @@
   @media (min-width:761px) { .sheet .inner.album { max-width:980px; } }
   .achips { display:flex; gap:5px; overflow-x:auto; flex:none; padding-bottom:2px; }
   .achips button { flex:none; height:30px; padding:0 10px; font-size:12px; border-radius:15px; }
-  .achips button.on { background:var(--fg); color:var(--bg); }
+  .achips button.on, .aart button.on { background:var(--fg); color:var(--bg); }
   .agrid { display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:max-content; gap:12px; overflow:auto; flex:1; min-height:0; align-content:start; } /* max-content: a <button> tile kept its photo 6 px tall */
   .art img:not([hidden]) + canvas { display:none; } /* a machine's photo, when it has one, in place of the moving figure */
+  .agrid.move .art img:has(+ canvas) { display:none; } .agrid.move .art img + canvas { display:block; } /* Movement: the figure instead (photo stays where there is no figure) */
+  .aart { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px; } .aart button { min-height:44px; font-weight:700; }
   @media (min-width:761px) { .agrid { grid-template-columns:repeat(5,1fr); } }
   .tile { display:flex; flex-direction:column; align-items:stretch; gap:3px; padding:0; border:none; background:none; text-align:left; color:var(--fg); }
   .tile .art { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#151515; border:1px solid var(--line); }
@@ -822,7 +824,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 57;
+const APP_V = 58;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -836,17 +838,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=57"></script>
-<script src="catalog.js?v=57"></script>
-<script src="logic.js?v=57"></script>
-<script src="sync.js?v=57"></script>
-<script src="cloud.js?v=57"></script>
-<script src="progress.js?v=57"></script>
-<script src="history.js?v=57"></script>
-<script src="trainer.js?v=57"></script>
-<script src="stretch.js?v=57"></script>
-<script src="figure.js?v=57"></script>
-<script src="poses.js?v=57"></script>
+<script src="bodymap.js?v=58"></script>
+<script src="catalog.js?v=58"></script>
+<script src="logic.js?v=58"></script>
+<script src="sync.js?v=58"></script>
+<script src="cloud.js?v=58"></script>
+<script src="progress.js?v=58"></script>
+<script src="history.js?v=58"></script>
+<script src="trainer.js?v=58"></script>
+<script src="stretch.js?v=58"></script>
+<script src="figure.js?v=58"></script>
+<script src="poses.js?v=58"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1555,7 +1557,8 @@ function saveEdit() { // on close: keep the preset, load it for today
   if (emptyDay()) goEmpty(); draw();
 }
 // ---- album: tiles with the moving figure and the name ----
-const album = { mode: 'change', chip: 'all' };
+const album = { mode: 'change', chip: 'all', art: 'photo' }; // art: tiles show the machine 'photo' or the 'move' (moving figure)
+try { if (localStorage.getItem('gym.albumArt') === 'move') album.art = 'move'; } catch { /* private mode */ }
 const albumPicked = () => album.mode === 'stretch' ? ROUT.map(r => r.n) : album.mode === 'edit' ? edit.names : album.mode === 'free' ? ((planNow() || {}).items || []).map(i => i.n) : [cur.n];
 function albumTiles() {
   const c = album.chip, picked = new Set(albumPicked());
@@ -1571,8 +1574,8 @@ function albumTiles() {
 function machineTiles() {
   const groups = [['machine', 'Strength machines'], ['free', 'Free weights'], ['functional', 'Cables'], ['cardio', 'Cardio']];
   return groups.map(([g, label]) => `<div class="ahead">${label}</div>` + EQUIP.filter(q => q.g === g).map(q => {
-    const n = CATALOG.filter(e => e.eq === q.id).length;
-    return `<button class="tile" data-aeq="${q.id}"><div class="art"><img data-photo="${q.id}" alt="" hidden></div><b>${esc(q.n)}${q.x > 1 ? ` ×${q.x}` : ''}</b><small>${esc(q.jp)} · ${n} exercise${n === 1 ? '' : 's'}</small></button>`;
+    const n = CATALOG.filter(e => e.eq === q.id).length, mv = CATALOG.find(e => e.eq === q.id && Poses.poseFor(e.n));
+    return `<button class="tile" data-aeq="${q.id}"><div class="art"><img data-photo="${q.id}" alt="" hidden>${mv ? `<canvas class="amini" data-pv="${esc(mv.n)}"></canvas>` : ''}</div><b>${esc(q.n)}${q.x > 1 ? ` ×${q.x}` : ''}</b><small>${esc(q.jp)} · ${n} exercise${n === 1 ? '' : 's'}</small></button>`;
   }).join('')).join('');
 }
 function albumHTML() {
@@ -1581,7 +1584,8 @@ function albumHTML() {
   const top = album.mode !== 'edit' ? '' : `<div class="ebar"><button data-erename>Rename</button>${Logic.GROUPS[edit.type] ? '<button data-emuscles>Muscles</button><button data-eshuffle>Shuffle</button>' : ''}${presetList().some(y => y.id === edit.id) ? '<button data-edelete>Delete</button>' : ''}</div><div class="etop" id="etop">${stripHTML()}</div><div class="dim">tap to add or remove</div>`;
   return `<div class="bhead"><b>${title}</b><button data-close>${album.mode === 'change' ? '✕' : 'Done'}</button></div>` + top +
     `<div class="achips">${chips.map(([k, l]) => `<button data-chip="${k}" class="${album.chip === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    `<div class="agrid" id="agrid">${albumTiles()}</div>`;
+    (album.mode === 'stretch' ? '' : `<div class="aart">${[['photo', 'Machine'], ['move', 'Movement']].map(([k, l]) => `<button data-aart="${k}" class="${album.art === k ? 'on' : ''}">${l}</button>`).join('')}</div>`) +
+    `<div class="agrid ${album.art === 'move' ? 'move' : ''}" id="agrid">${albumTiles()}</div>`;
 }
 // tiles (album and exercise list): a moving figure only while its tile is on screen
 function dropTiles(root) { if (root._obs) root._obs.disconnect(); for (const c of root.querySelectorAll('canvas.amini')) if (c._fig) { c._fig.destroy(); c._fig = null; } }
@@ -1611,6 +1615,7 @@ $('albumSheet').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.chip) { album.chip = b.dataset.chip; album.eq = null; return drawAlbum(); }
   if (b.dataset.aeq !== undefined) { album.eq = b.dataset.aeq || null; return drawAlbum(); }
+  if (b.dataset.aart) { album.art = b.dataset.aart; try { localStorage.setItem('gym.albumArt', album.art); } catch { /* private mode */ } return drawAlbum(); }
   if (album.mode === 'edit') { // the editor's own buttons
     const d = b.dataset, mv = (i, j) => { [edit.names[i], edit.names[j]] = [edit.names[j], edit.names[i]]; };
     if (d.eleft) { mv(+d.eleft, +d.eleft - 1); return redrawEdit(); }
