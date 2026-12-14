@@ -616,14 +616,15 @@
   body.glass { --bg:#06080e; --fg:#fff; --dim:rgba(235,235,245,.62); --line:rgba(255,255,255,.14); --panel:rgba(255,255,255,.07);
     --glass:rgba(30,32,40,.55); --btn:rgba(120,120,128,.26); --tint:#0a84ff; --hi:rgba(255,255,255,.22); --shade:rgba(0,0,0,.45);
     --wall:radial-gradient(60% 45% at 12% 0%, rgba(10,132,255,.38), transparent 70%), radial-gradient(55% 40% at 100% 30%, rgba(255,159,10,.26), transparent 70%), radial-gradient(60% 45% at 30% 100%, rgba(48,209,88,.22), transparent 70%), #06080e; }
+  html:has(body.glass) { background:#06080e; }
   @media (prefers-color-scheme: light) {
     body.glass { color-scheme:light; --bg:#eef1f7; --fg:#0b0b0f; --dim:rgba(60,60,67,.66); --line:rgba(255,255,255,.75); --panel:rgba(255,255,255,.5);
       --glass:rgba(255,255,255,.62); --btn:rgba(120,120,128,.14); --tint:#007aff; --hi:rgba(255,255,255,.9); --shade:rgba(31,38,60,.14); --up:#248a3d; --ex:#34c759;
       --wall:radial-gradient(60% 45% at 12% 0%, rgba(0,122,255,.22), transparent 70%), radial-gradient(55% 40% at 100% 30%, rgba(255,149,0,.2), transparent 70%), radial-gradient(60% 45% at 30% 100%, rgba(52,199,89,.18), transparent 70%), #eef1f7; }
     body.glass .hist .cal button.tr { background:rgba(120,120,128,.3); } body.glass .hist .mo .g i { background:rgba(120,120,128,.16); } body.glass .hist .mo .g i.tr { background:#8e8e93; }
     body.glass .pdrow { border-bottom-color:rgba(60,60,67,.15); }
+    html:has(body.glass) { background:#eef1f7; }
   }
-  html:has(body.glass) { background:#06080e; }
   body.glass, body.glass .hist, body.glass #setSheet { background:var(--wall); background-attachment:fixed; color:var(--fg); }
   body.glass, body.glass button, body.glass input, body.glass select { font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing:-.01em; }
   body.glass .panel, body.glass .hist .drow, body.glass .hist .day, body.glass .ring, body.glass .hist .mo, body.glass .log-panel, body.glass .prog .chart, body.glass .prog select {
@@ -808,7 +809,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 53;
+const APP_V = 54;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -822,17 +823,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=53"></script>
-<script src="catalog.js?v=53"></script>
-<script src="logic.js?v=53"></script>
-<script src="sync.js?v=53"></script>
-<script src="cloud.js?v=53"></script>
-<script src="progress.js?v=53"></script>
-<script src="history.js?v=53"></script>
-<script src="trainer.js?v=53"></script>
-<script src="stretch.js?v=53"></script>
-<script src="figure.js?v=53"></script>
-<script src="poses.js?v=53"></script>
+<script src="bodymap.js?v=54"></script>
+<script src="catalog.js?v=54"></script>
+<script src="logic.js?v=54"></script>
+<script src="sync.js?v=54"></script>
+<script src="cloud.js?v=54"></script>
+<script src="progress.js?v=54"></script>
+<script src="history.js?v=54"></script>
+<script src="trainer.js?v=54"></script>
+<script src="stretch.js?v=54"></script>
+<script src="figure.js?v=54"></script>
+<script src="poses.js?v=54"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -2409,7 +2410,8 @@ function progHTML() {
   const head = `<div class="bhead"><b>Progress</b><button data-close>✕</button></div>`, names = Progress.charted(sync.all(), CATALOG);
   if (!names.length) return `<div class="in">${head}<div class="empty">No weights logged yet. Log a set with kg and its heaviest weight shows here, one dot per day.</div></div>`;
   if (!names.includes(prog.ex)) { prog.ex = names[0]; prog.sel = null; }
-  const pts = Progress.chart(sync.all(), prog.ex), first = pts[0], last = pts[pts.length - 1], diff = Math.round((last.kg - first.kg) * 10) / 10;
+  const pts = Progress.chart(sync.all(), prog.ex); if (prog.sel >= pts.length) prog.sel = null; // a tapped day that was deleted since
+  const first = pts[0], last = pts[pts.length - 1], diff = Math.round((last.kg - first.kg) * 10) / 10;
   const sel = prog.sel === null ? pts.length - 1 : prog.sel, p = pts[sel], best = pts.reduce((b, q) => (q.kg > b.kg ? q : b));
   const gain = pts.length < 2 ? `<b class="flat">${last.kg} kg</b>one day so far: come back after the next one`
     : `<b class="${diff > 0 ? '' : 'flat'}">${diff > 0 ? '+' : ''}${diff} kg</b>since ${fmtD(first.date, { day: 'numeric', month: 'short' })} · ${pts.length} days`;
@@ -2573,6 +2575,7 @@ $('hist').onclick = e => {
 
 // ---------- drawing ----------
 function draw() {
+  if (!$('prog').hidden) $('prog').innerHTML = progHTML(); // new sets from the other device show on the open chart
   const pNow = planNow(), allDone = noEx && !stretching && !activeDay && !!pNow && Array.isArray(pNow.items) && pNow.items.some(i => byName[i.n]) && !nextInPlan(); // all done: the ☰ list
   const blank = noEx && !allDone; // nothing to show: the blank page
   document.body.classList.toggle('noex', blank);
