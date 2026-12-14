@@ -469,7 +469,7 @@
   .salert button.on { background:var(--fg); color:var(--bg); }
   .sedit { display:flex; gap:6px; margin:6px 0 2px; }
   .sedit button { height:32px; padding:0 12px; font-size:12px; }
-  .sedit button:first-child { flex:1; }
+  .sedit button { flex:1; }
   .sheat { display:flex; justify-content:center; gap:6px; margin:6px 0; } /* darker orange = more */
   .sheat svg { height:96px; width:auto; }
   #today .sheat svg { height:110px; }
@@ -805,7 +805,7 @@
     <li><b>Phone and Mac.</b> <i>Auto sync</i> in ⚙ Settings, the same as .life's: where .life's auto sync is on, it's on here by itself; otherwise paste a token (only <b>gist</b> ticked) and your passphrase once on each device. Changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings and the top right show when it last synced. The iCloud file (iCloud Drive/po.wor/gym.json) still works as a backup.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
-    <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
+    <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. List → Edit → <i>★ Save as my default</i>: every new day starts from it (a change you make lasts that day). <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </template>
@@ -824,7 +824,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 58;
+const APP_V = 59;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -838,17 +838,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=58"></script>
-<script src="catalog.js?v=58"></script>
-<script src="logic.js?v=58"></script>
-<script src="sync.js?v=58"></script>
-<script src="cloud.js?v=58"></script>
-<script src="progress.js?v=58"></script>
-<script src="history.js?v=58"></script>
-<script src="trainer.js?v=58"></script>
-<script src="stretch.js?v=58"></script>
-<script src="figure.js?v=58"></script>
-<script src="poses.js?v=58"></script>
+<script src="bodymap.js?v=59"></script>
+<script src="catalog.js?v=59"></script>
+<script src="logic.js?v=59"></script>
+<script src="sync.js?v=59"></script>
+<script src="cloud.js?v=59"></script>
+<script src="progress.js?v=59"></script>
+<script src="history.js?v=59"></script>
+<script src="trainer.js?v=59"></script>
+<script src="stretch.js?v=59"></script>
+<script src="figure.js?v=59"></script>
+<script src="poses.js?v=59"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1195,7 +1195,8 @@ function onChoose(e) {
   if (b.dataset.stGo) return openPv(ROUT[+b.dataset.stGo].n, 'stretch', +b.dataset.stGo); // big figure first; Start here jumps
   if (b.dataset.stOrder !== undefined) { stOrdering = !stOrdering; return draw(); }
   if (b.dataset.stAdd !== undefined) return openAlbum('stretch');
-  if (b.dataset.stReset !== undefined) return setRoutine(Stretch.pick());
+  if (b.dataset.stReset !== undefined) return setRoutine(Stretch.pick(myDefault())); // my default, or the built-in list if I never saved one
+  if (b.dataset.stSave !== undefined) { try { store.setItem(SMINE, JSON.stringify(ROUT.map(r => r.n))); b.textContent = '✓ Saved as my default'; } catch { b.textContent = 'Could not save (private window)'; } return; }
   if (b.dataset.stUp) return moveStretch(+b.dataset.stUp, -1);
   if (b.dataset.stDown) return moveStretch(+b.dataset.stDown, 1);
   if (b.dataset.stDel) return setRoutine(ROUT.filter((_, k) => k !== +b.dataset.stDel));
@@ -1256,8 +1257,9 @@ function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
 };
 
 // ---------- stretching: my stretches in my order (saved on this device), guided by a timer ----------
-const SKEY = 'gym.stretch.v1';
-const loadRoutine = () => { try { return Stretch.pick(JSON.parse(store.getItem(SKEY))); } catch { return Stretch.pick(); } };
+const SKEY = 'gym.stretch.v1', SMINE = 'gym.stretch.mine.v1', SON = 'gym.stretch.on'; // today's list, my default (synced), the day the list was set
+const myDefault = () => { try { return JSON.parse(store.getItem(SMINE)); } catch { return null; } };
+const loadRoutine = () => { try { return Stretch.pick(Stretch.forToday(JSON.parse(store.getItem(SKEY)), store.getItem(SON), myDefault(), today())); } catch { return Stretch.pick(); } };
 { const ADD = 'gym.stretch.added.v48'; // once: the mobility four go at the end of a routine I saved (nothing saved: the default has them)
   try { const saved = JSON.parse(store.getItem(SKEY)); if (!store.getItem(ADD) && Array.isArray(saved)) { const n = Stretch.withAdded(saved); if (n.length > saved.length) store.setItem(SKEY, JSON.stringify(n)); store.setItem(ADD, '1'); } } catch { /* private window */ } }
 let ROUT = loadRoutine(), ST = Stretch.steps(ROUT), NSTRETCH = ROUT.length;
@@ -1274,7 +1276,7 @@ let stretching = false, actx = null, lastBeep = 0;
 const makePlayer = () => Stretch.createPlayer(ST.length ? ST : [{ n: '', side: null, secs: 1, idx: 0 }], { onChange: st => { showStretchFigure(); chime(st.phase); if (st.phase === 'done') keepAwake(false); draw(); } });
 let player = makePlayer();
 function setRoutine(list) {
-  ROUT = list; try { store.setItem(SKEY, JSON.stringify(list.map(r => r.n))); } catch { /* private window: this time only */ }
+  ROUT = list; try { store.setItem(SKEY, JSON.stringify(list.map(r => r.n))); store.setItem(SON, today()); } catch { /* private window: this time only */ }
   player.pause(); keepAwake(false);
   ST = Stretch.steps(ROUT); NSTRETCH = ROUT.length; player = makePlayer();
   if (stretching) showStretchFigure();
@@ -1406,7 +1408,7 @@ function stretchHTML() {
   const head = `<div class="phead"><span class="dim ptitle"><b>MY STRETCHING</b><small>${NSTRETCH} stretches · ~${NSTRETCH ? Math.round(Stretch.totalSeconds(ROUT) / 60) : 0} min</small></span>` +
     heatHTML(ROUT, 'what this routine stretches: darker orange = more') + (running || !NSTRETCH ? '' : `<button data-st-order class="${stOrdering ? 'on' : ''}">${stOrdering ? 'Edit ✓' : 'Edit'}</button>`) + '</div>' +
     `<div class="salert"><span class="dim">when a stretch ends</span>${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-alert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    (stOrdering ? `<div class="sedit"><button data-st-reset>Back to the default stretches</button></div>` : '');
+    (stOrdering ? `<div class="sedit"><button data-st-save>★ Save as my default</button><button data-st-reset>${myDefault() ? 'Back to my default' : 'Back to the default stretches'}</button></div>` : '');
   const plus = running ? '' : '<button class="tile addt" data-st-add aria-label="add a stretch"><div class="art"><span>+</span></div><b>Add</b></button>';
   if (!NSTRETCH) return head + `<div class="prow">${plus}</div>`;
   // an album row like the exercise days: tap a stretch to start there; Edit shows ← → ✕; + adds

@@ -2,7 +2,7 @@
 // planner. Each device keeps working in localStorage; the file is where they meet. The workout log
 // from both sides is joined, each setting takes the newest.
 (function () {
-const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert', 'gym.days.v1', 'gym.trainer.v1'];
+const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.stretch.mine.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert', 'gym.days.v1', 'gym.trainer.v1'];
 const DAYS = 'gym.days.v1'; // active / rest ticks: each day keeps its newest
 const LOG = 'gym.pending.v1', STAMPS = 'gym.sync.stamps'; // STAMPS: when each key last changed here
 

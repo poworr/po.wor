@@ -92,7 +92,9 @@ function createPlayer(list, { onChange = () => {} } = {}) {
   };
 }
 
-const api = { ROUTINE, LIBRARY, ADDED, withAdded, pick, heat, steps, totalSeconds, createPlayer, GAP };
+// the list for today: a new day starts from my default (if I saved one); a change made today lasts only today
+const forToday = (saved, savedOn, mine, today) => (mine && savedOn !== today ? mine : saved);
+const api = { ROUTINE, LIBRARY, ADDED, withAdded, pick, forToday, heat, steps, totalSeconds, createPlayer, GAP };
 globalThis.Stretch = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
