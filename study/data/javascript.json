@@ -2638,6 +2638,33 @@
     "category": "Functions, classes and errors"
   },
   {
+    "id": "javascript-323",
+    "what": "a page global or require: one call that works in both",
+    "syntax": "// js/today.js uses nextStep from js/course.js\nconst courseNext = (...args) =>\n  (typeof nextStep === 'function' ? nextStep : require('./course.js').nextStep)(...args);",
+    "result": "on the page it calls the nextStep that course.js's <script> made global; under node js/today.test.js it requires the file",
+    "parts": [
+      [
+        "typeof nextStep === 'function'",
+        "is the other script's function on the page? (no error if it isn't)"
+      ],
+      [
+        "require('./course.js').nextStep",
+        "Node: load it from the file"
+      ],
+      [
+        "(...args) => (...)(...args)",
+        "pass every argument straight through"
+      ]
+    ],
+    "use": "one script calling another's function, tested in Node with no browser",
+    "explain": "The choice runs at call time, not at load time, so the order of the <script> tags doesn't matter as long as both are loaded before the first call. course.js must export nextStep for Node (javascript-322).",
+    "example": "the Today box asks the course for the next step (js/today.js courseNext)",
+    "builtFrom": "",
+    "remember": "On the page it's a global; in Node, require it.",
+    "mastered": false,
+    "category": "Functions, classes and errors"
+  },
+  {
     "id": "javascript-181",
     "category": "Functions, classes and errors",
     "what": "window.name = …: share one name between scripts",
@@ -2681,7 +2708,7 @@
       ]
     ],
     "use": "one list or setting used by two pages, kept in one file",
-    "explain": "Two classic scripts can't both declare the same const, so keep the shared name in one small file.",
+    "explain": "Two classic scripts can't both declare the same const, so keep the shared name in one small file. The const is shared, but it is not on window: window.BLOCKS is undefined. Top-level const and let go to a shared script scope; only var and function declarations become window properties.",
     "example": "js/blocks.js, loaded before the notebook and the study page",
     "builtFrom": "",
     "remember": "Load the shared file first; const is shared, but not on window.",
@@ -4654,6 +4681,33 @@
     "example": "po.wor planner: the day and week buttons; the 100, 200 numbers on the Japanese paper. Each drawn line keeps its number in row.dataset.i = i, read back with Number(row.dataset.i).",
     "remember": "data-x in HTML = dataset.x in JS.",
     "mastered": false
+  },
+  {
+    "id": "javascript-324",
+    "what": "a property on the element: keep any value with the checkbox",
+    "syntax": "for (const p of picks) {\n  const tick = Object.assign(document.createElement('input'), { type: 'checkbox' });\n  tick.task = '• ' + p.text + ' (' + p.minutes + 'm)';   // a plain JS property, not an attribute\n  label.append(tick, ' ' + p.text);\n}\n\n// later: the ticked ones\nconst chosen = [...list.querySelectorAll('input:checked')].map((t) => t.task);",
+    "result": "chosen holds the full task lines of the ticked boxes, e.g. ['• read chapter 2 (25m)']",
+    "parts": [
+      [
+        "tick.task = …",
+        "an element is an object: add your own property"
+      ],
+      [
+        "input:checked",
+        "only the ticked boxes"
+      ],
+      [
+        "[...nodeList].map(…)",
+        "turn the list into an array to map it"
+      ]
+    ],
+    "use": "lists you build in JS where each row needs its data back later",
+    "explain": "Unlike dataset (javascript-59) it can hold any value, not just text, and it never shows in the HTML (getAttribute('task') is null). It is gone if you rebuild the element from HTML, so only use it on elements made in JS.",
+    "example": "the ideas board's Make tasks list (js/ideas.js)",
+    "builtFrom": "",
+    "remember": "The element is an object: hang the data on it.",
+    "mastered": false,
+    "category": "DOM"
   },
   {
     "id": "javascript-60",

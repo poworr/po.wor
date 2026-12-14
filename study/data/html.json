@@ -2424,6 +2424,37 @@
     "mastered": false
   },
   {
+    "id": "html-85",
+    "what": "details from JS: box.open, and keeping folds open across a redraw",
+    "syntax": "// before wiping the list: which lectures were open?\nconst wasOpen = new Set([...view.querySelectorAll('details[open]')].map((d) => Number(d.dataset.n)));\nview.innerHTML = '';\n\nfor (const l of course.lectures) {\n  const box = document.createElement('details');\n  box.dataset.n = l.n;\n  if (wasOpen.has(l.n) || l.n === openAt) box.open = true;   // same as the open attribute\n  box.append(Object.assign(document.createElement('summary'), { textContent: 'lecture ' + l.n }));\n  view.append(box);\n}",
+    "result": "tick a step and the list redraws, but the lectures you had open stay open, and the next lecture opens by itself",
+    "parts": [
+      [
+        "details[open]",
+        "the open attribute is there while a fold is open"
+      ],
+      [
+        "box.open = true",
+        "open it from JS (false closes it)"
+      ],
+      [
+        "data-n",
+        "a stable name to find the same lecture after the redraw"
+      ],
+      [
+        "new Set(...).has(n)",
+        "quick 'was this one open?'"
+      ]
+    ],
+    "use": "lists you rebuild with innerHTML = '' but whose folds the reader opened",
+    "explain": "Redrawing makes new <details>, all closed. Read the state before you wipe, then put it back. setAttribute('open', '') works too.",
+    "example": "the Intro to CS course page, one fold per lecture (js/course.js)",
+    "builtFrom": "",
+    "remember": "Read what's open, redraw, open them again.",
+    "mastered": false,
+    "category": "Interactive"
+  },
+  {
     "id": "html-40",
     "category": "Interactive",
     "what": "dialog: a pop-up box",

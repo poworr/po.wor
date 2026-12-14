@@ -10,6 +10,9 @@ function goalsFrom(text) {
   return text.split('\n').slice(1).map((l) => l.replace(/^\s*(#{1,6}|[•×○⊗–=*-])\s*/, '').trim()).filter(Boolean);
 }
 
+// The next step of a course (js/course.js: a global on the page, required in node)
+const courseNext = (...args) => (typeof nextStep === 'function' ? nextStep : require('./course.js').nextStep)(...args);
+
 // What kind of goal a line is
 function kindOf(goal) {
   if (/\bc\b|python|code|program/i.test(goal)) return 'code';
@@ -32,6 +35,8 @@ function taskFor(goal, n, data) {
       : pick('practice ' + (lang === 'c' ? 'C' : 'Python') + ' for ' + n + ' min', link);
   }
   if (kind === 'cs') {
+    const step = data.course && courseNext(data.course, data.courseProgress, n);   // the course you're on (js/course.js)
+    if (step) return { text: step.text, minutes: step.minutes, kind, link: 'study.html#courses' };
     const course = data.ossu.find((c) => !data.mastered.includes(c.id));
     return course ? pick('study ' + course.what + ' for ' + n + ' min', course.syntax) : pick('practice ' + goal + ' for ' + n + ' min');
   }
@@ -50,7 +55,25 @@ function suggest(goals, minutes, data, start = 0) {
   return Array.from({ length: n }, (_, i) => taskFor(goals[(start + i) % goals.length], each, data));
 }
 
-if (typeof module !== 'undefined') module.exports = { suggest, goalsFrom };   // node js/today.test.js
+// The AI's answer, checked: tasks with text, minutes 1 to cap, a known kind (else 'other'), at most max of them.
+// Used by Today's "ask AI" (below) and "Make tasks" on the selection bar (js/ideas.js).
+const KINDS = ['code', 'cs', 'music', 'journal', 'reading', 'other'];
+const PICKS_SCHEMA = {
+  type: 'object',
+  properties: { picks: { type: 'array', items: { type: 'object', properties: {
+    text: { type: 'string' }, minutes: { type: 'integer' }, kind: { type: 'string', enum: KINDS },
+  }, required: ['text', 'minutes', 'kind'] } } },
+  required: ['picks'],
+};
+function cleanPicks(answer, cap, max = 5) {
+  return ((answer && answer.picks) || []).filter((p) => p && String(p.text || '').trim()).slice(0, max).map((p) => ({
+    text: String(p.text).trim(),
+    minutes: Math.min(cap, Math.max(1, Math.round(p.minutes) || 1)),
+    kind: KINDS.includes(p.kind) ? p.kind : 'other',
+  }));
+}
+
+if (typeof module !== 'undefined') module.exports = { suggest, goalsFrom, cleanPicks };   // node js/today.test.js
 
 // ===== The box (only in the browser) =====
 // Inside (() => { ... })() so its names (draw …) stay apart from js/planner.js's: a function declared in a plain
@@ -66,11 +89,12 @@ if (typeof document !== 'undefined') (() => {
   let study = null;
   const getJSON = (url) => fetch(url).then((r) => r.json()).catch(() => []);
   async function studyData() {
-    study ??= Promise.all([getJSON('study/data/lessons.json'), getJSON('study/data/ossu.json')]);
-    const [lessons, ossu] = await study;
+    study ??= Promise.all([getJSON('study/data/lessons.json'), getJSON('study/data/ossu.json'), getJSON('study/data/courses/intro-cs.json')]);
+    const [lessons, ossu, course] = await study;
     const saved = read('study-saved-cards', {}).ossu || [];   // the study app's ticks, on top of ossu.json
     const mastered = ossu.map((c) => saved.find((s) => s.id === c.id) || c).filter((c) => c.mastered).map((c) => c.id);
-    return { lessons, ossu, solved: read('study-solved', []), mastered };
+    return { lessons, ossu, solved: read('study-solved', []), mastered,
+      course: course && course.lectures ? course : null, courseProgress: read('planner:course:intro-cs', null) };
   }
 
   let picks = [];   // the list on screen
@@ -162,21 +186,13 @@ if (typeof document !== 'undefined') (() => {
   }
 
   // "ask AI": the notebook's AI (js/ai.js askAI: Chrome's AI, Ollama, or Claude with your key) rewrites the list
-  const KINDS = ['code', 'cs', 'music', 'journal', 'reading', 'other'];
-  const SCHEMA = {
-    type: 'object',
-    properties: { picks: { type: 'array', items: { type: 'object', properties: {
-      text: { type: 'string' }, minutes: { type: 'integer' }, kind: { type: 'string', enum: KINDS },
-    }, required: ['text', 'minutes', 'kind'] } } },
-    required: ['picks'],
-  };
   const SYSTEM = 'You help someone build daily habits: coding, computer science, music, journaling and reading.\n' +
     'Suggest 3 to 5 small, concrete tasks for today that together fit in the minutes given. Even 1 minute counts.\n' +
     'Follow their note for today if there is one. Use the lesson and course names given when a task is about them.\n' +
     'Each task: short text (no time in it), its minutes, and its kind.';
   // Can any AI that answers in JSON run here? (asked once per visit)
   let aiCheck = null;
-  const aiHere = () => aiCheck ??= (async () => {
+  const aiHere = window.aiHere = () => aiCheck ??= (async () => {   // also js/ideas.js (Make tasks)
     for (const id of ideaAI.order) {
       const p = ideaAI.providers[id];
       try { if (p.ask && await p.available()) return true; } catch (e) {}
@@ -196,11 +212,10 @@ if (typeof document !== 'undefined') (() => {
     button.disabled = true;
     button.textContent = 'asking…';
     try {
-      const answer = JSON.parse(await askAI(SYSTEM, user, SCHEMA, (message) => { button.textContent = message; }));
-      const fresh = (answer.picks || []).filter((p) => p && String(p.text || '').trim()).slice(0, 5).map((p) => {
-        const kind = KINDS.includes(p.kind) ? p.kind : 'other';
-        const same = picks.find((b) => b.kind === kind && b.link);   // keep the lesson or course link
-        return { text: String(p.text).trim(), minutes: Math.min(minutes, Math.max(1, Math.round(p.minutes) || 1)), kind, link: same ? same.link : '' };
+      const answer = JSON.parse(await askAI(SYSTEM, user, PICKS_SCHEMA, (message) => { button.textContent = message; }));
+      const fresh = cleanPicks(answer, minutes).map((p) => {
+        const same = picks.find((b) => b.kind === p.kind && b.link);   // keep the lesson or course link
+        return { ...p, link: same ? same.link : '' };
       });
       if (!fresh.length) throw new Error('it sent no tasks');
       picks = fresh;

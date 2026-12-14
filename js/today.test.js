@@ -43,3 +43,23 @@ assert.strictEqual(other.kind, 'other');
 assert.strictEqual(other.text, 'work on garden for 10 min');
 
 assert.deepStrictEqual(suggest([], 10, data), []);
+
+// A CS goal with a course: the next course step, sized to the time, linked to the course page
+const course = require('../study/data/courses/intro-cs.json');
+const withCourse = { ...data, course, courseProgress: null };
+const cs10 = suggest(['OSSU intro CS'], 10, withCourse)[0];
+assert.strictEqual(cs10.text, 'read problem set 0');
+assert.strictEqual(cs10.minutes, 10);
+assert.strictEqual(cs10.link, 'study.html#courses');
+assert.match(suggest(['OSSU intro CS'], 1, withCourse)[0].text, /^1-min check: /);
+assert.strictEqual(suggest(['OSSU intro CS'], 60, { ...withCourse, courseProgress: { done: ['P0-read'] } })[0].text, 'work on problem set 0');
+// no course data: still the OSSU course
+assert.strictEqual(suggest(['OSSU intro'], 10, data)[0].link, 'https://example.org/intro');
+
+// The AI's answer, checked (Today's "ask AI" and "Make tasks" in js/ideas.js)
+const { cleanPicks } = require('./today.js');
+assert.deepStrictEqual(cleanPicks({ picks: [{ text: ' tidy desk ', minutes: 99, kind: 'weird' }, { text: '', minutes: 5, kind: 'code' }, null, { text: 'C: pointers', minutes: 0, kind: 'code' }] }, 10),
+  [{ text: 'tidy desk', minutes: 10, kind: 'other' }, { text: 'C: pointers', minutes: 1, kind: 'code' }]);
+assert.strictEqual(cleanPicks({ picks: Array(9).fill({ text: 'x', minutes: 5, kind: 'music' }) }, 60, 6).length, 6);
+assert.deepStrictEqual(cleanPicks({}, 10), []);
+assert.deepStrictEqual(cleanPicks(null, 10), []);

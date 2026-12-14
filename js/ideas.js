@@ -330,6 +330,11 @@ for (const [shape, name, key] of [['circle', 'circle', 1], ['dashed', 'dashed ci
 const sumButton = button('sum-button', 'Sum to idea');
 sumButton.title = 'short keywords from the AI, your words underneath (⌘⇧I)';
 bar.append(sumButton);
+const tasksButton = button('sum-button', 'Make tasks');
+tasksButton.title = 'small, doable tasks from what you wrote (AI), to pick and add below it';
+tasksButton.hidden = true;
+window.aiHere?.().then((yes) => { tasksButton.hidden = !yes; });   // only when an AI can run here (js/today.js)
+bar.append(tasksButton);
 document.body.append(bar);
 let lastUp = null;   // where the mouse let go, to put the bar there
 
@@ -352,6 +357,7 @@ document.addEventListener('mouseup', (event) => { lastUp = { x: event.clientX, y
 
 bar.addEventListener('mousedown', (event) => event.preventDefault());   // the text stays selected
 sumButton.addEventListener('click', () => window.sumToIdea());
+tasksButton.addEventListener('click', () => { const sel = selected({ whole: true }); if (sel) makeTasks(sel); });
 document.addEventListener('keydown', (event) => {
   if (event.metaKey && event.shiftKey && !event.altKey && !event.ctrlKey && event.key.toLowerCase() === 'i' && selected()) {
     event.preventDefault();
@@ -416,6 +422,80 @@ async function makeIdea(sel, shape, exact) {
   if (undos.length > 20) undos.shift();
   writeLines(sel.name, lines);
 }
+// ===== Make tasks: the selected text → 4 to 6 small tasks to pick, added below it as • lines =====
+// The AI reads your words and your Goals note (js/today.js goalsFrom, js/links.js findNote); its answer is checked
+// by cleanPicks (js/today.js). Design: docs/superpowers/specs/2026-12-15-make-tasks-design.md
+const TASKS_SYSTEM = 'Someone wrote what they want to do. Turn it into 4 to 6 real, doable tasks.\n' +
+  'Each task is one concrete action they could start right now, 25 minutes or less. The first one takes 5 minutes or less.\n' +
+  'Use what they wrote: their time, their level, their words. A big goal becomes its next few steps, not the whole plan.\n' +
+  'Their longer-term goals are given for background only. Each task: short text (no time in it), its minutes, its kind.';
+const taskBox = Object.assign(document.createElement('div'), { className: 'tasks-box', hidden: true });
+taskBox.setAttribute('role', 'dialog');
+taskBox.setAttribute('aria-label', 'tasks from your text');
+document.body.append(taskBox);
+async function makeTasks(sel) {
+  if (tasksButton.disabled) return;
+  tasksButton.disabled = true;
+  tasksButton.textContent = 'thinking…';
+  const goalsId = findNote('Goals');
+  const goals = goalsId ? goalsFrom(load('note:' + goalsId)) : [];
+  let picks;
+  try {
+    const user = JSON.stringify({ wrote: sel.text, goals });
+    picks = cleanPicks(JSON.parse(await askAI(TASKS_SYSTEM, user, PICKS_SCHEMA, (m) => { tasksButton.textContent = m; })), 25, 6);
+    if (!picks.length) throw new Error('it sent no tasks');
+  } catch (e) {
+    showNote('make tasks: ' + e.message);
+    return;
+  } finally {
+    tasksButton.disabled = false;
+    tasksButton.textContent = 'Make tasks';
+  }
+  bar.hidden = true;
+  showTasks(sel, picks);
+}
+function showTasks(sel, picks) {
+  taskBox.innerHTML = '';
+  taskBox.append(Object.assign(document.createElement('p'), { className: 'tasks-title', textContent: 'tasks from your text' }));
+  const list = document.createElement('ul');
+  for (const p of picks) {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const tick = Object.assign(document.createElement('input'), { type: 'checkbox' });
+    tick.task = '• ' + p.text + ' (' + p.minutes + 'm)';
+    label.append(tick, ' ' + p.text);
+    li.append(label, Object.assign(document.createElement('span'), { className: 'tasks-min', textContent: p.minutes + 'm' }));
+    list.append(li);
+  }
+  const add = button('btn', 'add below');
+  const again = button('btn', 'again');
+  const close = button('btn', 'close');
+  const row = document.createElement('div');
+  row.className = 'tasks-buttons';
+  row.append(add, again, close);
+  taskBox.append(list, row);
+  close.addEventListener('click', () => { taskBox.hidden = true; });
+  again.addEventListener('click', () => { taskBox.hidden = true; makeTasks(sel); });
+  add.addEventListener('click', () => {
+    const want = [...list.querySelectorAll('input:checked')].map((t) => t.task);
+    if (!want.length) return;
+    const lines = linesOf(sel.name).slice();
+    const have = new Set(lines.map((l) => l.trim()));
+    const same = lines.slice(sel.a, sel.b + 1).join('\n') === sel.value;   // your text moved meanwhile: at the end instead
+    lines.splice(same ? sel.b + 1 : lines.length, 0, ...want.filter((l) => !have.has(l)));   // right under the text it came from
+    taskBox.hidden = true;
+    if (document.activeElement === page) page.blur();
+    writeLines(sel.name, lines);
+  });
+  // under the text it came from (the line on screen, or the text box)
+  const box = (sel.row || docOf(sel.name)?.el.querySelector('.row[data-i="' + sel.b + '"]') || page).getBoundingClientRect();
+  taskBox.hidden = false;
+  taskBox.style.left = Math.max(8, Math.min(box.left, innerWidth - taskBox.offsetWidth - 8)) + 'px';
+  taskBox.style.top = Math.max(8, Math.min(box.bottom + 6, innerHeight - taskBox.offsetHeight - 8)) + 'px';
+  list.querySelector('input')?.focus();
+}
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !taskBox.hidden) taskBox.hidden = true; });
+
 // Sum to idea with the bar not on screen (⌘⇧I): show it while it works, by the text
 function placeBusy(sel) {
   const box = (sel.row || page).getBoundingClientRect();
