@@ -1841,6 +1841,7 @@ footer > span {
 
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
 .planner a.wikilink,
+.planner a.weblink,
 .planner a.hashtag {
   color: inherit;
   text-decoration: underline dotted;
@@ -1852,7 +1853,9 @@ footer > span {
   text-decoration: none;
 }
 .planner a.wikilink:hover,
+.planner a.weblink:hover,
 .planner a.hashtag:hover { text-decoration: underline; }
+.planner a.weblink { overflow-wrap: anywhere; }   /* a long link wraps instead of widening the page */
 #note-doc.doc { min-height: 30vh; }   /* a page: what's under it (linked from) stays close */
 
 /* ===== Notes home and one page (js/note.js): graph, search, tags, pages; linked from and add a tag under a page ===== */

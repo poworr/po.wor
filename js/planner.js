@@ -539,16 +539,21 @@ function show(line) {
 }
 
 // An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside,
-// and [[links]] and #tags you can tap (js/links.js)
+// and [[links]], #tags and https:// web links you can tap (js/links.js)
 const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
   // split keeps what the ( ) found at the odd places: only those are marks, links or tags
   // (so "**b**#x" doesn't make #x a tag: no space before it). A tag has a letter: #12 isn't one.
-  const parts = text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#(?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/u);
+  // A web link goes first, so the # in https://x.com/#y stays part of it; a full stop after it isn't.
+  const parts = text.split(/(https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#(?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/u);
   parts.forEach((part, i) => {
     if (!part) return;
     if (i % 2 === 0) { el.append(part); return; }   // plain text
+    if (/^https?:\/\//.test(part)) {   // opens in a new tab (js/links.js keeps the line from starting to edit)
+      el.appendChild(Object.assign(document.createElement('a'), { href: part, textContent: part, className: 'weblink', target: '_blank', rel: 'noopener' }));
+      return;
+    }
     if ((/^\[\[.+\]\]$/.test(part) && part.slice(2, -2).trim()) || part[0] === '#') {   // [[ ]] with nothing in it stays text
       const link = part[0] === '[';
       const a = Object.assign(document.createElement('a'), { href: '#', textContent: link ? part.slice(2, -2) : part });

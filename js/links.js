@@ -67,8 +67,9 @@ function openTag(tag) {
 
 // One tap on a link or a tag, anywhere: open it (capture: before the line starts typing or the day opens)
 document.addEventListener('click', (event) => {
-  const a = event.target.closest?.('.wikilink, .hashtag');
+  const a = event.target.closest?.('.wikilink, .hashtag, .weblink');
   if (!a) return;
+  if (a.classList.contains('weblink')) { event.stopPropagation(); return; }   // the browser opens it; the line stays shut
   event.preventDefault();
   event.stopPropagation();
   if (a.dataset.link) openLink(a.dataset.link);
