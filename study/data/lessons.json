@@ -5559,5 +5559,32 @@
         "heat *= 0.975 goes 1, 0.975, 0.95… and drops under 0.05 after about 119 frames."
       ]
     }
+  },
+  {
+    "id": "javascript-48",
+    "lang": "javascript",
+    "level": "Advanced",
+    "title": "A wobble that stays the same",
+    "task": "mulberry32(seed) is given: it returns a function, and each call gives the next \"random\" number from 0 up to 1. Write wobble(seed): five points across a 100-wide box (x = 0, 25, 50, 75, 100), each with y = 50 moved up or down by at most 3, using the seeded numbers. Print them as \"x,y\" with y to 1 decimal. Draw note 7 twice and note 8 once.",
+    "solution": "function mulberry32(seed) {\n  return () => {\n    seed = (seed + 0x6D2B79F5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\n// a wobbly line across a 100-wide box: 5 points, each y moved up or down by at most 3\nfunction wobble(seed) {\n  const rand = mulberry32(seed);\n  const points = [];\n  for (let x = 0; x <= 100; x += 25) {\n    const y = 50 + (rand() * 2 - 1) * 3;   // rand() is 0..1, so this is 47..53\n    points.push(x + ',' + y.toFixed(1));\n  }\n  return points.join(' ');\n}\n\nconsole.log('note 7: ', wobble(7));\nconsole.log('again:  ', wobble(7));\nconsole.log('note 8: ', wobble(8));\n",
+    "expected": "note 7:  0,47.1 25,47.4 50,52.9 75,51.2 100,50.1\nagain:   0,47.1 25,47.4 50,52.9 75,51.2 100,50.1\nnote 8:  0,47.9 25,50.8 50,48.8 75,51.2 100,50.5",
+    "remember": "Seed the random from something that doesn't change, and the drawing never jumps.",
+    "walkthrough": "The notebook draws idea blocks with a hand-drawn, wobbly border. With Math.random the border would look different every time the page redraws.\nA seeded generator gives numbers that look random, but the same seed always gives the same list. mulberry32 is a tiny one: a few multiplies (Math.imul) and shifts (>>>) on a 32-bit number.\nconst rand = mulberry32(seed) makes a new generator. Each rand() call moves it one step on.\nrand() * 2 - 1 turns 0..1 into -1..1. Times 3 is -3..3, and adding 50 gives a y between 47 and 53.\nwobble(7) twice prints exactly the same points, because each call starts a new generator from seed 7. Seed 8 gives a different wobble.\nCommon mistake: making one generator outside wobble and sharing it. Then the second drawing continues the list instead of starting it again, and the border changes.",
+    "learn": [
+      "javascript-284",
+      "javascript-283",
+      "css-126"
+    ],
+    "useIt": "Hand-drawn borders, doodles, or a shuffle that must stay the same for each item, like the notebook's idea blocks.",
+    "challenge": {
+      "task": "Every note should keep its own wobble. Write seedFrom(id): start with h = 0 and, for each character, h = (Math.imul(h, 31) + its code point) | 0. Then print each id, its seed and its wobble as an SVG path (\"M x,y L x,y …\") for gym, food and gym again.",
+      "setup": "function mulberry32(seed) {\n  return () => {\n    seed = (seed + 0x6D2B79F5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nfunction seedFrom(id) {\n  // start at h = 0; for each character: h = (Math.imul(h, 31) + its code point) | 0\n}\n\nfunction wobble(seed) {\n  const rand = mulberry32(seed);\n  const points = [];\n  for (let x = 0; x <= 100; x += 25) points.push(x + ',' + (50 + (rand() * 2 - 1) * 3).toFixed(1));\n  return 'M ' + points.join(' L ');\n}\n\nfor (const id of ['gym', 'food', 'gym']) console.log(id, seedFrom(id), wobble(seedFrom(id)));\n",
+      "solution": "function mulberry32(seed) {\n  return () => {\n    seed = (seed + 0x6D2B79F5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\n// turn a note's id into a seed, so every note keeps its own wobble\nfunction seedFrom(id) {\n  let h = 0;\n  for (const ch of id) h = (Math.imul(h, 31) + ch.codePointAt(0)) | 0;\n  return h;\n}\n\nfunction wobble(seed) {\n  const rand = mulberry32(seed);\n  const points = [];\n  for (let x = 0; x <= 100; x += 25) points.push(x + ',' + (50 + (rand() * 2 - 1) * 3).toFixed(1));\n  return 'M ' + points.join(' L ');\n}\n\nfor (const id of ['gym', 'food', 'gym']) console.log(id, seedFrom(id), wobble(seedFrom(id)));\n",
+      "expected": "gym 102843 M 0,49.7 L 25,47.6 L 50,51.4 L 75,48.2 L 100,50.5\nfood 3148894 M 0,50.3 L 25,52.8 L 50,52.8 L 75,51.1 L 100,52.2\ngym 102843 M 0,49.7 L 25,47.6 L 50,51.4 L 75,48.2 L 100,50.5",
+      "hints": [
+        "for (const ch of id) goes through the characters; ch.codePointAt(0) is its number.",
+        "| 0 keeps h a 32-bit whole number, so a long id can't grow into a huge float."
+      ]
+    }
   }
 ]

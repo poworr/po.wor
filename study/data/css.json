@@ -2540,6 +2540,37 @@
     "mastered": false
   },
   {
+    "id": "css-125",
+    "category": "Responsive",
+    "what": "@media with a comma and pointer:coarse: OR, and a finger",
+    "syntax": "@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {\n  .month { display: none; }\n}\n/* in JS: matchMedia(\"(max-width: 700px), (pointer: coarse) and (max-height: 500px)\") */",
+    "result": "applies on a narrow screen, OR on a touch screen that is short (a phone turned sideways)",
+    "parts": [
+      [
+        ",",
+        "OR: any one of the queries is enough"
+      ],
+      [
+        "and",
+        "both must be true"
+      ],
+      [
+        "pointer: coarse",
+        "the main pointer is a finger (fine = a mouse or pen)"
+      ],
+      [
+        "max-height: 500px",
+        "short screens, like a phone on its side"
+      ]
+    ],
+    "use": "phone layouts that should also cover phones turned sideways",
+    "explain": "",
+    "example": "the notebook's phone month staying when the phone is turned",
+    "builtFrom": "",
+    "remember": "Comma means or; and means both.",
+    "mastered": false
+  },
+  {
     "id": "css-114",
     "category": "Responsive",
     "what": "max() and dvh: fill the screen, but never too small",
@@ -3208,6 +3239,60 @@
     "example": "gym/index.html: ringHTML (the weekly goal)"
   },
   {
+    "id": "css-126",
+    "category": "Effects and animation",
+    "what": "vector-effect:non-scaling-stroke: thin lines and round dots",
+    "syntax": "path {\n  vector-effect: non-scaling-stroke;   /* 1.5px stays 1.5px when the SVG stretches */\n  stroke-width: 1.5;\n  stroke-dasharray: 0.1 6;              /* a tiny dash, then a 6px gap */\n  stroke-linecap: round;                /* each tiny dash becomes a round dot */\n}",
+    "result": "a thin dotted line that stays thin on a stretched SVG",
+    "parts": [
+      [
+        "vector-effect: non-scaling-stroke",
+        "the line width is in screen pixels, not stretched with the drawing"
+      ],
+      [
+        "stroke-dasharray: 0.1 6",
+        "dash 0.1 long, gap 6"
+      ],
+      [
+        "stroke-linecap: round",
+        "round ends; on a 0.1 dash that is a dot"
+      ]
+    ],
+    "use": "frames and lines on SVGs with preserveAspectRatio=\"none\"",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "Non-scaling keeps it thin; a tiny dash with round caps is a dot.",
+    "mastered": false
+  },
+  {
+    "id": "css-127",
+    "category": "Effects and animation",
+    "what": "color-mix(): a faint version of a colour",
+    "syntax": ".idea.flash {\n  background: color-mix(in srgb, var(--text) 14%, transparent);\n}",
+    "result": "a light wash of the text colour: dark grey on a light page, light grey in dark mode",
+    "parts": [
+      [
+        "color-mix(in srgb, A 14%, B)",
+        "14% of A mixed with the rest of B"
+      ],
+      [
+        "transparent",
+        "mixing with nothing gives a see-through version"
+      ],
+      [
+        "var(--text)",
+        "follows the theme, so dark mode gets the right shade by itself"
+      ]
+    ],
+    "use": "highlights, hover backgrounds and borders that follow the theme",
+    "explain": "",
+    "example": "the notebook's ideas view (js/scan.js)",
+    "builtFrom": "",
+    "remember": "Mix a little of your colour with nothing: a faint tint.",
+    "mastered": false
+  },
+  {
     "id": "css-58",
     "category": "Forms, tables and dialogs",
     "what": "textarea reset: a box that looks like text",
@@ -3411,6 +3496,33 @@
     "example": "the notebook's month view on a phone",
     "builtFrom": "",
     "remember": "pan-y = the page keeps y, you get x.",
+    "mastered": false
+  },
+  {
+    "id": "css-124",
+    "category": "Forms, tables and dialogs",
+    "what": "touch-action:pan-y pinch-zoom: your swipe, the browser's scroll and zoom",
+    "syntax": ".month {\n  touch-action: pan-y pinch-zoom;\n}",
+    "result": "sideways moves go to your swipe code, while up and down still scroll and two fingers still zoom the page",
+    "parts": [
+      [
+        "pan-y",
+        "the browser keeps up and down scrolling"
+      ],
+      [
+        "pinch-zoom",
+        "the browser keeps two-finger zoom too"
+      ],
+      [
+        "several words",
+        "list everything the browser may still do"
+      ]
+    ],
+    "use": "swipeable parts of a page that people may still want to zoom",
+    "explain": "pan-y alone also turns off pinch-zoom there, which is bad for people who need to zoom in.",
+    "example": "the notebook's phone month",
+    "builtFrom": "",
+    "remember": "List what the browser keeps; the rest is yours.",
     "mastered": false
   },
   {
