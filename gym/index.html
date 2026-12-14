@@ -561,7 +561,7 @@
   .wkb { border:0; color:#ff453a; }
   @media (max-width: 760px) {
     .tabs { left:0; right:0; bottom:0; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); border:0; border-top:3px double var(--line); background:#000; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
-    .tabs { gap:4px; } .tabs button { min-height:48px; font-size:13px; color:#9a9a9a; padding:0; }
+    .tabs { gap:2px; } .tabs button { min-height:48px; font-size:11px; color:#9a9a9a; padding:0; } /* five [tabs] fit at 375 px */
     .hist .top { bottom:calc(66px + env(safe-area-inset-bottom)); } .hist .nav { bottom:calc(126px + env(safe-area-inset-bottom)); }
     .app { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
   }
@@ -609,6 +609,17 @@
   .prog svg .dot { fill:var(--bg); stroke:var(--up); stroke-width:2.5; cursor:pointer; } .prog svg .dot.on { fill:var(--up); }
   .prog svg .hit { fill:transparent; cursor:pointer; }
   .prog .pick { font-size:15px; min-height:22px; } .prog .pick b { font-size:17px; }
+  .prog .pvsw { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .prog .pvsw button { min-height:44px; font-size:15px; font-weight:700; }
+  .prog .pvsw button.on { background:var(--fg); color:var(--bg); }
+  .prog .mwk { display:flex; align-items:center; gap:8px; } .prog .mwk b { flex:1; text-align:center; font-size:17px; } .prog .mwk button { width:56px; min-height:44px; font-size:22px; }
+  .prog .msec { display:flex; flex-direction:column; gap:6px; } .prog .msec > .dim { font-size:12px; margin-top:4px; }
+  .prog .mrow { display:grid; grid-template-columns:86px 1fr 28px; align-items:center; gap:8px; font-size:14px; } .prog .mrow b { text-align:right; font-variant-numeric:tabular-nums; }
+  .prog .mbar { position:relative; height:14px; border-radius:7px; overflow:hidden;
+    background:linear-gradient(to right, rgba(127,127,127,.22) var(--lo), rgba(48,209,88,.22) var(--lo) var(--hi), rgba(127,127,127,.22) var(--hi)); } /* the 10–20 zone shaded */
+  .prog .mbar i { position:absolute; left:0; top:0; bottom:0; border-radius:7px; min-width:3px; }
+  .prog i.ok { background:var(--up); } .prog i.lo { background:#ff9f0a; } .prog i.hi { background:#ff453a; }
+  .prog b.lo, .prog .mnote .lo { color:#ff9f0a; } .prog b.hi, .prog .mnote .hi { color:#ff453a; } .prog b.ok { color:var(--up); }
+  .prog .mnote { font-size:14px; line-height:1.5; }
   .prog .empty { font-size:15px; line-height:1.5; color:var(--dim); padding:20px 4px; }
   /* the Glass look (Settings → Look): Apple's Liquid Glass, after ECC's liquid-glass-design skill. Frosted see-through
      glass only on the bars, cards and sheets, a soft coloured wall behind it, readable text, light or dark with the
@@ -646,6 +657,7 @@
   body.glass #setSheet .inner { background:transparent; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:0 !important; }
   body.glass .hist .cal button { border:0; border-radius:12px !important; } body.glass .hist .mo .g i { border-radius:3px !important; }
   body.glass .hist .cal .wk.short { border-radius:14px !important; }
+  body.glass .prog .pvsw button.on { background:var(--tint); color:#fff; } body.glass .prog .mbar, body.glass .prog .mbar i { border-radius:7px !important; }
   @media (max-width: 760px) {
     body.glass .tabs { left:12px; right:12px; bottom:calc(8px + env(safe-area-inset-bottom)); padding:6px; gap:2px; border:1px solid var(--line); border-radius:32px !important;
       background:var(--glass); box-shadow:inset 0 1px 0 var(--hi), 0 10px 30px var(--shade); backdrop-filter:blur(30px) saturate(1.8); -webkit-backdrop-filter:blur(30px) saturate(1.8); }
@@ -779,7 +791,7 @@
     <li><b>Pick your day.</b> Tap <i>+</i> at the top: choose Push, Pull, Legs or one of your sets, <i>+ Create a new set</i>, <i>⚡ Generate full body</i>, a Free day (pick anything) or Stretch. The row shows today's day. <i>☰</i> shows the day as a list: hold a row and drag it to move it, swipe it left to delete it, + at the bottom adds one. <i>↻</i> swaps an exercise for another one for the same muscle (today only), for when a machine is taken or your gym doesn't have it.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After + ADD SET a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
-    <li><b>Progress (bottom bar on the phone, 📈 on the Mac).</b> Pick an exercise: each dot is the heaviest kg you lifted that day, and the top says how much it went up. Tap a dot to see that day's set.</li>
+    <li><b>Progress (bottom bar on the phone, 📈 on the Mac).</b> Pick an exercise: each dot is the heaviest kg you lifted that day, and the top says how much it went up. Tap a dot to see that day's set. <i>Sets per muscle</i> shows each muscle's hard sets that week (Monday to Sunday) against 10–20: orange under, red over; ‹ › for other weeks.</li>
     <li><b>Look.</b> In Settings: Dark, or Glass (frosted, light or dark with your phone). Each device keeps its own.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate full body, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
@@ -809,7 +821,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 54;
+const APP_V = 55;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -823,17 +835,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=54"></script>
-<script src="catalog.js?v=54"></script>
-<script src="logic.js?v=54"></script>
-<script src="sync.js?v=54"></script>
-<script src="cloud.js?v=54"></script>
-<script src="progress.js?v=54"></script>
-<script src="history.js?v=54"></script>
-<script src="trainer.js?v=54"></script>
-<script src="stretch.js?v=54"></script>
-<script src="figure.js?v=54"></script>
-<script src="poses.js?v=54"></script>
+<script src="bodymap.js?v=55"></script>
+<script src="catalog.js?v=55"></script>
+<script src="logic.js?v=55"></script>
+<script src="sync.js?v=55"></script>
+<script src="cloud.js?v=55"></script>
+<script src="progress.js?v=55"></script>
+<script src="history.js?v=55"></script>
+<script src="trainer.js?v=55"></script>
+<script src="stretch.js?v=55"></script>
+<script src="figure.js?v=55"></script>
+<script src="poses.js?v=55"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -2392,7 +2404,7 @@ function histHTML() {
 function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = null; $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); } // every day starts closed
 $('date').onclick = openHist;
 // ---------- progress: the heaviest kg per day for one exercise, as a line ----------
-const prog = { ex: null, sel: null };
+const prog = { ex: null, sel: null, view: 'kg', wk: null }; // view: 'kg' (heaviest kg) or 'mus' (sets per muscle); wk: the week's Monday
 function chartSVG(pts, sel) {
   const W = 340, H = 200, L = 36, R = 12, T = 14, B = 26, t = p => toDate(p.date).getTime();
   let lo = Math.min(...pts.map(p => p.kg)), hi = Math.max(...pts.map(p => p.kg)); if (hi - lo < 5) { const m = (hi + lo) / 2; lo = m - 2.5; hi = m + 2.5; }
@@ -2407,7 +2419,10 @@ function chartSVG(pts, sel) {
     pts.map((p, i) => `<circle class="dot ${i === sel ? 'on' : ''}" cx="${x(p).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="${i === sel ? 6 : 4.5}"/><circle class="hit" data-pt="${i}" cx="${x(p).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="16"/>`).join('') + '</svg>';
 }
 function progHTML() {
-  const head = `<div class="bhead"><b>Progress</b><button data-close>✕</button></div>`, names = Progress.charted(sync.all(), CATALOG);
+  const head = `<div class="bhead"><b>Progress</b><button data-close>✕</button></div>` +
+    `<div class="pvsw">${[['kg', 'Heaviest kg'], ['mus', 'Sets per muscle']].map(([k, l]) => `<button data-pview="${k}" class="${prog.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (prog.view === 'mus') return musHTML(head);
+  const names = Progress.charted(sync.all(), CATALOG);
   if (!names.length) return `<div class="in">${head}<div class="empty">No weights logged yet. Log a set with kg and its heaviest weight shows here, one dot per day.</div></div>`;
   if (!names.includes(prog.ex)) { prog.ex = names[0]; prog.sel = null; }
   const pts = Progress.chart(sync.all(), prog.ex); if (prog.sel >= pts.length) prog.sel = null; // a tapped day that was deleted since
@@ -2420,11 +2435,29 @@ function progHTML() {
     `<div class="pick"><b>${p.kg} kg × ${p.reps}</b> · ${fmtD(p.date, { weekday: 'short', day: 'numeric', month: 'short' })}</div>` +
     `<div class="dim">Best: ${best.kg} kg × ${best.reps} · ${fmtD(best.date, { day: 'numeric', month: 'short' })}. Tap a dot to see that day.</div></div>`;
 }
+// hard sets per muscle in one week (Monday to Sunday), against the trainer's 10–20 target
+const MUS_LO = 10, MUS_HI = 20, MUS_NAME = { reardelts: 'Rear delts' };
+function musHTML(head) {
+  const now = Progress.weekStart(day()), wk = prog.wk || now, end = shiftDay(wk, 6), w = Progress.weeklyHard(sync.all(), CATALOG, wk);
+  const sections = [['Push', Logic.GROUPS.push], ['Pull', Logic.GROUPS.pull], ['Legs', Logic.GROUPS.legs], ['Abs', { abs: 1 }]].map(([t, g]) => [t, Object.keys(g)]);
+  const all = sections.flatMap(x => x[1]), top = Math.max(25, ...all.map(g => w[g] || 0)), pc = v => v / top * 100;
+  const name = g => MUS_NAME[g] || g[0].toUpperCase() + g.slice(1), cls = n => (n < MUS_LO ? 'lo' : n > MUS_HI ? 'hi' : 'ok');
+  const under = all.filter(g => (w[g] || 0) < MUS_LO).map(name), over = all.filter(g => (w[g] || 0) > MUS_HI).map(name);
+  const span = `${fmtD(wk, { day: 'numeric' })}–${fmtD(end, { day: 'numeric', month: 'short' })}`;
+  return `<div class="in">${head}<div class="mwk"><button data-mwk="-7" aria-label="the week before">‹</button><b>${wk === now ? 'This week' : 'Week'} · ${span}</b>` +
+    `<button data-mwk="7" aria-label="the week after"${wk >= now ? ' disabled' : ''}>›</button></div><div class="dim">hard sets · target ${MUS_LO}–${MUS_HI} a week</div>` +
+    sections.map(([t, gs]) => `<div class="msec"><div class="dim">${t.toUpperCase()}</div>` + gs.map(g => { const n = w[g] || 0;
+      return `<div class="mrow"><span>${name(g)}</span><div class="mbar" style="--lo:${pc(MUS_LO)}%;--hi:${pc(MUS_HI)}%"><i class="${cls(n)}" style="width:${pc(n)}%"></i></div><b class="${cls(n)}">${n}</b></div>`; }).join('') + '</div>').join('') +
+    `<div class="mnote">${under.length ? `<span class="lo">Under ${MUS_LO}:</span> ${under.join(', ')}` : `Every muscle got ${MUS_LO} or more.`}${over.length ? `<br><span class="hi">Over ${MUS_HI}:</span> ${over.join(', ')}` : ''}</div></div>`;
+}
 function openProg() { $('prog').hidden = false; $('prog').innerHTML = progHTML(); }
 $('progBtn').onclick = openProg;
 $('prog').onclick = e => {
   if (e.target.closest('[data-close]')) { $('prog').hidden = true; return; }
   const h = e.target.closest('[data-pt]'); if (h) { prog.sel = +h.dataset.pt; $('prog').innerHTML = progHTML(); }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pview) { prog.view = b.dataset.pview; $('prog').innerHTML = progHTML(); }
+  if (b.dataset.mwk) { prog.wk = shiftDay(prog.wk || Progress.weekStart(day()), +b.dataset.mwk); $('prog').innerHTML = progHTML(); }
 };
 $('prog').onchange = e => { if (e.target.id === 'progEx') { prog.ex = e.target.value; prog.sel = null; $('prog').innerHTML = progHTML(); } };
 // the time now, to the second
