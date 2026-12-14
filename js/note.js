@@ -49,6 +49,7 @@ function openNote(id, writing) {
   window.stopGraph?.();
   $('note-home').hidden = true;
   $('note-one').hidden = false;
+  $('notes-top').hidden = true;   // the ideas count and the tabs are for the home, not one page
   closeMore();
   page.blur();
   shown = [];
@@ -198,6 +199,8 @@ function showHome(query) {
   history.replaceState(null, '', '#note');
   $('note-one').hidden = true;
   $('note-home').hidden = false;
+  $('notes-top').hidden = false;
+  window.ideasTop?.();   // the ideas count, the weekly card and the tabs (js/scan.js)
   if (query !== undefined) $('note-search').value = query;
   drawHome();
 }

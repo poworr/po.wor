@@ -640,6 +640,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-306",
+    "what": "replace(/\\s+/g, ' ').trim(): many spaces become one",
+    "syntax": "const picked = '  plan the\\n\\n   gym week  ';\nconst words = picked.replace(/\\s+/g, ' ').trim();\nconsole.log(JSON.stringify(words));",
+    "result": "\"plan the gym week\"",
+    "parts": [
+      [
+        "\\s+",
+        "one or more spaces, tabs or line breaks"
+      ],
+      [
+        "/g",
+        "every run, not only the first"
+      ],
+      [
+        "' '",
+        "each run becomes one space"
+      ],
+      [
+        ".trim()",
+        "removes the space left at each end"
+      ]
+    ],
+    "use": "tidying selected or pasted text before it becomes a title, tag or keyword",
+    "explain": "Without the g only the first run is squashed. Without trim the text can start or end with a space.",
+    "example": "the notebook's idea shape bar (js/ideas.js)",
+    "builtFrom": "",
+    "remember": "Any run of white space becomes one space, then trim the ends.",
+    "mastered": false,
+    "category": "Strings and regex"
+  },
+  {
     "id": "javascript-51",
     "category": "Strings and regex",
     "what": "match: pull parts out of text",
@@ -4523,6 +4554,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-310",
+    "what": "fill the window's height: 1fr rows with a floor",
+    "syntax": "function fit() {\n  const days = grid.querySelectorAll('.j-date').length;\n  const head = grid.querySelector('.j-head').offsetHeight;\n  const room = innerHeight - grid.getBoundingClientRect().top - 12;   // from the grid's top to the window's bottom\n  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr)';    // the head, then days that share the rest\n  grid.style.height = Math.max(room + scrollY, head + days * 16) + 'px';   // at least 16px a day\n}\naddEventListener('resize', fit);",
+    "result": "on a computer the 31 days of December fill the window exactly; in a tiny window each row stays 16px and the page scrolls",
+    "parts": [
+      [
+        "getBoundingClientRect().top",
+        "where the grid starts, measured from the window's top"
+      ],
+      [
+        "+ scrollY",
+        "so it's right even when the page is already scrolled"
+      ],
+      [
+        "'auto repeat(' + days + ', 1fr)'",
+        "the head row its own size, then equal shares"
+      ],
+      [
+        "Math.max(room, floor)",
+        "never squash the rows below 16px"
+      ]
+    ],
+    "use": "calendars, dashboards and boards that should fill the screen without scrolling",
+    "explain": "1fr rows only share space when the grid has a height, so the script gives it one. The resize listener keeps it right when the window changes.",
+    "example": "the notebook's month page on a computer (js/month.js fit)",
+    "builtFrom": "",
+    "remember": "Give the grid the room left, let 1fr share it, keep a floor.",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-38",
     "category": "DOM",
     "what": "appendChild: add an item to a list",
@@ -4832,6 +4894,64 @@
     "example": "po.wor planner: works out how wide one letter is to place the suggestion list.",
     "remember": "Computed = the final answer after all CSS.",
     "mastered": false
+  },
+  {
+    "id": "javascript-309",
+    "what": "document.fonts.check: is a web font loaded?",
+    "syntax": "console.log(document.fonts.check('14px \"Chalkboard SE\"'));\nconsole.log(document.fonts.check('14px \"No Such Font 123\"'));   // also true!",
+    "result": "true\ntrue",
+    "parts": [
+      [
+        "document.fonts",
+        "the fonts the page loads with @font-face"
+      ],
+      [
+        ".check('14px \"Name\"')",
+        "true if those fonts need nothing more to draw text"
+      ],
+      [
+        "a name it doesn't know",
+        "true as well: nothing to load"
+      ]
+    ],
+    "use": "waiting for a web font before measuring text or drawing on a canvas",
+    "explain": "It does not tell you whether a font is installed on the computer: a made-up name gives true too. For a built-in font like Chalkboard SE, rely on the CSS font stack (css-138) instead.",
+    "example": "tried for po.wor's blueprint handwriting; the CSS stack is what the site uses",
+    "builtFrom": "",
+    "remember": "check asks 'loaded?', not 'installed?'.",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
+    "id": "javascript-308",
+    "what": "theme-color from getComputedStyle: the top bar matches the page",
+    "syntax": "addEventListener('DOMContentLoaded', () => {\n  document.querySelector('meta[name=\"theme-color\"]').content =\n    getComputedStyle(document.body).backgroundColor;\n});",
+    "result": "the clock bar takes the page's colour, also in dark mode or the blueprint theme, e.g. rgb(26, 78, 140)",
+    "parts": [
+      [
+        "meta[name=\"theme-color\"]",
+        "find the tag by its attribute"
+      ],
+      [
+        ".content = …",
+        "change it; the browser reads it again"
+      ],
+      [
+        "getComputedStyle(document.body).backgroundColor",
+        "the colour actually drawn, after themes and media queries"
+      ],
+      [
+        "DOMContentLoaded",
+        "wait until <body> exists"
+      ]
+    ],
+    "use": "matching the phone's top bar to a theme, a page colour or a photo",
+    "explain": "A fixed content=\"#F5F5F5\" would be wrong in dark mode. Reading the real background follows whatever the CSS decided.",
+    "example": "the notebook on the iPhone home screen (notebook.html)",
+    "builtFrom": "",
+    "remember": "Ask the body its colour, hand it to the meta.",
+    "mastered": false,
+    "category": "DOM"
   },
   {
     "id": "javascript-84",
@@ -6753,6 +6873,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-305",
+    "what": "mousedown + preventDefault: click a bar and keep the selection",
+    "syntax": "bar.addEventListener('mousedown', (event) => event.preventDefault());   // the text stays selected\n\nb.addEventListener('click', () => {\n  const sel = selected();      // still there, because the click didn't take the focus\n  if (sel) makeIdea(sel, 'circle', true);\n});",
+    "result": "you select words, click ◯ on the bar, and the words are still selected when the click runs",
+    "parts": [
+      [
+        "'mousedown'",
+        "the moment the button is pressed, before focus moves"
+      ],
+      [
+        "event.preventDefault()",
+        "don't move the focus, so the selection stays"
+      ],
+      [
+        "'click'",
+        "still fires as normal afterwards"
+      ]
+    ],
+    "use": "formatting bars, emoji pickers, any button that acts on selected text",
+    "explain": "Pressing a button normally moves focus onto it, and the text box loses its selection before click runs. Blocking mousedown's default keeps focus where it was.",
+    "example": "the notebook's idea shape bar (js/ideas.js)",
+    "builtFrom": "",
+    "remember": "Stop the mousedown, keep the selection.",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
     "id": "javascript-29",
     "category": "Async and timers",
     "what": "setTimeout and setInterval: later, and again and again",
@@ -8086,6 +8233,37 @@
     "builtFrom": "a text property of navigator, then .includes( )",
     "remember": "userAgent = the browser's name tag.",
     "mastered": false
+  },
+  {
+    "id": "javascript-307",
+    "what": "navigator.standalone and display-mode: opened from the home screen?",
+    "syntax": "<script>   // in <head>, so the page is drawn right the first time\n  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {\n    document.documentElement.classList.add('app');\n  }\n</script>\n\n/* CSS: the class on <html> switches parts off */\n.app body > header,\n.app body > footer { display: none; }",
+    "result": "from the home-screen icon the page has no header or footer; in the browser it looks as usual",
+    "parts": [
+      [
+        "navigator.standalone",
+        "true on an iPhone when opened from the home screen"
+      ],
+      [
+        "matchMedia('(display-mode: standalone)')",
+        "the same question in other browsers"
+      ],
+      [
+        "classList.add('app') on <html>",
+        "one class the CSS can use anywhere"
+      ],
+      [
+        "body > header",
+        "only the page's own header, not a <header> inside an article"
+      ]
+    ],
+    "use": "an app look for the home-screen version: no site menu, more room, a different top bar",
+    "explain": "Asking in JavaScript once and setting a class keeps the rules in CSS. The child combinator > (css-2) stops it hiding headers deeper in the page.",
+    "example": "the notebook on the iPhone home screen (notebook.html)",
+    "builtFrom": "",
+    "remember": "Standalone? Put app on html, let the CSS do the rest.",
+    "mastered": false,
+    "category": "Storage, files and pages"
   },
   {
     "id": "javascript-165",

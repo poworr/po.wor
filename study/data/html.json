@@ -2073,6 +2073,37 @@
     "mastered": false
   },
   {
+    "id": "html-84",
+    "what": "apple-touch-icon and web-app metas: a page that opens like an app",
+    "syntax": "<head>\n  <link rel=\"apple-touch-icon\" href=\"images/notebook-icon-180.png\">\n  <meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n  <meta name=\"mobile-web-app-capable\" content=\"yes\">\n  <meta name=\"apple-mobile-web-app-title\" content=\"notebook\">\n  <meta name=\"theme-color\" content=\"#F5F5F5\">\n</head>",
+    "result": "Share → Add to Home Screen gives a \"notebook\" icon; tapping it opens the page full screen, with no Safari bars",
+    "parts": [
+      [
+        "apple-touch-icon",
+        "the home-screen picture, 180×180 px"
+      ],
+      [
+        "apple-mobile-web-app-capable",
+        "open without Safari's address bar (mobile-web-app-capable is the newer name)"
+      ],
+      [
+        "apple-mobile-web-app-title",
+        "the short name under the icon"
+      ],
+      [
+        "theme-color",
+        "the colour of the bar with the clock"
+      ]
+    ],
+    "use": "turning a site into a home-screen app without the App Store",
+    "explain": "Without the icon link the iPhone uses a small screenshot of the page. Without a title it uses the page's <title>.",
+    "example": "the notebook on the iPhone home screen (notebook.html)",
+    "builtFrom": "",
+    "remember": "An icon, yes to app mode, a short title, a bar colour.",
+    "mastered": false,
+    "category": "Head"
+  },
+  {
     "id": "html-61",
     "category": "Head",
     "what": "script order: make it first, use it after",
@@ -2139,6 +2170,37 @@
     "example": "Making a site usable with a screen reader.",
     "remember": "aria-label = a name tag for buttons that only have an icon.",
     "mastered": false
+  },
+  {
+    "id": "html-83",
+    "what": "role=\"toolbar\" and aria-label: a named group of buttons",
+    "syntax": "<div class=\"idea-bar\" role=\"toolbar\" aria-label=\"make the selected text an idea\">\n  <button aria-label=\"circle your words\" title=\"circle your words (⌘1)\"><svg>…</svg></button>\n  <button aria-label=\"square your words\" title=\"square your words (⌘2)\"><svg>…</svg></button>\n  <button>Sum to idea</button>\n</div>",
+    "result": "a screen reader announces \"make the selected text an idea, toolbar\", then each button by its name",
+    "parts": [
+      [
+        "role=\"toolbar\"",
+        "these buttons belong together"
+      ],
+      [
+        "aria-label on the group",
+        "what the toolbar is for"
+      ],
+      [
+        "aria-label on an icon button",
+        "a name for a button that only shows a picture"
+      ],
+      [
+        "title",
+        "the tooltip for the mouse, with the shortcut"
+      ]
+    ],
+    "use": "formatting bars, editor tools, a row of icon buttons",
+    "explain": "Icon-only buttons need a name in words; the svg alone says nothing to a screen reader.",
+    "example": "the notebook's idea shape bar (js/ideas.js)",
+    "builtFrom": "",
+    "remember": "Name the group, then name each icon.",
+    "mastered": false,
+    "category": "Accessibility"
   },
   {
     "id": "html-50",

@@ -28,10 +28,15 @@ document.addEventListener('keydown', (event) => {
 
 // ===== Theme =====
 const picks = document.querySelectorAll('[data-theme-pick]');
+const boards = document.querySelectorAll('[data-board-pick]');
 const showPick = () => {
-  for (const b of picks) b.setAttribute('aria-pressed', b.dataset.themePick === document.documentElement.dataset.theme);
+  const { theme, board } = document.documentElement.dataset;
+  for (const b of picks) b.setAttribute('aria-pressed', b.dataset.themePick === theme);
+  $('board-picks').hidden = theme !== 'blueprint';   // blue or black board: only for blueprint
+  for (const b of boards) b.setAttribute('aria-pressed', b.dataset.boardPick === board);
 };
 for (const b of picks) b.addEventListener('click', () => { setTheme(b.dataset.themePick); showPick(); });
+for (const b of boards) b.addEventListener('click', () => { setBoard(b.dataset.boardPick); showPick(); });
 addEventListener('storage', showPick);   // picked in another tab
 showPick();
 

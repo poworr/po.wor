@@ -1,4 +1,5 @@
-// theme.js: the site's colours, picked in the notebook's settings box (js/settings.js): auto (follows the Mac or phone), light, dark or blueprint.
+// theme.js: the notebook's colours, picked in its settings box (js/settings.js): auto (follows the Mac or phone), light, dark or blueprint.
+// Only notebook.html loads it; every other page has no data-theme, so it follows the Mac or phone (like auto).
 // Kept in this browser (po.wor:theme), so the Mac and the phone can each have their own.
 // It runs in <head>, before the page is drawn, so a page never flashes in the wrong colours.
 // css/style.css does the rest with :root[data-theme="…"].
@@ -6,11 +7,21 @@
 (() => {
   const THEMES = ['auto', 'light', 'dark', 'blueprint'];
   const use = (theme) => { document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : 'auto'; };
+  // blueprint comes on a blue board or a black one (a chalkboard): <html data-board="blue | black">, po.wor:board
+  const board = (name) => { document.documentElement.dataset.board = name === 'black' ? 'black' : 'blue'; };
   use(localStorage.getItem('po.wor:theme'));
+  board(localStorage.getItem('po.wor:board'));
   window.setTheme = (theme) => {
     localStorage.setItem('po.wor:theme', theme);
     use(theme);
   };
+  window.setBoard = (name) => {
+    localStorage.setItem('po.wor:board', name);
+    board(name);
+  };
   // picked in another tab: this one changes too
-  addEventListener('storage', (event) => { if (event.key === 'po.wor:theme') use(event.newValue); });
+  addEventListener('storage', (event) => {
+    if (event.key === 'po.wor:theme') use(event.newValue);
+    if (event.key === 'po.wor:board') board(event.newValue);
+  });
 })();
