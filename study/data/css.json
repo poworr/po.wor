@@ -892,6 +892,60 @@
     "category": "Colours and backgrounds"
   },
   {
+    "id": "css-145",
+    "what": "a hard-stop gradient: a 1px line down the middle",
+    "syntax": ".j-gutter {\n  background: linear-gradient(90deg,\n    transparent        calc(50% - 0.5px),\n    var(--line-strong) calc(50% - 0.5px),\n    var(--line-strong) calc(50% + 0.5px),\n    transparent        calc(50% + 0.5px));\n}",
+    "result": "a sharp 1px line down the centre of the spine, with no extra element",
+    "parts": [
+      [
+        "two colours at the same spot",
+        "a hard stop: no fade between them"
+      ],
+      [
+        "calc(50% - 0.5px) … calc(50% + 0.5px)",
+        "1px wide, centred"
+      ],
+      [
+        "90deg",
+        "left to right, so the line stands up"
+      ]
+    ],
+    "use": "a book's spine, centre guides, a divider inside one cell",
+    "explain": "A gradient only fades between stops that are apart. Put two stops on the same point and the colour changes at once.",
+    "example": "the notebook's month page as an open book (css/style.css)",
+    "builtFrom": "",
+    "remember": "Same spot, two colours: a sharp edge.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
+    "id": "css-146",
+    "what": "background-size calc(100% / 23): 24 evenly spaced hour lines",
+    "syntax": ".j-sleep {\n  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);   /* a 1px line at the left of each tile */\n  background-size: calc(100% / 23) 100%;   /* 23 gaps between hour 1 and hour 24 */\n  touch-action: none;   /* a drag sets the hours, it doesn't scroll */\n}",
+    "result": "a thin line at every hour from 1 to 24 across the sleep column, at any width",
+    "parts": [
+      [
+        "background-size: calc(100% / 23)",
+        "the tile is 1/23 of the width, so it repeats 23 times"
+      ],
+      [
+        "a 1px line in each tile",
+        "a line at the start of every tile"
+      ],
+      [
+        "touch-action: none",
+        "the browser leaves the finger's moves to your script"
+      ]
+    ],
+    "use": "rulers, time scales, chart gridlines that stretch with the box",
+    "explain": "24 marks have 23 gaps between them: divide by the gaps, not the marks.",
+    "example": "the notebook's sleep track (css/style.css)",
+    "builtFrom": "",
+    "remember": "Count the gaps, not the lines.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
     "id": "css-82",
     "category": "Colours and backgrounds",
     "what": "linear-gradient half: a half-filled square",
@@ -2239,6 +2293,33 @@
     "category": "Grid"
   },
   {
+    "id": "css-144",
+    "what": "calc(50% - 4.6em) in a grid: exact halves",
+    "syntax": ".journal {\n  display: grid;\n  /* left page: date + text = exactly half; the right page gets the rest */\n  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) minmax(90px, 1fr) 2.8em;\n}",
+    "result": "the date and the day's line together take exactly the left half, like the left page of a book",
+    "parts": [
+      [
+        "50% in a column",
+        "half of the grid's own width"
+      ],
+      [
+        "calc(50% - 4.6em)",
+        "half, minus the date column next to it"
+      ],
+      [
+        "minmax(90px, 1fr)",
+        "the right page's last flexible column takes what's left"
+      ]
+    ],
+    "use": "two equal pages or panels where one side has fixed parts",
+    "explain": "fr shares what's left after fixed columns, so 1fr 1fr wouldn't be halves here. A % is of the whole grid, so you can do the arithmetic yourself.",
+    "example": "the notebook's month page as an open book (css/style.css)",
+    "builtFrom": "",
+    "remember": "% is of the whole grid: subtract the fixed part.",
+    "mastered": false,
+    "category": "Grid"
+  },
+  {
     "id": "css-19",
     "category": "Grid",
     "what": "place-items:center: the exact middle",
@@ -2825,6 +2906,37 @@
     "example": "po.wor Japanese page: the letters in the squares grow with the paper.",
     "remember": "cqi = container query inline: % of the box, not the window.",
     "mastered": false
+  },
+  {
+    "id": "css-147",
+    "what": "100cqw with scroll-snap: one page per screen",
+    "syntax": ".journal-scroll {\n  overflow-x: auto;\n  container-type: inline-size;   /* cqw = this box's width */\n  scroll-snap-type: x proximity;\n}\n.journal {\n  width: max-content;\n  grid-template-columns: 4.6em calc(100cqw - 4.6em) …;   /* the left page = the whole screen */\n}\n.j-page-left, .j-page-right { scroll-snap-align: start; }",
+    "result": "on a phone the left page fills the screen; swipe and it settles on the right page",
+    "parts": [
+      [
+        "container-type: inline-size",
+        "lets children measure this box"
+      ],
+      [
+        "100cqw",
+        "100% of the container's width, even inside a wider grid"
+      ],
+      [
+        "scroll-snap-type: x proximity",
+        "settle on a page only when you stop near one"
+      ],
+      [
+        "scroll-snap-align: start",
+        "where each page begins"
+      ]
+    ],
+    "use": "page-by-page views, carousels, book-like layouts",
+    "explain": "Inside a max-content grid, % would be of the grid, which is wider than the screen. cqw measures the scroller instead. proximity is gentler than mandatory: a small swipe doesn't jump.",
+    "example": "the notebook's month page on a phone (css/style.css)",
+    "builtFrom": "",
+    "remember": "cqw: the box's width, wherever you are inside it.",
+    "mastered": false,
+    "category": "Responsive"
   },
   {
     "id": "css-108",
