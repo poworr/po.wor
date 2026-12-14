@@ -70,12 +70,12 @@ function words(idea) {
 // Open its note or day and point at the idea in it
 function goToIdea(idea) {
   if (idea.noteId) {
-    history.replaceState(null, '', '#note/' + idea.noteId);
     view = 'note';   // js/planner.js
+    remember('#note/' + idea.noteId);
   } else {
-    history.replaceState(null, '', location.pathname);
     day = new Date(idea.page + 'T00:00');
     view = 'day';
+    remember(location.pathname);
   }
   render();
   const el = idea.id && document.querySelector((idea.noteId ? '#note-doc' : '#doc') + ' .idea[data-id="' + idea.id + '"]');

@@ -45,7 +45,7 @@ function openNote(id, writing) {
   leaveNote();
   openId = id;
   openName = nameOf(id);
-  history.replaceState(null, '', '#note/' + id);
+  remember('#note/' + id);   // js/planner.js: a step back can return here
   window.stopGraph?.();
   $('note-home').hidden = true;
   $('note-one').hidden = false;
@@ -196,7 +196,7 @@ function showHome(query) {
   openName = '';
   shown = [];
   current = null;
-  history.replaceState(null, '', '#note');
+  remember('#note');
   $('note-one').hidden = true;
   $('note-home').hidden = false;
   $('notes-top').hidden = false;

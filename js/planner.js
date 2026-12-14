@@ -103,6 +103,7 @@ function render() {
   // the blueprint's title block (notebook.html): which page, and today
   $('tb-name').textContent = 'notebook · ' + (view === 'ideas' ? 'board' : view);
   $('tb-date').textContent = format(new Date(), { day: 'numeric', month: 'short', year: 'numeric' });
+  remember();
 }
 
 // Day: the date on top, then blank space to write
@@ -248,12 +249,30 @@ function step(n) {
 // Point at it (or click it) to see the list. Or use the keys: option + d w m n,
 // and option + ← → to go through them in order.
 
+// Back and forward: each screen is a step in the browser's history (the view, the date, and the address for a note),
+// so the back button returns to the screen before, not to the page you came from
+let restoring = false;
+function remember(url = location.pathname + location.hash) {
+  const state = { view, day: keyOf(day) };
+  const now = history.state;
+  const same = now && now.view === state.view && now.day === state.day && new URL(url, location.href).href === location.href;
+  if (restoring || same || !now) history.replaceState(state, '', url);   // !now: the first screen after the page loads
+  else history.pushState(state, '', url);
+}
+addEventListener('popstate', (event) => {
+  if (!event.state) return;
+  restoring = true;
+  view = event.state.view;
+  day = new Date(event.state.day + 'T00:00');
+  render();
+  restoring = false;
+});
+
 const VIEWS = ['day', 'week', 'month', 'note'];   // ⌥← ⌥→ go round these (the ideas are a tab of note)
 function goTo(name) {
   page.blur();   // stop writing first
   view = name;
-  // the address: #note for note, nothing for the rest (replaceState: no new back-button step)
-  history.replaceState(null, '', OWN.includes(name) ? '#' + name : location.pathname);
+  remember(OWN.includes(name) ? '#' + name : location.pathname);   // the address: #note for note, nothing for the rest
   openViews(false);
   render();
 }

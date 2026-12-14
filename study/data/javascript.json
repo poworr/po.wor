@@ -8363,6 +8363,91 @@
     "mastered": false
   },
   {
+    "id": "javascript-316",
+    "what": "pushState vs replaceState and popstate: a back button inside the page",
+    "syntax": "function remember(url) {\n  const state = { view, day: keyOf(day) };\n  if (!history.state) history.replaceState(state, '', url);   // the first screen: nothing to go back to\n  else history.pushState(state, '', url);                     // a new step for the back button\n}\naddEventListener('popstate', (event) => {\n  if (!event.state) return;          // an entry made without a state\n  view = event.state.view;           // the object given to pushState\n  day = new Date(event.state.day + 'T00:00');\n  render();                          // draw it, but don't push again\n});",
+    "result": "day → week → month, then Back: the week again, Back: the day, and only then the page you came from",
+    "parts": [
+      [
+        "history.pushState(state, '', url)",
+        "adds a step to the back button's list"
+      ],
+      [
+        "history.replaceState(…)",
+        "overwrites the current step, adds none"
+      ],
+      [
+        "'popstate'",
+        "Back or Forward moved to another step"
+      ],
+      [
+        "event.state",
+        "the object stored with that step (null if none)"
+      ]
+    ],
+    "use": "single-page apps, tabs and views that should work with the back button",
+    "explain": "When every screen used replaceState there was only ever one step, so Back left the page. Push when the screen really changes; while restoring on popstate, don't push again or Forward breaks.",
+    "example": "the notebook's back button (js/planner.js remember)",
+    "builtFrom": "",
+    "remember": "Push adds a step, replace rewrites it, popstate brings it back.",
+    "mastered": false,
+    "category": "Storage, files and pages"
+  },
+  {
+    "id": "javascript-317",
+    "what": "popstate for # links: one listener instead of hashchange",
+    "syntax": "const go = (hash) => { if (location.hash !== hash) history.pushState(null, '', hash); };\n\nfunction route() { /* read location.hash and show that part */ }\naddEventListener('popstate', route);   // Back, Forward, or a click on <a href=\"#js\">",
+    "result": "clicking a #link, Back and Forward all redraw the right part of the study app through route()",
+    "parts": [
+      [
+        "a click on <a href=\"#…\">",
+        "the browser adds a history step and fires popstate (and hashchange)"
+      ],
+      [
+        "history.pushState(…)",
+        "fires neither: call route() yourself after it"
+      ],
+      [
+        "location.hash !== hash",
+        "don't add a step for the part you're already on"
+      ]
+    ],
+    "use": "hash routers that also push their own steps",
+    "explain": "hashchange only notices # changes. popstate notices every step change, including the ones you pushed, so one listener is enough.",
+    "example": "the study app's parts and languages (js/study.js go, route)",
+    "builtFrom": "",
+    "remember": "popstate hears every step; pushState itself stays silent.",
+    "mastered": false,
+    "category": "Storage, files and pages"
+  },
+  {
+    "id": "javascript-318",
+    "what": "new URL(url, base).href: compare addresses fairly",
+    "syntax": "const here = 'https://poworr.github.io/po.wor/notebook.html#note';\nconsole.log(new URL('#note', here).href === here);\nconsole.log(new URL('notebook.html#week', here).href);\nconsole.log('#note' === here);   // comparing the strings as written: false",
+    "result": "true\nhttps://poworr.github.io/po.wor/notebook.html#week\nfalse",
+    "parts": [
+      [
+        "new URL('#note', base)",
+        "resolves a relative address against the page"
+      ],
+      [
+        ".href",
+        "the full address, written one standard way"
+      ],
+      [
+        "=== location.href",
+        "now both sides are full addresses"
+      ]
+    ],
+    "use": "checking whether a link points to the current page, building links from parts",
+    "explain": "'#note' and the full address mean the same page but are different strings. Turning both into full URLs first makes the comparison honest.",
+    "example": "the notebook's remember(): is this the screen we're already on? (js/planner.js)",
+    "builtFrom": "",
+    "remember": "Make both full, then compare.",
+    "mastered": false,
+    "category": "Storage, files and pages"
+  },
+  {
     "id": "javascript-152",
     "category": "Storage, files and pages",
     "what": "userAgent: where is the page running?",
