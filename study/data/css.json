@@ -124,6 +124,37 @@
     "mastered": false
   },
   {
+    "id": "css-139",
+    "what": "counting specificity: ids, then classes, then tags",
+    "syntax": "/* 1 class, 2 tags        = 0-1-2 */\n.settings-main section button { background: none; }\n\n/* 2 classes, 1 tag        = 0-2-1: wins */\n.settings-main .board-picks button { background: var(--board); }",
+    "result": "the board buttons get their colour, even though the section rule has more words",
+    "parts": [
+      [
+        "#id",
+        "the first number"
+      ],
+      [
+        ".class, [attr], :hover",
+        "the second number"
+      ],
+      [
+        "tag, ::before",
+        "the third number"
+      ],
+      [
+        "compare left to right",
+        "one more class beats any number of tags"
+      ]
+    ],
+    "use": "working out why a rule doesn't apply, before reaching for !important",
+    "explain": "Count each selector as three numbers and compare the first, then the second, then the third. Only when they're equal does the later rule win.",
+    "example": "the notebook's settings box: the board swatches (css/style.css)",
+    "builtFrom": "",
+    "remember": "Ids, classes, tags: compare from the left.",
+    "mastered": false,
+    "category": "Basics"
+  },
+  {
     "id": "css-96",
     "category": "Basics",
     "what": "inherit, initial and unset: take the value from elsewhere",
@@ -536,6 +567,37 @@
     "category": "Selectors"
   },
   {
+    "id": "css-143",
+    "what": "an ::after line through a cell: a skipped mark",
+    "syntax": ".j-mark { position: relative; }\n.j-mark[data-mark=\"skip\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 6px;\n  right: 6px;\n  top: 50%;\n  border-top: 1.5px solid currentColor;\n}",
+    "result": "a short horizontal line across the middle of the cell: — skipped",
+    "parts": [
+      [
+        "left: 6px; right: 6px",
+        "a width from both sides, no width needed"
+      ],
+      [
+        "top: 50%",
+        "half way down"
+      ],
+      [
+        "border-top",
+        "the line is just the top border of an empty box"
+      ],
+      [
+        "[data-mark=\"skip\"]",
+        "the cell's state picks the mark"
+      ]
+    ],
+    "use": "skipped days, struck-out cells, a divider in a box",
+    "explain": "Setting left and right together stretches the box between them, so the line follows the cell's width.",
+    "example": "the notebook's month page (css/style.css, js/month.js)",
+    "builtFrom": "",
+    "remember": "Left and right pin the ends, top: 50% puts it in the middle.",
+    "mastered": false,
+    "category": "Selectors"
+  },
+  {
     "id": "css-99",
     "category": "Selectors",
     "what": "::placeholder and ::selection: style the hint and the highlight",
@@ -803,6 +865,33 @@
     "category": "Colours and backgrounds"
   },
   {
+    "id": "css-137",
+    "what": "radial-gradient as a layer: a soft light spot over a pattern",
+    "syntax": "body {\n  background-image:\n    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.05), transparent 60%),   /* chalk dust */\n    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);\n  background-size: 100% 100%, 100px 100px, 100px 100px;\n}",
+    "result": "a chalkboard grid with a faint lighter patch up and to the left, like rubbed-out chalk",
+    "parts": [
+      [
+        "radial-gradient(ellipse at 30% 20%, …)",
+        "starts from a point and spreads out in an oval"
+      ],
+      [
+        "rgba(255,255,255,0.05) → transparent 60%",
+        "barely white in the middle, gone by 60% of the way"
+      ],
+      [
+        "background-size: 100% 100%, …",
+        "the spot covers the whole page once; the grid layers repeat"
+      ]
+    ],
+    "use": "vignettes, glows, a light source on a texture",
+    "explain": "The first layer is on top. Give it 100% 100% so it doesn't repeat like the grid tiles do.",
+    "example": "po.wor's black board (css/style.css)",
+    "builtFrom": "",
+    "remember": "Radial spreads from a spot; size it 100% so it's drawn once.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
     "id": "css-82",
     "category": "Colours and backgrounds",
     "what": "linear-gradient half: a half-filled square",
@@ -978,6 +1067,33 @@
     "example": "Using a custom font.",
     "remember": "First load, then use. Always add a backup.",
     "mastered": false
+  },
+  {
+    "id": "css-138",
+    "what": "a font stack: built-in fonts first, a generic family last",
+    "syntax": ":root[data-theme=\"blueprint\"] body {\n  font-family: \"Chalkboard SE\", Chalkboard, \"Comic Sans MS\", \"Comic Neue\", cursive;\n}",
+    "result": "handwriting on the iPhone and Mac (Chalkboard SE); on other computers the next font that exists, and cursive if none does",
+    "parts": [
+      [
+        "\"Chalkboard SE\"",
+        "names with spaces go in quotes"
+      ],
+      [
+        "Chalkboard, \"Comic Sans MS\"",
+        "tried in order, left to right"
+      ],
+      [
+        "cursive",
+        "a generic family, never in quotes, always last"
+      ]
+    ],
+    "use": "using fonts that come with the device, with no download",
+    "explain": "The browser takes the first font in the list that it has, letter by letter, so the list is a plan B, C and D.",
+    "example": "po.wor's blueprint theme writes by hand (css/style.css)",
+    "builtFrom": "",
+    "remember": "Best first, quotes for spaces, generic last.",
+    "mastered": false,
+    "category": "Text"
   },
   {
     "id": "css-101",
@@ -1889,6 +2005,37 @@
     "mastered": false
   },
   {
+    "id": "css-142",
+    "what": "text(…) with an ellipsis: a shrinking span between fixed brackets",
+    "syntax": ".j-sum { display: flex; min-width: 0; white-space: nowrap; overflow: hidden; }\n.j-counts, .j-text-start, .j-text-end { flex: none; }   /* never cut */\n.j-counts { white-space: pre; }   /* keeps the space before text( */\n.j-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n<span class=\"j-counts\">1 idea · </span><span class=\"j-text-start\">text(</span><span class=\"j-text\">plan the gym week and…</span><span class=\"j-text-end\">)</span>",
+    "result": "1 idea · text(plan the gym we…), with the closing bracket always shown",
+    "parts": [
+      [
+        "flex: none",
+        "the counts and both brackets keep their size"
+      ],
+      [
+        ".j-text min-width: 0",
+        "only the middle may shrink"
+      ],
+      [
+        "text-overflow: ellipsis",
+        "the … goes where it is cut, before the )"
+      ],
+      [
+        "white-space: pre",
+        "a flex item drops its trailing space; pre keeps it"
+      ]
+    ],
+    "use": "a cut title with something after it: (3), a date, a closing bracket",
+    "explain": "Without white-space: pre the row read \"1 idea ·text(\", because the space at the end of a flex item is thrown away.",
+    "example": "the notebook's month page (css/style.css, js/month.js)",
+    "builtFrom": "",
+    "remember": "Fix the ends, let the middle shrink.",
+    "mastered": false,
+    "category": "Flexbox"
+  },
+  {
     "id": "css-55",
     "category": "Flexbox",
     "what": "align-self: one item lined up differently",
@@ -2059,6 +2206,37 @@
     "example": "A big featured card in a grid.",
     "remember": "1 / -1 = from the start to the very end.",
     "mastered": false
+  },
+  {
+    "id": "css-140",
+    "what": "repeat(var(--habits, 0), 30px): a column count set from JS",
+    "syntax": ".journal {\n  --sum: minmax(240px, 1fr);\n  display: grid;\n  grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 30px) 30px;\n}\n\n/* JavaScript */\ngrid.style.setProperty('--habits', data.habits.length);",
+    "result": "a date column, the day's line, one 30px column per habit (3 habits: 3 columns), and a 30px + column",
+    "parts": [
+      [
+        "repeat(var(--habits, 0), 30px)",
+        "as many 30px columns as the variable says"
+      ],
+      [
+        "var(--habits, 0)",
+        "0 until the script sets it"
+      ],
+      [
+        "--sum: minmax(240px, 1fr)",
+        "a whole track size kept in a variable"
+      ],
+      [
+        "setProperty('--habits', n)",
+        "the count comes from the data"
+      ]
+    ],
+    "use": "tables whose columns depend on the data: habits, people, days",
+    "explain": "The CSS keeps the layout and the script only says how many. A phone media query can change 30px to 38px without touching the script.",
+    "example": "the notebook's month page (css/style.css, js/month.js)",
+    "builtFrom": "",
+    "remember": "JS says how many, CSS says how wide.",
+    "mastered": false,
+    "category": "Grid"
   },
   {
     "id": "css-19",
@@ -2319,6 +2497,37 @@
     "example": "Sticky headers, a chat button.",
     "remember": "sticky = a sticker that lands and stays. fixed = glued to the glass.",
     "mastered": false
+  },
+  {
+    "id": "css-141",
+    "what": "a sticky first column in a sideways scroll: give the grid max-content",
+    "syntax": ".journal-scroll { overflow-x: auto; }\n.journal {\n  width: max-content;   /* as wide as all its columns */\n  min-width: 100%;      /* but never narrower than the screen */\n}\n.j-date {\n  position: sticky;\n  left: 0;\n  z-index: 1;\n  background: var(--bg);   /* or the scrolled text shows through */\n}",
+    "result": "on a phone you swipe sideways to the habits, and the dates stay on the left all the way",
+    "parts": [
+      [
+        "position: sticky; left: 0",
+        "stick to the left edge while scrolling sideways"
+      ],
+      [
+        "width: max-content",
+        "the parent is as wide as the content, so sticky has room to work"
+      ],
+      [
+        "min-width: 100%",
+        "still fills a wide screen"
+      ],
+      [
+        "a background",
+        "hides what slides under it"
+      ]
+    ],
+    "use": "frozen first columns in tables, timelines and spreadsheets",
+    "explain": "A sticky element only sticks inside its parent. With the grid only as wide as the screen, the dates stopped sticking after 335px and scrolled away with the rest.",
+    "example": "the notebook's month page (css/style.css, js/month.js)",
+    "builtFrom": "",
+    "remember": "Sticky can't leave its parent: make the parent wide.",
+    "mastered": false,
+    "category": "Positioning"
   },
   {
     "id": "css-134",
@@ -2855,6 +3064,33 @@
     "example": "po.wor's themes (css/style.css, js/theme.js)",
     "builtFrom": "",
     "remember": "One attribute on html, one block of variables per theme.",
+    "mastered": false,
+    "category": "Themes and variables"
+  },
+  {
+    "id": "css-136",
+    "what": "[a][b] on one selector: both attributes must match",
+    "syntax": ":root[data-theme=\"blueprint\"] { --blueprint: #1A4E8C; --text: #F4F8FF; }\n\n/* only the black board: change just the variables that differ */\n:root[data-theme=\"blueprint\"][data-board=\"black\"] {\n  --blueprint: #1E2420;\n  --text: #EEF0EA;\n}",
+    "result": "blueprint on a blue board stays blue; blueprint with data-board=\"black\" turns into a green-black chalkboard",
+    "parts": [
+      [
+        "[data-theme=\"blueprint\"][data-board=\"black\"]",
+        "no space between: the same element must have both"
+      ],
+      [
+        "only the changed variables",
+        "everything else still comes from the blueprint block"
+      ],
+      [
+        "a space between them",
+        "would mean an element inside another one instead"
+      ]
+    ],
+    "use": "a variant of a theme, a size and a colour together, any two settings that combine",
+    "explain": "Two attribute selectors also count as more specific than one, so the black-board block wins over the plain blueprint block.",
+    "example": "po.wor's blueprint theme on a black board (css/style.css, js/theme.js)",
+    "builtFrom": "",
+    "remember": "Glued together means both at once.",
     "mastered": false,
     "category": "Themes and variables"
   },
@@ -3469,6 +3705,33 @@
     "builtFrom": "",
     "remember": "Non-scaling keeps it thin; a tiny dash with round caps is a dot.",
     "mastered": false
+  },
+  {
+    "id": "css-135",
+    "what": "stroke-dasharray 7 5 or 0.1 6: dashes or dots from one path",
+    "syntax": ".idea-mark.dashed path {\n  stroke-dasharray: 7 5;     /* 7px line, 5px gap */\n}\n.idea-mark.dotted path {\n  stroke-width: 2.2;\n  stroke-dasharray: 0.1 6;   /* a tiny dash, 6px gap */\n  stroke-linecap: round;     /* each tiny dash becomes a round dot */\n}",
+    "result": "the same hand-drawn circle: ◯ solid, ◎ dashed, ◌ dotted, with one class each",
+    "parts": [
+      [
+        "stroke-dasharray: 7 5",
+        "draw 7, skip 5, repeat"
+      ],
+      [
+        "0.1 6",
+        "almost no line, then a gap"
+      ],
+      [
+        "stroke-linecap: round",
+        "adds a round cap to each piece, so 0.1 becomes a dot"
+      ]
+    ],
+    "use": "dashed or dotted outlines, chart guide lines, marching-ants borders on SVG",
+    "explain": "The path stays the same; only the CSS class changes how it's drawn.",
+    "example": "the notebook's idea shapes (css/style.css)",
+    "builtFrom": "",
+    "remember": "Two numbers: line, gap. A round cap turns tiny lines into dots.",
+    "mastered": false,
+    "category": "Effects and animation"
   },
   {
     "id": "css-127",

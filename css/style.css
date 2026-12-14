@@ -1,5 +1,5 @@
 /* ===== Colors: light, or dark when the Mac is in dark mode =====
-   The theme picked in the notebook's settings box (js/theme.js) sets <html data-theme="auto | light | dark | blueprint">:
+   The theme picked in the notebook's settings box (js/theme.js, notebook.html only) sets <html data-theme="auto | light | dark | blueprint">:
    auto follows the Mac or phone, light and dark stay put, blueprint is blue drafting paper (at the end of this file). */
 :root {
   color-scheme: light dark;
@@ -759,72 +759,160 @@ footer > span {
   }
 }
 
-/* Month: 7 boxes a row, Monday first. It uses the week's date and line styles. */
-#month {
+/* Month (js/month.js): like a bullet journal's month page.
+   Columns: the date, what you wrote (fills the rest), one per habit, then +. A phone scrolls it sideways. */
+.journal-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.journal {
+  --sum: minmax(240px, 1fr);
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-left: 1px solid var(--line);
+  grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 30px) 30px;
+  align-items: stretch;
 }
-.month-name {
-  margin: 0;
-  padding: 0 8px 8px;
-  color: var(--faint);
-  border-right: 1px solid var(--line);
+.planner .journal button {   /* .planner: also wins over the phone's bigger buttons */
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-.month-day {
-  padding: 0 8px 8px;
-  cursor: pointer;   /* click a day to open it */
-  border-right: 1px solid var(--line);
+.j-head {   /* the top row */
+  border-bottom: 1px solid var(--line-strong);
 }
-.month-day .week-list {
-  min-height: 5.4em;   /* 3 lines */
-  max-height: 5.4em;
+.j-habit {   /* the name running up, its icon under it */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 0 !important;
+  border-left: 1px solid var(--line) !important;
+}
+.j-habit-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);   /* read from the bottom up, like a notebook turned on its side */
+  max-height: 7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.j-habit-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+.j-add {
+  align-self: end;
+  height: 30px;
+  color: var(--faint) !important;
+  border-left: 1px solid var(--line) !important;
+}
+.j-add:hover { color: var(--text) !important; }
+.j-date,
+.j-sum,
+.j-mark,
+.j-end {
+  min-height: 0;   /* a computer: the rows share the window's height (js/month.js fit) */
+  border-bottom: 1px solid var(--line) !important;
+}
+.j-date {   /* TUE 27 */
+  position: sticky;   /* stays while a phone scrolls sideways to the habits */
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--bg) !important;
+}
+.j-date.weekend { color: var(--muted); }
+.j-date.today { font-weight: bold; text-decoration: underline; }
+.j-sum {   /* 3 tasks · 1 event · text(…) on one line */
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px 0 4px !important;
+  text-align: left;
+  white-space: nowrap;
   overflow: hidden;
 }
-.month-day.other {
-  opacity: 0.4;   /* days of the month before or after */
+.j-counts,
+.j-text-start,
+.j-text-end { flex: none; }
+.j-counts { color: var(--muted); white-space: pre; }   /* pre: keeps the space before text( */
+.j-text {   /* as much as fits, then … before the ) */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* phones (and a phone turned sideways: js/planner.js PHONE_MONTH): the grid with dots, the picked day below */
-@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-  .month-name,
-  .month-day {
-    padding: 0 2px 4px;
-    text-align: center;
-  }
-  .month-day .week-list {
-    display: none;
-  }
-  #month { touch-action: pan-y pinch-zoom; }   /* a sideways swipe changes the month; scroll and pinch-zoom still work */
-  .month-day {
-    min-height: 48px;   /* a finger-sized day */
-  }
-  .month-day .week-date {
-    display: inline-block;
-    min-width: 2em;
-    border-radius: 1em;
-  }
-  .month-day.picked .week-date {   /* the day under the grid */
-    outline: 1px solid var(--text);
-  }
-  .month-dots {
-    display: block;
-    margin: 0;
-    height: 1em;
-    line-height: 1;
-    letter-spacing: 1px;
-    color: var(--faint);
-  }
-  .month-dots.open { color: var(--text); }   /* still something to do */
-  .month-pick { margin-top: 20px; }
-  .month-pick-date {
-    margin: 0 0 6px;
-    color: var(--muted);
-  }
-  #month-doc.doc { min-height: 30vh; }
+.j-mark {
+  position: relative;
+  border-left: 1px solid var(--line) !important;
 }
-.month-dots { display: none; }   /* computers: the lines show in the box */
-@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-  .month-dots { display: block; }
+.j-mark:hover { background: var(--hover) !important; }
+.j-mark[data-mark="done"]::after {   /* × done */
+  content: "×";
+  font-size: 17px;
+  line-height: 1;
+}
+.j-mark[data-mark="skip"]::after {   /* — skipped: a line from left to right */
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  border-top: 1.5px solid currentColor;
+}
+.j-end { border-left: 1px solid var(--line); }
+/* a computer: the month is the whole page, without the po.wor header */
+@media (min-width: 701px) {
+  .month-full > header { display: none; }
+}
+/* phones: the line a day keeps its room; swipe sideways for the habits */
+@media (max-width: 700px) {
+  .journal {   /* as wide as it needs (room for the counts and the text( )), so the dates can stay on the left */
+    --sum: 460px;
+    width: max-content;
+    min-width: 100%;
+  }
+  .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
+  .journal { grid-template-columns: 4.6em var(--sum) repeat(var(--habits, 0), 38px) 38px; }
+}
+/* Add or change a habit (js/month.js) */
+.habit-box form { display: grid; gap: 12px; }
+.habit-box p { margin: 0; }
+.habit-box input {
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+.habit-icons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.habit-icon {
+  padding: 4px 0;
+  font-size: 18px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.habit-icon[aria-pressed="true"] { border-color: var(--text); }
+.habit-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.habit-acts button {
+  padding: 4px 12px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
 }
 
 /* Phones: the planner bar on one row, with buttons big enough to tap
@@ -2233,6 +2321,32 @@ span.board-name {
 :root[data-theme="blueprint"] .postit {   /* coloured paper pinned on the drawing, a little deeper */
   background: color-mix(in srgb, var(--paper) 35%, var(--box));
 }
+/* The black board (settings → board: black): a green-black chalkboard, chalk-white grid and writing */
+:root[data-theme="blueprint"][data-board="black"] {
+  --blueprint: #1E2420;
+  --text: #EEF0EA;
+  --line: #59625B;
+  --line-strong: #848D86;
+  --line-hover: #B9C0B9;
+  --muted: #C3C8C0;
+  --faint: #8B938C;
+  --hover: #2E3730;
+  --tag: #DDE1D9;
+}
+:root[data-theme="blueprint"][data-board="black"] body {   /* softer chalk lines, and a little chalk dust */
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.05), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+/* Blueprint (blue or black board) writes by hand: Chalkboard SE is built into the iPhone and the Mac */
+:root[data-theme="blueprint"] body,
+:root[data-theme="blueprint"] .planner {
+  font-family: "Chalkboard SE", Chalkboard, "Comic Sans MS", "Comic Neue", cursive;
+}
 
 /* ===== Settings (js/settings.js): a faint gear at the bottom right, and a box in the middle ===== */
 .settings-gear {
@@ -2373,6 +2487,21 @@ span.board-name {
     linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
   background-size: 10px 10px;
 }
+.board-picks {   /* board: blue · black, under blueprint */
+  margin: 14px 0 0;
+}
+.settings-main .board-picks button {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.settings-main .board-picks button[aria-pressed="true"] {
+  border-color: var(--text);
+}
 .settings-main h3 {
   margin: 22px 0 0;
   font-size: 14px;
@@ -2414,4 +2543,14 @@ span.board-name {
 }
 .pass-box label {   /* the passphrase box (js/cloud-ai.js), styled like the sync box */
   display: grid;
+}
+
+/* ===== The notebook opened from the iPhone home screen (notebook.html sets html.app) =====
+   Only the notebook: no po.wor header, no footer icons, just the • bar and your page. */
+.app body > header,
+.app body > footer {
+  display: none;
+}
+.app .planner-bar {
+  padding-top: 10px;
 }

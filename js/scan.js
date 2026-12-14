@@ -1,8 +1,9 @@
-// scan.js: the ideas view (• menu → ideas, ⌥i, notebook.html#ideas). Ideas are lines of notes: js/ideas.js.
+// scan.js: the ideas, in the same place as the notes (• menu → notes, then the board or index tab; ⌥i opens the board;
+// notebook.html#ideas). Ideas are lines of notes and days: js/ideas.js.
 //
-// On top: how many ideas you captured and how many you used, and once a week a card with
+// On top, on all three tabs (notes, board, index): how many ideas you captured and how many you used, and once a week a card with
 // 3 circle ideas you haven't touched for 30+ days: make one something to build (◌), mark it used, or archive it.
-// Two tabs:
+// The notes tab is js/note.js (its home); this file draws the other two:
 //   board  every idea as a post-it, in a column for its theme (one paper colour a theme), newest first.
 //          "sort into themes": your AI (js/ai.js themeIdeas) puts the ideas without a theme in one, reusing the themes there.
 //          Drag a post-it to another column, or tap it: its full text, a link to its page, and a theme picker.
@@ -411,21 +412,33 @@ function exportMarkdown() {
 
 // ===== The view =====
 
+// On the notes tab (js/note.js home) only the top is drawn: the count and the weekly card.
 function draw() {
   const all = everyIdea();
-  const ideas = shownIdeas(all);
   drawStat(all);
   drawResurface(all);
-  for (const b of $('ideas-tabs').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  const onIdeas = view === 'ideas';   // js/planner.js
+  $('notes-tab').setAttribute('aria-pressed', !onIdeas);
+  for (const b of $('ideas-tabs').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', onIdeas && b.dataset.tab === tab);
+  $('ideas-archived').hidden = !onIdeas;
+  $('ideas-export').hidden = !onIdeas || tab !== 'index';
+  if (!onIdeas) return;
+  const ideas = shownIdeas(all);
   $('ideas-archived').setAttribute('aria-pressed', archived);
-  $('ideas-export').hidden = tab !== 'index';
   $('ideas-board').hidden = tab !== 'board';
   $('ideas-index').hidden = tab !== 'index';
   if (tab === 'board') drawBoard(ideas);
   else drawIndex(ideas);
 }
 
-for (const b of $('ideas-tabs').querySelectorAll('[data-tab]')) b.addEventListener('click', () => { tab = b.dataset.tab; draw(); });
+// The tabs: notes goes to the notes home, board and index to this view (the same place: they share the top)
+for (const b of $('ideas-tabs').querySelectorAll('[data-tab]')) b.addEventListener('click', () => {
+  tab = b.dataset.tab;
+  if (view === 'ideas') draw(); else goTo('ideas');   // js/planner.js
+});
+$('notes-tab').addEventListener('click', () => { if (view !== 'note') goTo('note'); });
+window.ideasTab = (name) => { tab = name; };   // ⌥i opens the board (js/planner.js)
+window.ideasTop = draw;   // the notes home draws the top too (js/note.js)
 $('ideas-archived').addEventListener('click', () => { archived = !archived; draw(); });
 $('ideas-export').addEventListener('click', exportMarkdown);
 $('ideas-sort').addEventListener('click', sortNew);
@@ -436,5 +449,6 @@ window.showIdeas = () => {   // each time you open it: all shapes the same, noth
   draw();
 };
 if (view === 'ideas') window.showIdeas();   // the page opened on the ideas view (notebook.html#ideas): it drew before this file was here
+else if (view === 'note' && !$('notes-top').hidden) draw();   // or on the notes home: draw its top
 
 })();

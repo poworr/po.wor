@@ -5,8 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>notebook — po.wor</title>
   <link rel="icon" href="images/logo.png">
+  <!-- On the iPhone: Share → Add to Home Screen opens the notebook as an app, with no Safari bars
+       and no po.wor header or footer (html.app, css/style.css) -->
+  <link rel="apple-touch-icon" href="images/notebook-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="notebook">
+  <meta name="theme-color" content="#F5F5F5">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
+  <script>
+    // Opened from the home screen icon: html.app hides the header and footer, and the clock's bar takes the page colour
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+      document.documentElement.classList.add('app');
+      addEventListener('DOMContentLoaded', () => {
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+      });
+    }
+  </script>
 </head>
 <body class="planner-page">
 
@@ -36,7 +52,6 @@
             <button data-view="week">week <kbd>⌥w</kbd></button>
             <button data-view="month">month <kbd>⌥m</kbd></button>
             <button data-view="note">notes <kbd>⌥n</kbd></button>
-            <button data-view="ideas">ideas <kbd>⌥i</kbd></button>
           </span>
         </span>
       </span>
@@ -61,13 +76,10 @@
       <div id="week"></div>
     </section>
 
-    <!-- Month: the whole month in a grid, Monday first. Click a day to open it. -->
+    <!-- Month: a line a day with what you wrote, and the habits (js/month.js). Scrolls sideways on a phone. -->
     <section id="month-view" hidden>
-      <div id="month"></div>
-      <!-- Phones: the day you tapped, to read and write (js/planner.js renderMonth) -->
-      <div class="month-pick" id="month-pick" hidden>
-        <p class="month-pick-date" id="month-pick-date"></p>
-        <div class="doc" id="month-doc"></div>
+      <div class="journal-scroll">
+        <div class="journal" id="month"></div>
       </div>
     </section>
 
@@ -77,15 +89,6 @@
          Japanese practice, programming and flashcards are on the study page (study.html). -->
     <!-- Ideas: every idea block of every note, by its shape (js/scan.js) -->
     <section id="ideas-view" hidden>
-      <p class="note-muted ideas-stat" id="ideas-stat"></p>
-      <div class="resurface" id="ideas-resurface" hidden></div>
-      <div class="note-tags ideas-tabs" id="ideas-tabs">
-        <button type="button" data-tab="board">board</button>
-        <button type="button" data-tab="index">index</button>
-        <span class="ideas-tabs-gap"></span>
-        <button type="button" id="ideas-archived">show archived</button>
-        <button type="button" id="ideas-export" hidden title="the index as one Markdown file, for Obsidian">export .md</button>
-      </div>
       <div id="ideas-board">
         <div class="note-tags ideas-filter" id="ideas-filter">
           <span class="ideas-tabs-gap"></span>
@@ -96,6 +99,20 @@
       <div class="ideas-index" id="ideas-index" hidden></div>
     </section>
 
+    <!-- Notes and ideas are one place: the ideas count, once a week a card, and three tabs:
+         notes (js/note.js, ⌥n), board and index (js/scan.js, ⌥i opens the board). Hidden inside one note. -->
+    <div class="notes-top" id="notes-top" hidden>
+      <p class="note-muted ideas-stat" id="ideas-stat"></p>
+      <div class="resurface" id="ideas-resurface" hidden></div>
+      <div class="note-tags ideas-tabs" id="ideas-tabs">
+        <button type="button" id="notes-tab">notes</button>
+        <button type="button" data-tab="board">board</button>
+        <button type="button" data-tab="index">index</button>
+        <span class="ideas-tabs-gap"></span>
+        <button type="button" id="ideas-archived" hidden>show archived</button>
+        <button type="button" id="ideas-export" hidden title="the index as one Markdown file, for Obsidian">export .md</button>
+      </div>
+    </div>
     <section id="note-view" hidden>
       <div class="note-home" id="note-home" hidden>
         <div class="note-graph" id="note-graph"></div>
@@ -161,13 +178,18 @@
 
     <section>
       <h2>theme</h2>
-      <p class="note-muted">the colours of every page, on this device</p>
+      <p class="note-muted">the notebook's colours, on this device</p>
       <div class="theme-picks">
         <button type="button" data-theme-pick="auto"><span class="swatch swatch-auto"></span>auto</button>
         <button type="button" data-theme-pick="light"><span class="swatch swatch-light"></span>light</button>
         <button type="button" data-theme-pick="dark"><span class="swatch swatch-dark"></span>dark</button>
         <button type="button" data-theme-pick="blueprint"><span class="swatch swatch-blueprint"></span>blueprint</button>
       </div>
+      <!-- only with blueprint: the board it's drawn on (js/settings.js) -->
+      <p class="board-picks" id="board-picks" hidden>board:
+        <button type="button" data-board-pick="blue">blue</button> ·
+        <button type="button" data-board-pick="black">black</button>
+      </p>
     </section>
 
     <section id="autosave-section">
@@ -241,6 +263,19 @@
     <nav class="footer-nav" id="footer-nav"></nav>
     <span>&copy; 2026 po.wor</span>
   </footer>
+  <!-- Add or change a habit (js/month.js) -->
+  <dialog class="sync-box habit-box" id="habit-box">
+    <form id="habit-form">
+      <p id="habit-title">new habit</p>
+      <input id="habit-name" type="text" placeholder="name, like run" autocomplete="off" aria-label="the habit's name">
+      <div class="habit-icons" id="habit-icons" aria-label="its icon"></div>
+      <p class="habit-acts">
+        <button type="submit">save</button>
+        <button type="button" id="habit-cancel">cancel</button>
+        <button type="button" id="habit-remove" hidden>remove from this month</button>
+      </p>
+    </form>
+  </dialog>
   <script src="js/footer.js"></script>
   <script src="js/fresh.js"></script>   <!-- reloads once when the site has a newer version -->
 
@@ -255,6 +290,7 @@
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>
   <script src="js/scan.js"></script>   <!-- the ideas view -->
+  <script src="js/month.js"></script>   <!-- the month: a line a day and the habits -->
   <script src="js/settings.js"></script>   <!-- the settings box: theme, autosave, sync, backup, AI -->
 </body>
 </html>
