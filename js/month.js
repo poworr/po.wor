@@ -263,10 +263,10 @@ function drawLine() {
 const PHONE = matchMedia('(max-width: 700px)');
 function fit() {
   const grid = $('month');
-  grid.style.height = '';
-  grid.style.gridTemplateRows = '';
+  for (const p of ['height', 'gridTemplateRows', 'gridTemplateColumns', 'marginTop', 'marginLeft', 'width']) grid.style[p] = '';
   if (view !== 'month') return;
   if (PHONE.matches) { drawLine(); return; }
+  if (document.documentElement.dataset.theme === 'blueprint') { snap(grid); drawLine(); return; }
   const days = grid.querySelectorAll('.j-date').length;
   const head = grid.querySelector('.j-head').offsetHeight;
   const room = innerHeight - grid.getBoundingClientRect().top - 12;
@@ -274,8 +274,38 @@ function fit() {
   grid.style.height = Math.max(room + scrollY, head + days * 16) + 'px';
   drawLine();
 }
+// Blueprint: every line of the month lies on a line of the paper's 20px grid, which starts at the page's top left
+// (css/style.css). Each column is whole squares, a day is a square tall, and the sleep graph's hour lines land on grid lines.
+const SQ = 20;
+function snap(grid) {
+  const up = (x) => Math.ceil(x / SQ) * SQ, down = (x) => Math.floor(x / SQ) * SQ;
+  const box = grid.getBoundingClientRect();
+  const top = box.top + scrollY, left = box.left + scrollX;
+  const width = down(left + box.width) - up(left);
+  grid.style.marginTop = up(top) - top + 'px';
+  grid.style.marginLeft = up(left) - left + 'px';
+  grid.style.width = width + 'px';
+  const habits = shown.data.habits.length;
+  const gutter = 2 * SQ, date = 3 * SQ, habit = 2 * SQ, hours = 2 * SQ;
+  const leftPage = down((width - gutter) / 2);
+  const room = width - leftPage - gutter - habit * (habits + 1) - hours;   // what's left for the sleep graph
+  const slot = Math.max(SQ, down(room / (MOST - LEAST + 1)));                // one hour, whole squares
+  const pad = (slot / SQ) % 2 ? SQ / 2 : 0;   // an odd number of squares: shift half a square so an hour's middle is on a line
+  const rest = Math.max(0, room - (MOST - LEAST + 1) * slot - pad);
+  grid.style.gridTemplateColumns = [date, leftPage - date, gutter, ...Array(habits).fill(habit), habit + pad, (MOST - LEAST + 1) * slot, hours + rest]
+    .map((px) => px + 'px').join(' ');
+  const days = grid.querySelectorAll('.j-date').length;
+  const head = up(grid.querySelector('.j-head').offsetHeight);
+  const space = innerHeight - (up(top) - scrollY) - 3 * SQ;   // room above the title block
+  const row = Math.max(SQ, down((space - head) / days));
+  grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)';
+  grid.style.height = head + days * row + 'px';
+}
 addEventListener('resize', fit);
 PHONE.addEventListener('change', () => { if (view === 'month') render(); });
+// the theme changes in settings: lay the month out again
+new MutationObserver(() => { if (view === 'month') render(); })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-board'] });
 
 // ===== Add, rename, change the icon, remove: a small box =====
 const box = $('habit-box');

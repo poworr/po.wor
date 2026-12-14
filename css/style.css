@@ -909,8 +909,8 @@ footer > span {
   position: absolute;
   bottom: 3px;
   transform: translateX(-50%);   /* each number centred on its hour's line */
-  font-size: 11px;
-  color: var(--faint);
+  font-size: 12px;
+  color: var(--muted);
 }
 .j-sleep {
   position: relative;
@@ -2400,7 +2400,7 @@ span.board-name {
 /* ===== Blueprint: blue drafting paper with a white grid, white lines and text, black panels and menus ===== */
 :root[data-theme="blueprint"] {
   color-scheme: dark;
-  --blueprint: #1A4E8C;
+  --blueprint: #123C73;   /* Prussian blue, like a printed blueprint */
   --bg: var(--blueprint);
   --text: #F4F8FF;
   --box: #0A0D12;          /* panels, menus, dialogs: black */
@@ -2415,15 +2415,79 @@ span.board-name {
 }
 :root[data-theme="blueprint"] .logo { filter: invert(1); }
 :root[data-theme="blueprint"] .planner-page { --bg: var(--blueprint); }
-:root[data-theme="blueprint"] body {   /* the grid: a fine line every 20px, a stronger one every 100px */
+:root[data-theme="blueprint"] body {
+  /* darker at the edges, a faint paper grain, then the grid: a fine line every 20px, a stronger one every 100px.
+     The grid scrolls with the page (it starts at the top left), so the month can lie on it (js/month.js snap). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   background-color: var(--blueprint);
   background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.32)),
+    var(--grain),
     linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-  background-attachment: fixed;
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 240px 240px, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-attachment: fixed, fixed, scroll, scroll, scroll, scroll;
+}
+/* the drawing's frame: a double white line just inside the window's edge */
+:root[data-theme="blueprint"] body::before {
+  content: "";
+  position: fixed;
+  z-index: 5;
+  inset: 6px;
+  border: 3px double color-mix(in srgb, var(--text) 55%, transparent);
+  pointer-events: none;
+}
+/* the title block in the bottom right corner, against the frame (notebook.html, js/planner.js) */
+.title-block { display: none; }
+:root[data-theme="blueprint"] .title-block {
+  position: fixed;
+  z-index: 4;
+  right: 9px;
+  bottom: 9px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 220px;
+  background: var(--blueprint);
+  border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
+  font-size: 12px;
+  pointer-events: none;
+}
+:root[data-theme="blueprint"] .title-block > span {
+  padding: 3px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+}
+:root[data-theme="blueprint"] .title-block > span + span { border-left: 1px solid color-mix(in srgb, var(--text) 35%, transparent); }
+:root[data-theme="blueprint"] .title-block .tb-name {
+  grid-column: span 2;
+  border: 0;
+  font-size: 15px;
+}
+:root[data-theme="blueprint"] .settings-gear { right: 236px; }   /* beside the title block */
+:root[data-theme="blueprint"] .planner { padding-bottom: 64px; }   /* the page can scroll past the title block */
+@media (max-width: 700px) {   /* a phone has no room for it */
+  :root[data-theme="blueprint"] .title-block { display: none; }
+  :root[data-theme="blueprint"] .settings-gear { right: 14px; }
+  :root[data-theme="blueprint"] .planner { padding-bottom: 0; }
+}
+/* drafting lettering: headings in upright capitals (DIN Condensed is built into the Mac and the iPhone); your writing stays by hand */
+:root[data-theme="blueprint"] :is(.planner-title, .j-title, .j-date, .j-head, .j-sleep-hour, .j-hours, .title-block) {
+  font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* the month on the grid (js/month.js snap): each row's line sits on a grid line, below the row */
+@media (min-width: 701px) {
+  :root[data-theme="blueprint"] .journal :is(.j-date, .j-sum, .j-mark, .j-end, .j-sleep, .j-hours) {
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent);
+  }
+  :root[data-theme="blueprint"] .journal .j-head:not(.j-gutter) { box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 60%, transparent); }
+  :root[data-theme="blueprint"] .journal :is(.j-sleep, .j-sleep-head) { border-left: 0; }   /* lines from its own edge, so the hour lines meet the grid */
+  :root[data-theme="blueprint"] .journal .j-sleep {   /* a crisp 1px hour line exactly in the middle of each hour */
+    background-image: linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--text) 30%, transparent) 50%, color-mix(in srgb, var(--text) 30%, transparent) calc(50% + 1px), transparent calc(50% + 1px));
+  }
+  :root[data-theme="blueprint"] .journal .j-sleep-hour { font-size: 14px; color: var(--text); }
 }
 :root[data-theme="blueprint"] .postit {   /* coloured paper pinned on the drawing, a little deeper */
   background: color-mix(in srgb, var(--paper) 35%, var(--box));
@@ -2448,6 +2512,7 @@ span.board-name {
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-attachment: fixed, scroll, scroll, scroll, scroll;
 }
 /* Blueprint (blue or black board) writes by hand: Chalkboard SE is built into the iPhone and the Mac */
 :root[data-theme="blueprint"] body,

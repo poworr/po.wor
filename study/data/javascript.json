@@ -1283,6 +1283,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-315",
+    "what": "Math.ceil(x / step) * step: snap to a grid",
+    "syntax": "const SQ = 20;   // the paper's grid: a line every 20px\nconst up = (x) => Math.ceil(x / SQ) * SQ, down = (x) => Math.floor(x / SQ) * SQ;\nconsole.log(up(137), down(137), up(140), down(140));\nfor (const slot of [40, 60]) {\n  const pad = (slot / SQ) % 2 ? SQ / 2 : 0;   // odd squares: shift half a square\n  console.log(slot + 'px slot: middle at ' + (slot / 2 + pad) + 'px from a line');\n}",
+    "result": "140 120 140 140\n40px slot: middle at 20px from a line\n60px slot: middle at 40px from a line",
+    "parts": [
+      [
+        "Math.ceil(x / SQ) * SQ",
+        "up to the next line (or stay, if already on one)"
+      ],
+      [
+        "Math.floor(x / SQ) * SQ",
+        "down to the line before"
+      ],
+      [
+        "(slot / SQ) % 2",
+        "is the slot an odd number of squares?"
+      ],
+      [
+        "SQ / 2",
+        "shift half a square, so the middle lands on a line"
+      ]
+    ],
+    "use": "snapping layouts, drags and sizes to a grid",
+    "explain": "A slot of 2 squares has its middle on a line; a slot of 3 has it in the middle of a square, so it gets half a square of padding first.",
+    "example": "the month on the blueprint grid (js/month.js snap)",
+    "builtFrom": "",
+    "remember": "Divide, round, multiply back.",
+    "mastered": false,
+    "category": "Numbers, Math and dates"
+  },
+  {
     "id": "javascript-197",
     "category": "Numbers, Math and dates",
     "what": "Math.hypot: how far apart?",
