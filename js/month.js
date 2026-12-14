@@ -50,15 +50,19 @@ const KINDS = [   // [what the line starts with, one, many]
 ];
 function summary(text) {
   const counts = KINDS.map(() => 0);
+  let done = 0, crossed = 0;   // tasks: clicked done (×), struck through (~~…~~)
   const plain = [];
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (!line || /^(---|<hr\s*\/?>)$/i.test(line)) continue;
     const k = KINDS.findIndex(([start]) => start.test(line));
+    if (k === 0 && /~~.+~~/.test(line)) crossed++;
+    else if (k === 0 && line[0] === '×') done++;
     if (k >= 0) counts[k]++;
     else if (line.replace(/<[^>]*>/g, '').trim()) plain.push(line.replace(/<[^>]*>/g, '').trim());   // <h2>…</h2>: only the words
   }
   const parts = KINDS.map(([, one, many], k) => counts[k] && counts[k] + ' ' + (counts[k] === 1 ? one : many)).filter(Boolean);
+  if (counts[0]) parts.splice(1, 0, ...[done && done + ' done', crossed && crossed + ' crossed out'].filter(Boolean));   // 3 tasks · 2 done · 1 crossed out
   return { parts, plain: plain.join(' / ') };
 }
 
@@ -86,7 +90,7 @@ function drawMonth(date) {
   // the habit columns: repeat(0, …) isn't allowed in CSS (it breaks the whole grid), so no habits: no columns at all
   const n = data.habits.length;
   grid.style.setProperty('--habits', n);   // the phone's right page fills the screen (css/style.css)
-  if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--habit-w))');
+  if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--sq))');   // a square each
   else grid.style.removeProperty('--habit-cols');
 
   // the top row: the month on the left page, the spine, each habit (name up, icon under), +, the sleep scale, h
@@ -120,7 +124,8 @@ function drawMonth(date) {
   for (let n = 1; n <= days; n++) {
     const d = new Date(date.getFullYear(), date.getMonth(), n);
     const open = () => { day = d; view = 'day'; render(); };   // js/planner.js: open that day
-    const when = make('button', 'j-date', WEEKDAYS[d.getDay()] + ' ' + n);
+    const when = make('button', 'j-date');
+    when.append(make('span', 'j-wd', WEEKDAYS[d.getDay()]), make('span', 'j-dn', n));   // the numbers line up on the right
     when.type = 'button';
     when.classList.toggle('today', keyOf(d) === today);
     when.classList.toggle('weekend', d.getDay() === 0 || d.getDay() === 6);
@@ -130,7 +135,7 @@ function drawMonth(date) {
     const line = make('button', 'j-sum');
     line.type = 'button';
     if (parts.length) line.append(make('span', 'j-counts', parts.join(' · ') + (plain ? ' · ' : '')));
-    if (plain) line.append(make('span', 'j-text-start', 'text('), make('span', 'j-text', plain), make('span', 'j-text-end', ')'));
+    if (plain) line.append(make('span', 'j-text-start', 'text ('), make('span', 'j-text', plain), make('span', 'j-text-end', ')'));
     line.title = plain || parts.join(' · ');
     line.addEventListener('click', open);
     grid.append(when, line, make('div', 'j-gutter'));
@@ -264,6 +269,7 @@ const PHONE = matchMedia('(max-width: 700px)');
 function fit() {
   const grid = $('month');
   for (const p of ['height', 'gridTemplateRows', 'gridTemplateColumns', 'marginTop', 'marginLeft', 'width']) grid.style[p] = '';
+  grid.style.removeProperty('--sq');
   if (view !== 'month') return;
   if (PHONE.matches) { drawLine(); return; }
   if (document.documentElement.dataset.theme === 'blueprint') { snap(grid); drawLine(); return; }
@@ -271,7 +277,9 @@ function fit() {
   const head = grid.querySelector('.j-head').offsetHeight;
   const room = innerHeight - grid.getBoundingClientRect().top - 12;
   grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr)';
-  grid.style.height = Math.max(room + scrollY, head + days * 16) + 'px';
+  const height = Math.max(room + scrollY, head + days * 16);
+  grid.style.height = height + 'px';
+  grid.style.setProperty('--sq', Math.min(28, Math.floor((height - head) / days)) + 'px');   // a habit is a square as tall as a row
   drawLine();
 }
 // Blueprint: every line of the month lies on a line of the paper's 20px grid, which starts at the page's top left
@@ -286,14 +294,14 @@ function snap(grid) {
   grid.style.marginLeft = up(left) - left + 'px';
   grid.style.width = width + 'px';
   const habits = shown.data.habits.length;
-  const gutter = 2 * SQ, date = 3 * SQ, habit = 2 * SQ, hours = 2 * SQ;
-  const leftPage = down((width - gutter) / 2);
-  const room = width - leftPage - gutter - habit * (habits + 1) - hours;   // what's left for the sleep graph
-  const slot = Math.max(SQ, down(room / (MOST - LEAST + 1)));                // one hour, whole squares
-  const pad = (slot / SQ) % 2 ? SQ / 2 : 0;   // an odd number of squares: shift half a square so an hour's middle is on a line
-  const rest = Math.max(0, room - (MOST - LEAST + 1) * slot - pad);
-  grid.style.gridTemplateColumns = [date, leftPage - date, gutter, ...Array(habits).fill(habit), habit + pad, (MOST - LEAST + 1) * slot, hours + rest]
+  const gutter = 2 * SQ, date = 3 * SQ, hours = 2 * SQ;
+  const pad = SQ / 2;   // an hour is one square: shift half a square so each hour's middle is on a line
+  const sleep = (MOST - LEAST + 1) * SQ;
+  const writing = down(width - date - gutter - SQ * (habits + 1) - pad - sleep - hours);   // what you wrote gets the rest
+  const end = width - date - writing - gutter - SQ * (habits + 1) - pad - sleep;           // the hours, and what's left over
+  grid.style.gridTemplateColumns = [date, writing, gutter, ...Array(habits).fill(SQ), SQ + pad, sleep, end]
     .map((px) => px + 'px').join(' ');
+  grid.style.setProperty('--sq', SQ + 'px');
   const days = grid.querySelectorAll('.j-date').length;
   const head = up(grid.querySelector('.j-head').offsetHeight);
   const space = innerHeight - (up(top) - scrollY) - 3 * SQ;   // room above the title block

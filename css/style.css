@@ -768,13 +768,13 @@ footer > span {
 }
 .month-full #title { display: none; }   /* the month is written on the left page (js/month.js) */
 .journal {
-  --habit-w: 40px;
-  --gutter: 48px;   /* the spine between the pages */
+  --sq: 22px;       /* a habit's square (js/month.js fit sets it to the row's height) */
+  --gutter: 32px;   /* the spine, just before the habits */
   position: relative;   /* for the sleep line (js/month.js drawLine) */
   display: grid;
-  /* the left page is half: the date + what you wrote. On the right page the sleep graph is about half the page,
-     and the room after the habits (under the +) is space for more. --habit-cols: js/month.js (none when there are no habits) */
-  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) minmax(140px, 1fr) 2.8em;
+  /* what you wrote takes the room; then the spine, a square per habit, +, sleep (a square an hour, 4 to 10), the hours.
+     --habit-cols: js/month.js (none when there are no habits) */
+  grid-template-columns: 4.6em minmax(0, 1fr) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
   align-items: stretch;
 }
 .j-gutter {   /* the spine: the pages curve into a soft fold, with a thin line down the middle */
@@ -859,11 +859,13 @@ footer > span {
 }
 .j-date.weekend { color: var(--muted); }
 .j-date.today { font-weight: bold; text-decoration: underline; }
+.j-wd { display: inline-block; min-width: 3ch; margin-right: 0.5ch; }   /* TUE */
+.j-dn { display: inline-block; width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }   /*  1 … 31, lined up */
 .j-sum {   /* 3 tasks · 1 event · text(…) on one line */
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 0 8px 0 4px !important;
+  padding: 0 12px 0 8px !important;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -882,15 +884,25 @@ footer > span {
   border-left: 1px solid var(--line) !important;
 }
 .j-mark:hover { background: var(--hover) !important; }
-.j-mark[data-mark="done"]::after {   /* × done */
-  content: "×";
-  font-size: 17px;
-  line-height: 1;
+.j-mark[data-mark="done"]::after,
+.j-mark[data-mark="skip"]::after {   /* drawn in a square 3px inside the cell, whatever the row's height */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--sq) - 6px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
 }
-.j-mark[data-mark="skip"]::after {   /* – skipped */
-  content: "–";
-  font-size: 15px;
-  line-height: 1;
+.j-mark[data-mark="done"]::after {   /* done: a pen X, corner to corner */
+  --pen: transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px), currentColor calc(50% + 0.8px), transparent calc(50% + 0.8px);
+  background: linear-gradient(45deg, var(--pen)), linear-gradient(-45deg, var(--pen));
+}
+.j-mark[data-mark="skip"]::after {   /* skipped: a short line across the middle */
+  width: calc((var(--sq) - 6px) / 2);
+  height: 1.6px;
+  aspect-ratio: auto;
+  background: currentColor;
 }
 .j-end { border-left: 1px solid var(--line); }
 /* Sleep: 4 to 10 hours across (js/month.js across), a faint line every hour, a dot a day, the dots joined by a line */
@@ -977,14 +989,14 @@ footer > span {
                   The spine is as wide as the date, which stays over it */
     --gutter: 4.6em;
     width: max-content;
-    grid-template-columns: 4.6em calc(100cqw - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) max(150px, calc(100cqw - 4.6em - 2.8em - var(--habit-w) * (var(--habits, 0) + 1))) 2.8em;
+    grid-template-columns: 4.6em calc(100cqw - 4.6em) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
   }
   .j-page-left,
   .j-page-right { scroll-snap-align: start; }
   .j-gutter { background: none; }
   .j-gutter::after { display: none; }   /* a page a screen: no spine */
   .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
-  .journal { --habit-w: 38px; }
+  .journal { --sq: 34px; }   /* a square as tall as a phone row */
 }
 /* Add or change a habit (js/month.js) */
 .habit-box form { display: grid; gap: 12px; }
