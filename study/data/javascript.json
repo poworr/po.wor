@@ -5763,6 +5763,37 @@
     "category": "Events"
   },
   {
+    "id": "javascript-319",
+    "what": "arrow keys on a grid of buttons: a cursor with focus()",
+    "syntax": "const cellsOf = (n) => [...grid.querySelectorAll('button[data-n=\"' + n + '\"]')];   // one row\ngrid.addEventListener('keydown', (event) => {\n  const cell = event.target.closest('button[data-n]');\n  if (!cell || !/^Arrow/.test(event.key)) return;\n  event.preventDefault();       // the page doesn't scroll\n  event.stopPropagation();      // the page's own ← → (change month) stay quiet\n  const n = Number(cell.dataset.n);\n  const row = cellsOf(n), at = row.indexOf(cell);\n  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {\n    const next = cellsOf(n + (event.key === 'ArrowUp' ? -1 : 1));\n    next[Math.min(at, next.length - 1)]?.focus();   // same column, or the last one there\n  } else {\n    row[at + (event.key === 'ArrowLeft' ? -1 : 1)]?.focus();\n  }\n});",
+    "result": "↑ ↓ move to the same column in the day above or below, ← → move along the row; at an edge nothing happens",
+    "parts": [
+      [
+        "row.indexOf(cell)",
+        "which column the cursor is in"
+      ],
+      [
+        "Math.min(at, next.length - 1)",
+        "stay in range if the next row is shorter"
+      ],
+      [
+        "?.focus()",
+        "no cell there (first or last row): do nothing"
+      ],
+      [
+        "the focused button is the cursor",
+        "Enter and Space already press it, and :focus-visible (css-111) shows it"
+      ]
+    ],
+    "use": "calendars, tables and grids you can walk with the keyboard",
+    "explain": "No cursor variable to keep in sync: focus is the cursor. The same idea steps a number: on ↑ ↓ in an input, preventDefault and set Math.min(24, Math.max(1, value ± 0.5)).",
+    "example": "the notebook's month page (js/month.js, Keys: a cursor on the month)",
+    "builtFrom": "",
+    "remember": "Find your place, find the neighbour, focus it.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
     "id": "javascript-68",
     "category": "Events",
     "what": "keydown and keyup: while a key is held",

@@ -859,6 +859,7 @@ footer > span {
 }
 .j-date.weekend { color: var(--muted); }
 .j-date.today { font-weight: bold; text-decoration: underline; }
+.planner .journal button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }   /* the keyboard's cursor (js/month.js) */
 .j-wd { display: inline-block; min-width: 3ch; margin-right: 0.5ch; }   /* TUE */
 .j-dn { display: inline-block; width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }   /*  1 … 31, lined up */
 .j-sum {   /* 3 tasks · 1 event · text(…) on one line */
