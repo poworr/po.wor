@@ -576,6 +576,35 @@ footer > span {
 
 /* Day and week: one row per line.
    The line you're on shows what you typed; the others show the result. */
+/* The Today station on top of today's page (js/today.js) */
+.today-box {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.today-top, .today-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.today-name, .today-unit, .today-min, .today-kind, .today-empty, .today-note { color: var(--muted); }
+.today-time { padding: 3px 10px; }
+.today-steer {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 5px 8px;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.today-list { list-style: none; margin: 6px 0 10px; padding: 0; }
+.today-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch; padding: 3px 0; }
+.today-pick label { display: flex; align-items: baseline; gap: 1ch; flex: 1 1 14em; cursor: pointer; }
+.today-meta { display: flex; gap: 1ch; white-space: nowrap; }   /* 2m · code · open stay together */
+.today-link { color: var(--text); }
+.today-empty, .today-note { margin: 10px 0; }
+
 .doc {
   min-height: 55vh;
   line-height: 1.8;
