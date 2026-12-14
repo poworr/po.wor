@@ -70,7 +70,9 @@ const make = (tag, className, text) => {
   return el;
 };
 
-const LEAST = 1, MOST = 24;   // the sleep scale, in hours
+const LEAST = 4, MOST = 10;   // the sleep scale, in hours: more or less sits at the edge, the number says how much
+// where h hours sits across the sleep area, in %: half an hour of room each side, so 4 and 10 aren't on the edge
+const across = (h) => (Math.min(MOST, Math.max(LEAST, h)) - LEAST + 0.5) / (MOST - LEAST + 1) * 100;
 const hoursText = (h) => (h === undefined ? '' : String(h));   // 7.5, 8
 let shown = null;    // { ym, data } of the month on screen
 
@@ -105,9 +107,9 @@ function drawMonth(date) {
   add.addEventListener('click', () => editHabit(ym, null));
   const scale = make('div', 'j-head j-sleep-head');
   scale.append(make('span', 'j-sleep-title', 'sleep'));
-  for (const h of [1, 6, 12, 18, 24]) {
+  for (let h = LEAST; h <= MOST; h++) {
     const label = make('span', 'j-sleep-hour', h);
-    label.style.left = (h - LEAST) / (MOST - LEAST) * 100 + '%';
+    label.style.left = across(h) + '%';
     scale.append(label);
   }
   grid.append(add, scale, make('div', 'j-head j-hours', 'h'));
@@ -156,7 +158,7 @@ function drawMonth(date) {
     sleep.dataset.n = n;
     if (data.sleep[n] !== undefined) {
       const dot = make('span', 'j-sleep-dot');
-      dot.style.left = (data.sleep[n] - LEAST) / (MOST - LEAST) * 100 + '%';
+      dot.style.left = across(data.sleep[n]) + '%';
       sleep.append(dot);
     }
     const hours = make('button', 'j-hours', hoursText(data.sleep[n]));
@@ -173,14 +175,15 @@ function drawMonth(date) {
 function setSleep(n, hours) {
   const { ym, data } = shown;
   if (hours === null) delete data.sleep[n];
-  else data.sleep[n] = Math.min(MOST, Math.max(LEAST, Math.round(hours * 2) / 2));   // half hours, 1 to 24
+  else data.sleep[n] = Math.min(24, Math.max(1, Math.round(hours * 2) / 2));   // half hours, 1 to 24 (typed)
   keep(ym, data);
 }
 // x on the sleep area → hours
 function hoursAt(event) {
   const cell = $('month').querySelector('.j-sleep');
   const box = cell.getBoundingClientRect();
-  return LEAST + (event.clientX - box.left) / box.width * (MOST - LEAST);
+  const h = LEAST - 0.5 + (event.clientX - box.left) / box.width * (MOST - LEAST + 1);
+  return Math.min(MOST, Math.max(LEAST, h));   // a drag stays on the scale, 4 to 10
 }
 let dragging = null;   // the day being dragged (its row's number)
 $('month').addEventListener('pointerdown', (event) => {
@@ -205,7 +208,7 @@ function moveDot(n) {
   const cell = $('month').querySelector('.j-sleep[data-n="' + n + '"]');
   let dot = cell.querySelector('.j-sleep-dot');
   if (!dot) dot = cell.appendChild(make('span', 'j-sleep-dot'));
-  dot.style.left = (shown.data.sleep[n] - LEAST) / (MOST - LEAST) * 100 + '%';
+  dot.style.left = across(shown.data.sleep[n]) + '%';
   $('month').querySelector('.j-hours[data-n="' + n + '"]').textContent = hoursText(shown.data.sleep[n]);
   drawLine();
 }
@@ -242,7 +245,7 @@ function drawLine() {
   const points = [...grid.querySelectorAll('.j-sleep')].filter((c) => shown.data.sleep[c.dataset.n] !== undefined).map((c) => {
     const b = c.getBoundingClientRect();
     const h = shown.data.sleep[c.dataset.n];
-    return (b.left - top.left + (h - LEAST) / (MOST - LEAST) * b.width).toFixed(1) + ',' + (b.top - top.top + b.height / 2).toFixed(1);
+    return (b.left - top.left + across(h) / 100 * b.width).toFixed(1) + ',' + (b.top - top.top + b.height / 2).toFixed(1);
   });
   if (points.length < 2) return;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

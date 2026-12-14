@@ -774,7 +774,7 @@ footer > span {
   display: grid;
   /* the left page is half: the date + what you wrote. On the right page the sleep graph is about half the page,
      and the room after the habits (under the +) is space for more. --habit-cols: js/month.js (none when there are no habits) */
-  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) minmax(var(--habit-w), 1fr) max(140px, calc(25% - 2.8em - var(--gutter) / 2)) 2.8em;
+  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) minmax(140px, 1fr) 2.8em;
   align-items: stretch;
 }
 .j-gutter {   /* the spine: the pages curve into a soft fold, with a thin line down the middle */
@@ -893,7 +893,7 @@ footer > span {
   line-height: 1;
 }
 .j-end { border-left: 1px solid var(--line); }
-/* Sleep: 1 to 24 hours across, a faint line every hour, a dot a day, the dots joined by a line */
+/* Sleep: 4 to 10 hours across (js/month.js across), a faint line every hour, a dot a day, the dots joined by a line */
 .j-sleep-head {
   position: relative;
   min-height: 2.8em;
@@ -908,17 +908,16 @@ footer > span {
 .j-sleep-hour {
   position: absolute;
   bottom: 3px;
-  transform: translateX(-50%);
+  transform: translateX(-50%);   /* each number centred on its hour's line */
   font-size: 11px;
   color: var(--faint);
 }
-.j-sleep-hour:first-of-type { transform: none; }   /* 1: inside the box */
-.j-sleep-hour:last-of-type { transform: translateX(-100%); }   /* 24: inside the box */
 .j-sleep {
   position: relative;
   border-left: 1px solid var(--line);
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
-  background-size: calc(100% / 23) 100%;
+  /* 7 slots (3½ to 10½), a line down the middle of each = 4 … 10 */
+  background-image: linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--line) 70%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--line) 70%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  background-size: calc(100% / 7) 100%;
   cursor: crosshair;
   touch-action: none;   /* a drag here sets the hours, it doesn't scroll */
 }
