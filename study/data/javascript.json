@@ -5826,6 +5826,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-314",
+    "what": "edit in place: replaceWith an input, and a done flag",
+    "syntax": "function typeHours(cell) {\n  const input = document.createElement('input');\n  input.value = cell.textContent;\n  input.inputMode = 'decimal';         // the number keyboard on a phone\n  let done = false;\n  const finish = (keep) => {\n    if (done) return;                   // Enter, then the blur it causes: save once\n    done = true;\n    if (keep) save(input.value);\n    render();\n  };\n  input.addEventListener('keydown', (event) => {\n    if (event.key === 'Enter') { event.preventDefault(); finish(true); }\n    if (event.key === 'Escape') { event.preventDefault(); finish(false); }\n  });\n  input.addEventListener('blur', () => finish(true));\n  cell.replaceWith(input);\n  input.focus();\n  input.select();                       // type straight over the old value\n}",
+    "result": "tap 7.5 h, it turns into a box with 7.5 selected; type 8 and Enter (or tap away) to save, Escape to keep 7.5",
+    "parts": [
+      [
+        "cell.replaceWith(input)",
+        "the input takes the cell's place"
+      ],
+      [
+        "focus() then select()",
+        "ready to type over"
+      ],
+      [
+        "done flag",
+        "Enter redraws the page, which blurs the input: without the flag it saves twice"
+      ],
+      [
+        "blur saves, Escape doesn't",
+        "leaving keeps it, Escape is cancel"
+      ]
+    ],
+    "use": "renaming, editing a number in a table, quick edits without a form",
+    "explain": "Every way out (Enter, Escape, blur) goes through one finish(), and the flag makes sure only the first one counts.",
+    "example": "the notebook's sleep hours (js/month.js typeHours)",
+    "builtFrom": "",
+    "remember": "Many ways out, one finish, done once.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
     "id": "javascript-176",
     "category": "Events",
     "what": "focusin: one listener for many boxes",

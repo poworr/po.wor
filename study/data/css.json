@@ -911,7 +911,7 @@
       ]
     ],
     "use": "a book's spine, centre guides, a divider inside one cell",
-    "explain": "A gradient only fades between stops that are apart. Put two stops on the same point and the colour changes at once.",
+    "explain": "A gradient only fades between stops that are apart. Put two stops on the same point and the colour changes at once. Watch out: on rows of fractional height (like 21.3px) a 1px stop can break into dashes. For a line that must stay solid, use an ::after with border-left (css-143 does the same sideways).",
     "example": "the notebook's month page as an open book (css/style.css)",
     "builtFrom": "",
     "remember": "Same spot, two colours: a sharp edge.",
@@ -2320,6 +2320,33 @@
     "category": "Grid"
   },
   {
+    "id": "css-149",
+    "what": "max() in a column: a share with a floor",
+    "syntax": ".journal {\n  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,)\n    minmax(var(--habit-w), 1fr) max(140px, calc(25% - 2.8em - var(--gutter) / 2)) 2.8em;\n}",
+    "result": "the sleep column is about a quarter of the book, but never thinner than 140px",
+    "parts": [
+      [
+        "max(a, b)",
+        "whichever is bigger"
+      ],
+      [
+        "140px",
+        "the floor"
+      ],
+      [
+        "calc(25% - 2.8em - var(--gutter) / 2)",
+        "a quarter of the grid, minus what sits beside it"
+      ]
+    ],
+    "use": "columns, widths and font sizes that should scale but not get too small",
+    "explain": "max() is the floor, min() is the ceiling, clamp(min, ideal, max) is both. Unlike minmax() it works anywhere, not only in grid tracks.",
+    "example": "the notebook's month page (css/style.css)",
+    "builtFrom": "",
+    "remember": "max() keeps it from going below.",
+    "mastered": false,
+    "category": "Grid"
+  },
+  {
     "id": "css-19",
     "category": "Grid",
     "what": "place-items:center: the exact middle",
@@ -3299,6 +3326,37 @@
     "example": "Cards that float above the page.",
     "remember": "x, y, blur, colour.",
     "mastered": false
+  },
+  {
+    "id": "css-148",
+    "what": "box-shadow inset 0 -1px: a row line that always shows",
+    "syntax": ".planner .journal button {\n  appearance: none;   /* Safari: no button look of its own */\n  border: 0;\n  background: none;\n}\n.j-date, .j-sum, .j-mark, .j-sleep {\n  box-shadow: inset 0 -1px 0 var(--line);   /* the row's line */\n}",
+    "result": "every row of the month has its bottom line, in Chrome and in the Mac app's Safari, and no row gets 1px taller",
+    "parts": [
+      [
+        "inset",
+        "the shadow is drawn inside the box"
+      ],
+      [
+        "0 -1px 0",
+        "no x shift, 1px up from the bottom, no blur: a hard line"
+      ],
+      [
+        "appearance: none",
+        "drop the browser's own button styling"
+      ],
+      [
+        "takes no room",
+        "unlike a border, a shadow doesn't add to the height"
+      ]
+    ],
+    "use": "table and list row lines, underlines on buttons, lines on grid cells",
+    "explain": "Safari didn't draw border-bottom on empty buttons in the grid. A shadow is painted, not laid out, so it shows on any element and never changes the size.",
+    "example": "the notebook's month page (css/style.css)",
+    "builtFrom": "",
+    "remember": "Inset, 0, -1px, 0: a line that takes no room.",
+    "mastered": false,
+    "category": "Effects and animation"
   },
   {
     "id": "css-33",
