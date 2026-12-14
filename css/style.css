@@ -772,9 +772,10 @@ footer > span {
   --gutter: 32px;   /* the spine, just before the habits */
   position: relative;   /* for the sleep line (js/month.js drawLine) */
   display: grid;
-  /* what you wrote takes the room; then the spine, a square per habit, +, sleep (a square an hour, 4 to 10), the hours.
+  /* half and half, like a book: the left page is the date + what you wrote. The right page starts at the spine with
+     a square per habit, +, sleep (a square an hour, 4 to 10) and the hours; the rest of it is room for more habits.
      --habit-cols: js/month.js (none when there are no habits) */
-  grid-template-columns: 4.6em minmax(0, 1fr) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
+  grid-template-columns: 4.6em calc(50% - 4.6em - var(--gutter) / 2) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
   align-items: stretch;
 }
 .j-gutter {   /* the spine: the pages curve into a soft fold, with a thin line down the middle */
