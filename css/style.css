@@ -811,8 +811,8 @@ footer > span {
 .month-day.other {
   opacity: 0.4;   /* days of the month before or after */
 }
-/* phones: the boxes are too narrow for text, so a day with something in it gets a dot */
-@media (max-width: 700px) {
+/* phones (and a phone turned sideways: js/planner.js PHONE_MONTH): the grid with dots, the picked day below */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .month-name,
   .month-day {
     padding: 0 2px 4px;
@@ -821,7 +821,7 @@ footer > span {
   .month-day .week-list {
     display: none;
   }
-  #month { touch-action: pan-y; }   /* a sideways swipe changes the month, up and down still scrolls */
+  #month { touch-action: pan-y pinch-zoom; }   /* a sideways swipe changes the month; scroll and pinch-zoom still work */
   .month-day {
     min-height: 48px;   /* a finger-sized day */
   }
@@ -850,7 +850,7 @@ footer > span {
   #month-doc.doc { min-height: 30vh; }
 }
 .month-dots { display: none; }   /* computers: the lines show in the box */
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .month-dots { display: block; }
 }
 
@@ -1048,13 +1048,6 @@ footer > span {
 .planner .note-side button:hover,
 .planner .note-side button.on {   /* .on: japanese practice is on screen */
   color: var(--text);
-}
-.note-model {   /* under a note that answers a japanese question */
-  margin-top: 16px;
-}
-.planner .note-model > button {
-  padding: 0;
-  color: var(--muted);
 }
 .note-muted {
   color: var(--muted);
@@ -1656,7 +1649,8 @@ footer > span {
 @media (max-width: 700px) {   /* phones: the three parts in one row on top */
   .study-layout .note-side {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;   /* a very narrow phone: the parts go on two rows */
+    gap: 4px 20px;
   }
   .study-layout .note-side button {
     min-height: 40px;
@@ -1797,4 +1791,291 @@ footer > span {
 }
 @media (max-width: 700px) {
   .note-graph { height: 300px; }
+}
+
+/* ===== Idea blocks in notes (js/ideas.js): keywords inside a hand-drawn shape ===== */
+.idea {
+  padding: 6px 0 4px;
+}
+.idea-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.planner .idea-shape {   /* tap: the next shape */
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.idea-shape .idea-mark {
+  inset: 3px;
+  width: 16px;
+  height: 16px;
+}
+.idea-shape .idea-mark.bullet path {
+  stroke-width: 5;
+}
+.idea-words {
+  position: relative;
+  display: inline-block;
+  padding: 9px 20px;
+}
+.idea[data-shape="bullet"] .idea-words {
+  padding-left: 0;
+}
+.idea-kw {
+  font-weight: 600;   /* medium-bold: what you scan */
+  cursor: text;
+}
+.idea-mark {   /* the outline, drawn like a pen on paper */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.idea-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;   /* the line stays thin when the box stretches */
+}
+.idea-mark.dotted path {
+  stroke-width: 2.2;
+  stroke-dasharray: 0.1 6;   /* round dots */
+}
+.idea-kw-edit {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.planner .idea-toggle {   /* (full text) */
+  display: block;
+  margin: 0 0 0 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.idea-full {   /* your words, exactly as you wrote them */
+  margin: 4px 0 2px 34px;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+.sum-button {   /* floats over the selected text */
+  position: fixed;
+  z-index: 30;
+  padding: 6px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--bg, #fff);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.sum-button[hidden] {
+  display: none;
+}
+.sum-button.busy {
+  color: var(--muted);
+  cursor: progress;
+}
+.ollama-model-edit {   /* ⋯ → ollama model */
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--muted);
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.planner .idea-regen {   /* ↻ other keywords */
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+}
+.idea:hover .idea-regen,
+.idea-regen:focus-visible,
+.idea.busy .idea-regen {
+  opacity: 1;
+}
+@media (hover: none) {
+  .planner .idea-regen { opacity: 1; }   /* phones: no hover, so always there */
+}
+.idea.busy .idea-regen {
+  animation: idea-spin 1s linear infinite;
+  cursor: progress;
+}
+@keyframes idea-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== The ideas view (js/scan.js): every idea, shape and keywords only ===== */
+.ideas-filter {
+  margin-bottom: 18px;
+}
+.planner #ideas-view button[aria-pressed="true"] {   /* like a tag chip that's on, not a filled button */
+  color: var(--text);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ideas-grid {   /* dense: as many columns as fit */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 10px;
+  align-items: center;
+}
+.planner .scan-item {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.scan-item .idea-words {
+  max-width: 100%;
+  padding: 8px 16px;
+}
+.scan-item[data-shape="bullet"] .idea-words::before {   /* a bullet: just a dot */
+  content: '· ';
+  color: var(--muted);
+}
+.scan-item[data-shape="bullet"] .idea-words {
+  padding-left: 4px;
+}
+.scan-item.dim {
+  opacity: 0.25;
+}
+.scan-item.used .idea-kw::after {
+  content: ' ✓';
+  color: var(--muted);
+}
+.scan-item.used {
+  opacity: 0.55;
+}
+.scan-item.used.dim {
+  opacity: 0.2;
+}
+.scan-open {   /* the full text, across the row */
+  grid-column: 1 / -1;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--muted);
+}
+.scan-open .idea-full {
+  margin: 0 0 6px;
+}
+.idea.flash {   /* the idea you came from the ideas view for */
+  animation: idea-flash 2s ease-out;
+}
+@keyframes idea-flash {
+  from { background: color-mix(in srgb, var(--text) 14%, transparent); }
+  to { background: transparent; }
+}
+.ideas-stat {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.ideas-tabs-gap {
+  flex: 1;
+}
+.resurface {   /* once a week: 3 old circle ideas */
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+}
+.resurface-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.planner .resurface button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.planner .resurface button:hover {
+  color: var(--text);
+}
+.resurface-item {
+  margin-top: 10px;
+}
+.resurface-item .idea-full {
+  margin: 2px 0 4px;
+  font-size: 13px;
+}
+.resurface-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.planner .index-item {   /* one ◯ or ◌ in the index: keywords, then its note */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.index-item .note-muted {
+  font-size: 13px;
+}
+.index-item.used,
+.scan-item.archived,
+.index-item.archived {
+  opacity: 0.55;
+}
+.index-item.used .idea-kw::after {
+  content: ' ✓';
+  color: var(--muted);
+}
+.scan-item.archived .idea-kw::after,
+.index-item.archived .idea-kw::after {
+  content: ' (archived)';
+  color: var(--muted);
+  font-weight: normal;
 }

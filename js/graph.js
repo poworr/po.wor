@@ -11,11 +11,15 @@ let nodes = [], edges = [];
 let cam = { x: 0, y: 0, k: 1, auto: true };   // auto: keep every dot on screen until you move or zoom
 let heat = 0;                                  // how much it still moves (1 at the start, stopped under 0.02)
 let frame = 0;
+let lastPages = '';   // what it drew last time
 
 window.drawGraph = (box, pages, onOpen) => {
   holder = box;
   open = onOpen;
   holder.hidden = pages.length === 0;
+  const same = JSON.stringify(pages);
+  if (same === lastPages && canvas) return;   // nothing changed (a letter typed in the search): let it rest
+  lastPages = same;
   if (!canvas) {
     canvas = document.createElement('canvas');
     ctx = canvas.getContext('2d');
@@ -247,7 +251,10 @@ function listen() {
     else start(0.1);
   };
   canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointercancel', (event) => {   // the browser took the touch (a scroll): never a tap
+    down.delete(event.pointerId);
+    held = null;
+  });
   canvas.addEventListener('pointerleave', () => { if (over) { over = null; if (!frame) paint(); } });
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault();

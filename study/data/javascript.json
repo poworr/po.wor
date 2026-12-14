@@ -722,6 +722,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-279",
+    "category": "Strings and regex",
+    "what": "split with a group: the matches sit at the odd indexes",
+    "syntax": "const parts = \"see #gym and #food today\".split(/(#\\w+)/);\nconsole.log(parts.length);\nparts.forEach((part, i) => console.log(i, i % 2 ? \"tag \" + part : \"text \\\"\" + part + \"\\\"\"));",
+    "result": "5\n0 text \"see \"\n1 tag #gym\n2 text \" and \"\n3 tag #food\n4 text \" today\"",
+    "parts": [
+      [
+        "split(/(…)/)",
+        "with ( ) the pieces that matched are kept in the list"
+      ],
+      [
+        "even indexes 0, 2, 4…",
+        "the plain text between them (maybe \"\")"
+      ],
+      [
+        "odd indexes 1, 3, 5…",
+        "what the ( ) matched"
+      ],
+      [
+        "i % 2",
+        "1 (true) for odd, 0 (false) for even"
+      ]
+    ],
+    "use": "turning #tags, [[links]] or **bold** inside text into elements, while the rest stays text",
+    "explain": "The list always starts and ends with text, even if it is \"\", so the matches are always at the odd places.",
+    "example": "the notebook drawing #tags and [[links]] inside a line",
+    "builtFrom": "",
+    "remember": "Odd = what matched, even = what's between.",
+    "mastered": false
+  },
+  {
     "id": "javascript-54",
     "category": "Strings and regex",
     "what": "/\\/(\\w+) $/: find a /word at the end",
@@ -900,6 +931,64 @@
     "example": "the notebook's notes: [[links]], #tags and the dot graph",
     "builtFrom": "",
     "remember": "Lookbehind looks, but doesn't take.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-280",
+    "category": "Strings and regex",
+    "what": "lookahead (?=…): require something without using it up",
+    "syntax": "const tag = /#(?=[\\p{N}_-]*\\p{L})[\\p{L}\\p{N}_-]+/gu;\nconsole.log(\"#12 #2026trip #日本 #-\".match(tag));",
+    "result": "[ '#2026trip', '#日本' ]",
+    "parts": [
+      [
+        "(?=…)",
+        "check what comes next, then go on from the same spot"
+      ],
+      [
+        "[\\p{N}_-]*\\p{L}",
+        "after some digits, _ or -, there must be a letter"
+      ],
+      [
+        "[\\p{L}\\p{N}_-]+",
+        "then take the whole tag as usual"
+      ],
+      [
+        "(?!…)",
+        "the opposite: only if this does NOT come next"
+      ]
+    ],
+    "use": "rules like \"must contain a letter\" or \"must have a digit somewhere\"",
+    "explain": "The lookahead only checks; it matches nothing itself, so the part after it still starts right after the #.",
+    "example": "the notebook's #tags: #12 isn't a tag, #2026trip is",
+    "builtFrom": "",
+    "remember": "Lookahead peeks ahead, then steps back.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-282",
+    "category": "Strings and regex",
+    "what": "the s flag (dotAll): let . match line breaks too",
+    "syntax": "const line = \"◯ plan\\u2028more ‖ note\";\nconsole.log(/^([◯□]) (.+?)(?: ‖ (.*?))?$/u.test(line));\nconsole.log(line.match(/^([◯□]) (.+?)(?: ‖ (.*?))?$/su).slice(1).map((s) => s.replace(\"\\u2028\", \"↵\")).join(\" | \"));",
+    "result": "false\n◯ | plan↵more | note",
+    "parts": [
+      [
+        "s",
+        "dotAll: . also matches \\n, \\r and the line separators U+2028 and U+2029"
+      ],
+      [
+        "without s",
+        ". stops at a line break, so the whole line doesn't match"
+      ],
+      [
+        "(?: … )?",
+        "a group that isn't kept, and may be missing"
+      ]
+    ],
+    "use": "reading text that may have line breaks inside it, like pasted notes",
+    "explain": "U+2028 is invisible, but . treats it as a line end. Pasted text from some apps has it.",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "s for \"single line\": . goes through every break.",
     "mastered": false
   },
   {
@@ -1661,6 +1750,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-284",
+    "category": "Numbers, Math and dates",
+    "what": "seeded random (mulberry32): the same seed, the same numbers",
+    "syntax": "function mulberry32(seed) {\n  return () => {\n    seed = (seed + 0x6D2B79F5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\nconst a = mulberry32(42), b = mulberry32(42);\nconsole.log(a().toFixed(4), a().toFixed(4));\nconsole.log(b().toFixed(4), b().toFixed(4));",
+    "result": "0.6011 0.4483\n0.6011 0.4483",
+    "parts": [
+      [
+        "mulberry32(seed)",
+        "gives a function; each call returns the next number from 0 up to 1"
+      ],
+      [
+        "Math.imul(a, b)",
+        "multiply as 32-bit whole numbers, like C would"
+      ],
+      [
+        ">>>",
+        "shift right, filling with 0s: keeps the number positive"
+      ],
+      [
+        "| 0",
+        "keep it a 32-bit whole number"
+      ]
+    ],
+    "use": "a wobble, layout or shuffle that looks random but stays the same every time the page draws",
+    "explain": "Math.random gives new numbers each time, so a hand-drawn border would jump on every redraw. Seed it with the note's id and it stays put.",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "Same seed in, same numbers out.",
+    "mastered": false
+  },
+  {
     "id": "javascript-264",
     "category": "Numbers, Math and dates",
     "what": "Read a typed number, with a comma or a point",
@@ -2332,6 +2452,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-281",
+    "category": "Functions, classes and errors",
+    "what": "a shared list file: a top-level const between classic scripts",
+    "syntax": "<!-- notebook.html and study.html both load, in this order: -->\n<script src=\"js/blocks.js\"></script>   <!-- const BLOCKS = [\"text\", \"todo\", \"code\"]; -->\n<script src=\"js/notebook.js\"></script> <!-- can use BLOCKS -->\n\n// in notebook.js\nconsole.log(BLOCKS.length);       // 3\nconsole.log(window.BLOCKS);       // undefined: a const is not on window",
+    "result": "3, then undefined",
+    "parts": [
+      [
+        "classic script",
+        "a plain <script> (not type=\"module\"): its top-level names are shared with every later script"
+      ],
+      [
+        "const BLOCKS",
+        "visible to the scripts after it, but not as window.BLOCKS (var and function would be)"
+      ],
+      [
+        "order",
+        "blocks.js must load before the scripts that use BLOCKS"
+      ]
+    ],
+    "use": "one list or setting used by two pages, kept in one file",
+    "explain": "Two classic scripts can't both declare the same const, so keep the shared name in one small file.",
+    "example": "js/blocks.js, loaded before the notebook and the study page",
+    "builtFrom": "",
+    "remember": "Load the shared file first; const is shared, but not on window.",
+    "mastered": false
+  },
+  {
     "id": "javascript-27",
     "category": "Functions, classes and errors",
     "what": "class and extends: a blueprint and a variant",
@@ -2458,6 +2605,33 @@
     "explain": "try runs code, catch handles errors, finally always runs.",
     "example": "Handling a bad file or network error.",
     "remember": "try = attempt. catch = the safety net.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-288",
+    "category": "Functions, classes and errors",
+    "what": "finally after return: it still runs",
+    "syntax": "function sum() {\n  try {\n    throw new Error(\"no model\");\n  } catch (e) {\n    console.log(\"failed:\", e.message);\n    return \"kept the note\";\n  } finally {\n    console.log(\"button back to Sum to idea\");\n  }\n}\nconsole.log(sum());",
+    "result": "failed: no model\nbutton back to Sum to idea\nkept the note",
+    "parts": [
+      [
+        "return in catch",
+        "the function is about to leave…"
+      ],
+      [
+        "finally",
+        "…but finally runs first, every time"
+      ],
+      [
+        "order",
+        "catch, then finally, then the caller gets the value"
+      ]
+    ],
+    "use": "putting a button, spinner or lock back however the work ended",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "finally gets the last word before anyone leaves.",
     "mastered": false
   },
   {
@@ -3742,6 +3916,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-289",
+    "category": "Objects and data",
+    "what": "group into a Map: has, set, then push",
+    "syntax": "const ideas = [{ week: \"Dec 7\", text: \"gym plan\" }, { week: \"Dec 14\", text: \"sync\" }, { week: \"Dec 7\", text: \"tags\" }];\nconst weeks = new Map();\nfor (const idea of ideas) {\n  if (!weeks.has(idea.week)) weeks.set(idea.week, []);   // a new group the first time\n  weeks.get(idea.week).push(idea.text);\n}\nfor (const [week, list] of weeks) console.log(week + \":\", list.join(\", \"));",
+    "result": "Dec 7: gym plan, tags\nDec 14: sync",
+    "parts": [
+      [
+        "weeks.has(key)",
+        "is there a group for this key yet?"
+      ],
+      [
+        "weeks.set(key, [])",
+        "start an empty group"
+      ],
+      [
+        "weeks.get(key).push(x)",
+        "add to that group"
+      ],
+      [
+        "for (const [key, list] of weeks)",
+        "groups come back in the order they were first made"
+      ]
+    ],
+    "use": "grouping notes by week, tasks by day, cards by deck",
+    "explain": "A Map keeps keys in the order you added them, even keys that look like numbers, which a plain object would sort first.",
+    "example": "the notebook's ideas view (js/scan.js)",
+    "builtFrom": "",
+    "remember": "No group yet? Make one. Then push.",
+    "mastered": false
+  },
+  {
     "id": "javascript-142",
     "category": "Objects and data",
     "what": "new Set([...a, ...b]): join without repeats",
@@ -4317,6 +4522,33 @@
     "example": "the notebook's notes: [[links]], #tags and the dot graph",
     "builtFrom": "",
     "remember": "Give the canvas the screen's pixels, then scale back down.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-283",
+    "category": "DOM",
+    "what": "SVG from JavaScript: createElementNS and a stretched viewBox",
+    "syntax": "const NS = \"http://www.w3.org/2000/svg\";\nconst svg = document.createElementNS(NS, \"svg\");\nsvg.setAttribute(\"viewBox\", \"0 0 100 100\");\nsvg.setAttribute(\"preserveAspectRatio\", \"none\");   // stretch to any box\nconst line = document.createElementNS(NS, \"path\");\nline.setAttribute(\"d\", \"M 0 50 L 100 50\");\nsvg.append(line);\nbox.append(svg);",
+    "result": "a line across the middle of box, however wide or tall it is",
+    "parts": [
+      [
+        "createElementNS(NS, \"svg\")",
+        "SVG tags need the SVG namespace; createElement(\"svg\") makes a dead HTML tag"
+      ],
+      [
+        "viewBox=\"0 0 100 100\"",
+        "draw in a 100 × 100 world"
+      ],
+      [
+        "preserveAspectRatio=\"none\"",
+        "stretch that world to fill the box, even if the shapes get squashed"
+      ]
+    ],
+    "use": "lines, frames and wobbly borders drawn around boxes of any size",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "SVG tags need NS; none means stretch.",
     "mastered": false
   },
   {
@@ -6495,6 +6727,99 @@
     "example": "the .life phone-and-Mac sync (js/sync.js)",
     "builtFrom": "",
     "remember": "no-store = don't keep it, don't reuse it.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-285",
+    "category": "Async and timers",
+    "what": "AbortSignal.timeout: give up on a fetch after a while",
+    "syntax": "try {\n  const res = await fetch(\"http://localhost:11434/api/tags\", { signal: AbortSignal.timeout(2000) });\n  console.log(\"there\", res.status);\n} catch (e) {\n  console.log(e.name === \"TimeoutError\" ? \"no answer in 2 s\" : \"not running\");\n}",
+    "result": "\"there 200\", or \"no answer in 2 s\" / \"not running\"",
+    "parts": [
+      [
+        "AbortSignal.timeout(2000)",
+        "a signal that aborts by itself after 2000 ms"
+      ],
+      [
+        "{ signal }",
+        "fetch stops when the signal aborts"
+      ],
+      [
+        "TimeoutError",
+        "the error name when the time ran out"
+      ]
+    ],
+    "use": "checking whether a local server is there without hanging",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "Hand fetch a signal with a clock in it.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-286",
+    "category": "Async and timers",
+    "what": "Chrome's built-in AI: LanguageModel",
+    "syntax": "if (await LanguageModel.availability() === \"unavailable\") return;   // or downloadable / downloading / available\nconst session = await LanguageModel.create({          // the first download must follow a click\n  initialPrompts: [{ role: \"system\", content: \"Sum the note up as one short idea.\" }],\n  monitor(m) { m.addEventListener(\"downloadprogress\", (e) => show(Math.round(e.loaded * 100) + \"%\")); },\n});\nconst idea = await session.prompt(noteText);",
+    "result": "a short idea written by a model that runs inside Chrome, with no server",
+    "parts": [
+      [
+        "LanguageModel.availability()",
+        "\"unavailable\", \"downloadable\", \"downloading\" or \"available\""
+      ],
+      [
+        "initialPrompts",
+        "a system message that sets how it answers"
+      ],
+      [
+        "monitor(m)",
+        "watch the model download; e.loaded goes from 0 to 1"
+      ],
+      [
+        "session.prompt(text)",
+        "ask, and wait for the whole answer"
+      ],
+      [
+        "navigator.userActivation.isActive",
+        "true just after a click: the first download needs one"
+      ]
+    ],
+    "use": "small writing helpers that work offline and keep notes on the computer",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "Ask if it's there, create after a click, then prompt.",
+    "mastered": false
+  },
+  {
+    "id": "javascript-287",
+    "category": "Async and timers",
+    "what": "Ollama from the browser: POST to localhost:11434",
+    "syntax": "const res = await fetch(\"http://localhost:11434/api/chat\", {\n  method: \"POST\",\n  body: JSON.stringify({ model: \"llama3.2\", stream: false,\n    messages: [{ role: \"system\", content: \"One short idea.\" }, { role: \"user\", content: noteText }] }),\n});\nconst idea = (await res.json()).message.content;",
+    "result": "the answer from a model running on your own Mac",
+    "parts": [
+      [
+        "/api/chat",
+        "Ollama's chat endpoint"
+      ],
+      [
+        "stream: false",
+        "one JSON answer instead of many small pieces"
+      ],
+      [
+        ".message.content",
+        "where the answer text is"
+      ],
+      [
+        "OLLAMA_ORIGINS",
+        "Ollama's setting for which sites may call it (CORS); a page on another address needs to be allowed"
+      ]
+    ],
+    "use": "AI features that stay on your own computer",
+    "explain": "",
+    "example": "the notebook's idea blocks and Sum to idea (js/ideas.js, js/ai.js)",
+    "builtFrom": "",
+    "remember": "Local port 11434, stream false, read message.content.",
     "mastered": false
   },
   {

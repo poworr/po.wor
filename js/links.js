@@ -4,13 +4,20 @@
 // js/planner.js draws them (element) and suggests names after [[ (suggest).
 
 const LINK = /\[\[([^[\]\n]+?)\]\]/g;
-const TAG = /(^|\s)#([\p{L}\p{N}_-]+)/gu;
+const TAG = /(^|\s)#((?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/gu;   // a tag has a letter: #12 isn't one
 
 function linksIn(text) {
   return [...text.matchAll(LINK)].map((m) => m[1].trim()).filter(Boolean);
 }
+// Tags in code don't count: not in a /code block, not in `code`
 function tagsIn(text) {
-  return [...new Set([...text.matchAll(TAG)].map((m) => m[2].toLowerCase()))];
+  let code = false;
+  const kept = text.split('\n').filter((line) => {
+    const block = line.match(/^\/([a-z]+)(?:\s+\d+){0,4}\s*$/);
+    if (block && BLOCKS.some((b) => b.name === block[1])) { code = block[1] === 'code'; return false; }
+    return !code;
+  }).join('\n').replace(/`[^`\n]*`/g, ' ');
+  return [...new Set([...kept.matchAll(TAG)].map((m) => m[2].toLowerCase()))];
 }
 
 // A note's name: its first line that isn't a /block line, without # > or a bullet
@@ -63,7 +70,8 @@ document.addEventListener('click', (event) => {
   const a = event.target.closest?.('.wikilink, .hashtag');
   if (!a) return;
   event.preventDefault();
-  event.stopPropagation();
+  event.stopPropagation();   // (so the menus' own "tap outside" doesn't run: close them here)
+  openSettings(false);
   if (a.dataset.link) openLink(a.dataset.link);
   else openTag(a.dataset.tag);
 }, true);
