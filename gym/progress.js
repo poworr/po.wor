@@ -143,7 +143,24 @@ function target(sets, entry, day, catalog) {
 // a share of the working weight (warm-ups, the drop), rounded to the gym's step
 function kgAt(kg, share, entry) { const step = entry.eq === 'db' ? 2 : 2.5; return Math.max(step, Math.round(kg * share / step) * step); }
 
-const api = { loadTxt, BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
+// the Progress chart: per day, the heaviest kg and the most reps done at it, oldest first
+function chart(sets, ex) {
+  const by = new Map();
+  for (const s of sets) {
+    if (s.ex !== ex || !(s.kg > 0)) continue;
+    const b = by.get(s.date);
+    if (!b || s.kg > b.kg || (s.kg === b.kg && s.reps > b.reps)) by.set(s.date, { date: s.date, kg: s.kg, reps: s.reps });
+  }
+  return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+// the exercises the chart can show: kg ones with a logged kg, most recently done first
+function charted(sets, catalog) {
+  const kg = new Set(catalog.filter(e => e.k === 'kg').map(e => e.n)), last = new Map();
+  for (const s of sets) if (kg.has(s.ex) && s.kg > 0 && !(s.date <= last.get(s.ex))) last.set(s.ex, s.date);
+  return [...last.keys()].sort((a, b) => (last.get(a) < last.get(b) ? 1 : -1));
+}
+
+const api = { chart, charted, loadTxt, BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
 globalThis.Progress = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

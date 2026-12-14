@@ -4398,5 +4398,36 @@
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
     "mastered": false
+  },
+  {
+    "id": "css-155",
+    "category": "Effects and animation",
+    "what": "backdrop-filter: blur() saturate(): chain two effects for liquid glass",
+    "syntax": ".glass .tabbar {\n  background: rgba(40,40,44,.72);\n  backdrop-filter: blur(24px) saturate(1.6);\n  -webkit-backdrop-filter: blur(24px) saturate(1.6);   /* Safari on iPhone */\n}",
+    "result": "a see-through bar where what scrolls behind it is blurred and its colors look stronger",
+    "parts": [
+      [
+        "blur(24px)",
+        "smudges what is behind it by 24px"
+      ],
+      [
+        "saturate(1.6)",
+        "colors 1.6 times stronger (1 = unchanged, 0 = grey)"
+      ],
+      [
+        "two functions, one space apart",
+        "they run left to right, one after the other"
+      ],
+      [
+        "-webkit-backdrop-filter",
+        "the same rule spelled for Safari, so it works on iPhone"
+      ]
+    ],
+    "use": "frosted, Apple-style glass bars and pop-ups",
+    "explain": "Blur alone makes glass look washed out; saturate brings the color back.",
+    "example": "gym/index.html: the Glass look (body.glass) for the tab bar and pop-ups",
+    "builtFrom": "css-109",
+    "remember": "Blur softens, saturate brightens; list both, and add -webkit- for Safari.",
+    "mastered": false
   }
 ]
