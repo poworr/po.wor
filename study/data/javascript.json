@@ -3676,6 +3676,33 @@
     "category": "Objects and data"
   },
   {
+    "id": "javascript-313",
+    "what": "||=: set it only if it's missing",
+    "syntax": "const old = { habits: ['gym'] };          // a month saved before sleep existed\nold.sleep ||= {};                          // now it has one\nold.sleep[3] = 7.5;\nconst fresh = { habits: [], sleep: { 1: 8 } };\nfresh.sleep ||= {};                        // already there: unchanged\nconsole.log(JSON.stringify(old.sleep), JSON.stringify(fresh.sleep));",
+    "result": "{\"3\":7.5} {\"1\":8}",
+    "parts": [
+      [
+        "a ||= b",
+        "a = a || b: only when a is missing or falsy"
+      ],
+      [
+        "a ??= b",
+        "only when a is null or undefined (keeps 0 and '')"
+      ],
+      [
+        "old saved data",
+        "new fields appear without rewriting what's stored"
+      ]
+    ],
+    "use": "upgrading saved data that's older than a new feature",
+    "explain": "For an object like sleep ||= and ??= behave the same. For numbers prefer ??=, because ||= would replace a real 0.",
+    "example": "the notebook's month page: months saved before the sleep track (js/month.js)",
+    "builtFrom": "",
+    "remember": "Or-equals: fill the gap, leave what's there.",
+    "mastered": false,
+    "category": "Objects and data"
+  },
+  {
     "id": "javascript-225",
     "category": "Objects and data",
     "what": "?? vs ||: does 0 count?",
@@ -6058,6 +6085,37 @@
     "builtFrom": "addEventListener with a third value: true",
     "remember": "true = capture: catch it on the way down, before anyone else.",
     "mastered": false
+  },
+  {
+    "id": "javascript-312",
+    "what": "stopImmediatePropagation: stop the other listeners too",
+    "syntax": "addEventListener('keydown', (event) => {\n  if (!picked) return;                       // nothing picked: let the notebook have the key\n  if (/^[0-9.]$/.test(event.key)) typed = ((typed ?? '') + event.key).slice(0, 4);\n  else if (event.key === 'Enter') save();\n  else return;\n  event.preventDefault();\n  event.stopImmediatePropagation();          // not the notebook's own keys\n}, true);",
+    "result": "with a day's sleep picked, typing 7.5 and Enter sets it, and the notebook's own shortcuts don't also react",
+    "parts": [
+      [
+        ", true",
+        "the capture phase: hear the key before the others"
+      ],
+      [
+        "stopPropagation()",
+        "stops it reaching other elements"
+      ],
+      [
+        "stopImmediatePropagation()",
+        "also stops other listeners on this same element"
+      ],
+      [
+        "/^[0-9.]$/",
+        "exactly one digit or a point"
+      ]
+    ],
+    "use": "a widget that takes over keys while it's active",
+    "explain": "Two listeners on window both hear the key; stopPropagation can't stop the second. stopImmediatePropagation can, as long as yours runs first.",
+    "example": "the notebook's sleep track (js/month.js)",
+    "builtFrom": "",
+    "remember": "Immediate: not even the neighbours hear it.",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-153",
