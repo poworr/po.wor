@@ -423,7 +423,8 @@
   .achips { display:flex; gap:5px; overflow-x:auto; flex:none; padding-bottom:2px; }
   .achips button { flex:none; height:30px; padding:0 10px; font-size:12px; border-radius:15px; }
   .achips button.on { background:var(--fg); color:var(--bg); }
-  .agrid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; overflow:auto; flex:1; min-height:0; align-content:start; }
+  .agrid { display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:max-content; gap:12px; overflow:auto; flex:1; min-height:0; align-content:start; } /* max-content: a <button> tile kept its photo 6 px tall */
+  .art img:not([hidden]) + canvas { display:none; } /* a machine's photo, when it has one, in place of the moving figure */
   @media (min-width:761px) { .agrid { grid-template-columns:repeat(5,1fr); } }
   .tile { display:flex; flex-direction:column; align-items:stretch; gap:3px; padding:0; border:none; background:none; text-align:left; color:var(--fg); }
   .tile .art { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#151515; border:1px solid var(--line); }
@@ -821,7 +822,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 55;
+const APP_V = 56;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -835,17 +836,17 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=55"></script>
-<script src="catalog.js?v=55"></script>
-<script src="logic.js?v=55"></script>
-<script src="sync.js?v=55"></script>
-<script src="cloud.js?v=55"></script>
-<script src="progress.js?v=55"></script>
-<script src="history.js?v=55"></script>
-<script src="trainer.js?v=55"></script>
-<script src="stretch.js?v=55"></script>
-<script src="figure.js?v=55"></script>
-<script src="poses.js?v=55"></script>
+<script src="bodymap.js?v=56"></script>
+<script src="catalog.js?v=56"></script>
+<script src="logic.js?v=56"></script>
+<script src="sync.js?v=56"></script>
+<script src="cloud.js?v=56"></script>
+<script src="progress.js?v=56"></script>
+<script src="history.js?v=56"></script>
+<script src="trainer.js?v=56"></script>
+<script src="stretch.js?v=56"></script>
+<script src="figure.js?v=56"></script>
+<script src="poses.js?v=56"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1563,7 +1564,7 @@ function albumTiles() {
   const list = CATALOG.filter(e => c === 'all' || (c === 'machine' ? e.eq === album.eq : c === 'day' ? e.day === edit.type : e.c === c));
   const back = c === 'machine' ? `<button class="ahead aback" data-aeq="">‹ all machines · ${esc(eqById[album.eq].n)}</button>` : '';
   // each tile: tap the picture for the big preview; + adds (− takes out), i the how-to card, ▶ the form video
-  return back + list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art">${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : `<img data-photo="${esc(e.eq)}" alt="" hidden>`}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
+  return back + list.map(e => `<div class="tile ${picked.has(e.n) ? 'on' : ''}" data-pick-ex="${esc(e.n)}" role="button" tabindex="0"><div class="art"><img data-photo="${esc(e.eq)}" alt="" hidden>${Poses.poseFor(e.n) ? `<canvas class="amini" data-pv="${esc(e.n)}"></canvas>` : ''}${picked.has(e.n) ? '<i>✓</i>' : ''}</div><b>${esc(e.n)}</b><small>${esc(eqById[e.eq].n)}</small>` +
     `<span class="atools"><button class="aadd" data-aadd="${esc(e.n)}" aria-label="add or take out">${picked.has(e.n) ? '−' : '+'}</button><button data-ainfo="${esc(e.n)}" aria-label="how to do it">i</button><a href="${formURL(e.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a></span></div>`).join('');
 }
 // Machines chip: every machine at the gym (photo, name at the gym, how many exercises), grouped; tap one for its exercises
