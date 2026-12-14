@@ -39,16 +39,6 @@
             <button data-view="ideas">ideas <kbd>⌥i</kbd></button>
           </span>
         </span>
-        <!-- ⋯: view mode, and the way to settings.html (theme, autosave, sync, backup, AI).
-             When Chrome has paused autosave (after a restart), ⋯ gets a dot and one click here turns it back on. -->
-        <span class="settings" id="settings">
-          <button id="settings-dot" aria-label="view mode and settings" aria-expanded="false">⋯</button>
-          <span class="settings-list" id="settings-list" hidden>
-            <button id="read" aria-pressed="false" title="view mode (v)">view mode <kbd>v</kbd></button>
-            <button id="autosave" hidden title="Chrome paused saving into your autosave file after it restarted: click to go on">autosave paused: turn on</button>
-            <a href="settings.html" id="settings-link" title="theme, autosave, sync, backup, AI">settings</a>
-          </span>
-        </span>
       </span>
       <span id="days">
         <button id="prev" aria-label="Back">&lt;</button>
@@ -155,6 +145,96 @@
     <div class="bullet-bar" id="bullet-bar" hidden></div>
   </main>
 
+  <!-- Settings (js/settings.js): the faint gear at the bottom right, or ⌥, opens a box in the middle.
+       The gear gets a dot when Chrome has paused autosave (after it restarted). -->
+  <button type="button" class="settings-gear" id="settings-gear" aria-label="settings (⌥,)" title="settings ⌥,">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7 7 M17 17 L18.7 18.7 M5.3 18.7 L7 17 M17 7 L18.7 5.3"/>
+      <circle cx="12" cy="12" r="7"/>
+    </svg>
+  </button>
+  <dialog class="settings-box" id="settings-box" aria-label="settings">
+    <div class="settings-main">
+    <h1>settings</h1>
+    <button type="button" class="settings-close" id="settings-close" aria-label="close (esc)">×</button>
+    <p class="note-muted" id="settings-message" aria-live="polite"></p>
+
+    <section>
+      <h2>theme</h2>
+      <p class="note-muted">the colours of every page, on this device</p>
+      <div class="theme-picks">
+        <button type="button" data-theme-pick="auto"><span class="swatch swatch-auto"></span>auto</button>
+        <button type="button" data-theme-pick="light"><span class="swatch swatch-light"></span>light</button>
+        <button type="button" data-theme-pick="dark"><span class="swatch swatch-dark"></span>dark</button>
+        <button type="button" data-theme-pick="blueprint"><span class="swatch swatch-blueprint"></span>blueprint</button>
+      </div>
+    </section>
+
+    <section id="autosave-section">
+      <h2>autosave</h2>
+      <p class="note-muted" id="autosave-about">every change is also saved into a file on this computer (Chrome and Edge).
+         Clearing the browser can't delete that file.</p>
+      <button type="button" id="autosave">autosave: click to turn on</button>
+    </section>
+
+    <section>
+      <h2>auto sync</h2>
+      <p class="note-muted">the same notebook on your phone and your Mac, on its own, through a private GitHub gist locked with your passphrase</p>
+      <button type="button" id="cloud-sync">auto sync: set up</button>
+    </section>
+
+    <section id="sync-file-section" hidden>
+      <h2>sync file</h2>
+      <p class="note-muted">pick iCloud Drive/po.wor/po.wor-autosave.json: the Mac's changes come in, and the phone's go back</p>
+      <button type="button" id="sync">sync file</button>
+    </section>
+
+    <section>
+      <h2>backup</h2>
+      <p class="note-muted">one file with everything: planner, notes and study cards</p>
+      <button type="button" id="export">export</button>
+      <button type="button" id="import">import</button>
+    </section>
+
+    <section>
+      <h2>AI</h2>
+      <p class="note-muted">Sum to idea and the ideas board use Chrome's built-in AI, or Ollama on this computer</p>
+      <button type="button" id="ollama-model">ollama model</button>
+      <h3>cloud AI, with your own key</h3>
+      <p class="note-muted">only when Chrome's AI and Ollama can't run here, like on your phone. Your text goes to that company,
+         and it's billed to your account. The keys are locked with one passphrase and stay in this browser:
+         never in backups or sync. ● marks the one to use.</p>
+      <div class="cloud-ai" id="cloud-ai"></div>
+    </section>
+    </div>
+  </dialog>
+
+  <!-- auto sync: set it up, or see it's on (js/sync.js) -->
+  <dialog class="sync-box" id="sync-box">
+    <div id="sync-setup">
+      <h2>sync your phone and Mac</h2>
+      <p>Your planner and notes meet in a private GitHub gist, locked with your passphrase.
+         Use the same token and passphrase on every device.</p>
+      <ol>
+        <li>On GitHub: Settings → Developer settings → Personal access tokens → Tokens (classic) →
+            Generate new token. Tick only <b>gist</b>, set no expiry (or a long one), generate, copy it.</li>
+        <li>Paste it here, and pick a passphrase. If you forget the passphrase, the synced copy can't be read.</li>
+      </ol>
+      <label>token <input type="password" id="sync-token" autocomplete="off" spellcheck="false"></label>
+      <label>passphrase <input type="password" id="sync-pass" autocomplete="new-password"></label>
+      <button id="sync-start">start syncing</button>
+    </div>
+    <div id="sync-on" hidden>
+      <h2>sync is on</h2>
+      <p>Changes go to your other devices 2 seconds after you stop typing, and come in when you open notebook.</p>
+      <p class="note-muted" id="sync-status"></p>
+      <button id="sync-now">sync now</button>
+      <button id="sync-off">turn off on this device</button>
+    </div>
+    <p class="sync-message" id="sync-message"></p>
+    <button class="sync-close" id="sync-close" aria-label="close">close</button>
+  </dialog>
+
   <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
        hidden until you point at the bottom -->
   <footer>
@@ -175,5 +255,6 @@
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>
   <script src="js/scan.js"></script>   <!-- the ideas view -->
+  <script src="js/settings.js"></script>   <!-- the settings box: theme, autosave, sync, backup, AI -->
 </body>
 </html>

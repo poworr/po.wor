@@ -1,5 +1,5 @@
 /* ===== Colors: light, or dark when the Mac is in dark mode =====
-   The theme picked on settings.html (js/theme.js) sets <html data-theme="auto | light | dark | blueprint">:
+   The theme picked in the notebook's settings box (js/theme.js) sets <html data-theme="auto | light | dark | blueprint">:
    auto follows the Mac or phone, light and dark stay put, blueprint is blue drafting paper (at the end of this file). */
 :root {
   color-scheme: light dark;
@@ -568,71 +568,6 @@ footer > span {
     display: none;   /* phones have no option key */
   }
 }
-/* ⋯: view mode and a link to settings.html in a small box (js/planner.js openSettings).
-   It looks like the dot's list; click ⋯ to open it, click outside or press esc to close. */
-.settings {
-  position: relative;
-}
-.settings-list {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  top: 100%;
-  left: 0;
-  padding: 4px 0;
-  background: var(--box);
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-}
-.settings.open .settings-list {
-  display: block;
-}
-.settings-list button {
-  display: flex;
-  justify-content: space-between;
-  gap: 3ch;
-  width: 100%;
-  border-radius: 0;
-  text-align: left;
-  white-space: nowrap;
-}
-.settings-list button[hidden] {
-  display: none;
-}
-.settings-list a {   /* settings: a link that looks like the buttons above it */
-  display: block;
-  padding: 2px 6px;
-  color: var(--text);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.settings-list a:hover,
-.settings-list a:focus-visible {
-  background: var(--hover);
-}
-#settings-dot.attention {   /* autosave paused: a small dot on ⋯ */
-  position: relative;
-}
-#settings-dot.attention::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  right: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.settings-list kbd {
-  font: inherit;
-  opacity: 0.5;
-}
-@media (hover: none) {
-  .settings-list kbd {
-    display: none;   /* phones have no keys */
-  }
-}
 .planner-title {
   margin: 0 0 16px;
   font-size: 16px;
@@ -705,10 +640,6 @@ footer > span {
   background: var(--text);
 }
 .bullet { cursor: pointer; }   /* click a • or ○ to mark it done */
-
-/* View mode: read only, clicks don't start typing */
-.reading .doc,
-.reading .bullet { cursor: default; }
 
 /* Priority: * ** or *** at the end of a line */
 .row > [class^="priority"] {
@@ -910,17 +841,10 @@ footer > span {
   .planner button {
     padding: 6px 8px;
   }
-  .planner-bar > span > :is(.views, .settings) > button,
+  .planner-bar > span > .views > button,
   #days button {   /* finger-sized: at least 40 × 40 */
     min-width: 40px;
     min-height: 40px;
-  }
-  .settings-list button,
-  .settings-list a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
   }
   /* 16px: iPhones zoom in when you tap a text box with smaller text */
   .planner {
@@ -1896,6 +1820,9 @@ footer > span {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;   /* the line stays thin when the box stretches */
 }
+.idea-mark.dashed path {
+  stroke-dasharray: 7 5;   /* short dashes */
+}
 .idea-mark.dotted path {
   stroke-width: 2.2;
   stroke-dasharray: 0.1 6;   /* round dots */
@@ -1924,10 +1851,44 @@ footer > span {
   white-space: pre-wrap;
   color: var(--muted);
 }
-.sum-button {   /* floats over the selected text */
+.idea-bar {   /* floats over the selected text: ◯ ◎ ◌ □ and Sum to idea (js/ideas.js) */
   position: fixed;
   z-index: 30;
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 6px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--bg, #fff);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.idea-bar[hidden] {
+  display: none;
+}
+.idea-bar-shape {   /* one shape, drawn like the ones on the page */
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.idea-bar-shape:hover,
+.idea-bar-shape:focus-visible {
+  background: var(--hover);
+}
+.idea-bar-shape .idea-mark {
+  inset: 7px;
+  width: 16px;
+  height: 16px;
+}
+.sum-button {
+  margin-left: 4px;
+  padding: 5px 12px;
   border: 1px solid var(--muted);
   border-radius: 999px;
   background: var(--bg, #fff);
@@ -1935,10 +1896,6 @@ footer > span {
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-}
-.sum-button[hidden] {
-  display: none;
 }
 .sum-button.busy {
   color: var(--muted);
@@ -2277,18 +2234,81 @@ span.board-name {
   background: color-mix(in srgb, var(--paper) 35%, var(--box));
 }
 
-/* ===== settings.html ===== */
+/* ===== Settings (js/settings.js): a faint gear at the bottom right, and a box in the middle ===== */
+.settings-gear {
+  position: fixed;
+  z-index: 4;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  opacity: 0.25;   /* there, but never in the way of the text */
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.settings-gear:hover,
+.settings-gear:focus-visible,
+.settings-gear.attention {
+  opacity: 0.85;
+}
+.settings-gear.attention::after {   /* autosave paused: a small dot on the gear */
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.settings-box {
+  width: min(560px, calc(100% - 32px));
+  max-height: min(80vh, 720px);
+  padding: 0;
+  color: var(--text);
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+.settings-box::backdrop {
+  background: rgba(0, 0, 0, 0.3);
+}
 .settings-main {
-  width: min(640px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 24px 0 80px;
+  position: relative;
+  padding: 22px 26px 30px;
 }
 .settings-main h1 {
   margin: 0 0 4px;
+  font-size: 20px;
+}
+.settings-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
   font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.settings-close:hover {
+  color: var(--text);
 }
 .settings-main section {
-  margin-top: 34px;
+  margin-top: 28px;
 }
 .settings-main h2 {
   margin: 0;

@@ -1,7 +1,7 @@
 // cloud-ai.js: a cloud AI with your own key (Claude, OpenAI, Gemini or OpenRouter), for when Chrome's AI and
 // Ollama can't run here (like on the phone). It is the 'cloud' provider of js/ai.js: last in ideaAI.order.
 //
-// The keys: typed on settings.html, locked with one passphrase (js/sync.js passLock: PBKDF2 + AES-GCM) and kept
+// The keys: typed in the notebook's settings box (⌥,), locked with one passphrase (js/sync.js passLock: PBKDF2 + AES-GCM) and kept
 // in this browser only (localStorage 'po.wor:cloud-ai'). Never in backups, the autosave file or sync.
 // The first time a visit needs one, a small box asks for the passphrase; the keys then stay open
 // until this tab closes (sessionStorage 'po.wor:cloud-keys').
@@ -195,7 +195,7 @@ Object.assign(ideaAI.providers.cloud, {
 });
 if (!ideaAI.order.includes('cloud')) ideaAI.order.push('cloud');   // only after Chrome's AI and Ollama
 
-// ===== settings.html → AI =====
+// ===== The settings box → AI (notebook.html) =====
 const list = document.getElementById('cloud-ai');
 if (list) {
   let pass = null;   // the passphrase, while this page is open (to lock a new key)

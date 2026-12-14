@@ -5640,5 +5640,32 @@
         "Every other theme is just BG[theme]. In the CSS that is the :root:not([data-theme=…]) rule inside @media (prefers-color-scheme: dark)."
       ]
     }
+  },
+  {
+    "id": "javascript-51",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Hide the keys at every depth",
+    "task": "settings holds AI keys at different depths, some inside a list. Write hide(value): return a copy where every field named \"key\", wherever it is, becomes \"•••\" plus its last 4 characters. Everything else stays the same, and the original must not change. Print the copy as JSON, then the original gemini key.",
+    "solution": "const settings = {\n  use: 'gemini',\n  services: {\n    gemini: { key: 'AIzaSyD-8f3k29', model: 'flash' },\n    openai: { key: 'sk-proj-77xq41', model: '' },\n  },\n  history: [{ service: 'gemini', key: 'AIzaOLD-0001' }],\n};\n\n// a copy you can print: every \"key\" field, at any depth, shows only its last 4 characters\nfunction hide(value) {\n  if (Array.isArray(value)) return value.map(hide);               // a list: hide inside each item\n  if (!value || typeof value !== 'object') return value;          // a plain value: as it is\n  return Object.fromEntries(Object.entries(value).map(([k, v]) =>\n    [k, k === 'key' ? '•••' + String(v).slice(-4) : hide(v)]));   // the same function, one level down\n}\n\nconsole.log(JSON.stringify(hide(settings)));\nconsole.log(settings.services.gemini.key);   // the original is unchanged\n",
+    "expected": "{\"use\":\"gemini\",\"services\":{\"gemini\":{\"key\":\"•••3k29\",\"model\":\"flash\"},\"openai\":{\"key\":\"•••xq41\",\"model\":\"\"}},\"history\":[{\"service\":\"gemini\",\"key\":\"•••0001\"}]}\nAIzaSyD-8f3k29",
+    "remember": "Handle one level; for anything deeper, call yourself.",
+    "walkthrough": "po.wor keeps cloud AI keys in settings. Before you print or log settings, the keys must be hidden, but they can sit at any depth.\nA loop can only go a fixed number of levels deep. A function that calls itself goes as deep as the data does.\nArray.isArray(value): a list, so hide each item with the same function (value.map(hide)).\n!value || typeof value !== \"object\": a string, number or null. That is the stop, so return it unchanged. (typeof null is \"object\", hence the !value.)\nOtherwise it is an object: Object.entries gives [name, value] pairs, map changes each one, and Object.fromEntries builds a new object from them.\nFor a field named key, return the hidden text. For anything else, call hide(v), which handles whatever is inside.\nCommon mistake: writing value[k] = … into the original. Then the real settings lose their keys too.",
+    "learn": [
+      "javascript-301",
+      "javascript-99",
+      "javascript-234"
+    ],
+    "useIt": "Logging settings without secrets, changing every date in nested JSON, or making a JSON schema strict for an AI.",
+    "challenge": {
+      "task": "An AI that must answer in a strict JSON schema needs every object to say additionalProperties: false and list all its fields in required. Write strict(schema) the same way: copy everything at every depth, and add those two fields to each object that has type \"object\" and properties.",
+      "setup": "// For a strict JSON schema, every object must say: no other fields, and every field required.\nconst schema = {\n  type: 'object',\n  properties: {\n    items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, theme: { type: 'string' } } } },\n  },\n};\n\n// return a copy where every { type: 'object', properties } also gets\n// additionalProperties: false and required: [all its property names]\nfunction strict(schema) {\n}\n\nconsole.log(JSON.stringify(strict(schema)));\n",
+      "solution": "// For a strict JSON schema, every object must say: no other fields, and every field required.\nconst schema = {\n  type: 'object',\n  properties: {\n    items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, theme: { type: 'string' } } } },\n  },\n};\n\n// return a copy where every { type: 'object', properties } also gets\n// additionalProperties: false and required: [all its property names]\nfunction strict(schema) {\n  if (Array.isArray(schema)) return schema.map(strict);\n  if (!schema || typeof schema !== 'object') return schema;\n  const out = Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, strict(v)]));\n  if (out.type === 'object' && out.properties) {\n    out.additionalProperties = false;\n    out.required = Object.keys(out.properties);\n  }\n  return out;\n}\n\nconsole.log(JSON.stringify(strict(schema)));\n",
+      "expected": "{\"type\":\"object\",\"properties\":{\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"n\":{\"type\":\"integer\"},\"theme\":{\"type\":\"string\"}},\"additionalProperties\":false,\"required\":[\"n\",\"theme\"]}}},\"additionalProperties\":false,\"required\":[\"items\"]}",
+      "hints": [
+        "Start like hide(): lists map(strict), plain values come back as they are, objects go through Object.fromEntries(Object.entries(…).map(…)).",
+        "After building out, check out.type === \"object\" && out.properties, then set out.additionalProperties = false and out.required = Object.keys(out.properties)."
+      ]
+    }
   }
 ]

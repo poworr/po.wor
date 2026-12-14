@@ -3,18 +3,20 @@
 //   ◯ japan kyoto spring ‖ maybe next spring we could go to Japan… ⟦mxabc123 open 0 mxabc999⟧
 //   shape  keywords         ‖ your full text (hidden)                ⟦id status circled lastTouched theme⟧
 // The theme (its place on the ideas board, js/scan.js) is last and only there once it has one; spaces in it are _.
-// Shapes: ◯ circle = an idea, □ square = one-off / to-do, ◌ dotted = something to build, · bullet = notes on active work.
+// Shapes: ◯ circle = an idea, ◎ dashed circle, □ square = one-off / to-do, ◌ dotted = something to build, · bullet = notes on active work.
 // A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
 // Ideas work on every page: notes, days (and the week and month show them small).
-// Select some text (or stand on a line) and press ⌘1–4, or Sum to idea: it becomes an idea, short keywords on top, your words underneath.
+// Select some text: a small bar over it circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
+// with your words underneath. ⌘1–5 do the same as the shapes in the bar, on the selection or the line you're on.
 // js/planner.js look() and js/note.js noteLook draw each idea line with ideaLook; show() draws the small one (ideaSmall).
 
 (() => {
 
-const SHAPES = ['circle', 'square', 'dotted', 'bullet'];
-const SYMBOL = { circle: '◯', square: '□', dotted: '◌', bullet: '·' };
-const LINE = /^([◯□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)(?: ([^\s⟧]+))?⟧)?$/su;   // s: . also matches the kept line breaks
+const SHAPES = ['circle', 'dashed', 'dotted', 'square', 'bullet'];   // also the order a tap on the shape goes round
+const SYMBOL = { circle: '◯', dashed: '◎', square: '□', dotted: '◌', bullet: '·' };
+const KEYS = { 1: 'circle', 2: 'square', 3: 'dotted', 4: 'bullet', 5: 'dashed' };   // ⌘1–5
+const LINE = /^([◯◎□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)(?: ([^\s⟧]+))?⟧)?$/su;   // s: . also matches the kept line breaks
 
 // A line → an idea (null: not an idea)
 window.ideaOf = (line, noteId = null) => {
@@ -91,7 +93,7 @@ function mark(shape, seedText) {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
   svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('class', 'idea-mark ' + shape);
+  svg.setAttribute('class', 'idea-mark ' + shape);   // dashed and dotted: the same ring, drawn with dashes or dots (css)
   svg.setAttribute('aria-hidden', 'true');
   const rnd = random(seedText + shape);
   const path = document.createElementNS(NS, 'path');
@@ -127,9 +129,9 @@ window.ideaLook = (doc, i) => {
   el.dataset.shape = idea.shape;
   if (idea.id) el.dataset.id = idea.id;   // the ideas view points at it (js/scan.js)
 
-  // the shape: tap to go round circle → square → dotted → bullet
+  // the shape: tap to go round circle → dashed → dotted → square → bullet
   const shape = button('idea-shape', '');
-  shape.title = idea.shape + ': tap to change (⌘1 circle, ⌘2 square, ⌘3 dotted, ⌘4 bullet)';
+  shape.title = idea.shape + ': tap to change (⌘1 circle, ⌘5 dashed, ⌘3 dotted, ⌘2 square, ⌘4 bullet)';
   shape.setAttribute('aria-label', 'shape: ' + idea.shape + ', tap to change');
   shape.append(mark(idea.shape, idea.id || idea.keywords));
   shape.addEventListener('click', (event) => {
@@ -145,7 +147,7 @@ window.ideaLook = (doc, i) => {
   if (idea.shape !== 'bullet') words.append(mark(idea.shape, idea.id || idea.keywords));
   kw.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (!reading) editKeywords(doc, i, idea, el, words, kw);
+    editKeywords(doc, i, idea, el, words, kw);
   });
 
   el.append(Object.assign(document.createElement('div'), { className: 'idea-top' }));
@@ -203,7 +205,7 @@ window.ideaSmall = (idea) => {
   return el;
 };
 
-// Click the keywords: type new ones. Enter or clicking away keeps them, Esc doesn't. ⌘1–4 changes the shape.
+// Click the keywords: type new ones. Enter or clicking away keeps them, Esc doesn't. ⌘1–5 changes the shape.
 function editKeywords(doc, i, idea, el, words, kw) {
   const input = Object.assign(document.createElement('input'), { className: 'idea-kw-edit', value: idea.keywords, spellcheck: false });
   input.setAttribute('aria-label', 'keywords');
@@ -285,17 +287,16 @@ function selected({ whole = false } = {}) {
   return { name: row.dataset.page, a: i, b: i, value: line, s, e, text, row };
 }
 
-// ⌘1 circle, ⌘2 square, ⌘3 dotted, ⌘4 bullet (null: not one of them)
+// ⌘1 circle, ⌘2 square, ⌘3 dotted, ⌘4 bullet, ⌘5 dashed (null: not one of them)
 function shapeKey(event) {
   if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return null;
-  return SHAPES[['1', '2', '3', '4'].indexOf(event.key)] || null;
+  return KEYS[event.key] || null;
 }
 
-// ⌘1–4: the selected text (or the line you're on) becomes an idea of that shape, or an idea changes shape.
-// Keywords from the AI; with no AI here, your first words (click them to change).
+// ⌘1–5: the selected text (or the line you're on) becomes an idea of that shape, your exact words, or an idea changes shape.
 document.addEventListener('keydown', (event) => {
   const shape = shapeKey(event);
-  if (!shape || event.target.closest?.('input')) return;   // the keywords box has its own ⌘1–4
+  if (!shape || event.target.closest?.('input')) return;   // the keywords box has its own ⌘1–5
   if (document.activeElement === page && current && span === 1 && page.selectionStart === page.selectionEnd && ideaOf(page.value.trim())) {
     event.preventDefault();   // already an idea: just its shape
     const idea = ideaOf(page.value.trim());
@@ -312,24 +313,36 @@ document.addEventListener('keydown', (event) => {
   makeIdea(sel, shape, true);
 });
 
-// ===== Sum to idea: select text, then the button (or ⌘⇧I) =====
+// ===== The bar over the selected text: circle your exact words (◯ ◎ ◌ □), or Sum to idea (AI, or ⌘⇧I) =====
 
+const bar = Object.assign(document.createElement('div'), { className: 'idea-bar', hidden: true });
+bar.setAttribute('role', 'toolbar');
+bar.setAttribute('aria-label', 'make the selected text an idea');
+for (const [shape, name, key] of [['circle', 'circle', 1], ['dashed', 'dashed circle', 5], ['dotted', 'dotted circle', 3], ['square', 'square', 2]]) {
+  const b = button('idea-bar-shape', '');
+  b.title = name + ' your words (⌘' + key + ')';
+  b.setAttribute('aria-label', name + ' your words');
+  b.dataset.shape = shape;
+  b.append(mark(shape, 'bar'));
+  b.addEventListener('click', () => { const sel = selected(); if (sel) makeIdea(sel, shape, true); });
+  bar.append(b);
+}
 const sumButton = button('sum-button', 'Sum to idea');
-sumButton.hidden = true;
-sumButton.title = 'turn the selected text into an idea (⌘⇧I, or ⌘1–4 for a shape)';
-document.body.append(sumButton);
-let lastUp = null;   // where the mouse let go, to put the button there
+sumButton.title = 'short keywords from the AI, your words underneath (⌘⇧I)';
+bar.append(sumButton);
+document.body.append(bar);
+let lastUp = null;   // where the mouse let go, to put the bar there
 
 function placeButton() {
   if (sumButton.disabled) return;   // busy: it stays where it is
   const sel = selected();
-  if (!sel) { sumButton.hidden = true; return; }
+  if (!sel) { bar.hidden = true; return; }
   const box = (sel.row || page).getBoundingClientRect();
   const near = lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
-  const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 44 : box.top - 40;
-  sumButton.hidden = false;
-  sumButton.style.left = Math.max(8, Math.min(x, innerWidth - sumButton.offsetWidth - 8)) + 'px';
-  sumButton.style.top = Math.max(8, y) + 'px';
+  const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 48 : box.top - 44;
+  bar.hidden = false;
+  bar.style.left = Math.max(8, Math.min(x, innerWidth - bar.offsetWidth - 8)) + 'px';
+  bar.style.top = Math.max(8, y) + 'px';
 }
 document.addEventListener('selectionchange', placeButton);
 page.addEventListener('select', placeButton);
@@ -337,7 +350,7 @@ page.addEventListener('keyup', placeButton);
 page.addEventListener('blur', () => setTimeout(placeButton));
 document.addEventListener('mouseup', (event) => { lastUp = { x: event.clientX, y: event.clientY, t: Date.now() }; setTimeout(placeButton, 30); });
 
-sumButton.addEventListener('mousedown', (event) => event.preventDefault());   // the text stays selected
+bar.addEventListener('mousedown', (event) => event.preventDefault());   // the text stays selected
 sumButton.addEventListener('click', () => window.sumToIdea());
 document.addEventListener('keydown', (event) => {
   if (event.metaKey && event.shiftKey && !event.altKey && !event.ctrlKey && event.key.toLowerCase() === 'i' && selected()) {
@@ -354,26 +367,29 @@ window.sumToIdea = async () => {
   if (sel) await makeIdea(sel, 'bullet', false);
 };
 
-// sel → an idea of that shape. firstWords: with no AI, use your first words instead of stopping.
-async function makeIdea(sel, shape, firstWords) {
+// sel → an idea of that shape. exact: your words, as they are, inside the shape (no AI, nothing hidden underneath).
+// Otherwise the AI makes short keywords and your words go underneath; with no AI it stops and nothing changes.
+async function makeIdea(sel, shape, exact) {
   if (sumButton.disabled) return;
-  sumButton.disabled = true;
-  sumButton.textContent = 'summing…';
-  sumButton.classList.add('busy');
-  if (sumButton.hidden) placeBusy(sel);
-  let keywords;
-  try {
-    keywords = await summarizeToIdea(sel.text, (message) => { sumButton.textContent = message; });   // js/ai.js
-  } catch (e) {
-    if (!firstWords) { showNote('sum to idea: ' + e.message + ' (your text is unchanged)'); return; }
-    keywords = fakeKeywords(sel.text);
-    showNote('no AI here, so the keywords are your first words: click them to change');
-  } finally {
-    sumButton.disabled = false;
-    sumButton.textContent = 'Sum to idea';
-    sumButton.classList.remove('busy');
-    sumButton.hidden = true;
+  let keywords = sel.text.replace(/\s+/g, ' ').trim();
+  if (!exact) {
+    sumButton.disabled = true;
+    sumButton.textContent = 'summing…';
+    sumButton.classList.add('busy');
+    if (bar.hidden) placeBusy(sel);
+    try {
+      keywords = await summarizeToIdea(sel.text, (message) => { sumButton.textContent = message; });   // js/ai.js
+    } catch (e) {
+      showNote('sum to idea: ' + e.message + ' (your text is unchanged)');
+      return;
+    } finally {
+      sumButton.disabled = false;
+      sumButton.textContent = 'Sum to idea';
+      sumButton.classList.remove('busy');
+      bar.hidden = true;
+    }
   }
+  bar.hidden = true;
   // still the same text? (what's in the text box now counts)
   const doc = docOf(sel.name);
   if (doc && current === doc && document.activeElement === page && span === sel.b - sel.a + 1) doc.lines.splice(sel.a, span, ...page.value.split('\n'));
@@ -392,7 +408,7 @@ async function makeIdea(sel, shape, firstWords) {
   const tail = after === '' ? [] : (after.startsWith('\n') ? after.slice(1) : after).split('\n');
   if (!after.startsWith('\n') && tail.length && !tail[0].trim()) tail.shift();
   const now = Date.now();
-  const idea = { id: now.toString(36), keywords, fullText: sel.text, shape, circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
+  const idea = { id: now.toString(36), keywords, fullText: exact ? '' : sel.text, shape, circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
   const lines = linesOf(sel.name).slice();
   const was = lines.slice(sel.a, sel.b + 1);
   lines.splice(sel.a, sel.b - sel.a + 1, ...head, ideaLine(idea), ...tail);
@@ -400,12 +416,12 @@ async function makeIdea(sel, shape, firstWords) {
   if (undos.length > 20) undos.shift();
   writeLines(sel.name, lines);
 }
-// ⌘1–4 with no button on screen: show it while it works, by the text
+// Sum to idea with the bar not on screen (⌘⇧I): show it while it works, by the text
 function placeBusy(sel) {
   const box = (sel.row || page).getBoundingClientRect();
-  sumButton.hidden = false;
-  sumButton.style.left = Math.max(8, box.left) + 'px';
-  sumButton.style.top = Math.max(8, box.top - 40) + 'px';
+  bar.hidden = false;
+  bar.style.left = Math.max(8, box.left) + 'px';
+  bar.style.top = Math.max(8, box.top - 44) + 'px';
 }
 
 // ⌘Z (when you're not typing): the last idea you made goes back to your plain text, as it was.

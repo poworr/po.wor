@@ -14,7 +14,7 @@
 (() => {
 
 const $ = (id) => document.getElementById(id);
-const SHAPES = [['circle', '◯'], ['square', '□'], ['dotted', '◌'], ['bullet', '·']];
+const SHAPES = [['circle', '◯'], ['dashed', '◎'], ['dotted', '◌'], ['square', '□'], ['bullet', '·']];
 const SYMBOL = Object.fromEntries(SHAPES);
 const DAY = 86400000;
 let tab = 'board';

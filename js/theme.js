@@ -1,4 +1,4 @@
-// theme.js: the site's colours, picked on settings.html: auto (follows the Mac or phone), light, dark or blueprint.
+// theme.js: the site's colours, picked in the notebook's settings box (js/settings.js): auto (follows the Mac or phone), light, dark or blueprint.
 // Kept in this browser (po.wor:theme), so the Mac and the phone can each have their own.
 // It runs in <head>, before the page is drawn, so a page never flashes in the wrong colours.
 // css/style.css does the rest with :root[data-theme="…"].

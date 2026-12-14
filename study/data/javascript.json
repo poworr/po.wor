@@ -2062,6 +2062,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-300",
+    "what": "for (;;): a loop that ends only with return or throw",
+    "syntax": "const typed = ['gym', 'gmy', 'secret'];   // what the person types, one try at a time\nfunction unlock() {\n  let tries = 0;\n  for (;;) {\n    const pass = typed.shift();\n    tries++;\n    if (pass === undefined) throw new Error('gave up');\n    if (pass === 'secret') return 'open after ' + tries + ' tries';\n    console.log(pass + ': wrong, try again');\n  }\n}\nconsole.log(unlock());",
+    "result": "gym: wrong, try again\ngmy: wrong, try again\nopen after 3 tries",
+    "parts": [
+      [
+        "for (;;)",
+        "no start, no test, no step: repeat forever"
+      ],
+      [
+        "return",
+        "leaves the loop and the function with the answer"
+      ],
+      [
+        "throw",
+        "leaves with an error (here: cancel)"
+      ]
+    ],
+    "use": "asking again after a wrong passphrase, retrying until something works",
+    "explain": "Same as while (true). Make sure every path either returns, throws or asks again, so it can't spin without waiting.",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "Empty for means forever; return is the door.",
+    "mastered": false,
+    "category": "Conditions and loops"
+  },
+  {
     "id": "javascript-208",
     "category": "Conditions and loops",
     "what": "do...while: run once, then repeat while true",
@@ -2400,6 +2427,37 @@
     "builtFrom": "function + if + a call to itself",
     "remember": "Always smaller, always a stop.",
     "mastered": false
+  },
+  {
+    "id": "javascript-301",
+    "what": "a copy that calls itself: change every value at every depth",
+    "syntax": "function strict(schema) {\n  if (Array.isArray(schema)) return schema.map(strict);\n  if (!schema || typeof schema !== 'object') return schema;   // a plain value: as it is\n  const out = Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, strict(v)]));\n  if (out.type === 'object') out.additionalProperties = false;\n  return out;\n}\nconst schema = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' } } } } } };\nconsole.log(JSON.stringify(strict(schema)));",
+    "result": "{\"type\":\"object\",\"properties\":{\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"n\":{\"type\":\"integer\"}},\"additionalProperties\":false}}},\"additionalProperties\":false}",
+    "parts": [
+      [
+        "Object.entries(x).map(([k, v]) => [k, strict(v)])",
+        "every value goes through the same function"
+      ],
+      [
+        "Object.fromEntries(…)",
+        "the pairs back into a new object"
+      ],
+      [
+        "typeof x !== 'object'",
+        "the stop: plain values come back as they are"
+      ],
+      [
+        "Array.isArray → map(strict)",
+        "lists are walked too"
+      ]
+    ],
+    "use": "changing nested settings or JSON schemas, removing secrets at any depth",
+    "explain": "The original is never changed: each level builds a new object. Note typeof null is 'object', hence the !schema check.",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "Handle one level, and let the function handle the rest.",
+    "mastered": false,
+    "category": "Functions, classes and errors"
   },
   {
     "id": "javascript-180",
@@ -3504,6 +3562,56 @@
     "example": "Reading API data that may be missing fields.",
     "remember": "?. = \"if it exists\". ?? = \"otherwise\".",
     "mastered": false
+  },
+  {
+    "id": "javascript-298",
+    "what": "?.[0] and a ?. chain: dig into an answer that may be missing",
+    "syntax": "const answer = { candidates: [{ content: { parts: [{ text: 'gym' }] } }] };\nconst failed = { error: 'busy' };\nconsole.log(answer.candidates?.[0]?.content?.parts?.[0]?.text);\nconsole.log(failed.candidates?.[0]?.content?.parts);\nconst progress = undefined;\nprogress?.('asking…');   // no function: nothing happens\nconsole.log('still running');",
+    "result": "gym\nundefined\nstill running",
+    "parts": [
+      [
+        "?.[0]",
+        "the first item, only if the list is there"
+      ],
+      [
+        "a?.b?.c",
+        "stops at the first missing step and gives undefined"
+      ],
+      [
+        "fn?.(x)",
+        "calls fn only if it is a function"
+      ]
+    ],
+    "use": "reading AI and API answers, where an error reply has a different shape",
+    "explain": "Without ?. the second line would crash with \"Cannot read properties of undefined (reading '0')\".",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "A ? before each step that may be missing.",
+    "mastered": false,
+    "category": "Objects and data"
+  },
+  {
+    "id": "javascript-302",
+    "what": "spreading a maybe-object: add fields only when needed",
+    "syntax": "const ask = (text, schema) => ({\n  model: 'small',\n  messages: [text],\n  ...(schema ? { format: schema } : {}),   // no schema: no format field at all\n});\nconsole.log(JSON.stringify(ask('hi')));\nconsole.log(JSON.stringify(ask('sort', { type: 'object' })));",
+    "result": "{\"model\":\"small\",\"messages\":[\"hi\"]}\n{\"model\":\"small\",\"messages\":[\"sort\"],\"format\":{\"type\":\"object\"}}",
+    "parts": [
+      [
+        "cond ? { a: 1 } : {}",
+        "an object with the field, or an empty one"
+      ],
+      [
+        "...( )",
+        "spread it in: the empty one adds nothing"
+      ]
+    ],
+    "use": "request bodies and options where a field must be left out, not sent as undefined or null",
+    "explain": "format: undefined would still be a key in the object. Spreading {} leaves the key out entirely.",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "Spread a full box or an empty box.",
+    "mastered": false,
+    "category": "Objects and data"
   },
   {
     "id": "javascript-225",
@@ -5843,6 +5951,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-304",
+    "what": "event.target === dialog: close on a click in the dim space",
+    "syntax": "box.addEventListener('click', (event) => {\n  if (event.target === box) box.close();   // the dim space, not something inside\n});\n\n/* CSS: the padding goes on an inner element, so every click inside lands on that */\n.settings-box { padding: 0; }\n.settings-main { padding: 22px 26px 30px; }",
+    "result": "clicking anywhere around the settings box closes it; clicks on its buttons and text don't",
+    "parts": [
+      [
+        "event.target === box",
+        "the click hit the <dialog> itself"
+      ],
+      [
+        "the dim space",
+        "a modal dialog catches clicks on its backdrop, and reports them as clicks on the dialog"
+      ],
+      [
+        "padding: 0 + an inner box",
+        "the dialog's own edge is too thin to click by mistake"
+      ]
+    ],
+    "use": "closing a modal dialog, a picture viewer or a pop-up by clicking beside it",
+    "explain": "If the dialog had its own padding, a click on that padding would also be the dialog and would close it. Hence the padding on an inner element.",
+    "example": "the notebook's settings box (js/settings.js)",
+    "builtFrom": "",
+    "remember": "Hit the dialog itself? You clicked outside.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
     "id": "javascript-198",
     "category": "Events",
     "what": "capture click once: swallow the next click",
@@ -6724,6 +6859,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-299",
+    "what": "new Promise around a dialog: await the answer",
+    "syntax": "function askPassphrase() {\n  return new Promise((done) => {\n    const box = document.createElement('dialog');\n    box.innerHTML = '<input type=\"password\"> <button class=\"ok\">unlock</button> <button class=\"no\">cancel</button>';\n    const finish = (value) => { box.close(); box.remove(); done(value); };\n    box.querySelector('.ok').addEventListener('click', () => finish(box.querySelector('input').value));\n    box.querySelector('.no').addEventListener('click', () => finish(null));\n    box.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });   // Escape\n    document.body.append(box);\n    box.showModal();\n  });\n}\n\nconst pass = await askPassphrase();   // waits until a button is pressed",
+    "result": "the code stops at await until the person answers; pass is their text, or null for cancel",
+    "parts": [
+      [
+        "new Promise((done) => …)",
+        "a value that arrives later; done(value) delivers it"
+      ],
+      [
+        "finish(value)",
+        "one place that closes the box and calls done"
+      ],
+      [
+        "'cancel'",
+        "Escape: answered as null too, so the promise always settles"
+      ]
+    ],
+    "use": "a confirm or prompt box of your own that reads like prompt(), but looks like your site",
+    "explain": "Every way out of the box must call done, or the code after await waits forever.",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "Wrap the dialog in a Promise; every button calls done.",
+    "mastered": false,
+    "category": "Async and timers"
+  },
+  {
     "id": "javascript-219",
     "category": "Async and timers",
     "what": ".then and .catch: use a promise without await",
@@ -7435,6 +7597,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-303",
+    "what": "sessionStorage: like localStorage, gone when the tab closes",
+    "syntax": "// unlocked once, kept for this visit only\nsessionStorage.setItem('po.wor:cloud-keys', JSON.stringify(keys));\n\nconst openKeys = () => {\n  try { return JSON.parse(sessionStorage.getItem('po.wor:cloud-keys')) || null; } catch (e) { return null; }\n};",
+    "result": "the keys stay unlocked while the tab is open, through reloads; close the tab and they must be unlocked again",
+    "parts": [
+      [
+        "sessionStorage",
+        "the same setItem / getItem / removeItem as localStorage"
+      ],
+      [
+        "one tab",
+        "another tab has its own sessionStorage"
+      ],
+      [
+        "closing the tab",
+        "clears it; a reload doesn't"
+      ]
+    ],
+    "use": "things that should last one visit: an unlocked secret, a wizard step, a 'just did this' guard",
+    "explain": "The locked copy lives in localStorage; the unlocked one only in sessionStorage, so it never outlives the visit.",
+    "example": "po.wor's cloud AI keys (js/cloud-ai.js)",
+    "builtFrom": "",
+    "remember": "Session: until the tab closes. Local: until you delete it.",
+    "mastered": false,
+    "category": "Storage, files and pages"
+  },
+  {
     "id": "javascript-77",
     "category": "Storage, files and pages",
     "what": "||: a fallback value",
@@ -7523,7 +7712,7 @@
     ],
     "use": "dark mode or theme switchers, any setting that changes how the page looks",
     "explain": "A script at the end of <body>, or one with defer, runs after the first paint: the page shows the default colours for a moment, then jumps. Keep this script tiny, because the page waits for it.",
-    "example": "po.wor's themes (js/theme.js, settings.html)",
+    "example": "po.wor's themes (js/theme.js, picked in the notebook's settings box)",
     "builtFrom": "",
     "remember": "Set the theme in the head, before the body can flash.",
     "mastered": false,
@@ -7820,7 +8009,7 @@
     ],
     "use": "redirects the Back button should skip",
     "explain": "location.replace(url) opens another page in place of this one, so this page is not left in the back-button history. location.href = url opens it and keeps this page, so Back returns here. Use replace for a page that only sends you on.",
-    "example": "planner.html now only sends you on: location.replace('life.html' + location.hash).",
+    "example": "po.wor: the old planner.html only sent you on, with location.replace('life.html' + location.hash) (both pages are gone now).",
     "builtFrom": "location, string +",
     "remember": "replace = go, and forget this page.",
     "mastered": false

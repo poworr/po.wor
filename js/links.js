@@ -70,8 +70,7 @@ document.addEventListener('click', (event) => {
   const a = event.target.closest?.('.wikilink, .hashtag');
   if (!a) return;
   event.preventDefault();
-  event.stopPropagation();   // (so the menus' own "tap outside" doesn't run: close them here)
-  openSettings(false);
+  event.stopPropagation();
   if (a.dataset.link) openLink(a.dataset.link);
   else openTag(a.dataset.tag);
 }, true);

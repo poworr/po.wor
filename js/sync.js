@@ -5,7 +5,7 @@
 //   on opening the page, and coming back to it: fetch, bring in what's newer, send back the result
 //   2 seconds after a change (js/backup.js autosave calls syncSoon): the same
 // The token and the passphrase stay in this browser only (localStorage 'po.wor:sync').
-// Set up in ⋯ → auto sync (notebook.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
+// Set up in the notebook's settings box → auto sync (notebook.html #sync-box). The other sync row (js/backup.js phoneSync) goes through the autosave file by hand.
 
 (() => {
 
@@ -111,7 +111,7 @@ function redraw() {
   if (!typing && typeof render === 'function') render();   // js/planner.js
 }
 
-// ===== ⋯ → sync: "sync: on · 2 min ago", and the box to set it up =====
+// ===== settings (⌥,) → auto sync: "sync: on · 2 min ago", and the box to set it up =====
 function ago(time) {
   const minutes = Math.round((Date.now() - time) / 60000);
   if (minutes < 1) return 'just now';
@@ -140,7 +140,7 @@ function openBox() {
   box.showModal();
 }
 
-if (document.getElementById('sync-box')) {   // the buttons live on settings.html; other pages (notebook, study) only sync
+if (document.getElementById('sync-box')) {   // the buttons live in the notebook's settings box; other pages (study) only sync
   document.getElementById('cloud-sync').addEventListener('click', openBox);
   document.getElementById('sync-close').addEventListener('click', () => document.getElementById('sync-box').close());
   document.getElementById('sync-now').addEventListener('click', () => sync());

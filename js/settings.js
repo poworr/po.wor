@@ -1,12 +1,30 @@
-// settings.js: settings.html. The theme (js/theme.js), and what used to be in the notebook's ⋯ menu:
-// autosave and export / import (js/backup.js), auto sync (js/sync.js runs its own button and box),
-// the sync file on a phone (js/backup.js phoneSync) and the Ollama model (js/ai.js runs its own row).
-// The notebook still does the saving: it writes the autosave file after every change. Here you only turn things on.
+// settings.js: the settings box of the notebook (notebook.html #settings-box), only on the notebook.
+// Open it with the faint gear at the bottom right or ⌥, ; esc or a click outside closes it.
+// In it: the theme (js/theme.js, it colours every page), autosave and export / import (js/backup.js),
+// auto sync (js/sync.js runs its own button and box), the sync file on a phone (js/backup.js phoneSync),
+// the Ollama model (js/ai.js runs its own row) and the cloud AI keys (js/cloud-ai.js).
+// The notebook does the saving (js/planner.js): it writes the autosave file after every change. Here you only turn things on.
 
 (() => {
 
 const $ = (id) => document.getElementById(id);
 const say = (text) => { $('settings-message').textContent = text; };
+
+// ===== The box =====
+const box = $('settings-box');
+function openSettings(on) {
+  if (on && !box.open) { say(''); box.showModal(); }
+  else if (!on && box.open) box.close();
+}
+$('settings-gear').addEventListener('click', () => openSettings(true));
+$('settings-close').addEventListener('click', () => openSettings(false));
+box.addEventListener('click', (event) => { if (event.target === box) openSettings(false); });   // the dim space around it
+// ⌥, (event.code: on a Mac, option + comma types ≤)
+document.addEventListener('keydown', (event) => {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.code !== 'Comma') return;
+  event.preventDefault();
+  openSettings(!box.open);
+});
 
 // ===== Theme =====
 const picks = document.querySelectorAll('[data-theme-pick]');
@@ -18,12 +36,15 @@ addEventListener('storage', showPick);   // picked in another tab
 showPick();
 
 // ===== Autosave (Chrome and Edge on a computer, and the Mac app) =====
+// on: 'app', true (saving), false (Chrome paused it after a restart: one click goes on). No file yet: not called.
+// Paused also puts a dot on the gear, so you see it without opening the box.
 function autosaveLabel(on) {
-  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on · pick another file' : 'autosave: click to turn on';
+  $('autosave').textContent = on === 'app' ? 'autosave: on (app)' : on ? 'autosave: on · pick another file' : 'autosave paused: click to go on';
   if (on === 'app') $('autosave-about').textContent = 'the app saves everything into iCloud Drive/po.wor/po.wor-autosave.json';
+  $('settings-gear').classList.toggle('attention', on === false);
 }
 $('autosave-section').hidden = !canAutosave;
-$('autosave').addEventListener('click', () => setUpAutosave((message) => { say(message); autosaveLabel(inApp ? 'app' : !!autosaveFile); }));
+$('autosave').addEventListener('click', () => setUpAutosave((message) => { say(message); render(); loadAutosave(autosaveLabel); }));   // render: js/planner.js
 loadAutosave(autosaveLabel);
 
 // ===== The sync file (phones, and browsers that can't autosave) =====
