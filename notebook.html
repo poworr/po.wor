@@ -68,6 +68,7 @@
 
     <!-- Day: one row per line (js/planner.js fills it in) -->
     <section id="day-view">
+      <div class="today-box" id="today-box" hidden></div>   <!-- the Today station: what to do today (js/today.js) -->
       <div class="doc" id="doc"></div>
     </section>
 
@@ -292,6 +293,7 @@
   <script src="js/blocks.js"></script>
   <script src="js/ai.js"></script>      <!-- summarizeToIdea: text → keywords -->
   <script src="js/cloud-ai.js"></script>   <!-- a cloud AI with your own key, when there's no local AI -->
+  <script src="js/today.js"></script>   <!-- the Today station on today's page: suggestions from your Goals note -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>
   <script src="js/scan.js"></script>   <!-- the ideas view -->

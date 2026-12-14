@@ -112,6 +112,7 @@ function renderDay() {
   current = null;
   at = -1;
   makeDoc($('doc'), day, '• start writing…');
+  window.drawToday?.();   // the Today station on top of today (js/today.js)
 }
 
 // Week: a long row of days to scroll through sideways (a trackpad swipe, or shift + scroll). It stops on a date:

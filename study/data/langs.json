@@ -54,5 +54,9 @@
   { "id": "shortcuts", "name": "Shortcuts", "runs": "none",
     "best": "working faster in VS Code, the Mac, Terminal and Chrome",
     "pick": "you do the same click every day",
-    "not": "writing programs: shortcuts speed up writing in all the other languages" }
+    "not": "writing programs: shortcuts speed up writing in all the other languages" },
+  { "id": "ossu", "name": "OSSU CS", "runs": "none",
+    "best": "a free, complete computer science degree from online courses (github.com/ossu/computer-science)",
+    "pick": "you want the whole CS path in order: tick each course when you finish it",
+    "not": "quick syntax lookups (use the language tabs)" }
 ]
