@@ -766,20 +766,40 @@ footer > span {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+.month-full #title { display: none; }   /* the month is written on the left page (js/month.js) */
 .journal {
-  --habit-w: 30px;
-  --gutter: 28px;   /* the spine between the pages */
+  --habit-w: 40px;
+  --gutter: 48px;   /* the spine between the pages */
   position: relative;   /* for the sleep line (js/month.js drawLine) */
   display: grid;
-  /* the left page is half: the date + what you wrote; the sleep graph takes what's left of the right half.
-     --habit-cols: js/month.js (none when there are no habits) */
-  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) minmax(90px, 1fr) 2.8em;
+  /* the left page is half: the date + what you wrote. On the right page the sleep graph is about half the page,
+     and the room after the habits (under the +) is space for more. --habit-cols: js/month.js (none when there are no habits) */
+  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) minmax(var(--habit-w), 1fr) max(140px, calc(25% - 2.8em - var(--gutter) / 2)) 2.8em;
   align-items: stretch;
 }
-.j-gutter {   /* a thin line down the middle of the spine */
-  background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--line-strong) calc(50% - 0.5px), var(--line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+.j-gutter {   /* the spine: the pages curve into a soft fold, with a thin line down the middle */
+  position: relative;
+  background: linear-gradient(90deg, transparent 15%, color-mix(in srgb, var(--text) 5%, transparent) 50%, transparent 85%);
+}
+.j-gutter::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid var(--line-strong);
+}
+.j-title {   /* DECEMBER 2026, at the foot of the top row */
+  grid-column: span 2;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 6px;
+  font-size: 16px;
+  letter-spacing: 0.04em;
 }
 .planner .journal button {   /* .planner: also wins over the phone's bigger buttons */
+  appearance: none;   /* Safari (the Mac app): no button look of its own */
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -789,8 +809,9 @@ footer > span {
   cursor: pointer;
 }
 .j-head {   /* the top row */
-  border-bottom: 1px solid var(--line-strong);
+  box-shadow: inset 0 -1px 0 var(--line-strong);
 }
+.j-head.j-gutter { box-shadow: none; }
 .j-habit {   /* the name running up, its icon under it */
   display: flex;
   flex-direction: column;
@@ -822,9 +843,11 @@ footer > span {
 .j-date,
 .j-sum,
 .j-mark,
-.j-end {
+.j-end,
+.j-sleep,
+.j-hours {
   min-height: 0;   /* a computer: the rows share the window's height (js/month.js fit) */
-  border-bottom: 1px solid var(--line) !important;
+  box-shadow: inset 0 -1px 0 var(--line);   /* the row's line (a shadow: Safari drops borders on empty buttons) */
 }
 .j-date {   /* TUE 27 */
   position: sticky;   /* stays while a phone scrolls sideways to the habits */
@@ -836,7 +859,6 @@ footer > span {
 }
 .j-date.weekend { color: var(--muted); }
 .j-date.today { font-weight: bold; text-decoration: underline; }
-.j-date.picked { outline: 1px solid var(--text); outline-offset: -3px; }   /* picked for sleep */
 .j-sum {   /* 3 tasks · 1 event · text(…) on one line */
   display: flex;
   align-items: center;
@@ -865,13 +887,10 @@ footer > span {
   font-size: 17px;
   line-height: 1;
 }
-.j-mark[data-mark="skip"]::after {   /* — skipped: a line from left to right */
-  content: "";
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  top: 50%;
-  border-top: 1.5px solid currentColor;
+.j-mark[data-mark="skip"]::after {   /* – skipped */
+  content: "–";
+  font-size: 15px;
+  line-height: 1;
 }
 .j-end { border-left: 1px solid var(--line); }
 /* Sleep: 1 to 24 hours across, a faint line every hour, a dot a day, the dots joined by a line */
@@ -898,13 +917,11 @@ footer > span {
 .j-sleep {
   position: relative;
   border-left: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
   background-size: calc(100% / 23) 100%;
   cursor: crosshair;
   touch-action: none;   /* a drag here sets the hours, it doesn't scroll */
 }
-.j-sleep.picked { background-color: var(--hover); }
 .j-sleep-dot {
   position: absolute;
   top: 50%;
@@ -931,9 +948,20 @@ footer > span {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 2px;
-  border-bottom: 1px solid var(--line);
+  padding-right: 2px !important;
   font-variant-numeric: tabular-nums;
+}
+.j-hours:hover { color: var(--muted); }
+.j-hours-input {   /* typing the hours (js/month.js typeHours) */
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px;
+  font: inherit;
+  text-align: right;
+  color: var(--text);
+  background: var(--hover);
+  border: 0;
+  outline: 1px solid var(--text);
 }
 .j-head.j-hours { align-items: flex-end; color: var(--faint); }
 /* a computer: the month is the whole page, without the po.wor header */
@@ -955,6 +983,7 @@ footer > span {
   .j-page-left,
   .j-page-right { scroll-snap-align: start; }
   .j-gutter { background: none; }
+  .j-gutter::after { display: none; }   /* a page a screen: no spine */
   .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
   .journal { --habit-w: 38px; }
 }
