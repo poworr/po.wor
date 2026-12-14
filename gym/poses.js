@@ -195,6 +195,7 @@ function hands(j, o, p, from, to, pole0, pole1 = pole0) {
 const mv = (labels, yaw, pitch, joints) => ({ labels, view: { yaw, pitch }, joints });
 const w = (o, d) => (o.w == null ? d : o.w);
 
+const FP = { y: 91.5, z: -15, r: 53 }; // front pulldown lever pivot, torso-local (see frontpull)
 const MOVES = {
   // presses: flat / incline / decline / seated machine / standing cable (o.pos + o.angle)
   press: mv(['PRESS ↑', 'SLOW DOWN ↓'], 0.75, 0.32, (p, o) => {
@@ -286,6 +287,15 @@ Object.assign(MOVES, {
     const j = BENT(o);
     if (o.one) { j.feet = [[-16, 6, 24], [14, 6, -8]]; j.lean = 1.2; j.pel = [0, 76, 0]; }
     return hangPull(j, o, p, [w(o, 17), 22, 12]);
+  }),
+  // plate-loaded front pulldown: sit facing the machine, knees under pads; each handle swings down
+  // in an arc around a pivot above and behind the shoulder, from high in front to beside the chest
+  frontpull: mv(['PULL ↓', 'SLOW UP ↑'], 1.25, 0.15, (p, o) => {
+    const j = { pel: [0, 55, 0], lean: -0.1 * p, feet: [[-15, 6, 36], [15, 6, 36]], knees: [[-.2, 0, 1], [.2, 0, 1]] };
+    const a = -0.03 - 0.87 * p, x = 24 - 2 * p; // angle around the pivot: level in front, down to the chest
+    j.hands = SIDES.map(s => at(j, s, [x, FP.y + FP.r * Math.sin(a), FP.z + FP.r * Math.cos(a)]));
+    j.elbows = SIDES.map(s => dirAt(j, s, lerp3([.5, -.2, -1], [.6, -1, -.6], p)));
+    return j;
   }),
   pullup: mv(['PULL UP ↑', 'SLOW DOWN ↓'], 0.55, 0.12, (p, o) => {
     const y = 104 + 40 * p;
@@ -643,6 +653,17 @@ Object.assign(GEAR, {
     pads(P, [-22, 4, 14], [22, 4, 14], 4, [0], [1, 0, 0]); P([-22, 4, 8], [22, 4, 8], 4, 4, 'steel');
     if (o.machine) { for (const s of [-1, 1]) P(at(j, s, [6, 60, -2]), at(j, s, [18, 58, 6]), 4.5, 4.5, 'pad'); P(at(j, -1, [18, 58, -6]), [0, 0, -40], 3, 3, 'steel'); handles(P, B); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -50], p); }
   },
+  frontPulldown: (P, j, B) => {
+    pads(P, [0, 47, -12], [0, 47, 18], 5.5, [-8, 0, 8]); post(P, [0, 42, 2], 3);                  // seat
+    SIDES.forEach((s, i) => { const k = B.kn[i]; P(add(k, [-7 * s, 9, -4]), add(k, [7 * s, 9, -4]), 4.5, 4.5, 'pad'); }); // thigh pads
+    SIDES.forEach((s, i) => {
+      const pv = at(j, s, [28, FP.y, FP.z]), hd = B.hd[i];
+      P(pv, hd, 2.6, 2.6, 'steel'); P(add(hd, [0, -4, 0]), add(hd, [0, 4, 0]), 2.4, 2.4, 'grip');  // lever arm, upright handle
+      S2(P, pv, 4, 'steel'); P(pv, [s * 27, 150, -30], 2.6, 2.6, 'steel');                           // pivot hub to the frame
+      const horn = add(pv, mul(nrm(sub(pv, hd)), 22)); P(pv, horn, 2.2, 2.2, 'steel'); P(add(horn, [-3 * s, 0, 0]), add(horn, [3 * s, 0, 0]), 9, 9, 'plate'); // weight horn behind
+    });
+    P([-27, 150, -30], [27, 150, -30], 2.8, 2.8, 'steel'); post(P, [-27, 150, -30], 2.8); post(P, [27, 150, -30], 2.8);
+  },
   kneePads: (P, j, B, p, o) => {
     benchUnder(P, j); handles(P, B);
     SIDES.forEach((s, i) => { const k = add(B.kn[i], [s * (o.inward ? -8 : 8), 0, -2]); P(add(k, [0, -6, -6]), add(k, [0, -6, 8]), 5, 5, 'pad'); });
@@ -940,6 +961,7 @@ const EX = {
 
   // pull: back
   'Low row (pulley)': E('row', ['seatRow', 'cableOne'], { pos: 'seat', cz: 98, cy: 30, bar: true, w: 9 }),
+  'Front lat pulldown': E('frontpull', ['frontPulldown']),
   'Iso-lateral row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad' }),
   'Seated row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad', w: 10, pivot: [28, 30, 70] }),
   'Assisted chin-up': E('pullup', ['pullbar'], { knees: true, chin: true, w: 16 }),
@@ -1073,7 +1095,7 @@ const POSES = { 'Lat pulldown': PULLDOWN,
   'Close-grip lat pulldown': pulldown(GRIPS.close, 0.75), 'Reverse-grip lat pulldown': pulldown(GRIPS.reverse, 0.85) };
 // same movement on another machine or grip: borrow the figure until it has its own
 const BORROW = {
-  'Lat pulldown (pulley)': 'Lat pulldown', 'Front lat pulldown': 'Lat pulldown',
+  'Lat pulldown (pulley)': 'Lat pulldown',
 };
 const made = {};
 function poseFor(name) {
