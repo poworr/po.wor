@@ -162,6 +162,11 @@
     <div class="bullet-bar" id="bullet-bar" hidden></div>
   </main>
 
+  <!-- Blueprint only: the title block in the corner, like a real drawing (filled by js/planner.js render) -->
+  <div class="title-block" id="title-block" aria-hidden="true">
+    <span class="tb-name" id="tb-name"></span><span>drawn by po.wor</span><span id="tb-date"></span>
+  </div>
+
   <!-- Settings (js/settings.js): the faint gear at the bottom right, or ⌥, opens a box in the middle.
        The gear gets a dot when Chrome has paused autosave (after it restarted). -->
   <button type="button" class="settings-gear" id="settings-gear" aria-label="settings (⌥,)" title="settings ⌥,">

@@ -100,6 +100,9 @@ function render() {
   if (view === 'month') renderMonth();
   if (view === 'note') window.showNotes?.();     // js/note.js
   if (view === 'ideas') window.showIdeas?.();    // js/scan.js
+  // the blueprint's title block (notebook.html): which page, and today
+  $('tb-name').textContent = 'notebook · ' + (view === 'ideas' ? 'board' : view);
+  $('tb-date').textContent = format(new Date(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 // Day: the date on top, then blank space to write

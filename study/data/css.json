@@ -892,6 +892,72 @@
     "category": "Colours and backgrounds"
   },
   {
+    "id": "css-151",
+    "what": "background-attachment per layer: the vignette stays, the grid scrolls",
+    "syntax": "body {\n  background-image:\n    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.32)),   /* vignette */\n    var(--grain),\n    linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);\n  background-size: 100% 100%, 240px 240px, 100px 100px, 100px 100px;\n  background-attachment: fixed, fixed, scroll, scroll;\n}",
+    "result": "the dark edges and the grain stay put on the screen, while the grid moves with the page so the month can lie on its lines",
+    "parts": [
+      [
+        "fixed, fixed, scroll, scroll",
+        "one value per layer, in the same order as the images"
+      ],
+      [
+        "fixed",
+        "stays with the window"
+      ],
+      [
+        "scroll",
+        "moves with the page, starting at its top left"
+      ],
+      [
+        "radial-gradient(ellipse at center, transparent 55%, …)",
+        "clear in the middle, darker towards the edges: a vignette"
+      ]
+    ],
+    "use": "a lit page with a texture, a grid that content must line up with",
+    "explain": "Like background-size, background-attachment takes a list: every image layer gets its own value. A fixed grid would slide past the content when you scroll.",
+    "example": "po.wor's blueprint theme (css/style.css)",
+    "builtFrom": "",
+    "remember": "Light and grain fixed, the grid scrolls with the paper.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
+    "id": "css-152",
+    "what": "an SVG noise data URI: paper grain with no image file",
+    "syntax": "body {\n  --grain: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E\");\n  background-image: var(--grain);\n  background-size: 240px 240px;\n}",
+    "result": "a faint white speckle all over the page, like the grain of paper",
+    "parts": [
+      [
+        "data:image/svg+xml,…",
+        "the picture written right in the CSS"
+      ],
+      [
+        "%3C %3E %23",
+        "< > # written as URL codes"
+      ],
+      [
+        "feTurbulence type='fractalNoise'",
+        "random noise"
+      ],
+      [
+        "feColorMatrix … 0.09 0",
+        "white, and only 9% visible"
+      ],
+      [
+        "stitchTiles='stitch'",
+        "the edges match, so the 240px tile repeats without seams"
+      ]
+    ],
+    "use": "grain, paper or film textures without downloading an image",
+    "explain": "Inside url(\"…\") a raw # would end the URL early, so write %23. Single quotes inside the SVG don't clash with the double quotes around it.",
+    "example": "po.wor's blueprint theme (css/style.css)",
+    "builtFrom": "",
+    "remember": "Noise in an SVG, the SVG in a URL, # as %23.",
+    "mastered": false,
+    "category": "Colours and backgrounds"
+  },
+  {
     "id": "css-145",
     "what": "a hard-stop gradient: a 1px line down the middle",
     "syntax": ".j-gutter {\n  background: linear-gradient(90deg,\n    transparent        calc(50% - 0.5px),\n    var(--line-strong) calc(50% - 0.5px),\n    var(--line-strong) calc(50% + 0.5px),\n    transparent        calc(50% + 0.5px));\n}",
@@ -939,11 +1005,42 @@
     ],
     "use": "rulers, time scales, chart gridlines that stretch with the box",
     "explain": "24 marks have 23 gaps between them: divide by the gaps, not the marks.",
-    "example": "the notebook's sleep track (css/style.css)",
+    "example": "the notebook's first sleep track, 1 to 24 h (css/style.css)",
     "builtFrom": "",
     "remember": "Count the gaps, not the lines.",
     "mastered": false,
     "category": "Colours and backgrounds"
+  },
+  {
+    "id": "css-150",
+    "category": "Colours and backgrounds",
+    "what": "n slots with a centred line: marks with half a slot of room",
+    "syntax": ".j-sleep {\n  /* 7 slots (3½ to 10½), a line down the middle of each = 4 … 10 */\n  background-image: linear-gradient(90deg,\n    transparent calc(50% - 0.5px), var(--line) calc(50% - 0.5px),\n    var(--line) calc(50% + 0.5px), transparent calc(50% + 0.5px));\n  background-size: calc(100% / 7) 100%;\n}\n\n/* JavaScript: the same scale, so a dot lands on its line */\nconst LEAST = 4, MOST = 10;\nconst across = (h) => (Math.min(MOST, Math.max(LEAST, h)) - LEAST + 0.5) / (MOST - LEAST + 1) * 100;\n// across(4) = 7.1%, across(7) = 50%, across(10) = 92.9%",
+    "result": "lines at 4, 5 … 10 h, with half a slot of space before 4 and after 10, so the end dots and labels aren't cut off at the edge",
+    "parts": [
+      [
+        "calc(100% / 7)",
+        "one slot per hour: 4 to 10 is 7 values"
+      ],
+      [
+        "the hard stop at 50%",
+        "each slot draws its line in its own middle"
+      ],
+      [
+        "- LEAST + 0.5",
+        "half a slot in, to the middle of the first slot"
+      ],
+      [
+        "/ (MOST - LEAST + 1)",
+        "divide by the slots, the same 7 as the CSS"
+      ]
+    ],
+    "use": "rating scales, hour scales, any axis whose end marks need room around them",
+    "explain": "css-146 puts lines on the edges (divide by the gaps). Here every value gets a slot and the mark sits in its middle (divide by the values). Pick one model and use it in both the CSS and the JS, or the dots miss the lines.",
+    "example": "the notebook's sleep track, 4 to 10 h (css/style.css .j-sleep, js/month.js across)",
+    "builtFrom": "",
+    "remember": "One slot per value, the mark in its middle: + 0.5, divide by the count.",
+    "mastered": false
   },
   {
     "id": "css-82",
@@ -2669,6 +2766,37 @@
     "category": "Positioning"
   },
   {
+    "id": "css-153",
+    "what": "body::before fixed with inset: a frame round the window",
+    "syntax": "body::before {\n  content: \"\";\n  position: fixed;\n  z-index: 5;\n  inset: 6px;                                     /* 6px in from every edge */\n  border: 3px double rgba(255, 255, 255, 0.55);   /* two thin lines */\n  pointer-events: none;                           /* clicks go through it */\n}",
+    "result": "a double white line just inside the edge of the window, like a drawing sheet's border, that never moves or blocks a click",
+    "parts": [
+      [
+        "position: fixed + inset: 6px",
+        "a box the size of the window, 6px in"
+      ],
+      [
+        "border: 3px double",
+        "3px split into two lines with a gap"
+      ],
+      [
+        "pointer-events: none",
+        "it lies on top but can't be clicked"
+      ],
+      [
+        "z-index: 5",
+        "above the page content"
+      ]
+    ],
+    "use": "frames, overlays, watermarks that sit over everything",
+    "explain": "Without pointer-events: none the frame would cover the whole page and swallow every click.",
+    "example": "po.wor's blueprint theme (css/style.css)",
+    "builtFrom": "",
+    "remember": "Fixed, inset, double, and let the clicks through.",
+    "mastered": false,
+    "category": "Positioning"
+  },
+  {
     "id": "css-21",
     "category": "Positioning",
     "what": "z-index: what is on top",
@@ -3355,6 +3483,33 @@
     "example": "the notebook's month page (css/style.css)",
     "builtFrom": "",
     "remember": "Inset, 0, -1px, 0: a line that takes no room.",
+    "mastered": false,
+    "category": "Effects and animation"
+  },
+  {
+    "id": "css-154",
+    "what": "box-shadow 0 1px 0: a line on the pixel just below",
+    "syntax": "/* inset: drawn on the box's own last pixel */\n.row { box-shadow: inset 0 -1px 0 var(--line); }\n\n/* outset: drawn on the first pixel after the box */\n.row { box-shadow: 0 1px 0 var(--line); }",
+    "result": "with 20px rows starting on a grid line, the outset line lands exactly on the next grid line at 20px, 40px …",
+    "parts": [
+      [
+        "inset 0 -1px 0",
+        "inside, on pixel 19 of a 20px row"
+      ],
+      [
+        "0 1px 0",
+        "outside, on pixel 20: where the next row starts"
+      ],
+      [
+        "no blur, no spread",
+        "a hard 1px line"
+      ]
+    ],
+    "use": "lining rows up with a background grid, lines that must not take room",
+    "explain": "Pick by where the line must fall. Both take no space; they differ by one pixel.",
+    "example": "the month lying on the blueprint grid (css/style.css)",
+    "builtFrom": "",
+    "remember": "Inset sits on the last pixel, outset on the next one.",
     "mastered": false,
     "category": "Effects and animation"
   },
