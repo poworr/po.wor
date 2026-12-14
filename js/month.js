@@ -343,9 +343,8 @@ function snap(grid) {
   const gutter = 2 * SQ, date = 3 * SQ, hours = 2 * SQ;
   const pad = SQ / 2;   // an hour is one square: shift half a square so each hour's middle is on a line
   const sleep = (MOST - LEAST + 1) * SQ;
-  const writing = down(width - date - gutter - SQ * (habits + 1) - pad - sleep - hours);   // what you wrote gets the rest
-  const end = width - date - writing - gutter - SQ * (habits + 1) - pad - sleep;           // the hours, and what's left over
-  grid.style.gridTemplateColumns = [date, writing, gutter, ...Array(habits).fill(SQ), SQ + pad, sleep, end]
+  const writing = down((width - gutter) / 2) - date;   // half and half: the left page, the spine, then the right page
+  grid.style.gridTemplateColumns = [date, writing, gutter, ...Array(habits).fill(SQ), SQ + pad, sleep, hours]
     .map((px) => px + 'px').join(' ');
   grid.style.setProperty('--sq', SQ + 'px');
   const days = grid.querySelectorAll('.j-date').length;
