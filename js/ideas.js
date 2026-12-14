@@ -1,18 +1,20 @@
 // ideas.js: idea blocks in notes ("circle your ideas").
 // An idea is one line of the note, so it saves, syncs and backs up with the note:
 //   ◯ japan kyoto spring ‖ maybe next spring we could go to Japan… ⟦mxabc123 open 0 mxabc999⟧
-//   shape  keywords         ‖ your full text (hidden)                ⟦id status circled lastTouched⟧
+//   shape  keywords         ‖ your full text (hidden)                ⟦id status circled lastTouched theme⟧
+// The theme (its place on the ideas board, js/scan.js) is last and only there once it has one; spaces in it are _.
 // Shapes: ◯ circle = an idea, □ square = one-off / to-do, ◌ dotted = something to build, · bullet = notes on active work.
 // A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
-// Write a sentence in a note and press ⌘1–4: it becomes an idea, short keywords on top, your words underneath.
-// js/note.js noteLook draws each idea line with ideaLook.
+// Ideas work on every page: notes, days (and the week and month show them small).
+// Select some text (or stand on a line) and press ⌘1–4, or Sum to idea: it becomes an idea, short keywords on top, your words underneath.
+// js/planner.js look() and js/note.js noteLook draw each idea line with ideaLook; show() draws the small one (ideaSmall).
 
 (() => {
 
 const SHAPES = ['circle', 'square', 'dotted', 'bullet'];
 const SYMBOL = { circle: '◯', square: '□', dotted: '◌', bullet: '·' };
-const LINE = /^([◯□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)⟧)?$/su;   // s: . also matches the kept line breaks
+const LINE = /^([◯□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)(?: ([^\s⟧]+))?⟧)?$/su;   // s: . also matches the kept line breaks
 
 // A line → an idea (null: not an idea)
 window.ideaOf = (line, noteId = null) => {
@@ -27,7 +29,8 @@ window.ideaOf = (line, noteId = null) => {
     circled: m[6] === '1',
     status: m[5] || 'open',
     createdAt: m[4] && parseInt(m[4], 36) > 1e12 ? parseInt(m[4], 36) : null,   // an id that isn't a time (typed by hand): no date
-    lastTouchedAt: m[7] ? parseInt(m[7], 36) : null
+    lastTouchedAt: m[7] ? parseInt(m[7], 36) : null,
+    theme: m[8] ? m[8].replace(/_/g, ' ') : ''
   };
 };
 
@@ -36,7 +39,8 @@ window.ideaLine = (idea) => {
   const keywords = idea.keywords.replace(/[‖⟦⟧\n\u2028]/g, ' ');
   return SYMBOL[idea.shape] + ' ' + keywords +
     (idea.fullText ? ' ‖ ' + idea.fullText.replace(/\n/g, '\u2028') : '') +   // your words exactly, only the line breaks kept another way
-    (idea.id ? ' ⟦' + idea.id + ' ' + idea.status + ' ' + (idea.circled ? 1 : 0) + ' ' + (idea.lastTouchedAt || idea.createdAt).toString(36) + '⟧' : '');
+    (idea.id ? ' ⟦' + idea.id + ' ' + idea.status + ' ' + (idea.circled ? 1 : 0) + ' ' + (idea.lastTouchedAt || idea.createdAt).toString(36) +
+      (idea.theme && idea.theme.trim() ? ' ' + idea.theme.trim().replace(/[\s⟦⟧‖]+/g, '_') : '') + '⟧' : '');
 };
 
 // Stand-in keywords until the AI does it: the first few words that aren't small words
@@ -115,7 +119,7 @@ function change(doc, i, how) {
 }
 
 window.ideaLook = (doc, i) => {
-  const idea = ideaOf(doc.lines[i], String(doc.date).replace(/^note:/, ''));
+  const idea = ideaOf(doc.lines[i], String(doc.date).startsWith('note:') ? doc.date.slice(5) : null);
   if (!idea) return null;
   const key = doc.date + ':' + (idea.id || i);
   const el = document.createElement('div');
@@ -187,6 +191,18 @@ window.ideaLook = (doc, i) => {
   return el;
 };
 
+// Small, for the week and the month: the shape and the keywords, nothing to click
+window.ideaSmall = (idea) => {
+  const el = document.createElement('div');
+  el.className = 'idea idea-small';
+  el.dataset.shape = idea.shape;
+  const words = Object.assign(document.createElement('span'), { className: 'idea-words' });
+  words.append(Object.assign(document.createElement('span'), { className: 'idea-kw', textContent: idea.keywords }));
+  if (idea.shape !== 'bullet') words.append(mark(idea.shape, idea.id || idea.keywords));
+  el.append(words);
+  return el;
+};
+
 // Click the keywords: type new ones. Enter or clicking away keeps them, Esc doesn't. ⌘1–4 changes the shape.
 function editKeywords(doc, i, idea, el, words, kw) {
   const input = Object.assign(document.createElement('input'), { className: 'idea-kw-edit', value: idea.keywords, spellcheck: false });
@@ -219,50 +235,96 @@ function editKeywords(doc, i, idea, el, words, kw) {
   input.select();
 }
 
+// ===== Where a page's lines are =====
+// A page is a day ('2026-12-14') or a note ('note:mx44g8bx'). When it's on screen, its lines are in its doc
+// (js/planner.js shown); the week and the month only show lines, so then they're read from storage.
+const pageOf = (doc) => (typeof doc.date === 'string' ? doc.date : keyOf(doc.date));
+const docOf = (name) => shown.find((d) => pageOf(d) === name);
+const linesOf = (name) => (docOf(name) ? docOf(name).lines : load(name).split('\n'));
+function writeLines(name, lines) {
+  const doc = docOf(name);
+  if (doc) { doc.lines = lines; saveDoc(doc); draw(doc); }
+  else { save(name, lines.join('\n')); render(); }   // the week or the month: draw it again
+}
+
+// ===== What's selected =====
+// In the text box (a day or a note): what you selected, or the line you're on when nothing is (whole: true).
+// In the week or the month: text you selected inside one line.
+// → { name, a, b, value, s, e, text }: lines a to b of page name are value, and the idea is value[s..e]
+function selected({ whole = false } = {}) {
+  if (document.activeElement === page && current) {
+    let [s, e] = selection();   // without the spaces at its ends (js/planner.js)
+    if (s === e) {
+      if (!whole || span !== 1 || ideaOf(page.value.trim())) return null;
+      const p = parts(page.value);   // the whole line, without its bullet (js/planner.js)
+      s = (p.indent + p.block + p.bullet).length;
+      e = page.value.length - p.stars.length;
+    }
+    const text = page.value.slice(s, e);
+    if (!text.trim()) return null;
+    return { name: pageOf(current), a: at, b: at + span - 1, value: page.value, s, e, text };
+  }
+  const sel = getSelection();
+  if (sel.isCollapsed || !sel.rangeCount) return null;
+  const range = sel.getRangeAt(0);
+  const rowOf = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('.row[data-page]');
+  const row = rowOf(range.startContainer);
+  if (!row || row !== rowOf(range.endContainer)) return null;   // one line at a time here
+  const i = Number(row.dataset.i);
+  const line = linesOf(row.dataset.page)[i] || '';
+  if (ideaOf(line.trim())) return null;
+  const picked = sel.toString().trim();
+  let s = line.indexOf(picked), e = s + picked.length;
+  if (!picked || s < 0) {   // marks like **bold** changed what you see: the whole line, without its bullet
+    const p = parts(line);
+    s = (p.indent + p.block + p.bullet).length;
+    e = line.length - p.stars.length;
+  }
+  const text = line.slice(s, e);
+  if (!text.trim()) return null;
+  return { name: row.dataset.page, a: i, b: i, value: line, s, e, text, row };
+}
+
 // ⌘1 circle, ⌘2 square, ⌘3 dotted, ⌘4 bullet (null: not one of them)
 function shapeKey(event) {
   if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return null;
   return SHAPES[['1', '2', '3', '4'].indexOf(event.key)] || null;
 }
 
-// ⌘1–4 while typing a line of a note: the line becomes an idea of that shape (or an idea changes shape)
-page.addEventListener('keydown', (event) => {
+// ⌘1–4: the selected text (or the line you're on) becomes an idea of that shape, or an idea changes shape.
+// Keywords from the AI; with no AI here, your first words (click them to change).
+document.addEventListener('keydown', (event) => {
   const shape = shapeKey(event);
-  if (!shape || !current || !String(current.date).startsWith('note:') || span !== 1) return;
-  const line = page.value.trim();
-  if (!line) return;
+  if (!shape || event.target.closest?.('input')) return;   // the keywords box has its own ⌘1–4
+  if (document.activeElement === page && current && span === 1 && page.selectionStart === page.selectionEnd && ideaOf(page.value.trim())) {
+    event.preventDefault();   // already an idea: just its shape
+    const idea = ideaOf(page.value.trim());
+    idea.shape = shape;
+    idea.lastTouchedAt = Date.now();
+    page.value = page.value.match(/^ */)[0] + ideaLine(idea);
+    page.dispatchEvent(new Event('input'));
+    page.blur();
+    return;
+  }
+  const sel = selected({ whole: true });
+  if (!sel) return;
   event.preventDefault();
-  const was = ideaOf(line);
-  const now = Date.now();
-  const idea = was || { id: now.toString(36), keywords: fakeKeywords(line), fullText: line, circled: false, status: 'open', createdAt: now };
-  idea.shape = shape;
-  idea.lastTouchedAt = now;
-  page.value = ideaLine(idea);
-  page.dispatchEvent(new Event('input'));   // the page takes the new line and saves it
-  page.blur();                              // and draws it as a block
+  makeIdea(sel, shape, true);
 });
 
-// ===== Sum to idea: select text in a note, then the button (or ⌘⇧I) =====
+// ===== Sum to idea: select text, then the button (or ⌘⇧I) =====
 
 const sumButton = button('sum-button', 'Sum to idea');
 sumButton.hidden = true;
-sumButton.title = 'turn the selected text into an idea (⌘⇧I)';
+sumButton.title = 'turn the selected text into an idea (⌘⇧I, or ⌘1–4 for a shape)';
 document.body.append(sumButton);
 let lastUp = null;   // where the mouse let go, to put the button there
 
-// What's selected in a note's text box (null: nothing)
-function selected() {
-  if (document.activeElement !== page || !current || !String(current.date).startsWith('note:')) return null;
-  const [s, e] = selection();   // without the spaces at its ends (js/planner.js)
-  const text = page.value.slice(s, e);
-  if (!text.trim()) return null;
-  return { doc: current, a: at, b: at + span - 1, value: page.value, s, e, text };
-}
-
 function placeButton() {
   if (sumButton.disabled) return;   // busy: it stays where it is
-  if (!selected()) { sumButton.hidden = true; return; }
-  const box = page.getBoundingClientRect();
+  const sel = selected();
+  if (!sel) { sumButton.hidden = true; return; }
+  const box = (sel.row || page).getBoundingClientRect();
   const near = lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
   const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 44 : box.top - 40;
   sumButton.hidden = false;
@@ -289,62 +351,82 @@ const tick = () => new Promise((r) => setTimeout(r));
 // The selected text → an idea block in its place (a bullet, to circle later). Your text is only changed when the AI answered.
 window.sumToIdea = async () => {
   const sel = selected();
-  if (!sel || sumButton.disabled) return;
+  if (sel) await makeIdea(sel, 'bullet', false);
+};
+
+// sel → an idea of that shape. firstWords: with no AI, use your first words instead of stopping.
+async function makeIdea(sel, shape, firstWords) {
+  if (sumButton.disabled) return;
   sumButton.disabled = true;
   sumButton.textContent = 'summing…';
   sumButton.classList.add('busy');
+  if (sumButton.hidden) placeBusy(sel);
   let keywords;
   try {
     keywords = await summarizeToIdea(sel.text, (message) => { sumButton.textContent = message; });   // js/ai.js
   } catch (e) {
-    showNote('sum to idea: ' + e.message + ' (your text is unchanged)');
-    return;
+    if (!firstWords) { showNote('sum to idea: ' + e.message + ' (your text is unchanged)'); return; }
+    keywords = fakeKeywords(sel.text);
+    showNote('no AI here, so the keywords are your first words: click them to change');
   } finally {
     sumButton.disabled = false;
     sumButton.textContent = 'Sum to idea';
     sumButton.classList.remove('busy');
     sumButton.hidden = true;
   }
-  const doc = sel.doc;
-  if (current === doc && span === sel.b - sel.a + 1) doc.lines.splice(sel.a, span, ...page.value.split('\n'));   // what's in the box now
-  if (doc.lines.slice(sel.a, sel.b + 1).join('\n') !== sel.value) {
+  // still the same text? (what's in the text box now counts)
+  const doc = docOf(sel.name);
+  if (doc && current === doc && document.activeElement === page && span === sel.b - sel.a + 1) doc.lines.splice(sel.a, span, ...page.value.split('\n'));
+  if (linesOf(sel.name).slice(sel.a, sel.b + 1).join('\n') !== sel.value) {
     showNote('sum to idea: the text changed while it was working, try again');
     return;
   }
   if (document.activeElement === page) { page.blur(); await tick(); await tick(); }   // leave the text box first (js/planner.js blur)
+  if (current && pageOf(current) === sel.name) { current = null; at = -1; span = 1; }   // left it, even if the window wasn't in front
+  getSelection().removeAllRanges();
 
-  // what was before and after the selection on its lines stays, each on its own line
+  // what was before and after the selection on its lines stays, each on its own line (a bullet left alone goes)
   const before = sel.value.slice(0, sel.s), after = sel.value.slice(sel.e);
   const head = before === '' ? [] : (before.endsWith('\n') ? before.slice(0, -1) : before).split('\n');
-  if (!before.endsWith('\n') && head.length && !head[head.length - 1].trim()) head.pop();
+  if (!before.endsWith('\n') && head.length && /^\s*([•×○⊗–=]\s*)?$/.test(head[head.length - 1])) head.pop();
   const tail = after === '' ? [] : (after.startsWith('\n') ? after.slice(1) : after).split('\n');
   if (!after.startsWith('\n') && tail.length && !tail[0].trim()) tail.shift();
   const now = Date.now();
-  const idea = { id: now.toString(36), keywords, fullText: sel.text, shape: 'bullet', circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
-  const was = doc.lines.slice(sel.a, sel.b + 1);
-  doc.lines.splice(sel.a, sel.b - sel.a + 1, ...head, ideaLine(idea), ...tail);
-  undos.push({ doc, id: idea.id, head, tail, was });
+  const idea = { id: now.toString(36), keywords, fullText: sel.text, shape, circled: false, status: 'open', createdAt: now, lastTouchedAt: now };
+  const lines = linesOf(sel.name).slice();
+  const was = lines.slice(sel.a, sel.b + 1);
+  lines.splice(sel.a, sel.b - sel.a + 1, ...head, ideaLine(idea), ...tail);
+  undos.push({ name: sel.name, id: idea.id, head, tail, was });
   if (undos.length > 20) undos.shift();
-  saveDoc(doc);
-  draw(doc);
-};
+  writeLines(sel.name, lines);
+}
+// ⌘1–4 with no button on screen: show it while it works, by the text
+function placeBusy(sel) {
+  const box = (sel.row || page).getBoundingClientRect();
+  sumButton.hidden = false;
+  sumButton.style.left = Math.max(8, box.left) + 'px';
+  sumButton.style.top = Math.max(8, box.top - 40) + 'px';
+}
 
-// ⌘Z (when you're not typing): the last Sum to idea goes back to your plain text, as it was.
+// ⌘Z (when you're not typing): the last idea you made goes back to your plain text, as it was.
 // While typing, ⌘Z is the browser's own undo in the text box.
 const undos = [];
 document.addEventListener('keydown', (event) => {
   if (!event.metaKey || event.shiftKey || event.altKey || event.ctrlKey || event.key.toLowerCase() !== 'z') return;
   if (event.target.closest?.('input, textarea, select') || !undos.length) return;
-  const { doc, id, head, tail, was } = undos[undos.length - 1];
-  const j = doc.lines.findIndex((l) => ideaOf(l)?.id === id);
-  const around = j >= 0 && doc.lines.slice(j - head.length, j).join('\n') === head.join('\n') &&
-    doc.lines.slice(j + 1, j + 1 + tail.length).join('\n') === tail.join('\n');
+  const { name, id, head, tail, was } = undos[undos.length - 1];
+  const lines = linesOf(name).slice();
+  const j = lines.findIndex((l) => ideaOf(l)?.id === id);
+  const around = j >= 0 && lines.slice(j - head.length, j).join('\n') === head.join('\n') &&
+    lines.slice(j + 1, j + 1 + tail.length).join('\n') === tail.join('\n');
   undos.pop();
   if (!around) { showNote("can't undo: the lines around that idea changed"); return; }
   event.preventDefault();
-  doc.lines.splice(j - head.length, head.length + 1 + tail.length, ...was);
-  saveDoc(doc);
-  draw(doc);
+  lines.splice(j - head.length, head.length + 1 + tail.length, ...was);
+  writeLines(name, lines);
 });
+
+// The page was drawn before this file loaded: draw it again, with its ideas
+if (['day', 'week', 'month'].includes(view)) render();
 
 })();

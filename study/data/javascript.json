@@ -3947,6 +3947,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-296",
+    "what": "colour by hash: the next free one if taken",
+    "syntax": "const COLOURS = ['yellow', 'pink', 'blue'];\nconst hash = (text) => { let h = 7; for (const c of text) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };\nconst taken = new Set();\nfor (const theme of ['food', 'gym', 'sync']) {\n  const own = hash(theme) % COLOURS.length;\n  let n = own;\n  for (let k = 0; k < COLOURS.length && taken.has(n); k++) n = (n + 1) % COLOURS.length;\n  taken.add(n);\n  console.log(theme, COLOURS[n] + (n !== own ? ' (' + COLOURS[own] + ' was taken)' : ''));\n}",
+    "result": "food blue\ngym pink\nsync yellow (blue was taken)",
+    "parts": [
+      [
+        "hash(text) % COLOURS.length",
+        "the same name always gives the same colour"
+      ],
+      [
+        "taken.has(n)",
+        "another theme already has it"
+      ],
+      [
+        "(n + 1) % length",
+        "try the next colour, wrapping round"
+      ],
+      [
+        "k < COLOURS.length",
+        "stop when every colour is used, so it can't loop forever"
+      ]
+    ],
+    "use": "colours for tags, avatars or columns that stay the same between visits",
+    "explain": "Sort the names first (a-z) so each one is handed out in the same order every time and keeps its colour.",
+    "example": "the notebook's ideas board (js/scan.js papers())",
+    "builtFrom": "",
+    "remember": "Hash to a colour; taken? Step to the next.",
+    "mastered": false,
+    "category": "Objects and data"
+  },
+  {
     "id": "javascript-142",
     "category": "Objects and data",
     "what": "new Set([...a, ...b]): join without repeats",
@@ -5297,6 +5328,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-293",
+    "what": "a select built in code: option elements and change",
+    "syntax": "const pick = document.createElement('select');\nfor (const [value, label] of [['gym', 'gym'], ['', 'unsorted']]) {\n  const option = document.createElement('option');\n  option.textContent = label;\n  pick.append(Object.assign(option, { value, selected: value === idea.theme }));\n}\npick.addEventListener('change', () => moveTo(idea, pick.value));",
+    "result": "a drop-down with the current theme already chosen; picking another one moves the idea",
+    "parts": [
+      [
+        "Object.assign(option, { value, selected })",
+        "set several properties in one go"
+      ],
+      [
+        "selected: true",
+        "this option is chosen when it appears"
+      ],
+      [
+        "'change'",
+        "fires once a new option is picked"
+      ],
+      [
+        "pick.value",
+        "the value of the chosen option"
+      ]
+    ],
+    "use": "picking a category, a theme, a sort order",
+    "explain": "Listen for change, not click: change fires only after the choice is made, and also from the keyboard.",
+    "example": "the notebook's ideas board (js/scan.js opened())",
+    "builtFrom": "",
+    "remember": "Options in, selected on one, listen for change.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
     "id": "javascript-66",
     "category": "Events",
     "what": "input event: on every keystroke",
@@ -5351,6 +5413,37 @@
     "example": "po.wor planner: ctrl+1 to 5 for bullets; v d w t and the arrows when you are not typing.",
     "remember": "key = which key. ctrlKey = is Control held?",
     "mastered": false
+  },
+  {
+    "id": "javascript-294",
+    "what": "role=\"button\" and tabIndex: a div that works like a button",
+    "syntax": "note.tabIndex = 0;                         // Tab can reach it\nnote.setAttribute('role', 'button');      // screen readers call it a button\nnote.addEventListener('click', toggle);\nnote.addEventListener('keydown', (event) => {\n  if ((event.key === 'Enter' || event.key === ' ') && event.target === note) {\n    event.preventDefault();               // Space would scroll the page\n    toggle();\n  }\n});",
+    "result": "the post-it opens with a click, or with Tab then Enter or Space",
+    "parts": [
+      [
+        "tabIndex = 0",
+        "joins the Tab order, in page order"
+      ],
+      [
+        "role=\"button\"",
+        "tells assistive tech what it is"
+      ],
+      [
+        "event.key === ' '",
+        "Space; a real button also reacts to it"
+      ],
+      [
+        "event.target === note",
+        "ignore keys typed in the select inside it"
+      ]
+    ],
+    "use": "a card that must hold other controls, so it can't be a <button> itself",
+    "explain": "A <button> can't contain a <select>. When you need a div, add the three things a button gives for free: focus, a role and the keys.",
+    "example": "the notebook's ideas board (js/scan.js postit())",
+    "builtFrom": "",
+    "remember": "A fake button needs Tab, a role, Enter and Space.",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-68",
@@ -5598,6 +5691,68 @@
     "builtFrom": "",
     "remember": "Listen on the parent, ask closest() which child.",
     "mastered": false
+  },
+  {
+    "id": "javascript-291",
+    "what": "draggable and dragstart: pick something up",
+    "syntax": "note.draggable = true;\nnote.addEventListener('dragstart', (event) => {\n  dragged = idea;                                   // remember what is moving\n  event.dataTransfer.effectAllowed = 'move';\n  event.dataTransfer.setData('text/plain', idea.keywords);\n});\nnote.addEventListener('dragend', () => { dragged = null; });",
+    "result": "the post-it can be dragged with the mouse; the cursor shows a move",
+    "parts": [
+      [
+        "el.draggable = true",
+        "lets any element be dragged, not only links and images"
+      ],
+      [
+        "dataTransfer.setData(type, text)",
+        "what the drag carries (some browsers won't start a drag without it)"
+      ],
+      [
+        "effectAllowed = 'move'",
+        "a move, not a copy"
+      ],
+      [
+        "dragend",
+        "fires when the drag ends, dropped or not"
+      ]
+    ],
+    "use": "dragging cards between columns, sorting a list by hand",
+    "explain": "Inside one page it's simpler to keep the dragged thing in a variable; setData is still set so the drag starts everywhere.",
+    "example": "the notebook's ideas board (js/scan.js postit())",
+    "builtFrom": "",
+    "remember": "Draggable, then dragstart says what's in your hand.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
+    "id": "javascript-292",
+    "what": "dragover, drop and dragleave: a place to drop",
+    "syntax": "col.addEventListener('dragover', (event) => {\n  event.preventDefault();          // without this, dropping here isn't allowed\n  col.classList.add('drop');\n});\ncol.addEventListener('dragleave', (event) => {\n  if (!col.contains(event.relatedTarget)) col.classList.remove('drop');   // really left, not just onto a child\n});\ncol.addEventListener('drop', (event) => {\n  event.preventDefault();\n  moveTo(dragged, col.dataset.theme);\n});",
+    "result": "the column lights up while a post-it is over it, and the post-it moves there when let go",
+    "parts": [
+      [
+        "dragover + preventDefault()",
+        "says this element accepts a drop"
+      ],
+      [
+        "drop",
+        "the drag was let go here"
+      ],
+      [
+        "event.relatedTarget",
+        "in dragleave: the element the pointer went into"
+      ],
+      [
+        "col.contains(x)",
+        "is x the column itself or inside it?"
+      ]
+    ],
+    "use": "kanban columns, a trash area, a file drop zone",
+    "explain": "dragleave also fires when you move onto a child of the column. Checking relatedTarget stops the highlight from flickering.",
+    "example": "the notebook's ideas board (js/scan.js drawBoard())",
+    "builtFrom": "",
+    "remember": "No preventDefault in dragover, no drop.",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-103",
@@ -6378,6 +6533,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-290",
+    "what": "nodeType === 1: the element around a text node",
+    "syntax": "const sel = getSelection();\nconst node = sel.getRangeAt(0).startContainer;   // often a text node, not an element\nconst el = node.nodeType === 1 ? node : node.parentElement;   // 1 = an element\nconst row = el?.closest('.row[data-page]');",
+    "result": "row is the line the selection starts in, whether the selection began on a tag or inside its text",
+    "parts": [
+      [
+        "node.nodeType === 1",
+        "1 is an element (a tag); 3 is a text node"
+      ],
+      [
+        "node.parentElement",
+        "the tag the text sits in"
+      ],
+      [
+        "?.closest(selector)",
+        "walk up to the nearest matching tag, or undefined"
+      ]
+    ],
+    "use": "finding which line, card or row a selection or caret is in",
+    "explain": "Text nodes have no closest() or classList. Step up to an element first, then search upward.",
+    "example": "the notebook's ideas on day, week and month pages (js/ideas.js selected())",
+    "builtFrom": "",
+    "remember": "Text has no closest: climb to the tag first.",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
     "id": "javascript-158",
     "category": "Text boxes and selection",
     "what": "Range: count characters before the selection",
@@ -6821,6 +7003,37 @@
     "builtFrom": "",
     "remember": "Local port 11434, stream false, read message.content.",
     "mastered": false
+  },
+  {
+    "id": "javascript-295",
+    "what": "a JSON schema for an AI: answers in a fixed shape",
+    "syntax": "const schema = { type: 'object', properties: { items: { type: 'array', items: { type: 'object',\n  properties: { n: { type: 'integer' }, theme: { type: 'string' } }, required: ['n', 'theme'] } } }, required: ['items'] };\n\n// Ollama: format is the schema; temperature 0 = the same answer each time\nbody: JSON.stringify({ model, stream: false, format: schema, options: { temperature: 0 }, messages })\n\n// Chrome's built-in AI\nconst text = await session.prompt(user, { responseConstraint: schema });\n\nconst items = JSON.parse(text).items;",
+    "result": "text like {\"items\":[{\"n\":1,\"theme\":\"gym\"}]} that JSON.parse can always read",
+    "parts": [
+      [
+        "format: schema",
+        "Ollama only writes answers that fit it"
+      ],
+      [
+        "responseConstraint: schema",
+        "the same for Chrome's Prompt API"
+      ],
+      [
+        "temperature: 0",
+        "no randomness: the same input sorts the same way"
+      ],
+      [
+        "JSON.parse(text)",
+        "the answer is still text, so parse it"
+      ]
+    ],
+    "use": "sorting, tagging or extracting fields with an AI, when code reads the answer",
+    "explain": "Without a schema a model may add words around the JSON. With one it can only write what fits, so your code doesn't break.",
+    "example": "the notebook's sort into themes (js/ai.js themeIdeas, askAI)",
+    "builtFrom": "",
+    "remember": "Give the AI a shape, and it answers in that shape.",
+    "mastered": false,
+    "category": "Async and timers"
   },
   {
     "id": "javascript-253",
@@ -7284,6 +7497,37 @@
     "builtFrom": "addEventListener, localStorage",
     "remember": "storage = a note from another tab.",
     "mastered": false
+  },
+  {
+    "id": "javascript-297",
+    "what": "a theme script in <head>: no flash of the wrong colours",
+    "syntax": "<!-- in <head>, before the CSS draws anything -->\n<script src=\"js/theme.js\"></script>\n\n// js/theme.js\nconst THEMES = ['auto', 'light', 'dark', 'blueprint'];\nconst use = (theme) => { document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : 'auto'; };\nuse(localStorage.getItem('po.wor:theme'));\nwindow.setTheme = (theme) => { localStorage.setItem('po.wor:theme', theme); use(theme); };\n// picked in another tab: this one changes too\naddEventListener('storage', (event) => { if (event.key === 'po.wor:theme') use(event.newValue); });",
+    "result": "<html data-theme=\"blueprint\"> is set before the first paint, so the page opens in the right colours",
+    "parts": [
+      [
+        "a plain <script> in <head>",
+        "runs before <body> exists, so nothing is drawn yet"
+      ],
+      [
+        "document.documentElement.dataset.theme",
+        "sets data-theme on <html>, which the CSS reads"
+      ],
+      [
+        "THEMES.includes(theme) ? theme : 'auto'",
+        "an unknown or missing value falls back to auto"
+      ],
+      [
+        "event.key / event.newValue",
+        "in the storage event: which key changed, and its new value"
+      ]
+    ],
+    "use": "dark mode or theme switchers, any setting that changes how the page looks",
+    "explain": "A script at the end of <body>, or one with defer, runs after the first paint: the page shows the default colours for a moment, then jumps. Keep this script tiny, because the page waits for it.",
+    "example": "po.wor's themes (js/theme.js, settings.html)",
+    "builtFrom": "",
+    "remember": "Set the theme in the head, before the body can flash.",
+    "mastered": false,
+    "category": "Storage, files and pages"
   },
   {
     "id": "javascript-193",

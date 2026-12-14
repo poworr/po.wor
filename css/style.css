@@ -1,4 +1,6 @@
-/* ===== Colors: light, or dark when the Mac is in dark mode ===== */
+/* ===== Colors: light, or dark when the Mac is in dark mode =====
+   The theme picked on settings.html (js/theme.js) sets <html data-theme="auto | light | dark | blueprint">:
+   auto follows the Mac or phone, light and dark stay put, blueprint is blue drafting paper (at the end of this file). */
 :root {
   color-scheme: light dark;
   --bg: #F5F5F5;           /* the page */
@@ -14,7 +16,7 @@
   --tag: #4B5560;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) {
     --bg: #000000;
     --text: #F5F5F7;
     --box: #1C1C1E;
@@ -27,8 +29,24 @@
     --hover: #2C2C2E;
     --tag: #A1A1A6;
   }
-  .logo { filter: invert(1); }   /* the black logo turns white */
+  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) .logo { filter: invert(1); }   /* the black logo turns white */
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #F5F5F7;
+  --box: #1C1C1E;
+  --box-end: #161618;
+  --line: #2C2C2E;
+  --line-strong: #48484A;
+  --line-hover: #636366;
+  --muted: #98989D;
+  --faint: #636366;
+  --hover: #2C2C2E;
+  --tag: #A1A1A6;
+}
+:root[data-theme="dark"] .logo { filter: invert(1); }
 
 /* ===== Whole page ===== */
 body {
@@ -550,7 +568,7 @@ footer > span {
     display: none;   /* phones have no option key */
   }
 }
-/* ⋯: view mode, export, import and autosave in a small box (js/planner.js openSettings).
+/* ⋯: view mode and a link to settings.html in a small box (js/planner.js openSettings).
    It looks like the dot's list; click ⋯ to open it, click outside or press esc to close. */
 .settings {
   position: relative;
@@ -581,6 +599,30 @@ footer > span {
 }
 .settings-list button[hidden] {
   display: none;
+}
+.settings-list a {   /* settings: a link that looks like the buttons above it */
+  display: block;
+  padding: 2px 6px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.settings-list a:hover,
+.settings-list a:focus-visible {
+  background: var(--hover);
+}
+#settings-dot.attention {   /* autosave paused: a small dot on ⋯ */
+  position: relative;
+}
+#settings-dot.attention::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .settings-list kbd {
   font: inherit;
@@ -873,7 +915,9 @@ footer > span {
     min-width: 40px;
     min-height: 40px;
   }
-  .settings-list button {
+  .settings-list button,
+  .settings-list a {
+    display: flex;
     align-items: center;
     min-height: 44px;
     padding: 0 16px;
@@ -922,8 +966,9 @@ footer > span {
    and the header hides until you point at the very top ===== */
 .planner-page { --bg: #FFFFFF; }
 @media (prefers-color-scheme: dark) {
-  .planner-page { --bg: #000000; }
+  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) .planner-page { --bg: #000000; }
 }
+:root[data-theme="dark"] .planner-page { --bg: #000000; }
 @media (hover: hover) {   /* phones can't point, so they keep the header */
   .planner-page header {
     position: fixed;
@@ -1945,55 +1990,153 @@ footer > span {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.ideas-grid {   /* dense: as many columns as fit */
+.board {   /* the ideas board: a column a theme, as many side by side as fit */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px 10px;
-  align-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 22px 16px;
+  align-items: start;
+  margin-top: 14px;
 }
-.planner .scan-item {
+.board-col {
+  --paper: var(--line);   /* unsorted: plain paper */
+  min-width: 0;
+}
+.board-col[data-paper="0"] { --paper: #FFE066; }   /* yellow */
+.board-col[data-paper="1"] { --paper: #FF9EBB; }   /* pink */
+.board-col[data-paper="2"] { --paper: #8FD0FF; }   /* blue */
+.board-col[data-paper="3"] { --paper: #A6E3A1; }   /* green */
+.board-col[data-paper="4"] { --paper: #FFC58A; }   /* orange */
+.board-col[data-paper="5"] { --paper: #C9B5FF; }   /* purple */
+.board-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--paper);
+}
+.planner .board-name {
   margin: 0;
-  padding: 2px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  font-weight: 600;
+  cursor: text;
+}
+span.board-name {
+  color: var(--muted);
+  cursor: default;
+}
+.board-rename {
+  font: inherit;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+.board-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 48px;   /* room to drop a post-it into an empty-looking column */
+}
+.board-col.drop .board-notes {
+  outline: 2px dashed var(--line-hover);
+  outline-offset: 6px;
+}
+.postit {   /* a sticky note, a little tilted like paper */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 64px;
+  padding: 14px 12px;
+  background: color-mix(in srgb, var(--paper) 50%, var(--box));
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 12px -6px rgba(0, 0, 0, 0.18);
+  transform: rotate(var(--tilt));
+  transition: transform 0.15s, opacity 0.15s;
   cursor: pointer;
-  transition: opacity 0.15s;
 }
-.scan-item .idea-words {
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) .postit {
+    background: color-mix(in srgb, var(--paper) 22%, var(--box));
+  }
+}
+:root[data-theme="dark"] .postit {
+  background: color-mix(in srgb, var(--paper) 22%, var(--box));
+}
+.postit:hover,
+.postit:focus-visible,
+.postit.open {
+  transform: none;
+}
+.postit[draggable="true"] {
+  cursor: grab;
+}
+.postit .idea-words {
   max-width: 100%;
-  padding: 8px 16px;
+  box-sizing: border-box;
+  padding: 8px 14px;
 }
-.scan-item[data-shape="bullet"] .idea-words::before {   /* a bullet: just a dot */
+.postit .idea-kw {
+  overflow-wrap: anywhere;
+}
+.postit[data-shape="bullet"] .idea-words::before {   /* a bullet: just a dot */
   content: '· ';
   color: var(--muted);
 }
-.scan-item[data-shape="bullet"] .idea-words {
-  padding-left: 4px;
+.postit[data-shape="bullet"] .idea-words {
+  padding-left: 2px;
 }
-.scan-item.dim {
+.postit.dim {
   opacity: 0.25;
 }
-.scan-item.used .idea-kw::after {
+.postit.used .idea-kw::after {
   content: ' ✓';
   color: var(--muted);
 }
-.scan-item.used {
+.postit.used {
   opacity: 0.55;
 }
-.scan-item.used.dim {
+.postit.used.dim {
   opacity: 0.2;
 }
-.scan-open {   /* the full text, across the row */
-  grid-column: 1 / -1;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border-left: 2px solid var(--muted);
+.postit-open {   /* tapped: the full text, the way back, the theme */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  font-size: 14px;
+  cursor: default;
 }
-.scan-open .idea-full {
-  margin: 0 0 6px;
+.postit-open .idea-full {
+  margin: 0;
+}
+.postit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.postit-theme {
+  font: inherit;
+  max-width: 100%;
+}
+@media (max-width: 700px) {   /* phones: a theme is a row of post-its you swipe through */
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .board-notes {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 4px 4px 12px;
+  }
+  .postit {
+    flex: 0 0 150px;
+  }
 }
 .idea.flash {   /* the idea you came from the ideas view for */
   animation: idea-flash 2s ease-out;
@@ -2065,7 +2208,7 @@ footer > span {
   font-size: 13px;
 }
 .index-item.used,
-.scan-item.archived,
+.postit.archived,
 .index-item.archived {
   opacity: 0.55;
 }
@@ -2073,9 +2216,182 @@ footer > span {
   content: ' ✓';
   color: var(--muted);
 }
-.scan-item.archived .idea-kw::after,
+.postit.archived .idea-kw::after,
 .index-item.archived .idea-kw::after {
   content: ' (archived)';
   color: var(--muted);
   font-weight: normal;
+}
+.idea-small {   /* an idea in the week or the month: shape and keywords, small */
+  padding: 2px 0;
+}
+.idea-small .idea-words {
+  padding: 3px 9px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.week-list .row > .idea-small {   /* a long idea wraps inside its outline, not cut at the column's edge */
+  white-space: normal;
+  overflow: visible;
+}
+.idea-small .idea-kw {
+  overflow-wrap: anywhere;
+}
+.idea-small[data-shape="bullet"] .idea-words::before {
+  content: '· ';
+  color: var(--muted);
+}
+.idea-small[data-shape="bullet"] .idea-words {
+  padding-left: 0;
+}
+
+/* ===== Blueprint: blue drafting paper with a white grid, white lines and text, black panels and menus ===== */
+:root[data-theme="blueprint"] {
+  color-scheme: dark;
+  --blueprint: #1A4E8C;
+  --bg: var(--blueprint);
+  --text: #F4F8FF;
+  --box: #0A0D12;          /* panels, menus, dialogs: black */
+  --box-end: #06080B;
+  --line: #5F87BA;
+  --line-strong: #8FAED6;
+  --line-hover: #C4D6EE;
+  --muted: #BFD2EC;
+  --faint: #86A6CF;
+  --hover: #2A5F9E;
+  --tag: #DCE8F8;
+}
+:root[data-theme="blueprint"] .logo { filter: invert(1); }
+:root[data-theme="blueprint"] .planner-page { --bg: var(--blueprint); }
+:root[data-theme="blueprint"] body {   /* the grid: a fine line every 20px, a stronger one every 100px */
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-attachment: fixed;
+}
+:root[data-theme="blueprint"] .postit {   /* coloured paper pinned on the drawing, a little deeper */
+  background: color-mix(in srgb, var(--paper) 35%, var(--box));
+}
+
+/* ===== settings.html ===== */
+.settings-main {
+  width: min(640px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0 80px;
+}
+.settings-main h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+.settings-main section {
+  margin-top: 34px;
+}
+.settings-main h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.settings-main section > .note-muted {
+  margin: 2px 0 12px;
+}
+.settings-main section button {
+  margin: 0 8px 8px 0;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.settings-main section button:hover {
+  border-color: var(--line-hover);
+}
+#settings-message:empty {
+  display: none;
+}
+.theme-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.planner .theme-picks button,
+.theme-picks button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.theme-picks button[aria-pressed="true"] {
+  border-color: var(--text);
+}
+.swatch {   /* a little page in that theme */
+  width: 72px;
+  height: 52px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+}
+.swatch-light { background: #F5F5F5; box-shadow: inset 10px -10px 0 -4px #1D1D1F33; }
+.swatch-dark { background: #000000; box-shadow: inset 10px -10px 0 -4px #F5F5F733; }
+.swatch-auto { background: linear-gradient(135deg, #F5F5F5 50%, #000000 50%); }
+.swatch-blueprint {
+  background-color: #1A4E8C;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.settings-main h3 {
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+.cloud-ai {
+  display: grid;
+  gap: 8px;
+}
+.cloud-row {   /* ● name  [key]  [model]  remove */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.settings-main .cloud-row button {
+  margin: 0;
+}
+.cloud-name {
+  width: 7em;
+  font-weight: 600;
+}
+.cloud-key,
+.cloud-model {
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--box);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+.cloud-key {
+  width: 18em;
+}
+.cloud-model {
+  max-width: 16em;
+}
+.pass-box label {   /* the passphrase box (js/cloud-ai.js), styled like the sync box */
+  display: grid;
 }
