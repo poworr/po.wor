@@ -130,9 +130,11 @@ function drawMonth(date) {
     when.classList.toggle('today', keyOf(d) === today);
     when.classList.toggle('weekend', d.getDay() === 0 || d.getDay() === 6);
     when.addEventListener('click', open);
+    when.dataset.n = n;   // the keys below find a day's cells by it
 
     const { parts, plain } = summary(load(d));
     const line = make('button', 'j-sum');
+    line.dataset.n = n;
     line.type = 'button';
     if (parts.length) line.append(make('span', 'j-counts', parts.join(' · ') + (plain ? ' · ' : '')));
     if (plain) line.append(make('span', 'j-text-start', 'text ('), make('span', 'j-text', plain), make('span', 'j-text-end', ')'));
@@ -143,6 +145,7 @@ function drawMonth(date) {
     for (const habit of data.habits) {
       const key = n + ' ' + habit.id;
       const mark = make('button', 'j-mark');
+      mark.dataset.n = n;
       mark.type = 'button';
       const show = () => {
         const state = data.marks[key] || '';
@@ -224,22 +227,65 @@ function typeHours(cell, n) {
   input.inputMode = 'decimal';
   input.setAttribute('aria-label', 'hours slept');
   let done = false;
-  const finish = (keepIt) => {
+  const finish = (keepIt, byKey) => {
     if (done) return;
     done = true;
     const h = parseFloat(input.value);
     if (keepIt) setSleep(n, input.value.trim() === '' ? null : Number.isFinite(h) ? h : shown.data.sleep[n] ?? null);
     render();
+    if (byKey) $('month').querySelector('.j-hours[data-n="' + n + '"]')?.focus();   // the cursor stays on this day's hours
   };
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); finish(true); }
-    if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    if (event.key === 'Enter') { event.preventDefault(); finish(true, true); }
+    if (event.key === 'Escape') { event.preventDefault(); finish(false, true); }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {   // half an hour more or less
+      event.preventDefault();
+      const h = parseFloat(input.value);
+      const next = Math.min(24, Math.max(1, (Number.isFinite(h) ? h : 7) + (event.key === 'ArrowUp' ? 0.5 : -0.5)));
+      input.value = hoursText(next);
+    }
   });
   input.addEventListener('blur', () => finish(true));
   cell.replaceWith(input);
   input.focus();
   input.select();
 }
+
+// ===== Keys: a cursor on the month =====
+// ↑ ↓ go to the day above or below, ← → across the row (date, what you wrote, each habit, the hours).
+// Enter or Space presses what the cursor is on: a date opens the day, a habit goes × → – → empty, the hours open to type.
+// On the hours, ↑ ↓ change them by half an hour. With no cursor yet, ↓ or ↑ starts on today; ← → still change the month.
+const cellsOf = (n) => [...$('month').querySelectorAll('button[data-n="' + n + '"]')];
+$('month').addEventListener('keydown', (event) => {
+  const cell = event.target.closest('button[data-n]');
+  if (!cell || event.altKey || event.metaKey || event.ctrlKey || !/^Arrow/.test(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();   // not js/planner.js's ← → (they change the month)
+  const n = Number(cell.dataset.n);
+  const up = event.key === 'ArrowUp', down = event.key === 'ArrowDown';
+  if (cell.classList.contains('j-hours') && (up || down)) {
+    setSleep(n, (shown.data.sleep[n] ?? 7) + (up ? 0.5 : -0.5));   // none yet: start from 7
+    moveDot(n);
+    return;
+  }
+  const row = cellsOf(n), at = row.indexOf(cell);
+  if (up || down) {
+    const next = cellsOf(n + (up ? -1 : 1));
+    next[Math.min(at, next.length - 1)]?.focus();
+  } else {
+    row[at + (event.key === 'ArrowLeft' ? -1 : 1)]?.focus();
+  }
+});
+document.addEventListener('keydown', (event) => {   // no cursor yet: ↓ or ↑ puts it on today (or the 1st)
+  if (view !== 'month' || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+  if (event.altKey || event.metaKey || event.ctrlKey || event.target.closest?.('#month, input, textarea, select, dialog')) return;
+  const today = new Date();
+  const n = monthOf(today) === shown.ym ? today.getDate() : 1;
+  const start = cellsOf(n)[0];
+  if (!start) return;
+  event.preventDefault();
+  start.focus();
+});
 
 // The line joining the dots, drawn over the sleep column (redrawn when the rows change size)
 function drawLine() {
