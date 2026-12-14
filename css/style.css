@@ -759,18 +759,25 @@ footer > span {
   }
 }
 
-/* Month (js/month.js): like a bullet journal's month page.
-   Columns: the date, what you wrote (fills the rest), one per habit, then +. A phone scrolls it sideways. */
+/* Month (js/month.js): like a bullet journal's month page, two halves like an open book.
+   Left page: the date, what you wrote. The spine. Right page: one column per habit, +, the sleep graph, the hours.
+   A phone shows one page at a time: swipe and it snaps to the other. */
 .journal-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 .journal {
-  --sum: minmax(240px, 1fr);
-  display: grid;
   --habit-w: 30px;
-  grid-template-columns: 4.6em var(--sum) var(--habit-cols,) var(--habit-w);   /* --habit-cols: js/month.js */
+  --gutter: 28px;   /* the spine between the pages */
+  position: relative;   /* for the sleep line (js/month.js drawLine) */
+  display: grid;
+  /* the left page is half: the date + what you wrote; the sleep graph takes what's left of the right half.
+     --habit-cols: js/month.js (none when there are no habits) */
+  grid-template-columns: 4.6em calc(50% - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) minmax(90px, 1fr) 2.8em;
   align-items: stretch;
+}
+.j-gutter {   /* a thin line down the middle of the spine */
+  background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--line-strong) calc(50% - 0.5px), var(--line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 .planner .journal button {   /* .planner: also wins over the phone's bigger buttons */
   padding: 0;
@@ -829,6 +836,7 @@ footer > span {
 }
 .j-date.weekend { color: var(--muted); }
 .j-date.today { font-weight: bold; text-decoration: underline; }
+.j-date.picked { outline: 1px solid var(--text); outline-offset: -3px; }   /* picked for sleep */
 .j-sum {   /* 3 tasks · 1 event · text(…) on one line */
   display: flex;
   align-items: center;
@@ -866,17 +874,87 @@ footer > span {
   border-top: 1.5px solid currentColor;
 }
 .j-end { border-left: 1px solid var(--line); }
+/* Sleep: 1 to 24 hours across, a faint line every hour, a dot a day, the dots joined by a line */
+.j-sleep-head {
+  position: relative;
+  min-height: 2.8em;
+  border-left: 1px solid var(--line);
+}
+.j-sleep-title {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  color: var(--muted);
+}
+.j-sleep-hour {
+  position: absolute;
+  bottom: 3px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--faint);
+}
+.j-sleep-hour:first-of-type { transform: none; }   /* 1: inside the box */
+.j-sleep-hour:last-of-type { transform: translateX(-100%); }   /* 24: inside the box */
+.j-sleep {
+  position: relative;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+  background-size: calc(100% / 23) 100%;
+  cursor: crosshair;
+  touch-action: none;   /* a drag here sets the hours, it doesn't scroll */
+}
+.j-sleep.picked { background-color: var(--hover); }
+.j-sleep-dot {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.j-sleep-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.j-sleep-line polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.j-hours {   /* 7.5 */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.j-head.j-hours { align-items: flex-end; color: var(--faint); }
 /* a computer: the month is the whole page, without the po.wor header */
 @media (min-width: 701px) {
   .month-full > header { display: none; }
 }
 /* phones: the line a day keeps its room; swipe sideways for the habits */
 @media (max-width: 700px) {
-  .journal {   /* as wide as it needs (room for the counts and the text( )), so the dates can stay on the left */
-    --sum: 460px;
-    width: max-content;
-    min-width: 100%;
+  .journal-scroll {   /* a swipe turns the page; cqw below is this box's width */
+    container-type: inline-size;
+    scroll-snap-type: x proximity;
   }
+  .journal {   /* the left page is one screen; the right page starts on the next (more habits: it runs on).
+                  The spine is as wide as the date, which stays over it */
+    --gutter: 4.6em;
+    width: max-content;
+    grid-template-columns: 4.6em calc(100cqw - 4.6em) var(--gutter) var(--habit-cols,) var(--habit-w) max(150px, calc(100cqw - 4.6em - 2.8em - var(--habit-w) * (var(--habits, 0) + 1))) 2.8em;
+  }
+  .j-page-left,
+  .j-page-right { scroll-snap-align: start; }
+  .j-gutter { background: none; }
   .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
   .journal { --habit-w: 38px; }
 }
