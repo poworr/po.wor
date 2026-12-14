@@ -43,6 +43,7 @@ function showPart(part) {
   $('note-study-list').hidden = part !== 'programming';
   $('note-card').hidden = part !== 'flashcards';
   $('japanese-view').hidden = part !== 'japanese';
+  $('courses-view').hidden = part !== 'courses';
   for (const button of document.querySelectorAll('[data-part]')) button.classList.toggle('on', button.dataset.part === part);
 }
 for (const button of document.querySelectorAll('[data-part]')) {
@@ -53,6 +54,7 @@ const go = (hash) => { if (location.hash !== hash) history.pushState(null, '', h
 function open(part, more) {
   if (part === 'flashcards') return startReview();
   if (part === 'japanese') { showPart('japanese'); go('#japanese'); drawAnswer(); return; }
+  if (part === 'courses') { showPart('courses'); go('#courses'); window.drawCourse(); return; }   // js/course.js
   openStudy(more);
 }
 
@@ -448,7 +450,7 @@ loadAutosave(() => readAutosave());
 addEventListener('focus', () => readAutosave());
 function route() {
   const [part, more] = location.hash.slice(1).split('/');
-  open(['flashcards', 'japanese'].includes(part) ? part : 'programming', more);
+  open(['flashcards', 'japanese', 'courses'].includes(part) ? part : 'programming', more);
 }
 route();
 addEventListener('popstate', route);   // back, forward, or a link to another part of this page (only the # changes)
