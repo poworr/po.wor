@@ -34,8 +34,8 @@ let MAN = null; const unpack = (() => { const H = HUMAN, dup = un64(H.dup, Uint1
   const norm = P => { const n = new Float32Array(H.n * 3); for (let i = 0; i < tri.length; i += 3) { const id = [0, 1, 2].map(k => src(tri[i + k]) * 3), at = k => [P[k], P[k + 1], P[k + 2]], f = cross(sub(at(id[1]), at(id[0])), sub(at(id[2]), at(id[0]))); for (const k of id) for (let d = 0; d < 3; d++) n[k + d] += f[d]; }
     for (let i = 0; i < n.length; i += 3) { const u = nrm([n[i], n[i + 1], n[i + 2]]), k = clamp((P[i + 1] / 100 - 147) / 5, 0, 1), r = nrm([P[i] / 100, (P[i + 1] / 100 - 153) * .6, P[i + 2] / 100 + .5]); // the head: smooth all round, whatever lies folded under its skin
       n.set(nrm(add(mul(u, 1 - k), mul(r, k))), i); } return all(n, 3, v => v); };
-  const pos = un64(H.pos, Int16Array), fist = un64(H.fist, Int16Array);
-  return { pos: all(pos, 3, v => v / 100), fist: all(fist, 3, v => v / 100), nPos: norm(pos), nFist: norm(fist), tri, bone: all(un64(H.bone, Uint8Array), 4, v => v), weight: all(un64(H.weight, Uint8Array), 4, v => v / 255), look: all(un64(H.look, Uint8Array), 1, v => v / 127.5 - 1), uv: Float32Array.from(un64(H.uv, Uint16Array), v => v / 65535) }; });
+  const pos = un64(H.pos, Int16Array), fist = un64(H.fist, Int16Array), hook = fist.slice(), to = un64(H.hook, Int16Array); un64(H.hookAt, Uint16Array).forEach((v, i) => hook.set(to.subarray(i * 3, i * 3 + 3), v * 3)); // the thumbless grip: only the thumbs differ
+  return { pos: all(pos, 3, v => v / 100), fist: all(fist, 3, v => v / 100), nPos: norm(pos), nFist: norm(fist), hook: all(hook, 3, v => v / 100), nHook: norm(hook), tri, bone: all(un64(H.bone, Uint8Array), 4, v => v), weight: all(un64(H.weight, Uint8Array), 4, v => v / 255), look: all(un64(H.look, Uint8Array), 1, v => v / 127.5 - 1), uv: Float32Array.from(un64(H.uv, Uint16Array), v => v / 65535) }; });
 // axes of a limb: y along it, x to a known side
 const axes = (y, side) => { const x = nrm(sub(side, mul(y, dot(side, y)))); return [x, y, cross(x, y)]; };
 const turn = (b0, b1) => { const R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; // rotation from one set of axes to another
@@ -93,7 +93,7 @@ function bones(cur, gear, under, out, hold = [null, null]) {
     let wrist = wr, fore = Q['F' + i];
     if (grip) { // the bar goes through the middle of the closed hand: move the wrist there, and fold the arm again to reach it
       const in3 = qRot(q, R['H' + i].c), c = add(wr, in3), ab = sub(bar.b, bar.a), t = clamp(dot(sub(c, bar.a), ab) / dot(ab, ab), 0, 1); const at0 = add(bar.a, mul(ab, t)); wrist = sub(at0, in3);
-      for (const b of gear) if (b.m === 'grip' || b.m === 'bar') { const bd = sub(b.b, b.a), bl = len(bd); if (bl < 3) continue; const q0 = sub(at0, add(b.a, mul(bd, clamp(dot(sub(at0, b.a), bd) / (bl * bl), 0, 1)))); if (len(q0) < 6 && Math.abs(dot(bd, grip)) / bl > .8) { b.ra = Math.min(b.ra, 1.5); b.rb = Math.min(b.rb, 1.5); } } // as thick as a hand can close on
+      for (const b of gear) if (b.m === 'grip' || b.m === 'bar') { const bd = sub(b.b, b.a), bl = len(bd); if (bl < 3) continue; const q0 = sub(at0, add(b.a, mul(bd, clamp(dot(sub(at0, b.a), bd) / (bl * bl), 0, 1)))); if (len(q0) < 6 && Math.abs(dot(bd, grip)) / bl > .8) { b.ra = Math.min(b.ra, 1.25); b.rb = Math.min(b.rb, 1.25); } } // as thick as a hand can close on
       const s0 = A[0].a, v = sub(wrist, s0), l = clamp(len(v), 5, 49.6), d = mul(v, 1 / (len(v) || 1)), x = (27 * 27 - 22.8 * 22.8 + l * l) / (2 * l), pole = sub(sub(F.a, s0), mul(nrm(off(A[0], A[1])), 3)) /* a straight arm still knows where its elbow points */, side = nrm(sub(pole, mul(d, dot(pole, d)))), el = add(s0, add(mul(d, x), mul(side, Math.sqrt(Math.max(0, 27 * 27 - x * x)))));
       const ua = nrm(sub(el, s0)), fa = nrm(sub(wrist, el)); set('A' + i, qMul(qArc(nrm(qRot(Q['A' + i], R['A' + i].y)), ua), Q['A' + i]), s0); fore = qMul(qArc(nrm(qRot(fore, R['F' + i].y)), fa), fore); set('F' + i, fore, el);
     }
@@ -223,9 +223,8 @@ const GEARC = { steel: [.21, .21, .22], frame: [.36, .37, .39], silver: [.60, .6
   bar: [.78, .79, .81], grip: [.07, .07, .07], foam: [.16, .16, .17], mat: [.55, .57, .60], wood: [.80, .62, .40], pin: [.95, .66, .10], orange: [.90, .30, .08], ball: [.22, .25, .48], screen: [.10, .42, .36], floor: [.9, .9, .9] };
 
 
-const SKIN = gl.createVertexArray(); gl.bindVertexArray(SKIN); // one man serves every exercise
-for (const [n, d, k] of [['aP', MAN.pos, 3], ['aN', MAN.nPos, 3], ['aP2', MAN.fist, 3], ['aN2', MAN.nFist, 3], ['aB', MAN.bone, 4], ['aW', MAN.weight, 4], ['aL', MAN.look, 1], ['aU', MAN.uv, 2]]) attr(PB, n, buf(d), k);
-buf(MAN.tri, gl.ELEMENT_ARRAY_BUFFER);
+const SHARED = [['aP', buf(MAN.pos), 3], ['aN', buf(MAN.nPos), 3], ['aB', buf(MAN.bone), 4], ['aW', buf(MAN.weight), 4], ['aL', buf(MAN.look), 1], ['aU', buf(MAN.uv), 2]], TRI = buf(MAN.tri, gl.ELEMENT_ARRAY_BUFFER);
+const SKIN = [[MAN.fist, MAN.nFist], [MAN.hook, MAN.nHook]].map(([p, n]) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); for (const [a, b, k] of [...SHARED, ['aP2', buf(p), 3], ['aN2', buf(n), 3]]) attr(PB, a, b, k); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, TRI); return v; }); // one man serves every exercise, with two grips
 const SKINPIC = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, SKINPIC); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, PIC.image);
 for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 const S = { gvao: gl.createVertexArray(), xvao: gl.createVertexArray(), gb: {}, xb: {}, nBox: 0, fist: [0, 0], q: new Float32Array(15 * 4), t: new Float32Array(15 * 4), act: new Float32Array(32) };
@@ -265,7 +264,7 @@ return { gl, draw({ w, h, prims: all, act, pose, p, floorY, box, yaw, pitch, zoo
   gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.u.uPV, false, PV); gl.uniformMatrix3fv(PB.u.uV, false, V3);
   gl.uniform4fv(PB.u.uQ, S.q); gl.uniform4fv(PB.u.uT, S.t); gl.uniform1fv(PB.u.uAct, S.act); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SKINPIC); gl.uniform1i(PB.u.uGroup, 0); gl.uniform2f(PB.u.uFist, S.fist[0], S.fist[1]);
   const [nod, tilt] = cur.find(p => p.head)?.head || [0, 0], hq = qMul([Math.sin(nod / 2), 0, 0, Math.cos(nod / 2)], [0, 0, Math.sin(tilt / 2), Math.cos(tilt / 2)]); gl.uniform4f(PB.u.uHead, ...hq);
-  gl.uniform3f(PB.u.uBend, ...S.bend); gl.bindVertexArray(SKIN); gl.drawElements(gl.TRIANGLES, MAN.tri.length, gl.UNSIGNED_SHORT, 0);
+  gl.uniform3f(PB.u.uBend, ...S.bend); gl.bindVertexArray(SKIN[pose.hook ? 1 : 0]); gl.drawElements(gl.TRIANGLES, MAN.tri.length, gl.UNSIGNED_SHORT, 0);
   if (gear.length) { gl.useProgram(PG.p); gl.uniform1f(PG.u.uRim, .35); gl.uniformMatrix4fv(PG.u.uPV, false, PV); gl.uniformMatrix3fv(PG.u.uV, false, V3);
     gl.bindVertexArray(S.gvao); gl.drawElementsInstanced(gl.TRIANGLES, SPH.I.length, gl.UNSIGNED_SHORT, 0, gear.length); }
   if (S.nBox) { gl.useProgram(PX.p); gl.uniform1f(PX.u.uRim, .12); gl.uniformMatrix4fv(PX.u.uPV, false, PV); gl.uniformMatrix3fv(PX.u.uV, false, V3);

@@ -704,7 +704,7 @@ const GEAR = {
   },
   // chest press: two arms rise from the ends of a wide bar on the floor. dual axis: grey frame, red seat, arms hang from a beam above
   chestPress: (P, j, B, p) => { chair(P, j, { top: 72 }); stack(P, { x: -44, z: -50, ax: 'x', round: 1 }, p);
-    box(P, [-47, 13, 10], [47, 13, 10], 5, 6.5, 'steel', [0, 0, 1]); SIDES.forEach((s, i) => { const h = B.hd[i]; foot(P, s * 47, 12); box(P, [s * 47, 2, 10], [s * 47, 16, 10], 4, 5, 'steel'); hub(P, [s * 45, 16, 10]); path(P, [[s * 45, 16, 10], [s * 45, 64, mix([10], [h[2]], .5)[0] + 8], add(h, [s * 14, 2, 0]), add(h, [s * 7, 0, 0])], 2.6, 3.2, 'steel', 12); gripAt(P, h, s); });
+    box(P, [-47, 13, 10], [47, 13, 10], 5, 6.5, 'steel', [0, 0, 1]); SIDES.forEach((s, i) => { const h = B.hd[i]; foot(P, s * 47, 12); box(P, [s * 47, 2, 10], [s * 47, 16, 10], 4, 5, 'steel'); hub(P, [s * 45, 16, 10]); path(P, [[s * 45, 16, 10], [s * 45, 64, mix([10], [h[2]], .5)[0] + 8], add(h, [s * 16, 2, 0]), add(h, [s * 9.5, 0, 0])], 2.6, 3.2, 'steel', 12); gripAt(P, h, s); });
     path(P, [[-44, 8, -46], [-30, 8, -20], [0, 8, 6]], 3, 3); },
   dualPress: (P, j, B, p) => { chair(P, j, { red: 1, m: 'frame' }); stack(P, { x: -46, z: -44, ax: 'x', shell: 1, m: 'frame' }, p);
     box(P, [16, 0, -44], [16, 196, -44], 4.5, 6, 'frame'); box(P, [16, 192, -48], [16, 192, -4], 7, 4, 'frame', [1, 0, 0]); box(P, [-18, 186, -12], [36, 186, -12], 4, 4, 'frame', [0, 0, 1]); box(P, [-30, 130, -44], [16, 130, -44], 4, 4, 'frame');
@@ -1340,6 +1340,8 @@ const made = {};
 function poseFor(name) {
   const p = POSES[name] || made[name] || (EX[name] && (made[name] = makePose(name, EX[name])));
   if (p) p.under = /curl|chin-up|reverse-grip|D\.Y\./i.test(name) && !/hammer|reverse curl|leg curl/i.test(name); // palms up: the 3D hands need to know
+  // the grip: thumb beside the first finger on pulling machines and cable bars; a full grip, thumb closed over the fingers, for everything else (a bar above the body must not slip)
+  if (p) p.hook = /lat pulldown|cable pulldown|low row|seated row|iso-lateral .*row|cable row|pushdown \(bar\)/i.test(name);
   return p || null;
 }
 
