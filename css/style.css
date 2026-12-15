@@ -584,6 +584,8 @@ footer > span {
   border-radius: 8px;
   font-size: 14px;
 }
+.today-box.folded { padding: 0; border: 0; }   /* after "hide": only the line that brings it back */
+.planner .today-box.folded .btn { padding: 8px 0; color: var(--muted); }
 .today-top, .today-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .today-name, .today-unit, .today-min, .today-kind, .today-empty, .today-note { color: var(--muted); }
 .today-time { padding: 3px 10px; }

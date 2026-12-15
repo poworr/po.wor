@@ -102,8 +102,17 @@ if (typeof document !== 'undefined') (() => {
 
   window.drawToday = async function drawToday() {
     const key = keyOf(day);
-    box.hidden = key !== keyOf(new Date()) || read('today:hide:' + key, false);
+    box.hidden = key !== keyOf(new Date());
     if (box.hidden) return;
+    const folded = read('today:hide:' + key, false);
+    box.classList.toggle('folded', folded);
+    if (folded) {   // "hide" leaves one small line, to bring it back
+      const show = el('button', 'btn', 'show today’s tasks');
+      show.type = 'button';
+      show.addEventListener('click', () => { keep('today:hide:' + key, false); drawToday(); });
+      box.replaceChildren(show);
+      return;
+    }
     const id = findNote('Goals');
     const goals = id ? goalsFrom(localStorage.getItem('planner:note:' + id) || '') : [];
     const minutes = read('today:minutes', 10);
@@ -169,7 +178,7 @@ if (typeof document !== 'undefined') (() => {
       aiHere().then((yes) => { ask.hidden = !yes; });   // only when an AI can run on this device
     }
     button('goals', () => openLink('Goals'));   // js/links.js: opens the note, or makes it
-    button('hide', () => { keep('today:hide:' + key, true); box.hidden = true; });
+    button('hide', () => { keep('today:hide:' + key, true); drawToday(); });
     box.append(buttons);
     if (note) box.append(el('p', 'today-note', note));
   }
