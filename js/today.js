@@ -7,7 +7,7 @@
 
 // The goals in the Goals note: every line after its name, without bullets or blank lines
 function goalsFrom(text) {
-  return text.split('\n').slice(1).map((l) => l.replace(/^\s*(#{1,6}|[•×○⊗–=*-])\s*/, '').trim()).filter(Boolean);
+  return text.split('\n').slice(1).map((l) => l.replace(/^\s*(#{1,6}|[•×○⊗–=›*-])\s*/, '').trim()).filter(Boolean);
 }
 
 // The next step of a course (js/course.js: a global on the page, required in node)

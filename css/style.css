@@ -792,67 +792,95 @@ footer > span {
   pointer-events: none;
 }
 
-/* Week: a long row of days, 7 on screen, like a paper weekly planner you can slide sideways.
-   scroll-snap: when you let go it settles with a day's left edge at the start. */
-#week {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc(100% / 7);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;   /* a swipe at the end doesn't go back a page */
-  scrollbar-width: none;            /* no bar: swipe, shift + scroll, or < > */
-  border-left: 1px solid var(--line);
-}
-#week::-webkit-scrollbar {
-  display: none;
-}
-.week-day {
-  min-width: 0;
-  scroll-snap-align: start;
-  padding: 0 8px;
-  cursor: pointer;   /* click a day to open it */
-  border-right: 1px solid var(--line);
-}
-.week-date {
-  margin: 0 0 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-}
-.week-date.today {
-  font-weight: bold;
-  border-bottom-color: var(--text);
-}
-.week-list {
-  min-height: 55vh;
-  font-size: 13px;
-  line-height: 1.8;
-}
-/* one line each: long text ends in … */
-.week-list .row > * {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.week-list .row > :is(h1, h2, h3, h4, h5, h6) {
-  font-size: inherit;   /* headings stay small in the narrow columns */
-}
-/* phones: 7 columns are too narrow, so the days go in a list */
-@media (max-width: 700px) {
-  #week {
-    grid-auto-flow: row;
-    grid-template-columns: minmax(0, 1fr);   /* minmax(0, ...): long lines get … instead of widening the page */
-    overflow-x: visible;
-    scroll-snap-type: none;
-    border-left: 0;
-  }
-  .week-day {
-    padding: 0 0 16px;
-    border-right: 0;
-  }
-  .week-list {
-    min-height: 1.8em;   /* an empty day takes one line */
-  }
+/* Week (js/week.js): the tray, and Monday to Sunday under it, as tall as the window */
+.planner #week-hours { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 8px; }
+#week-hours[hidden] { display: none; }
+#week-view:not([hidden]) { display: flex; flex-direction: column; gap: 20px; height: calc(100dvh - 154px); min-height: 480px; margin-bottom: -24px; }
+.week-tray { flex: none; display: flex; gap: 40px; max-height: 34%; }
+.tray-part { flex: 0 1 560px; min-width: 0; overflow-y: auto; }
+.tray-part[hidden] { display: none; }
+.tray-part h2 { margin: 0 0 4px; font-size: 12px; font-weight: normal; color: var(--muted); }
+.tray-part .doc { min-height: 3.6em; }
+#left-list { line-height: 1.8; }
+.planner .tray-part .plan { flex: none; padding: 0 8px; color: var(--muted); }
+.tray-part .from { flex: none; font-size: 12px; color: var(--muted); }
+.planner #left-all { padding: 4px 0; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.row > .moved { color: var(--faint); }   /* › planned on another day */
+.planner #left-line button { padding: 0; }
+#week { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--line); }
+.week-day { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 8px; border-right: 1px solid var(--line); cursor: pointer; }
+.planner .week-date { flex: none; width: 100%; margin: 0 0 8px; padding: 0 0 4px; text-align: left; border-bottom: 1px solid var(--line); border-radius: 0; }
+.planner .week-date:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
+.planner .week-date.today { font-weight: bold; border-bottom-color: var(--text); }
+.week-day.past { color: var(--muted); }
+.week-list { flex: 1; min-height: 0; overflow-y: auto; font-size: 13px; line-height: 1.8; }
+#week-view .row { border-radius: 4px; }
+#week-view .task { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#week-view .task:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+@media (hover: hover) { #week-view .task:hover, #tray .row:hover { background: var(--hover); } }
+:is(.week-list, .slots, #left-list, .ghost) .row > *, .ghost > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line each: long text ends in … */
+.week-list .row > :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; }
+#week-view .over { background: var(--hover); }
+#week-view .lifted { opacity: 0.3; }
+.dragging, .dragging * { cursor: grabbing !important; }
+.ghost { position: fixed; z-index: 20; box-sizing: border-box; padding: 0 8px; font-size: 13px; line-height: 1.8; background: var(--box); border: 1px solid var(--line-strong); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); pointer-events: none; }
+.ghost[data-time]:not([data-time=""])::before { content: attr(data-time); color: var(--muted); }
+.plan-box { position: fixed; z-index: 25; box-sizing: border-box; max-width: calc(100vw - 16px); margin: 0; padding: 10px 12px; background: var(--box); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); }
+.plan-box[hidden] { display: none; }
+.plan-name { margin: 0 0 8px; max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.plan-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.planner .plan-box button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 8px; }
+.planner .plan-box button:disabled { opacity: 0.35; cursor: default; }
+#moved { left: 50%; bottom: 20px; translate: -50% 0; animation: fade-in 0.25s var(--ease); }
+/* hours: the same three rows for every day: the date, what has no time, the hours */
+#week.hours { grid-template: auto auto auto / 3.6em repeat(7, minmax(0, 1fr)); align-content: start; overflow-y: auto; border-left: 0; overscroll-behavior: contain; }
+.hours .week-day { display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; padding: 0; }
+.hours .week-date { position: sticky; top: 0; z-index: 2; padding: 0 6px 4px !important; background: var(--bg) !important; }
+.hours .week-list { position: sticky; top: var(--head, 30px); z-index: 2; min-height: 1.8em; max-height: 5.4em; padding: 0 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line-strong); }   /* what has no time stays on top */
+.hour-corner { position: sticky; top: 0; z-index: 3; grid-area: 1 / 1 / 3 / 2; background: var(--bg); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); }
+.hour-names { grid-area: 3 / 1; display: grid; grid-auto-rows: var(--hour); font-size: 11px; color: var(--muted); border-right: 1px solid var(--line); }
+.hour-names span { translate: 0 -0.6em; }
+.hour-names span:first-child { translate: none; }
+.slots { position: relative; height: calc(var(--hour) * 24); background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px var(--hour)); }
+.slots .row { position: absolute; box-sizing: border-box; min-height: 0; padding: 0 6px; overflow: hidden; font-size: 13px; line-height: 1.7; background: var(--box); border: 1px solid var(--line-strong); }
+#week .slots .row > div { white-space: normal; overflow-wrap: anywhere; }   /* a long block shows more than a line */
+.slots { cursor: default; }
+.slots .row:focus-visible, .slots .picked { z-index: 1; border-color: var(--text); }
+.slots .row[data-time]:not([data-time=""])::after { content: attr(data-time); position: absolute; right: 4px; bottom: 2px; padding: 0 4px; font-size: 11px; background: var(--box); }
+.grip { position: absolute; left: 0; right: 0; height: 7px; cursor: ns-resize; }
+.grip.start { top: 0; }
+.grip.end { bottom: 0; }
+.slots .new { z-index: 3; border-color: var(--text); }
+.new-box { width: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; outline: none; }
+.now { position: absolute; left: 0; right: 0; height: 2px; background: var(--text); pointer-events: none; }
+.now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+@media (max-width: 700px) {   /* phones: the days under each other; hours: one day, its date picked on top */
+  #week-view:not([hidden]) { height: auto; min-height: 0; margin: 0; }
+  .week-tray { flex-direction: column; gap: 16px; max-height: none; }
+  .tray-part { flex: none; overflow: visible; }
+  #week { display: block; border: 0; }
+  .week-day { display: block; padding: 0 0 16px; border: 0; }
+  .week-list { overflow: visible; min-height: 1.8em; font-size: inherit; }
+  .planner .week-date, .planner #week-hours, .planner .plan-box button, .planner .tray-part .plan { min-height: 44px; }
+  #week-view .task { padding: 6px 0; }
+  #week-view .slots .row { padding: 0 8px; }
+  .planner .tray-part .plan { min-width: 44px; margin: -8px 0; }
+  .plan-box { left: 8px !important; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  #moved { translate: none; text-align: center; }
+  #week.hours { display: grid; grid-template: auto auto auto / repeat(7, minmax(0, 1fr)); flex: none; height: 70dvh; }
+  .hours .week-day { display: contents; }
+  .hours .week-date { grid-row: 1; text-align: center !important; padding: 0 6px !important; font-size: 13px !important; line-height: 1.5; white-space: normal; }   /* mon over 14 */
+  .hours .shown .week-date { border-bottom: 2px solid var(--text); }
+  .hours .week-day:not(.shown) > :not(.week-date) { display: none; }
+  .hours .week-list { grid-area: 2 / 1 / auto / -1; max-height: none; }
+  .hour-corner { display: none; }
+  .hour-names { grid-area: 3 / 1 / auto / 2; }
+  .hours .slots { grid-area: 3 / 2 / auto / -1; }
+  .hours .week-list { position: static; }
+  .new-box { font-size: 16px; }   /* no zoom when you tap it */
+  .grip { display: none; }
+  .picked .grip { display: block; height: 16px; touch-action: none; }   /* tap a block, then pull its edge */
+  .picked .grip::after { content: ""; position: absolute; left: 50%; top: 5px; width: 28px; height: 5px; translate: -50% 0; border-radius: 3px; background: var(--text); }
 }
 
 /* Month (js/month.js): like a bullet journal's month page, two halves like an open book.

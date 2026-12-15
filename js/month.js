@@ -59,6 +59,7 @@ const KINDS = [   // [what the line starts with, one, many]
   [/^[○⊗] /, 'event', 'events'],
   [/^– /, 'note', 'notes'],
   [/^= /, 'mood', 'moods'],
+  [/^› /, 'moved', 'moved'],   // planned on another day (js/week.js)
   [/^[◯◎□◌·] /, 'idea', 'ideas']   // js/ideas.js
 ];
 function summary(text) {

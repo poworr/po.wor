@@ -14,6 +14,7 @@ const GROUPS = [
   { name: 'events', symbols: ['○', '⊗'] },
   { name: 'notes',  symbols: ['–'] },
   { name: 'mood',   symbols: ['='] },
+  { name: 'moved',  symbols: ['›'] },   // planned on another day (js/week.js)
   { name: 'other',  symbols: [] }
 ];
 
