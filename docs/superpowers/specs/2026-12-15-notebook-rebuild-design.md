@@ -1,7 +1,8 @@
 # The notebook, rebuilt
 
-Status: approved on 15 Dec 2026. Part 1 is built and being tried; parts 2 to 5 are not started.
+Status: approved on 15 Dec 2026. Part 1 is live. Part 2 is planned; parts 3 to 5 are not started.
 Plans: Part 1, Today: docs/superpowers/plans/2026-12-15-notebook-part1-today.md
+Part 2, Week: docs/superpowers/plans/2026-12-15-notebook-part2-week.md
 Lines marked **(my call)** were not said by the user. They are proposals to correct.
 
 ## Why
@@ -34,7 +35,8 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
 ### Part 1: Today
 
 - A free board with the day's list beside it. A button hides the list, and the board fills the screen. The choice is remembered.
-- Click an empty spot and write. Drag a piece of text to move it. Select it to circle it (◯ ◎ ◌ □), as now.
+- Write line by line like in a terminal: Enter starts the next line right under it, and every line can be picked up and moved anywhere.
+  Click an empty spot to write there. Select it to circle it (◯ ◎ ◌ □), as now.
 - A pen: draw with a finger or the mouse, an eraser that takes a whole line, undo, done. Added on 15 Dec at the user's request.
   Sum up doesn't read drawings.
 - The list is today's page exactly as it is now: same bullets, same keys, same saved text. Old days open as before, with an empty board.
@@ -50,8 +52,8 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
 
 - A tray, "this week", over the seven days. Drag a task onto a day and it joins that day's list. Drag it back to take it out.
 - A switch shows hours. An event or task with a time sits at its hour; one without sits on top of the day.
-- A task not done by the end of its day goes into the tray the next day, to be planned again. On the old day it stays visible,
-  marked as moved. **(my call)**
+- A task not done by the end of its day shows in the tray the next day, to be planned again. The old day isn't rewritten by itself;
+  once the task is planned, it stays visible there, marked as moved. **(my call)**
 - Only tasks from the day this part ships and later move to the tray, so old ones do not flood it. **(my call)**
 
 ### Part 3: Goals
@@ -87,7 +89,7 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
 - New things get their own `planner:` names, so export, autosave, the Mac app's file and auto sync carry them with no new code:
   `planner:board:2026-12-15` (pieces with place, text, shape, summed or not), `planner:tray`, `planner:goals`, `planner:subject:<id>`.
 - The newest change wins per name, as now. Editing the same board on two devices while one is offline keeps only the newer one.
-- A moved task has an id made from its day and text, so two devices that both move it do not make two.
+- Unfinished tasks are read from the past days each time, not copied, so two devices can't make two of one or overwrite finished work.
 
 ## The Mac app
 
@@ -96,7 +98,8 @@ window, because its engine differs from Chrome. Ollama already allows the app's 
 
 ## Feel
 
-- Simple and plain: black, white, greys, one coding font on every view (the study page's). **(my call)** No boxes where space is enough.
+- Simple and plain: black, white, greys, the website's own fonts: Menlo in the notebook and study, Lucida Grande on home and the box page. Study follows the notebook,
+  not the other way round (the user's words). No boxes where space is enough.
 - **Every page matches the same theme** (the user's words). One theme, picked once in settings, with one font, one set of colours, one
   button and one spacing, shared by every view. Study, which is always white today, follows it too. Home and the box page get the
   same font and colours. **(my call)** The gym app keeps its own look: another session is building it. **(my call)**

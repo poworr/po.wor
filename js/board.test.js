@@ -51,5 +51,9 @@ assert.deepStrictEqual(sumLines({}, pieces.slice(2), ''), ['– muddy bass']);
 assert.deepStrictEqual(sumLines({ items: [items[1], items[0], items[0]] }, pieces.slice(0, 2), ''), ['• pay rent', '○ call mum 6pm']);   // in order, once
 assert.deepStrictEqual(sumLines({}, pieces.slice(0, 1), '× Pay rent'), []);   // "pay rent!!" is already there
 assert.deepStrictEqual(sumLines({}, [{ ...p, text: '!!!' }], ''), ['– !!!']);
+// a line you already gave a bullet keeps it, whatever the AI says
+const own = [{ ...p, text: '○ call 6pm' }, { ...p, id: 'b', text: '× rent' }, { ...p, id: 'c', text: 'bass' }];
+assert.deepStrictEqual(sumLines({ items: [{ n: 1, kind: 'note', text: 'x' }, { n: 3, kind: 'task', text: 'fix bass' }] }, own, ''), ['○ call 6pm', '× rent', '• fix bass']);
+assert.deepStrictEqual(plainLines(own, ''), ['○ call 6pm', '× rent', '– bass']);
 assert.deepStrictEqual(plainLines([{ ...p, text: 'two\nlines' }], ''), ['– two lines']);
 console.log('board: ok');
