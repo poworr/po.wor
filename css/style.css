@@ -1988,7 +1988,7 @@ footer > span {
   color: var(--muted);
 }
 .idea-bar {   /* floats over the selected text: ◯ ◎ ◌ □ and Sum to idea (js/ideas.js) */
-  position: fixed;
+  position: absolute;   /* on the page: it scrolls with the text */
   z-index: 30;
   display: flex;
   align-items: center;
@@ -2001,6 +2001,34 @@ footer > span {
 }
 .idea-bar[hidden] {
   display: none;
+}
+.idea-bar.docked {   /* phones: in the bullet row's place above the keyboard */
+  position: fixed;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: 46px;
+  justify-content: space-between;
+  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.docked .idea-bar-shape {
+  flex: none;
+  width: 32px;
+  height: 44px;
+}
+.docked .idea-bar-shape .idea-mark {
+  inset: 14px 8px;
+}
+.docked .sum-button {   /* a long message ("downloading…") is cut, not pushed off the screen */
+  min-width: 0;
+  min-height: 34px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .tasks-box {   /* Make tasks: pick from the AI's tasks, under your text (js/ideas.js) */
   position: fixed;
