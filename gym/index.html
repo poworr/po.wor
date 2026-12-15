@@ -661,12 +661,15 @@
     .app > .col > *, .app > .picker { grid-column:1 / -1; }
     .app > .col > .brand { grid-area:1 / 1; padding:0; border:0; } .app > .col > .ppl-panel { grid-area:1 / 2; padding:0; border:0; min-width:0; }
     .app:has(#todayBtn:not([hidden])) > .col > .brand, .pastview .app > .col > .brand { grid-column:1 / -1; } .app:has(#todayBtn:not([hidden])) > .col > .ppl-panel, .app:has(.gen:not([hidden])) > .col > .ppl-panel { grid-area:2 / 1 / auto / -1; }
+    /* a free day with exercises, or another day: one extra row, with + Add exercise beside the day's name */
+    .app:has(#todayBtn:not([hidden])), .app:has(.gen:not([hidden])) { --row2:50px; }
+    body:not(.noex) .ppl-panel:has(.gen:not([hidden]) [data-act="album"]) { display:flex; gap:6px; } body:not(.noex) .ppl-panel:has([data-act="album"]) .ppl { flex:1; min-width:0; } body:not(.noex) .gen:has([data-act="album"]) { margin:0; flex:none; order:-1; } body:not(.noex) .gen:has([data-act="album"]) :is([data-act="gen"], .gwhat) { display:none; } .gen button { font-size:14px; padding:0 14px; border-radius:14px; }
     .brand .dates, .brand { gap:0; } .brand .daystep { background:none; min-width:36px; } .datebtn { white-space:nowrap; padding:6px 2px; }
-    .ppl .pday .dim:first-child, .ppl .pday b + .dim:last-child { display:none; } .sync { min-width:36px; } /* the picker below already counts the exercises */
+    .ppl .pday .dim:first-child, .ppl .pday b + .dim:last-child { display:none; } .ppl .pday { white-space:normal; line-height:1.15; padding:4px 12px; } .sync { min-width:36px; } /* the picker below already counts the exercises */
     .app > .picker { grid-row:3; } .app > .col > :is(.stage, .machrow, #dayList, #pastDay) { grid-row:4; } .app > .col > .log-panel { grid-row:5; }
-    .pkbtn { font-size:17px; }
-    .stage { --band:104px; border:0; height:max(320px, calc(100dvh - var(--dock) - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
-    .noex .stage, .stretching .stage { height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    .pkbtn { font-size:17px; } .hint { display:none; }
+    .stage { --band:104px; border:0; height:max(320px, calc(100dvh - var(--dock) - 170px - var(--row2, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+    .noex .stage, .stretching .stage { height:calc(100dvh - 150px - var(--row2, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     /* the buttons about this exercise fill the gap between the muscle map and the machine photo */
     .app > .col > .machrow { align-self:end; height:var(--band, 104px); margin:0 96px 0 116px; padding:0; border:0; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:6px; pointer-events:none; } .machrow > * { pointer-events:auto; }
     .machrow .stchip { flex:1 1 100%; } .machrow .mrinfo, .machrow .mrform { flex:1; min-width:40px; display:flex; align-items:center; justify-content:center; }
@@ -855,7 +858,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 64;
+const APP_V = 65;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -869,19 +872,19 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=64"></script>
-<script src="catalog.js?v=64"></script>
-<script src="logic.js?v=64"></script>
-<script src="sync.js?v=64"></script>
-<script src="cloud.js?v=64"></script>
-<script src="progress.js?v=64"></script>
-<script src="history.js?v=64"></script>
-<script src="trainer.js?v=64"></script>
-<script src="stretch.js?v=64"></script>
-<script src="figure.js?v=64"></script>
-<script src="poses.js?v=64"></script>
-<script src="human.js?v=64"></script>
-<script src="body3d.js?v=64"></script>
+<script src="bodymap.js?v=65"></script>
+<script src="catalog.js?v=65"></script>
+<script src="logic.js?v=65"></script>
+<script src="sync.js?v=65"></script>
+<script src="cloud.js?v=65"></script>
+<script src="progress.js?v=65"></script>
+<script src="history.js?v=65"></script>
+<script src="trainer.js?v=65"></script>
+<script src="stretch.js?v=65"></script>
+<script src="figure.js?v=65"></script>
+<script src="poses.js?v=65"></script>
+<script src="human.js?v=65"></script>
+<script src="body3d.js?v=65"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1522,7 +1525,7 @@ const presetHeat = names => { const h = Stretch.heat(names.filter(n => byName[n]
 const pplHTML = () => {
   const p = planNow(), x = presetOf(p), n = p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]).length : 0;
   const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
-  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${!stretching && sesCount(day()) > 1 ? ` <span class="dim">· S${sesNow()}</span>` : ''}${stretching ? '' : Hist.isFinished(marks(), day()) ? ' <span class="dim">· ✓ FINISHED</span>' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose today\'s workout</b>'}</button>` +
+  return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${!stretching && sesCount(day()) > 1 ? ` <span class="dim">· S${sesNow()}</span>` : ''}${stretching ? '' : Hist.isFinished(marks(), day()) ? ' <span class="dim">· ✓ FINISHED</span>' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose <span class="desk-only">today\'s </span>workout</b>'}</button>` +
     `<button class="pplus" data-dayopen aria-label="choose today's workout">+</button>`;
 };
 const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +

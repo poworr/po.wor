@@ -32,9 +32,10 @@ const un64 = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buff
 let MAN = null; const unpack = (() => { const H = HUMAN, dup = un64(H.dup, Uint16Array), tri = un64(H.tri, Uint16Array), src = i => (i < H.n ? i : dup[i - H.n]), M = H.n + dup.length;
   const all = (a, k, f) => Float32Array.from({ length: M * k }, (_, i) => f(a[src(i / k | 0) * k + i % k])); // points on an edge of the skin picture are there twice
   const norm = P => { const n = new Float32Array(H.n * 3); for (let i = 0; i < tri.length; i += 3) { const id = [0, 1, 2].map(k => src(tri[i + k]) * 3), at = k => [P[k], P[k + 1], P[k + 2]], f = cross(sub(at(id[1]), at(id[0])), sub(at(id[2]), at(id[0]))); for (const k of id) for (let d = 0; d < 3; d++) n[k + d] += f[d]; }
-    for (let i = 0; i < n.length; i += 3) n.set(nrm([n[i], n[i + 1], n[i + 2]]), i); return all(n, 3, v => v); };
+    for (let i = 0; i < n.length; i += 3) { const u = nrm([n[i], n[i + 1], n[i + 2]]), k = clamp((P[i + 1] / 100 - 147) / 5, 0, 1), r = nrm([P[i] / 100, (P[i + 1] / 100 - 153) * .6, P[i + 2] / 100 + .5]); // the head: smooth all round, whatever lies folded under its skin
+      n.set(nrm(add(mul(u, 1 - k), mul(r, k))), i); } return all(n, 3, v => v); };
   const pos = un64(H.pos, Int16Array), fist = un64(H.fist, Int16Array);
-  return { pos: all(pos, 3, v => v / 100), fist: all(fist, 3, v => v / 100), nPos: norm(pos), nFist: norm(fist), tri, bone: all(un64(H.bone, Uint8Array), 4, v => v), weight: all(un64(H.weight, Uint8Array), 4, v => v / 255), look: all(un64(H.look, Uint8Array), 2, v => v / 127.5 - 1), uv: Float32Array.from(un64(H.uv, Uint16Array), v => v / 65535) }; });
+  return { pos: all(pos, 3, v => v / 100), fist: all(fist, 3, v => v / 100), nPos: norm(pos), nFist: norm(fist), tri, bone: all(un64(H.bone, Uint8Array), 4, v => v), weight: all(un64(H.weight, Uint8Array), 4, v => v / 255), look: all(un64(H.look, Uint8Array), 1, v => v / 127.5 - 1), uv: Float32Array.from(un64(H.uv, Uint16Array), v => v / 65535) }; });
 // axes of a limb: y along it, x to a known side
 const axes = (y, side) => { const x = nrm(sub(side, mul(y, dot(side, y)))); return [x, y, cross(x, y)]; };
 const turn = (b0, b1) => { const R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; // rotation from one set of axes to another
@@ -62,7 +63,7 @@ function pathOf(pose) { let a = PATHS.get(pose); if (a) return a; const hold = h
     for (let i = 0; i < n; i++) { const c = [...o.q.subarray(i * 4, i * 4 + 4)]; if (k && c.reduce((s, x, j) => s + x * q[k - 1][i * 4 + j], 0) < 0) for (let j = 0; j < 4; j++) o.q[i * 4 + j] *= -1; }
     q.push(o.q); at.push(Float32Array.from({ length: n * 3 }, (_, m) => { const i = m / 3 | 0, r = qRot([...o.q.subarray(i * 4, i * 4 + 4)], HUMAN.rest[G[i]].o); return r[m % 3] + o.t[i * 4 + m % 3]; })); }
   const pick = (A, k) => A[loop ? (k + STEPS) % STEPS : k < 0 ? -k : k > STEPS ? 2 * STEPS - k : k], soft = A => A.map((_, k) => { const o = new Float32Array(A[0].length); let t = 0; for (let d = -3; d <= 3; d++) { const g = Math.exp(-d * d / 3.4), v = pick(A, k + d); t += g; for (let i = 0; i < o.length; i++) o[i] += g * v[i]; } return o.map(x => x / t); });
-  a = { q: soft(q), at: soft(at) }; PATHS.set(pose, a); return a; }
+  a = { q: soft(q), at: soft(at) }; if (loop) a = { q: soft(a.q), at: soft(a.at) }; /* footfalls are quick: once more */ PATHS.set(pose, a); return a; }
 function follow(pose, p, out) { const a = pathOf(pose), x = clamp(p, 0, 1) * STEPS, k = Math.min(STEPS - 1, Math.floor(x)), f = x - k;
   HUMAN.groups.forEach((g, i) => { const c = [0, 1, 2, 3].map(j => a.q[k][i * 4 + j] * (1 - f) + a.q[k + 1][i * 4 + j] * f), l = Math.hypot(...c) || 1, u = c.map(v => v / l), r = qRot(u, HUMAN.rest[g].o);
     out.q.set(u, i * 4); for (let j = 0; j < 3; j++) out.t[i * 4 + j] = a.at[k][i * 3 + j] * (1 - f) + a.at[k + 1][i * 3 + j] * f - r[j]; }); }
@@ -125,9 +126,9 @@ const LIGHTS = `
     return (base * (amb + 0.78 * dif + 0.26 * fil) + 0.10 * spec) * edge;
   }`;
 const VS_BODY = `#version 300 es
-  in vec3 aP; in vec3 aN; in vec3 aP2; in vec3 aN2; in vec4 aB; in vec4 aW; in vec2 aL; in vec2 aU;
+  in vec3 aP; in vec3 aN; in vec3 aP2; in vec3 aN2; in vec4 aB; in vec4 aW; in float aL; in vec2 aU;
   uniform mat4 uPV; uniform mat3 uV; uniform vec4 uQ[15]; uniform vec4 uT[15]; uniform vec2 uFist; uniform vec4 uHead; uniform vec3 uBend;
-  out vec3 vN; out vec2 vU; out vec2 vK; out float vY; out vec3 vP;
+  out vec3 vN; out vec2 vU; out float vK;
   vec3 rot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
   // the bending spine, same formula as curve() in poses.js
   void spine(inout vec3 p, inout vec3 n) {
@@ -142,28 +143,22 @@ const VS_BODY = `#version 300 es
     float f = aP.x < 0.0 ? uFist.x : uFist.y; vec3 p0 = mix(aP, aP2, f), n0 = mix(aN, aN2, f), p = vec3(0), n = vec3(0);
     vec4 hq = normalize(mix(vec4(0, 0, 0, 1), uHead, smoothstep(140.0, 152.0, p0.y))); vec3 neck = vec3(0, 142, -1); p0 = rot(hq, p0 - neck) + neck; n0 = rot(hq, n0); // nod and tilt
     for (int i = 0; i < 4; i++) { int b = int(aB[i]); float w = aW[i]; vec3 q = p0, m = n0; if (b == 0) spine(q, m); p += w * (rot(uQ[b], q) + uT[b].xyz); n += w * rot(uQ[b], m); }
-    vN = uV * normalize(n); vU = aU; vK = aL; vY = aP.y; vP = uV * p; gl_Position = uPV * vec4(p, 1.0);
+    vN = uV * normalize(n); vU = aU; vK = aL; gl_Position = uPV * vec4(p, 1.0);
   }`;
-// the skin is a picture of every muscle with its fibres and tendons (tools/muscles.mjs): uShade holds the shade (left half) and how red
-// a spot can get (right half), uGroup which muscle it belongs to. No face: only the shape of a head with short hair.
+// A plain grey mannequin. The working muscle turns orange: uGroup says which muscle every spot of the skin belongs to (tools/muscles.mjs),
+// and looking at a ring of spots around it gives the colour a soft edge.
 const FS_BODY = `#version 300 es
-  precision highp float; in vec3 vN; in vec2 vU; in vec2 vK; in float vY; in vec3 vP; out vec4 o; ${LIGHTS}
-  uniform sampler2D uShade, uGroup; uniform float uAct[32];
-  float tone(vec2 u) { return texture(uShade, vec2(u.x * 0.5, u.y)).r; }
-  float act(ivec2 p) { int k = int(texelFetch(uGroup, p, 0).r * 255.0 + 0.5) / 12; return k > 0 ? uAct[k - 1] : 0.0; }
-  void main() { vec3 n = normalize(vN); float t = tone(vU), red = texture(uShade, vec2(vU.x * 0.5 + 0.5, vU.y)).r;
-    vec2 q = vU * vec2(textureSize(uGroup, 0)) - 0.5; ivec2 i = ivec2(floor(q)); vec2 f = fract(q); // soft edge between two groups
-    float h = mix(mix(act(i), act(i + ivec2(1, 0)), f.x), mix(act(i + ivec2(0, 1)), act(i + ivec2(1, 1)), f.x), f.y);
-    vec3 dx = dFdx(vP), dy = dFdy(vP), r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1), z = (0.16 * t + 1.1 * texture(uShade, vec2(vU.x * 0.5, vU.y), 3.5).r) * (1.0 - smoothstep(146.0, 150.0, vY)); // the drawn muscles catch the light a little
-    n = normalize(abs(det) * n - sign(det) * (dFdx(z) * r1 + dFdy(z) * r2));
-    float k = red * smoothstep(0.0, 0.12, h) * (0.42 + 0.56 * h); // helpers get a lighter red than the main muscle
-    vec3 c = vec3(0.97, 0.965, 0.96) * pow(min(t * 1.08, 1.0), 1.35), w = mix(vec3(0.46, 0.06, 0.02), vec3(1.0, 0.40, 0.24), smoothstep(0.30, 1.0, t)); // light skin; orange-red, deeper in the gaps
-    c = mix(c, w, k);
-    float hair = smoothstep(-0.25, 0.75, vK.y) * 0.86; c = mix(c, vec3(0.20, 0.19, 0.19), hair); // clipped short: fades out at the sides
-    c = mix(c, vec3(0.115, 0.115, 0.125), smoothstep(-0.04, 0.04, vK.x));
-    vec3 L1 = normalize(vec3(-0.40, 0.75, 0.62)), L2 = normalize(vec3(0.85, 0.10, 0.35)); // a soft studio light: matt, bright, dark only where the body turns away
-    float dif = max(dot(n, L1) * 0.82 + 0.18, 0.0), fil = max(dot(n, L2), 0.0), rim = pow(1.0 - max(n.z, 0.0), 2.6);
-    o = vec4(c * (0.30 + 0.12 * n.y + 0.70 * dif + 0.18 * fil) * (1.0 - 0.42 * rim) + 0.05 * pow(max(dot(n, normalize(L1 + vec3(0, 0, 1))), 0.0), 30.0), 1.0); }`;
+  precision highp float; in vec3 vN; in vec2 vU; in float vK; out vec4 o;
+  uniform sampler2D uGroup; uniform float uAct[32];
+  float act(vec2 u) { int k = int(texture(uGroup, u).r * 255.0 + 0.5) / 12; return k > 0 ? uAct[k - 1] : 0.0; }
+  void main() { vec3 n = normalize(vN); float h = act(vU), w = 1.0;
+    for (int i = 0; i < 18; i++) { float a = float(i) * 2.39996, r = 0.0016 * sqrt(float(i) + 1.0), g = exp(-float(i) / 14.0); h += g * act(vU + r * vec2(cos(a), sin(a))); w += g; } h /= w;
+    float k = smoothstep(0.03, 0.30, h) * (0.45 + 0.55 * smoothstep(0.25, 0.85, h)); // helpers: a lighter orange
+    vec3 c = mix(vec3(0.74, 0.74, 0.745), vec3(0.98, 0.36, 0.12), k);
+    c = mix(c, mix(vec3(0.175, 0.175, 0.18), vec3(0.90, 0.31, 0.10), 0.85 * k), smoothstep(-0.03, 0.03, vK)); // shorts: they turn orange too when the muscle under them works
+    vec3 L1 = normalize(vec3(-0.35, 0.80, 0.60)), L2 = normalize(vec3(0.85, 0.05, 0.40)); // soft studio light
+    float dif = pow(max(dot(n, L1) * 0.62 + 0.38, 0.0), 1.3), fil = max(dot(n, L2), 0.0), rim = pow(1.0 - max(n.z, 0.0), 3.0);
+    o = vec4(c * (0.34 + 0.74 * dif + 0.14 * fil) * (1.0 - 0.22 * rim) + 0.06 * pow(max(dot(n, normalize(L1 + vec3(0, 0, 1))), 0.0), 22.0), 1.0); }`;
 // machines: one sphere mesh stretched into a tapered capsule per part
 const VS_GEAR = `#version 300 es
   in vec3 aP; in vec3 iA; in vec3 iB; in vec2 iR; in vec3 iC;
@@ -224,16 +219,15 @@ const CUBE = (() => { const G = [-1, -.97, -.85, -.5, 0, .5, .85, .97, 1], n = G
     for (const u of G) for (const v of G) { const p = [0, 0, 0]; p[ax] = sg; p[(ax + 1) % 3] = u; p[(ax + 2) % 3] = v; P.push(...p); }
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) { const a = b + i * n + j; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } }
   return { P: new Float32Array(P), I: new Uint16Array(I) }; })();
-const GEARC = { steel: [.15, .15, .165], frame: [.33, .34, .37], silver: [.60, .61, .63], shell: [.17, .17, .18], pad: [.085, .085, .09], padr: [.40, .07, .08], plate: [.10, .10, .11], hole: [.03, .03, .03], sign: [.55, .56, .58], cable: [.30, .30, .31],
+const GEARC = { steel: [.21, .21, .22], frame: [.36, .37, .39], silver: [.60, .61, .63], shell: [.22, .22, .23], pad: [.13, .13, .135], padr: [.40, .07, .08], plate: [.15, .15, .155], hole: [.03, .03, .03], sign: [.55, .56, .58], cable: [.30, .30, .31],
   bar: [.78, .79, .81], grip: [.07, .07, .07], foam: [.16, .16, .17], mat: [.55, .57, .60], wood: [.80, .62, .40], pin: [.95, .66, .10], orange: [.90, .30, .08], ball: [.22, .25, .48], screen: [.10, .42, .36], floor: [.9, .9, .9] };
 
 
 const SKIN = gl.createVertexArray(); gl.bindVertexArray(SKIN); // one man serves every exercise
-for (const [n, d, k] of [['aP', MAN.pos, 3], ['aN', MAN.nPos, 3], ['aP2', MAN.fist, 3], ['aN2', MAN.nFist, 3], ['aB', MAN.bone, 4], ['aW', MAN.weight, 4], ['aL', MAN.look, 2], ['aU', MAN.uv, 2]]) attr(PB, n, buf(d), k);
+for (const [n, d, k] of [['aP', MAN.pos, 3], ['aN', MAN.nPos, 3], ['aP2', MAN.fist, 3], ['aN2', MAN.nFist, 3], ['aB', MAN.bone, 4], ['aW', MAN.weight, 4], ['aL', MAN.look, 1], ['aU', MAN.uv, 2]]) attr(PB, n, buf(d), k);
 buf(MAN.tri, gl.ELEMENT_ARRAY_BUFFER);
-const SKINPIC = [PIC.shade, PIC.group].map((im, i) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
-  if (i) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); else { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
-  for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); return t; });
+const SKINPIC = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, SKINPIC); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, PIC.image);
+for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 const S = { gvao: gl.createVertexArray(), xvao: gl.createVertexArray(), gb: {}, xb: {}, nBox: 0, fist: [0, 0], q: new Float32Array(15 * 4), t: new Float32Array(15 * 4), act: new Float32Array(32) };
 for (const k of 'ABRC') S.gb[k] = gl.createBuffer();
 for (const k of 'CXYHK') S.xb[k] = gl.createBuffer();
@@ -268,8 +262,8 @@ return { gl, draw({ w, h, prims: all, act, pose, p, floorY, box, yaw, pitch, zoo
   const V = look(eye, c), PV = m4(persp(fov, asp, dist * .2, dist * 4), V), V3 = [V[0], V[1], V[2], V[4], V[5], V[6], V[8], V[9], V[10]];
   gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-  gl.useProgram(PB.p); gl.uniform1f(PB.u.uRim, 1); gl.uniformMatrix4fv(PB.u.uPV, false, PV); gl.uniformMatrix3fv(PB.u.uV, false, V3);
-  gl.uniform4fv(PB.u.uQ, S.q); gl.uniform4fv(PB.u.uT, S.t); gl.uniform1fv(PB.u.uAct, S.act); SKINPIC.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1i(PB.u.uShade, 0); gl.uniform1i(PB.u.uGroup, 1); gl.uniform2f(PB.u.uFist, S.fist[0], S.fist[1]);
+  gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.u.uPV, false, PV); gl.uniformMatrix3fv(PB.u.uV, false, V3);
+  gl.uniform4fv(PB.u.uQ, S.q); gl.uniform4fv(PB.u.uT, S.t); gl.uniform1fv(PB.u.uAct, S.act); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SKINPIC); gl.uniform1i(PB.u.uGroup, 0); gl.uniform2f(PB.u.uFist, S.fist[0], S.fist[1]);
   const [nod, tilt] = cur.find(p => p.head)?.head || [0, 0], hq = qMul([Math.sin(nod / 2), 0, 0, Math.cos(nod / 2)], [0, 0, Math.sin(tilt / 2), Math.cos(tilt / 2)]); gl.uniform4f(PB.u.uHead, ...hq);
   gl.uniform3f(PB.u.uBend, ...S.bend); gl.bindVertexArray(SKIN); gl.drawElements(gl.TRIANGLES, MAN.tri.length, gl.UNSIGNED_SHORT, 0);
   if (gear.length) { gl.useProgram(PG.p); gl.uniform1f(PG.u.uRim, .35); gl.uniformMatrix4fv(PG.u.uPV, false, PV); gl.uniformMatrix3fv(PG.u.uV, false, V3);
@@ -288,17 +282,17 @@ return { gl, draw({ w, h, prims: all, act, pose, p, floorY, box, yaw, pitch, zoo
 } };
 }
 
-let PIC = null; // the skin pictures take a moment to open: until then draw() answers 'wait'
-function pictures() {
-  if (!PIC) { PIC = { left: 2 }; for (const [k, t] of [['shade', 'webp'], ['group', 'png']]) { const im = PIC[k] = new Image(); im.onload = () => { PIC.left--; }; im.onerror = () => { PIC.bad = true; }; im.src = `data:image/${t};base64,` + HUMAN[k]; } }
-  if (PIC.bad) throw new Error('the skin picture does not open'); return !PIC.left;
+let PIC = null; // the skin picture takes a moment to open: until then draw() answers 'wait'
+function picture() {
+  if (!PIC) { PIC = { image: new Image() }; PIC.image.onload = () => { PIC.ready = true; }; PIC.image.onerror = () => { PIC.bad = true; }; PIC.image.src = 'data:image/png;base64,' + HUMAN.group; }
+  if (PIC.bad) throw new Error('the skin picture does not open'); return PIC.ready;
 }
 let E; // undefined: not tried yet, null: this browser can't
 globalThis.Body3D = { holdOf, limbs(prims, under, hold, pose, p) { // where every limb is, for the tests
   const o = { fist: [0, 0], q: new Float32Array(60), t: new Float32Array(60) }; bones(prims.filter(p => BODY[p.m]), prims.filter(p => !BODY[p.m] && p.m !== 'floor' && !p.bx), under, o, hold); if (pose) follow(pose, p, o); return o;
 }, draw(o) {
   if (E && E.gl.isContextLost()) E = undefined; // a phone drops the 3D memory of a page left in the background: build it again
-  if (E === undefined) try { if (globalThis.Image && !pictures()) return 'wait'; E = engine(); } catch (e) { console.warn('3D figure off:', e.message); E = null; }
+  if (E === undefined) try { if (globalThis.Image && !picture()) return 'wait'; E = engine(); } catch (e) { console.warn('3D figure off:', e.message); E = null; }
   return E ? E.draw(o) : null;
 } };
 })();
