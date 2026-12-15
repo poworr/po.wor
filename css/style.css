@@ -605,28 +605,6 @@ footer > span {
 .today-link { color: var(--text); }
 .today-empty, .today-note { margin: 10px 0; }
 
-/* The study page's courses part (js/course.js) */
-.course { max-width: 760px; font-size: 14px; }
-.course-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch 2ch; }
-.course-title { margin: 0; font-size: 18px; }
-.course-count, .course-min, .course-next-label, .course-why { color: var(--muted); }
-.course-next {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 1ch;
-  margin: 14px 0; padding: 10px 12px;
-  border: 1px solid var(--line-strong); border-radius: 8px;
-}
-.course-next-text { flex: 1 1 16em; }
-.course-lecture { border-top: 1px solid var(--line); padding: 6px 0; }
-.course-lecture summary { cursor: pointer; padding: 4px 0; }
-.course-lecture summary.done { color: var(--muted); }
-.course-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 1ch; padding: 4px 0 4px 1.5em; }
-.course-step label { display: flex; align-items: baseline; gap: 1ch; flex: 1 1 16em; cursor: pointer; }
-.course-step.done .course-step-text { color: var(--muted); text-decoration: line-through; }
-.course-choices { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
-.course-choices .btn.picked { border-color: var(--text); }
-.course-why { flex-basis: 100%; margin: 2px 0 0; }
-.course-link { color: var(--text); }
-
 .doc {
   min-height: 55vh;
   line-height: 1.8;
@@ -1281,23 +1259,7 @@ footer > span {
   font-size: 11px;
 }
 
-/* ===== Notes in notebook (js/note.js), and the study page's side list (study.html) ===== */
-.note-layout {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 32px;
-}
-.note-side {
-  font-size: 13px;
-}
-.planner .note-side button {
-  padding: 0;
-  color: var(--muted);
-}
-.planner .note-side button:hover,
-.planner .note-side button.on {   /* .on: japanese practice is on screen */
-  color: var(--text);
-}
+/* ===== Notes in notebook (js/note.js) ===== */
 .note-muted {
   color: var(--muted);
 }
@@ -1375,24 +1337,6 @@ footer > span {
 }
 .note-stuck {   /* explain: ? where you got stuck */
   background: var(--hover);
-}
-.note-card {   /* review cards */
-  padding: 48px 0;
-  text-align: center;
-}
-.note-card > * {
-  margin-bottom: 16px;
-}
-.note-card-front {
-  font-size: 20px;
-}
-.note-card-back {
-  font-size: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-strong);
-}
-.note-card-left {
-  font-size: 12px;
 }
 #note-doc {   /* the note fills the page */
   min-height: calc(100vh - 220px);
@@ -1473,17 +1417,7 @@ footer > span {
 .note-how[hidden] {
   display: none;
 }
-.note-study[hidden] {
-  display: none;
-}
-.note-study {   /* study: the languages, or one language to read */
-  padding: 8px 0 24px;
-}
-.planner .note-study button:hover,
-.planner .note-study button:focus-visible {
-  text-decoration: underline;
-}
-.note-study-head {   /* a section's heading: languages, I want to make…, a group of syntax */
+.note-study-head {   /* a week's heading on the ideas index (js/scan.js) */
   margin: 32px 0 10px;
   font-size: 12px;
   font-weight: normal;
@@ -1491,254 +1425,6 @@ footer > span {
   text-transform: uppercase;
   color: var(--muted);
 }
-.note-study-cards {   /* the languages: three cards a row */
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.planner .note-study-cards button {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  text-align: left;
-  border: 1px solid var(--line);
-}
-.planner .note-study-cards button:hover,
-.planner .note-study-cards button:focus-visible {
-  text-decoration: none;
-  border-color: var(--text);
-}
-.note-study-card-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.note-study-card-name {
-  font-weight: bold;
-}
-.note-study-best {   /* under a language's name: what it is best for */
-  font-size: 12px;
-  line-height: 1.5;
-}
-.note-study-goal {   /* I want to make…: one line each */
-  border-bottom: 1px solid var(--line);
-}
-.note-study-goal-line {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 8px 0;
-}
-.planner .note-study-goal-name {
-  flex: 1;
-  padding: 0;
-  text-align: left;
-}
-.planner .note-study-goal-name::after {
-  content: '  ›';
-  color: var(--muted);
-}
-.planner .note-study-goal.open .note-study-goal-name::after {
-  content: '  ⌄';
-}
-.note-study-goal-langs {
-  display: flex;
-  gap: 4px 12px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.planner .note-study-goal-langs button {
-  padding: 0;
-}
-.note-study-goal-more {
-  padding: 0 0 12px 16px;
-}
-.note-study-links {   /* start here: one line of links */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-}
-.planner .note-study-links button {
-  padding: 0;
-}
-.note-study-page {   /* a language: the groups down the left, the syntax on the right */
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 28px;
-  margin-top: 20px;
-}
-.note-study-side {
-  position: sticky;
-  top: 12px;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  border-right: 1px solid var(--line);
-}
-.note-study-side[hidden] {   /* while you search */
-  display: none;
-}
-.planner .note-study-side button {
-  padding: 3px 10px 3px 0;
-  text-align: left;
-  color: var(--muted);
-}
-.planner .note-study-side .note-study-group-link {
-  padding-left: 12px;
-}
-.planner .note-study-side button.on {
-  color: var(--text);
-  font-weight: bold;
-}
-.note-study-tools {   /* open all / close all */
-  display: flex;
-  justify-content: flex-end;
-}
-.note-study-tools[hidden] {
-  display: none;
-}
-.planner .note-study-tools button {
-  padding: 0;
-  color: var(--muted);
-}
-.note-study-main > .note-study-body > .note-study-head:first-child {
-  margin-top: 0;
-}
-.note-study-about {   /* a language: best for / pick it when / not for */
-  max-width: 760px;
-  margin-top: 14px;
-  line-height: 1.6;
-}
-.note-study-about .note-study-pair {   /* the three labels in one column */
-  grid-template-columns: 14ch minmax(0, 1fr);
-}
-.note-study-top {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-}
-.planner .note-study-top > button {
-  padding: 0;
-  color: var(--muted);
-}
-.note-study-title {
-  margin: 0;
-  font-size: 20px;
-}
-.note-study-search {
-  margin-left: auto;
-  width: min(32ch, 45%);
-  padding: 5px 8px;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 1px solid var(--line);
-}
-.note-study-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;   /* the same columns in every table */
-}
-.note-study-table th:nth-child(1) { width: 30%; }
-.note-study-table th:nth-child(2) { width: 38%; }
-.note-study-table th {
-  padding: 6px 8px;
-  font-weight: normal;
-  font-size: 12px;
-  color: var(--muted);
-  text-align: left;
-  border-bottom: 1px solid var(--line-strong);
-}
-.note-study-table td {
-  padding: 7px 8px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--line);
-}
-.note-study-row {
-  cursor: pointer;
-}
-.note-study-row:hover,
-.note-study-row:focus-visible {
-  background: var(--hover);
-  outline: none;
-}
-.note-study-name {   /* the syntax */
-  width: 28%;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-.note-study-piece {   /* under the name: a real piece of it */
-  display: block;
-  margin-top: 2px;
-  font: inherit;
-  font-weight: normal;
-  color: var(--muted);
-}
-.note-study-more td {   /* a row opened: its example and each piece */
-  padding: 4px 8px 14px 24px;
-  background: var(--hover);
-}
-.note-study-code {
-  margin: 8px 0;
-  font: inherit;
-  white-space: pre-wrap;
-}
-.note-study-pair {
-  display: grid;
-  grid-template-columns: minmax(90px, max-content) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 4px;
-}
-.note-study-pair > span {   /* a result that prints several lines keeps them */
-  white-space: pre-line;
-}
-.note-study-pair code {
-  font: inherit;
-}
-@media (max-width: 700px) {   /* phone: one column, the groups above the syntax */
-  .note-study-cards { grid-template-columns: minmax(0, 1fr); }
-  .note-study-page { grid-template-columns: minmax(0, 1fr); }
-  .note-study-side { position: static; flex-direction: row; flex-wrap: wrap; gap: 0 12px; max-height: none; border-right: 0; }
-  .planner .note-study-side .note-study-group-link { padding-left: 0; }
-  .note-study-goal-line { flex-direction: column; gap: 4px; }
-  .note-study-top { flex-wrap: wrap; }
-  .planner .note-study-top > button { white-space: nowrap; }
-  .note-study-search { width: 100%; margin-left: 0; }
-  .note-study-about .note-study-pair { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }
-}
-.note-learn {   /* how it works: a Learn page */
-  max-width: 720px;
-  line-height: 1.6;
-}
-.note-learn h3 {
-  margin: 20px 0 4px;
-  font-size: 15px;
-}
-.note-learn p {
-  margin: 4px 0;
-}
-.note-learn-img {
-  max-width: 100%;
-}
-@media (max-width: 700px) {   /* phones: the side list goes on top (study.html) */
-  .note-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .note-side {
-    font-size: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-  .planner .note-side > button {   /* + new, japanese practice, programming: a row each */
-    display: block;
-    min-height: 40px;
-  }
-}
-
 /* ===== gym.html: the gym app in a frame ===== */
 .text .icon svg { vertical-align: -3px; }   /* an icon drawn in lines sits on the text line */
 .demo-line { margin: 0 0 12px; text-align: center; }
@@ -1876,38 +1562,219 @@ footer > span {
   display: none;
 }
 
-/* ===== study.html (js/study.js): programming, flashcards and japanese practice ===== */
-.study-layout .note-side button {   /* one part per row */
-  display: block;
-  margin: 0 0 6px;
+/* ===== study.html (js/study.js): one thing at a time =====
+   Always plain white. Three text sizes only: 28px the title, 16px to read, 13px small labels.
+   Everything sits in one 1080px column; nothing floats over the text. */
+@font-face { font-family: 'Study Fallback'; src: local('Menlo Regular'), local('Menlo-Regular'); size-adjust: 103%; }   /* as wide as Martian Mono at 80%: lines don't re-wrap when it arrives */
+:root:has(.study-page) { color-scheme: light; scrollbar-gutter: stable; background: #FFFFFF; }
+.study-page {
+  --bg: #FFFFFF !important;   /* white in dark mode too */
+  --text: #1F1F1F;
+  --box: #FFFFFF;
+  --box-end: #FFFFFF;
+  --line: #E2E2E2;
+  --line-strong: #CFCFCF;
+  --line-hover: #8A8A8A;
+  --muted: #666666;
+  --faint: #767676;
+  --hover: #F5F5F5;
+  --tag: #666666;
+  min-height: 100dvh;
+  font: 400 16px/1.7 'Martian Mono', 'Study Fallback', ui-monospace, 'Hiragino Sans', monospace;
+  font-stretch: 80%;
+  -webkit-font-smoothing: antialiased;
 }
-.jp-mine {   /* your answer, under the question */
-  display: block;
+.study-page .logo { filter: none !important; }
+.study-page [hidden] { display: none !important; }
+.study-page *, .study-page *::before { box-sizing: border-box; }
+.study-page .study {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  box-sizing: border-box;
-  margin: 12px 0;
-  padding: 10px 12px;
-  font: inherit;
-  line-height: 1.8;
-  color: var(--text);
-  background: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  resize: vertical;
+  max-width: 1144px;   /* 1080 and the space at both sides */
+  margin: 0 auto;
+  padding: 24px 32px 40px;
 }
-@media (max-width: 700px) {   /* phones: the three parts in one row on top */
-  .study-layout .note-side {
-    display: flex;
-    flex-wrap: wrap;   /* a very narrow phone: the parts go on two rows */
-    gap: 4px 20px;
-  }
-  .study-layout .note-side button {
-    min-height: 40px;
-    margin: 0;
-  }
-  .jp-mine {
-    font-size: 16px;   /* iPhones zoom into smaller text boxes */
-  }
+.study button, .study select, .study input, .study textarea {
+  margin: 0;
+  font: inherit;
+  font-stretch: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.study button, .study select, .study summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.study :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.study h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; font-stretch: 100%; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.study h2 { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 700; letter-spacing: 0; }
+.study p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.study pre {
+  margin: 0;
+  padding: 18px 20px;
+  font: inherit;
+  font-stretch: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--hover);
+  border-radius: 8px;
+}
+.st-small { font-size: 13px; color: var(--muted); }
+
+/* the top: the five parts, from the left edge of the text to its right edge */
+.st-tabs { flex: none; display: flex; justify-content: space-between; width: 100%; max-width: 680px; margin: 0 auto 32px; }
+.st-tabs button { height: 44px; padding: 2px 0 0; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; }
+.st-tabs button[aria-current] { color: var(--text); border-color: var(--text); }
+.st-picks { flex: none; display: flex; gap: 12px; margin-bottom: 28px; }
+.study select {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 34px 0 14px;
+  text-overflow: ellipsis;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23666' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+#st-topic { flex-grow: 2; }
+
+/* buttons: one dark one per screen */
+.study .btn { min-height: 44px; padding: 8px 18px; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; transition: background-color 0.14s, transform 0.14s; }
+.study .btn:active { transform: scale(0.98); }
+.study .btn:disabled { visibility: hidden; }
+.study .btn.st-main,
+.study .btn[aria-selected="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
+@media (hover: hover) {
+  .study .btn:hover { background: var(--hover); border-color: var(--line-strong); }
+  .study .btn.st-main:hover,
+  .study .btn[aria-selected="true"]:hover { background: #000000; }
+  .st-tabs button:hover { color: var(--text); }
+}
+
+/* one column to read */
+.st-col { width: 100%; max-width: 680px; margin: 0 auto; }
+.study .st-entry > * + * { margin-top: 24px; }
+.study .st-entry > h1 + p { margin-top: 8px; }
+.st-entry img { display: block; max-width: 100%; max-height: 60vh; border-radius: 8px; }
+.st-code { display: grid; gap: 8px; }
+.st-pairs { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 10px 24px; margin-bottom: 0; }
+.st-pairs dt { font-weight: 700; overflow-wrap: anywhere; }
+.st-pairs dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.st-facts dt { font-weight: 400; color: var(--muted); }
+
+/* Focus and flashcards: the buttons stay in one place under a short card, and after a long one */
+.st-steps { display: flex; flex-direction: column; }
+.st-steps .st-entry { min-height: min(380px, calc(100dvh - 348px)); }   /* a low window: no scrolling for empty space */
+.st-count { display: flex; align-items: center; gap: 16px; min-height: 22px; margin-bottom: 32px; white-space: nowrap; }
+.st-count progress { flex: 1; min-width: 0; height: 4px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: var(--line); }
+.st-count progress::-webkit-progress-bar { background: var(--line); }
+.st-count progress::-webkit-progress-value { background: var(--text); border-radius: 2px; }
+.st-count progress::-moz-progress-bar { background: var(--text); }
+.st-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.st-nav > :only-child { margin-left: auto; }
+.st-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.st-four .btn { padding: 8px 0; text-align: center; }
+
+/* Dictionary */
+.st-dict { display: grid; grid-template-columns: 304px minmax(0, 1fr); gap: 56px; }
+.st-side, .st-page { min-width: 0; }
+.st-side .st-picks { margin-bottom: 12px; }
+.study .st-find { flex: none; width: 100%; height: 44px; padding: 0 14px; background: none; border: 1px solid var(--line-strong); border-radius: 8px; appearance: none; }
+.st-find::placeholder { color: var(--muted); opacity: 1; }
+.st-sort { flex: none; display: flex; gap: 20px; padding: 0 14px; }
+.st-sort button { height: 44px; padding: 0; font-size: 13px; color: var(--muted); background: none; border: 0; }
+.st-sort button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 5px; }
+.st-list h2 { padding: 24px 14px 6px; }
+.st-list .st-word { display: block; width: 100%; padding: 8px 14px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; border-radius: 8px; }
+.st-list .st-word[aria-current] { font-weight: 700; background: var(--hover); }
+.st-list .st-word:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .st-list .st-word:hover { background: var(--hover); } }
+.st-none { padding: 8px 14px; color: var(--muted); }
+.st-back { display: none; }
+.st-goals { border-top: 1px solid var(--line); }
+.st-goals details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.st-goals details > * + * { margin: 16px 0 0 30px; }
+.study summary { display: grid; grid-template-columns: 30px minmax(0, 1fr); list-style: none; }   /* + opens, − closes */
+.study summary::-webkit-details-marker { display: none; }
+.study summary::before { content: "+"; color: var(--muted); }
+.study details[open] > summary::before { content: "−"; }
+.study .st-entry > h2 + .st-goals, .st-same h2 + .st-goals { margin-top: 8px; }
+.study .st-entry > .st-goals + h2 { margin-top: 40px; }
+.st-same { padding-top: 16px; }
+.st-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 12px; }
+.st-way { justify-self: start; max-width: 100%; padding: 4px 0; text-align: left; overflow-wrap: anywhere; background: none; border: 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
+@media (hover: hover) { .st-way:hover { text-decoration-color: var(--text); } }
+.st-langs { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 801px) {   /* it fits the window: only the list and a long page scroll */
+  .st-fixed { height: 100dvh; min-height: 0; overflow: hidden; }
+  .st-fixed .study { min-height: 0; padding-bottom: 0; }
+  .st-dict { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .st-side { display: flex; flex-direction: column; min-height: 0; }
+  .st-list, .st-page { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 32px; }
+  .st-page .st-entry { max-width: 680px; padding: 4px; }
+}
+
+/* Japanese practice */
+.study #japanese-view { line-height: 1.9; }
+.study .buttons { gap: 8px; margin: 0 0 24px; }
+.study .panel { padding: 24px; border-radius: 8px; }
+.study .panel + .buttons { margin: 24px 0; }
+.study .tag, .study .label { font-size: 13px; font-weight: 400; color: var(--muted); }
+.study .question, .study .sample-title { margin: 8px 0 0; font-size: 16px; line-height: 1.9; font-weight: 700; }
+.study .label { margin: 24px 0 8px; }
+.study .points, .study .why { margin: 0; padding-left: 1.8em; }
+.study .jp-mine { display: block; width: 100%; margin: 0 0 24px; padding: 14px 16px; line-height: 1.9; background: none; border: 1px solid var(--line-strong); border-radius: 8px; resize: vertical; }
+
+/* Courses (js/course.js) */
+.study .course-title { font-size: 28px; line-height: 1.3; font-stretch: 100%; letter-spacing: -0.03em; }
+.course-count, .course-min, .course-next-label { font-size: 13px; color: var(--muted); }
+.course-count { display: block; margin-top: 8px; }
+.course-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 24px 0 32px; padding: 16px 20px; background: var(--hover); border-radius: 8px; }
+.course-next-text { flex: 1 1 14em; }
+.course-lecture { border-top: 1px solid var(--line); }
+.course-lecture:last-child { border-bottom: 1px solid var(--line); }
+.course-lecture summary { padding: 14px 0; }
+.course-lecture[open] { padding-bottom: 16px; }
+.course-lecture summary.done { color: var(--muted); }
+.course-step { display: grid; grid-template-columns: minmax(0, 1fr) 3em 4em; align-items: baseline; gap: 8px 12px; padding: 8px 0; }
+.course-step label { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: baseline; cursor: pointer; }
+.course-step input { width: 18px; height: 18px; accent-color: var(--text); transform: translateY(3px); }
+.course-step.done .course-step-text { color: var(--muted); text-decoration: line-through; }
+.course-min, .course-step .course-link { text-align: right; }
+.course-step > .btn { grid-column: 1; justify-self: start; margin-left: 30px; }
+.course-step > .course-step-text, .course-choices, .course-why { grid-column: 1 / -1; margin-left: 30px !important; }
+.course-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.course-choices .btn.picked { border-color: var(--text); }
+.course-why { color: var(--muted); }
+.course-link { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1080px) and (min-width: 801px) {
+  .st-dict { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 800px) {   /* phones: one column; the dictionary is the list, then the word's own page */
+  .study-page header { padding: 16px 20px 8px; }
+  .study-page .study { padding: 8px 20px 40px; }
+  .st-tabs { margin-bottom: 20px; }
+  .st-tabs button { font-size: 13px; }
+  .study h1, .study .course-title { font-size: 24px; }
+  .study pre { padding: 14px 16px; }
+  .st-picks { margin-bottom: 20px; }
+  .st-steps .st-entry { min-height: min(380px, calc(100dvh - 480px)); }   /* the header and footer show on phones */
+  .st-count { margin-bottom: 24px; }
+  .st-pairs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .st-pairs dd + dt { margin-top: 14px; }
+  .st-dict { display: block; }
+  .st-dict:not(.reading) .st-page, .st-dict.reading .st-side { display: none; }
+  .study .st-back { display: block; margin-bottom: 24px; }
+  .st-list .st-word { padding: 10px 14px; }
+}
+
+@media (max-width: 430px) {   /* phones: room between the five parts */
+  .st-tabs button { letter-spacing: -0.06em; }
+}
+@media (max-width: 359px) {   /* the smallest phones: the five parts still fit in one row */
+  .study-page .study { padding-left: 14px; padding-right: 14px; }
+  .st-tabs button { font-size: 12px; }
 }
 
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
