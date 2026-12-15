@@ -536,6 +536,37 @@
     "mastered": false
   },
   {
+    "id": "css-164",
+    "what": "summary::before: your own + and − on a fold-out",
+    "syntax": ".study summary {\n  display: grid;\n  grid-template-columns: 30px minmax(0, 1fr);   /* the sign, then the words */\n  list-style: none;                             /* no built-in triangle */\n}\n.study summary::-webkit-details-marker { display: none; }   /* older Safari's triangle */\n.study summary::before { content: \"+\"; }\n.study details[open] > summary::before { content: \"−\"; }",
+    "result": "+ when it is closed, − when it is open, with no JavaScript",
+    "parts": [
+      [
+        "details[open]",
+        "matches only while it is open"
+      ],
+      [
+        "> summary",
+        "this fold-out's own summary, not one nested inside"
+      ],
+      [
+        "::before",
+        "becomes the first grid column"
+      ],
+      [
+        "list-style: none",
+        "removes the triangle"
+      ]
+    ],
+    "use": "fold-outs and questions and answers that match your design",
+    "explain": "The browser adds and removes the open attribute by itself, so CSS can follow it. The sign is a real minus (−), as wide as the +, not a hyphen (-).",
+    "example": "the goals on the study page (css/style.css)",
+    "remember": "The open attribute is the switch, ::before is the light.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Selectors"
+  },
+  {
     "id": "css-132",
     "what": "::after with content '': a small dot on a button",
     "syntax": "#settings-dot.attention { position: relative; }\n#settings-dot.attention::after {\n  content: '';          /* empty, but needed or nothing is drawn */\n  position: absolute;\n  top: 4px;\n  right: 2px;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;   /* a square becomes a circle */\n  background: currentColor;\n}",
@@ -1381,6 +1412,64 @@
     "mastered": false
   },
   {
+    "id": "css-161",
+    "what": "local() and size-adjust: a fallback font as wide as the real one",
+    "syntax": "@font-face {\n  font-family: 'Study Fallback';\n  src: local('Menlo Regular'), local('Menlo-Regular');   /* already on the Mac: no download */\n  size-adjust: 103%;                                     /* a little bigger, to match the width */\n}\n.study-page {\n  font-family: 'Martian Mono', 'Study Fallback', monospace;\n}",
+    "result": "ten letters are 620px wide in both fonts (at 100px), so lines do not re-wrap when the web font arrives",
+    "parts": [
+      [
+        "local('Menlo Regular')",
+        "a font installed on the computer, by its full name"
+      ],
+      [
+        "local('Menlo-Regular')",
+        "the same font by its PostScript name"
+      ],
+      [
+        "size-adjust: 103%",
+        "scale every letter of this font"
+      ],
+      [
+        "'Martian Mono', 'Study Fallback'",
+        "the real font first, the stand-in until it loads"
+      ]
+    ],
+    "use": "stopping text from jumping when a web font loads",
+    "explain": "local() wants one exact font, not the family: in Chrome on a Mac local('Menlo') finds nothing, and the browser quietly moves on to the next font. Measure both fonts at the same size, then set size-adjust to real width ÷ fallback width.",
+    "example": "the study page: Menlo stands in for Martian Mono (css/style.css)",
+    "remember": "Full name, then scale it to fit.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text"
+  },
+  {
+    "id": "css-162",
+    "what": "font-stretch: narrower or wider letters from one font file",
+    "syntax": ".study-page {\n  font: 400 16px/1.7 'Martian Mono', monospace;\n  font-stretch: 80%;    /* after font: the shorthand resets it to 100% */\n}\n.study h1 {\n  font-stretch: 100%;   /* headings at the normal width */\n}",
+    "result": "the text is about 11% narrower than at 100%, with properly drawn letters",
+    "parts": [
+      [
+        "font-stretch: 80%",
+        "how wide the letters are; 100% is normal"
+      ],
+      [
+        "wdth,wght@75..112.5,300..800",
+        "in the Google Fonts link: ask for the widths and weights you need"
+      ],
+      [
+        "font: …",
+        "resets font-stretch, so it goes first"
+      ]
+    ],
+    "use": "fitting more letters on a line without a smaller size",
+    "explain": "It works with a variable font that has a width axis (wdth), or a family with condensed files. With any other font nothing changes: the browser never squeezes the letters itself.",
+    "example": "the study page: text at 80%, headings at 100% (css/style.css)",
+    "remember": "Weight makes it bolder, stretch makes it wider.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text"
+  },
+  {
     "id": "css-49",
     "category": "Text",
     "what": "ch and em: sizes from the text",
@@ -1980,6 +2069,33 @@
     "builtFrom": "rule + pseudo-element rule",
     "remember": "Use both: one for new browsers, one for old.",
     "mastered": false
+  },
+  {
+    "id": "css-160",
+    "what": "scrollbar-gutter: keep the scrollbar's space free",
+    "syntax": ":root:has(.study-page) {\n  scrollbar-gutter: stable;   /* the space stays, scrollbar or not */\n}",
+    "result": "going from a short page to a long one no longer pushes everything a few pixels to the left",
+    "parts": [
+      [
+        "stable",
+        "always leave room for the scrollbar"
+      ],
+      [
+        "auto",
+        "the default: room only while there is a scrollbar"
+      ],
+      [
+        ":root",
+        "on the whole page: put it on html"
+      ]
+    ],
+    "use": "pages whose content changes height, like tabs and flashcards",
+    "explain": "A classic scrollbar takes width from the page, so the layout jumps when it appears. This keeps that width free all the time. Scrollbars that float over the page (the usual Mac trackpad ones) take no width, so there it changes nothing.",
+    "example": "the study page (css/style.css)",
+    "remember": "A gutter is the empty strip at the edge: keep it stable.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Box model and sizing"
   },
   {
     "id": "css-113",
@@ -4255,6 +4371,37 @@
     "example": "editing an idea's keywords on the ideas board (css/style.css)",
     "builtFrom": "",
     "remember": "field-sizing: content = the content sets the size.",
+    "mastered": false,
+    "category": "Forms, tables and dialogs"
+  },
+  {
+    "id": "css-163",
+    "what": "styling a progress bar: appearance none and the browser's inner parts",
+    "syntax": ".st-count progress {\n  appearance: none;   /* drop the built-in look */\n  height: 4px;\n  border: 0;\n  background: var(--line);\n}\n.st-count progress::-webkit-progress-bar   { background: var(--line); }   /* Chrome, Safari: the track */\n.st-count progress::-webkit-progress-value { background: var(--text); }   /* Chrome, Safari: the filled part */\n.st-count progress::-moz-progress-bar      { background: var(--text); }   /* Firefox: the filled part */",
+    "result": "a thin 4px line that fills up in the text colour",
+    "parts": [
+      [
+        "appearance: none",
+        "needed first, or your colours are ignored"
+      ],
+      [
+        "::-webkit-progress-bar",
+        "the whole track"
+      ],
+      [
+        "::-webkit-progress-value",
+        "the filled part"
+      ],
+      [
+        "::-moz-progress-bar",
+        "careful: in Firefox this name means the filled part"
+      ]
+    ],
+    "use": "a progress bar in your own colours that still works for screen readers",
+    "explain": "Keep the -webkit- and -moz- rules apart. Join them with a comma and a browser that does not know one of the names may throw the whole rule away.",
+    "example": "the Focus step counter on the study page (css/style.css)",
+    "remember": "webkit: bar is the track, value is the fill. moz: bar is the fill.",
+    "builtFrom": "",
     "mastered": false,
     "category": "Forms, tables and dialogs"
   },

@@ -3616,6 +3616,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-327",
+    "what": "flatMap: map, then one flat list",
+    "syntax": "const langs = ['css', 'html'];\nconst decks = [['grid', 'flex'], ['details']];   // one list per language\nconst words = decks.flatMap((deck, i) => deck.map((c) => langs[i] + ': ' + c));\nconsole.log(words.join(', '));\nconsole.log(decks.map((deck) => deck).length, words.length);   // map keeps 2 lists, flatMap makes one list of 3",
+    "result": "css: grid, css: flex, html: details\n2 3",
+    "parts": [
+      [
+        "decks.flatMap((deck, i) => …)",
+        "return a list for each item; the lists are joined into one"
+      ],
+      [
+        "deck.map(…)",
+        "the inner list"
+      ],
+      [
+        "langs[i]",
+        "i is the same place in the other list"
+      ]
+    ],
+    "use": "joining a list per language, per day or per page into one",
+    "explain": "It is map followed by flat() (javascript-188), one level deep. Return [] for an item to leave it out.",
+    "example": "the study dictionary: every language's cards in one list (js/study.js)",
+    "remember": "map gives lists in a list; flatMap opens them.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Arrays"
+  },
+  {
     "id": "javascript-121",
     "category": "Arrays",
     "what": "(i + 1) % length: step and wrap round a list",
@@ -5429,6 +5456,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-329",
+    "what": "scrollIntoView with block nearest: scroll only if it's out of sight",
+    "syntax": "const row = list.querySelector('[aria-current]');\nif (row) row.scrollIntoView({ block: 'nearest' });",
+    "result": "a chosen word that is already visible stays put; one below the edge moves up just enough to be seen",
+    "parts": [
+      [
+        "block: 'nearest'",
+        "the shortest scroll that shows it, or none"
+      ],
+      [
+        "block: 'center'",
+        "always to the middle"
+      ],
+      [
+        "block: 'start'",
+        "always to the top (the default)"
+      ]
+    ],
+    "use": "lists you walk with the arrow keys, the current item in a menu",
+    "explain": "It scrolls every scrolling box around the element, the page too if it has to. No positions to work out yourself.",
+    "example": "the word list in the study dictionary (js/study.js showWord)",
+    "remember": "nearest = the least movement that shows it.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-223",
     "category": "DOM",
     "what": "scrollLeft and scrollTo({ behavior }): scroll a box by code",
@@ -5557,6 +5611,37 @@
     "example": "po.wor: the P that gets tossed into the box.",
     "remember": "A list of poses, then how long.",
     "mastered": false
+  },
+  {
+    "id": "javascript-328",
+    "what": "getAnimations and cancel: stop the old animation first",
+    "syntax": "card.getAnimations().forEach((a) => a.cancel());   // the last one may still be running\nif (from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {\n  card.animate([{ opacity: 0, transform: `translateX(${from * 16}px)` }, {}], { duration: 220 });\n}",
+    "result": "pressing Next quickly starts one fresh slide each time, instead of several on top of each other",
+    "parts": [
+      [
+        "getAnimations()",
+        "a list of the animations on this element now, CSS ones too"
+      ],
+      [
+        "a.cancel()",
+        "stop it and drop its effect at once"
+      ],
+      [
+        "{} as the last step",
+        "animate to how the element normally looks"
+      ],
+      [
+        "from",
+        "1 slides in from the right, -1 from the left, 0 not at all"
+      ]
+    ],
+    "use": "animations that can be started again before they finish",
+    "explain": "cancel() removes the effect: the element jumps to its normal look. finish() would jump to the end of the animation instead.",
+    "example": "the Focus cards on the study page (js/study.js drawStep)",
+    "remember": "Clear the stage before the next act.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
   },
   {
     "id": "javascript-230",
@@ -5842,6 +5927,33 @@
     "example": "the notebook's ideas board (js/scan.js opened())",
     "builtFrom": "",
     "remember": "Options in, selected on one, listen for change.",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
+    "id": "javascript-330",
+    "what": "new Option(text, value): a drop-down choice in one line",
+    "syntax": "$('st-lang').replaceChildren(\n  new Option(allName, 'all'),\n  ...STUDY.map(([id, name]) => new Option(name, id))\n);\n$('st-lang').value = lang;   // choose one",
+    "result": "the drop-down gets a new set of choices, with the current language picked",
+    "parts": [
+      [
+        "new Option(text, value)",
+        "the words first, then the value"
+      ],
+      [
+        "replaceChildren(…)",
+        "the old choices go, the new ones come in"
+      ],
+      [
+        ".value = lang",
+        "picks the option with that value"
+      ]
+    ],
+    "use": "filling a select from a list",
+    "explain": "Shorter than createElement('option') and two properties (javascript-293). The text is put in as plain text, so a < in a name is safe.",
+    "example": "the language and topic pickers on the study page (js/study.js)",
+    "remember": "What you read, then what the code reads.",
+    "builtFrom": "",
     "mastered": false,
     "category": "Events"
   },
