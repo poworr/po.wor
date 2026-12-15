@@ -325,7 +325,7 @@ document.addEventListener('keydown', (event) => {
 function startWriting() {
   if (!shown.length) { view = 'day'; render(); }   // the week and month have nothing to type on: go to the day
   const doc = shown.find((d) => typeof d.date !== 'string' && keyOf(d.date) === keyOf(new Date())) || shown[0];
-  edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
+  writeAtEnd(doc);
 }
 
 // ===== Writing =====
@@ -478,13 +478,23 @@ function draw(doc) {
   // Click under the last line: keep writing at the end
   doc.el.onmousedown = (event) => { if (event.target === doc.el) event.preventDefault(); };
   doc.el.onclick = (event) => {
-    const last = doc.lines.length - 1;
-    if (event.target === doc.el && !String(getSelection())) edit(doc, last, doc.lines[last].length);
+    if (event.target === doc.el && !String(getSelection())) writeAtEnd(doc);
   };
 }
 
-// Start typing on line i of a page, with the cursor at caret
+// Keep writing at the end of a page (under an idea: on a new line)
+function writeAtEnd(doc) {
+  if (window.ideaOf?.(doc.lines[doc.lines.length - 1].trim())) doc.lines.push('');
+  const last = doc.lines.length - 1;
+  edit(doc, last, doc.lines[last].length);
+}
+
+// Start typing on line i of a page, with the cursor at caret. An idea opens only its words, not its whole saved line (js/ideas.js).
 function edit(doc, i, caret) {
+  if (window.editIdea?.(doc, i)) return;
+  typeOn(doc, i, caret);
+}
+function typeOn(doc, i, caret) {
   const before = current;
   current = doc;
   at = i;
@@ -614,7 +624,13 @@ page.addEventListener('keydown', (event) => {
   const lines = current.lines;
   let go = null;
 
-  if (event.key === 'Backspace' && nothingSelected && caret === 0 && at > 0) {
+  const idea = (i) => window.ideaOf?.(lines[i].trim());   // joining with an idea would break it: only an empty line goes
+  if (event.key === 'Backspace' && nothingSelected && caret === 0 && at > 0 && idea(at - 1)) {
+    if (!page.value) { lines.splice(at, 1); saveDoc(current); }
+    go = [at - 1, 0];
+  } else if (event.key === 'Delete' && nothingSelected && page.value && caret === page.value.length && at < lines.length - 1 && idea(at + 1)) {
+    event.preventDefault();
+  } else if (event.key === 'Backspace' && nothingSelected && caret === 0 && at > 0) {
     // join with the line above
     const before = lines[at - 1].length;
     lines.splice(at - 1, 2, lines[at - 1] + page.value);
@@ -854,7 +870,7 @@ function showNote(text) {
 
 // Put lines a to b of a page in the text box, and select from column s of line a to column e of line b
 function selectLines(doc, a, b, s, e) {
-  edit(doc, a, 0);
+  typeOn(doc, a, 0);
   span = b - a + 1;
   page.value = doc.lines.slice(a, b + 1).join('\n');
   draw(doc);
@@ -1150,6 +1166,7 @@ function blockFromSelection() {
   const doc = shown.find((d) => d.el.contains(rowA) && d.el.contains(rowB));
   if (!doc) return false;   // the week and month only show lines
   const a = Number(rowA.dataset.i), b = Number(rowB.dataset.i);
+  if (a === b && window.ideaOf?.(doc.lines[a].trim())) return false;   // words inside an idea: only to copy them
 
   const head = document.createRange();   // row A, up to where the selection starts
   head.selectNodeContents(rowA);

@@ -7033,6 +7033,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-326",
+    "what": "CSS.supports: ask if the browser knows a CSS feature",
+    "syntax": "const fit = () => {\n  if (CSS.supports('field-sizing', 'content')) return;   // the CSS already does it\n  input.style.width = Math.max(input.value.length + 2, 8) + 'ch';\n  grow(input);   // the older way, with scrollHeight\n};",
+    "result": "true: CSS sizes the box and fit() does nothing; false: JavaScript sizes it, so it works in every browser",
+    "parts": [
+      [
+        "CSS.supports(property, value)",
+        "true if the browser understands that pair"
+      ],
+      [
+        "return",
+        "nothing to do: skip the fallback"
+      ],
+      [
+        "'ch'",
+        "the width of one 0 in this font"
+      ]
+    ],
+    "use": "using a new CSS feature now, with a fallback for browsers without it",
+    "explain": "It checks the property and the value together: CSS.supports('field-sizing', 'banana') is false. In a CSS file, @supports (field-sizing: content) { … } asks the same question.",
+    "example": "editing an idea's keywords (js/ideas.js editKeywords)",
+    "builtFrom": "",
+    "remember": "Ask the browser, don't guess its name.",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
     "id": "javascript-107",
     "category": "Text boxes and selection",
     "what": "insertText: type with undo",

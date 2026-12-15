@@ -2054,61 +2054,41 @@ footer > span {
   align-items: center;
   gap: 12px;
 }
-.planner .idea-shape {   /* tap: the next shape */
-  position: relative;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-.idea-shape .idea-mark {
-  inset: 3px;
-  width: 16px;
-  height: 16px;
-}
-.idea-shape .idea-mark.bullet path {
-  stroke-width: 5;
-}
 .idea-words {
   position: relative;
   display: inline-block;
-  padding: 9px 20px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 16px;
+  overflow-wrap: anywhere;   /* long words wrap inside the outline */
 }
-.idea[data-shape="bullet"] .idea-words {
+.idea[data-shape="bullet"] .idea-words {   /* a bullet: just a dot */
   padding-left: 0;
+}
+.idea[data-shape="bullet"] .idea-words::before {
+  content: '· ';
+  color: var(--muted);
 }
 .idea-kw {
   font-weight: 600;   /* medium-bold: what you scan */
   cursor: text;
 }
-.idea-mark {   /* the outline, drawn like a pen on paper */
+.idea-mark {   /* the outline: round corners of one size, so long words never touch it */
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  border: 1.5px solid var(--muted);
+  border-radius: 19px;
   pointer-events: none;
-  opacity: 0.8;
 }
-.idea-mark path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;   /* the line stays thin when the box stretches */
+.idea-mark.square {
+  border-radius: 4px;
 }
-.idea-mark.dashed path {
-  stroke-dasharray: 7 5;   /* short dashes */
+.idea-mark.dashed {
+  border-style: dashed;
 }
-.idea-mark.dotted path {
-  stroke-width: 2.2;
-  stroke-dasharray: 0.1 6;   /* round dots */
+.idea-mark.dotted {
+  border-style: dotted;
+  border-width: 2px;
 }
 .idea-kw-edit {
   padding: 0;
@@ -2118,10 +2098,16 @@ footer > span {
   color: inherit;
   font: inherit;
   font-weight: 600;
+  display: block;
+  max-width: 100%;
+  min-width: 8ch;
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
 }
 .planner .idea-toggle {   /* (full text) */
   display: block;
-  margin: 0 0 0 34px;
+  margin: 2px 0 0 16px;   /* under the words */
   padding: 0;
   border: 0;
   background: none;
@@ -2130,7 +2116,7 @@ footer > span {
   cursor: pointer;
 }
 .idea-full {   /* your words, exactly as you wrote them */
-  margin: 4px 0 2px 34px;
+  margin: 4px 0 2px 16px;
   white-space: pre-wrap;
   color: var(--muted);
 }
@@ -2185,8 +2171,7 @@ footer > span {
 }
 .idea-bar-shape .idea-mark {
   inset: 7px;
-  width: 16px;
-  height: 16px;
+  border-color: currentColor;
 }
 .sum-button {
   margin-left: 4px;
@@ -2495,10 +2480,6 @@ span.board-name {
 }
 .idea-small .idea-kw {
   overflow-wrap: anywhere;
-}
-.idea-small[data-shape="bullet"] .idea-words::before {
-  content: '· ';
-  color: var(--muted);
 }
 .idea-small[data-shape="bullet"] .idea-words {
   padding-left: 0;

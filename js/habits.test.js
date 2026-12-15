@@ -11,10 +11,15 @@ assert.strictEqual(kindOfHabit('gym'), 'other');
 // auto-tick: a done task (×) of the same kind; planned tasks (•) and other kinds don't count
 const page = '• read 2 pages (2m)\n× C lesson: a pointer (5m)\n× one line about today (1m)\n– a note about python';
 assert.strictEqual(autoDone('code', page), 'C lesson: a pointer (5m)');
-assert.strictEqual(autoDone('journal', page), 'one line about today (1m)');
 assert.strictEqual(autoDone('reading', page), '');   // only planned
 assert.strictEqual(autoDone('gym', '× gym 30 min'), '');   // 'other' habits are tap-only
 assert.strictEqual(autoDone('code', ''), '');
+
+// journal: anything written on the day's page, whatever the line starts with; empty bullets, lines and tags aren't writing
+for (const [text, from] of [['• buy milk', '• buy milk'], ['\n  Today was good', 'Today was good'], ['= 🙂', '= 🙂'], ['– วันนี้ดี', '– วันนี้ดี'], ['<h2>hello</h2>', 'hello']])
+  assert.strictEqual(autoDone('journal', text), from);
+for (const text of ['', ' \n', '• ', '---', '<hr>', '• \n---\n– ']) assert.strictEqual(autoDone('journal', text), '', JSON.stringify(text));
+assert.strictEqual(autoDone('reading', 'Today was good'), '');   // only the journal
 
 // streak: days in a row back from today; today not done yet doesn't break it; a skip neither breaks nor adds
 const day = (s) => new Date(s + 'T00:00');

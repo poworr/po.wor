@@ -8,8 +8,9 @@
 //          Then sleep: how long you slept, 1 to 24 hours, a dot a day joined by a line down the month.
 //          Press on a day's sleep row and drag: the dot follows (half hours).
 //          The hours are written at the end of the row: click them to type (7.5, Enter). Click a date to open the day.
-//          A habit named code, CS, music, journal or reading is done by itself on a day with a done task (×) of
-//          its kind (js/habits.js). Under each icon: 🔥 days in a row; the last row: days done this month.
+//          A habit named code, CS, music or reading is done by itself on a day with a done task (×) of its kind,
+//          and journal on a day with anything written on its page (js/habits.js).
+//          Under each icon: 🔥 days in a row; the last row: days done this month.
 // A month starts with the habits of the month before it; changing them changes only this month.
 // Saved like a day (js/planner.js save), so backup, autosave and auto sync carry it (js/backup.js, js/sync.js):
 //   'planner:habits:2026-12' = { habits: [{ id, icon, name }], marks: { '27 mx4a1b': 'done' or 'skip' }, sleep: { '27': 7.5 } }
@@ -42,7 +43,7 @@ function habitsOf(ym) {
 }
 const keep = (ym, data) => save('habits:' + ym, JSON.stringify(data));   // js/planner.js save: stamps it and syncs
 
-// A habit on a day: what you tapped, else done when that day has a done task of its kind (js/habits.js autoDone).
+// A habit on a day: what you tapped, else done when that day's page does it by itself (js/habits.js autoDone).
 // Earlier months: the same habit by id, or by name. months: a cache of read(), for one drawing.
 function stateOn(habit, date, months) {
   const ym = monthOf(date);
@@ -177,7 +178,7 @@ function drawMonth(date) {
       const mark = make('button', 'j-mark');
       mark.dataset.n = n;
       mark.type = 'button';
-      const task = autoDone(habit.name, text);   // a done task of its kind that day: done by itself (js/habits.js)
+      const task = autoDone(habit.name, text);   // what on that day's page does it by itself (js/habits.js)
       const now = () => data.marks[key] || (task ? 'done' : '');
       const show = () => {
         const state = now();
