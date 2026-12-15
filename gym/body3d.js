@@ -69,7 +69,7 @@ function bones(cur, gear, under, out) {
     const k0 = qRot(flat, R['H' + i].x);
     if (grip) { let k = nrm(sub(grip, mul(hy, dot(grip, hy)))); const want = under ? mul(k0, -1) : k0; if (dot(k, want) < 0) k = mul(k, -1);
       if (len(sub(grip, mul(hy, dot(grip, hy)))) > .3) q = turn(axes(ry, R['H' + i].x), axes(hy, k)); }
-    else if (dot(hy, fd) < .9) q = turn(axes(ry, R['H' + i].x), axes(hy, mul(cross([0, 1, 0], hy), i ? 1 : -1))); // palm down on the floor
+    else if (H.palm || dot(hy, fd) < .9) q = turn(axes(ry, R['H' + i].x), axes(hy, mul(cross(H.palm ? mul(H.palm, -1) : [0, 1, 0], hy), i ? 1 : -1))); // palm on a wall or the body, or down on the floor
     set('H' + i, q, wr); set('W' + i, half(Q['F' + i], qMul(qArc(nrm(qRot(q, ry)), fd), q)), F.a);
     out.fist[i] = grip ? 1 : 0;
     set('U' + i, turn(axes(R['U' + i].y, R['U' + i].x), face(U[0], U[1], L, -1)), U[0].a);
@@ -98,11 +98,12 @@ const LIGHTS = `
   }`;
 const VS_BODY = `#version 300 es
   in vec3 aP; in vec3 aN; in vec3 aP2; in vec3 aN2; in vec4 aB; in vec4 aW; in vec4 aM; in vec4 aL;
-  uniform mat4 uPV; uniform mat3 uV; uniform vec4 uQ[15]; uniform vec4 uT[15]; uniform float uAct[32]; uniform vec2 uFist;
+  uniform mat4 uPV; uniform mat3 uV; uniform vec4 uQ[15]; uniform vec4 uT[15]; uniform float uAct[32]; uniform vec2 uFist; uniform vec4 uHead;
   out vec3 vN; out float vH; out float vCav; out vec3 vK; out vec3 vR; out vec3 vP;
   vec3 rot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
   void main() {
     float f = aP.x < 0.0 ? uFist.x : uFist.y; vec3 p0 = mix(aP, aP2, f), n0 = mix(aN, aN2, f), p = vec3(0), n = vec3(0);
+    vec4 hq = normalize(mix(vec4(0, 0, 0, 1), uHead, smoothstep(140.0, 152.0, p0.y))); vec3 neck = vec3(0, 142, -1); p0 = rot(hq, p0 - neck) + neck; n0 = rot(hq, n0); // nod and tilt
     for (int i = 0; i < 4; i++) { int b = int(aB[i]); float w = aW[i]; p += w * (rot(uQ[b], p0) + uT[b].xyz); n += w * rot(uQ[b], n0); }
     vN = uV * normalize(n); vH = uAct[int(aM.x)] * aM.z + uAct[int(aM.y)] * aM.w; vCav = aL.w;
     vK = aL.xyz; vR = vec3(abs(aP.x), aP.yz); vP = uV * p; gl_Position = uPV * vec4(p, 1.0);
@@ -222,6 +223,7 @@ return { gl, draw({ w, h, prims: all, act, under, floorY, box, yaw, pitch, zoom,
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
   gl.useProgram(PB.p); gl.uniform1f(PB.u.uRim, 1); gl.uniformMatrix4fv(PB.u.uPV, false, PV); gl.uniformMatrix3fv(PB.u.uV, false, V3);
   gl.uniform4fv(PB.u.uQ, S.q); gl.uniform4fv(PB.u.uT, S.t); gl.uniform1fv(PB.u.uAct, S.act); gl.uniform4fv(PB.u.uLine, HUMAN.lines); gl.uniform3fv(PB.u.uIris, HUMAN.iris); gl.uniform3fv(PB.u.uBrow, HUMAN.brow); gl.uniform2f(PB.u.uFist, S.fist[0], S.fist[1]);
+  const [nod, tilt] = cur.find(p => p.head)?.head || [0, 0], hq = qMul([Math.sin(nod / 2), 0, 0, Math.cos(nod / 2)], [0, 0, Math.sin(tilt / 2), Math.cos(tilt / 2)]); gl.uniform4f(PB.u.uHead, ...hq);
   gl.bindVertexArray(SKIN); gl.drawElements(gl.TRIANGLES, MAN.tri.length, gl.UNSIGNED_SHORT, 0);
   if (gear.length) { gl.useProgram(PG.p); gl.uniform1f(PG.u.uRim, .35); gl.uniformMatrix4fv(PG.u.uPV, false, PV); gl.uniformMatrix3fv(PG.u.uV, false, V3);
     gl.bindVertexArray(S.gvao); gl.drawElementsInstanced(gl.TRIANGLES, SPH.I.length, gl.UNSIGNED_SHORT, 0, gear.length); }
