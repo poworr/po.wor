@@ -10,7 +10,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [
 const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => { const l = len(a) || 1; return mul(a, 1 / l); };
 const mix = (a, b, t) => add(a, mul(sub(b, a), t)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const ease = t => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const ease = t => .5 - .5 * Math.cos(Math.PI * t);
 const rotX = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c + p[2] * s, p[2] * c - p[1] * s]; };
 // two-bone IK: shoulder S, wrist target W, bone lengths, pole hint -> [elbow, wrist]
 function ik(S, W, l1, l2, pole) {
@@ -28,6 +28,8 @@ const MAT = {
   shoe: { c: [235, 235, 232], sh: .2 }, steel: { c: [112, 112, 110], sh: .7 }, pad: { c: [70, 70, 70], sh: .15 }, mat: { c: [70, 70, 70], sh: .15 },
   cable: { c: [150, 150, 148], sh: .6 }, bar: { c: [120, 120, 118], sh: 1 }, plate: { c: [80, 80, 80], sh: .5 },
   grip: { c: [35, 35, 35], sh: .1 }, floor: { c: [214, 214, 210], sh: 0 }, foam: { c: [130, 130, 128], sh: .2 },
+  frame: { c: [112, 112, 110], sh: .7 }, silver: { c: [170, 170, 168], sh: .7 }, shell: { c: [64, 64, 66], sh: .3 }, padr: { c: [110, 36, 38], sh: .15 }, hole: { c: [20, 20, 20], sh: 0 }, sign: { c: [150, 150, 150], sh: 0 },
+  wood: { c: [205, 162, 105], sh: .1 }, pin: { c: [240, 170, 30], sh: .2 }, orange: { c: [230, 80, 25], sh: .2 }, ball: { c: [60, 66, 120], sh: .3 }, screen: { c: [30, 110, 95], sh: .2 },
 };
 const HOT = [255, 59, 48]; // the one red accent
 const RAMP = ' .:-=+*#%@';
@@ -138,11 +140,11 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   }
 
   // the real 3D man, copied from the shared WebGL canvas; false = not available here
-  function draw3D(prims, act) {
+  function draw3D(prims, act, p) {
     if (!globalThis.Body3D || !(W > 0 && H > 0)) return false;
     const k = Math.min(2, dpr), w = Math.round(W * k), h = Math.round(H * k);
-    const r = Body3D.draw({ w, h, prims, act, under: pose.under, floorY, box, yaw, pitch, zoom, panX, panY });
-    if (!r) return false;
+    const r = Body3D.draw({ w, h, prims, act, pose, p, floorY, box, yaw, pitch, zoom, panX, panY });
+    if (!r || r === 'wait') return r;
     upp = r.upp * k;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(r.canvas, 0, r.canvas.height - h, w, h, 0, 0, canvas.width, canvas.height);
@@ -170,7 +172,8 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     if (cyc !== lastCycle) { rep++; lastCycle = cyc; }
     const t = clock % pose.cycle, f = pose.frame(t);
     const prims = pose.build(f.p);
-    if (!draw3D(prims, f.act)) { upp = 0; draw(floor.concat(globalThis.Poses ? Poses.caps(prims) : prims), f.act); } // boxes drawn as rows of round parts
+    const drawn = draw3D(prims, f.act, f.p); if (drawn === 'wait') { dirty = true; return; }
+    if (!drawn) { upp = 0; draw(floor.concat(globalThis.Poses ? Poses.caps(prims) : prims), f.act); } // boxes drawn as rows of round parts
     globalThis.__frames = (globalThis.__frames || 0) + 1;
     onFrame({ label: f.label, color: f.color, rep: rep + 1, at: t / pose.cycle, paused });
   }
