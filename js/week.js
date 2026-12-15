@@ -101,8 +101,10 @@ function minutesOf(text, half) {   // half: am or pm from the other end (6-8pm)
 function findTime(line) {
   const m = line.match(AT_START) || line.match(AT_END);
   if (!m) return null;
-  const start = minutesOf(m[2], /^\d{1,2}$/.test(m[2]) ? m[3].match(/[ap]m/i)[0] : ''), end = m[3] ? minutesOf(m[3]) : null;
+  const bare = /^\d{1,2}$/.test(m[2]), end = m[3] ? minutesOf(m[3]) : null;
+  let start = minutesOf(m[2], bare ? m[3].match(/[ap]m/i)[0] : '');
   if (start === null) return null;
+  if (bare && end !== null && start >= end && start >= 720) start -= 720;   // 10-2pm starts in the morning
   return { start, end: end > start ? end : null, at: m[1].length, length: m[0].length - m[1].length };
 }
 const timeOf = (line) => findTime(line)?.start ?? null;

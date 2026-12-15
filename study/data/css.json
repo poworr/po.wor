@@ -840,7 +840,7 @@
   {
     "id": "css-85",
     "category": "Colours and backgrounds",
-    "what": "repeating-linear-gradient: graph-paper lines",
+    "what": "a gradient tile with a size: graph-paper lines",
     "syntax": ".graph {\n  background: linear-gradient(to right, #ccc 1px, transparent 1px) 0 0 / 30px 100%;\n}",
     "result": "a thin grey line every 30px",
     "parts": [
@@ -863,6 +863,33 @@
     "builtFrom": "linear-gradient, background-size after /",
     "remember": "One thin line per tile, tiles repeat.",
     "mastered": false
+  },
+  {
+    "id": "css-170",
+    "what": "repeating-linear-gradient: hour lines from one background",
+    "syntax": ".slots {\n  --hour: 48px;\n  height: calc(var(--hour) * 24);\n  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px var(--hour));\n}",
+    "result": "a thin line at the top of every hour, 24 of them, with no extra elements",
+    "parts": [
+      [
+        "var(--line) 0 1px",
+        "the line colour from 0 to 1px"
+      ],
+      [
+        "transparent 1px var(--hour)",
+        "see-through from 1px to the next hour"
+      ],
+      [
+        "repeating-",
+        "then start again, all the way down"
+      ]
+    ],
+    "use": "calendar hours, ruled paper, stripes",
+    "explain": "The last stop sets how often it repeats. Change --hour and the lines and the height change together. The other way is one plain gradient with a background-size (css-85).",
+    "example": "the hours in the notebook's week (css/style.css .slots)",
+    "remember": "Colour, gap, repeat.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Colours and backgrounds"
   },
   {
     "id": "css-131",
@@ -2661,6 +2688,33 @@
     "builtFrom": "",
     "remember": "Draw the map with words, then send each element to its place.",
     "mastered": false
+  },
+  {
+    "id": "css-169",
+    "what": "subgrid: every column shares the same rows",
+    "syntax": "#week.hours {\n  display: grid;\n  grid-template: auto auto auto / 3.6em repeat(7, minmax(0, 1fr));   /* 3 rows / the hours, 7 days */\n}\n.hours .week-day {\n  display: grid;\n  grid-row: 1 / span 3;          /* a day covers all 3 rows */\n  grid-template-rows: subgrid;   /* and uses them for its own children */\n}",
+    "result": "the dates, the untimed lists and the hours line up across all 7 days, even when one day has a longer list",
+    "parts": [
+      [
+        "grid-template: rows / columns",
+        "both in one line"
+      ],
+      [
+        "grid-row: 1 / span 3",
+        "start at row 1, cover 3 rows"
+      ],
+      [
+        "subgrid",
+        "use the parent's rows instead of making your own"
+      ]
+    ],
+    "use": "cards in a row whose titles, texts and buttons should line up",
+    "explain": "Normally each inner grid sizes its own rows, so a long list in one day pushes only that day down. With subgrid the tallest one sets the row for all of them. It works for columns too: grid-template-columns: subgrid.",
+    "example": "the hours in the notebook's week (css/style.css)",
+    "remember": "Sub-grid: borrow the parent's lines.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Grid"
   },
   {
     "id": "css-52",
@@ -4633,7 +4687,7 @@
       ]
     ],
     "use": "handles you drag to move a box",
-    "explain": "touch-action: none hands touch moves to your pointer listeners instead of scrolling. user-select: none stops text highlighting while dragging. cursor shows what dragging will do.",
+    "explain": "touch-action: none hands touch moves to your pointer listeners instead of scrolling. user-select: none stops text highlighting while dragging. cursor shows what dragging will do. For an edge you pull up or down use ns-resize (↕), for left and right ew-resize (↔); the notebook's week uses ns-resize on its blocks.",
     "example": ".life note board: drag a box by its top bar, resize by its corner.",
     "builtFrom": "cursor, touch-action, user-select",
     "remember": "grab = a hand. touch-action none = the finger is mine.",

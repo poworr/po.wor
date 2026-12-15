@@ -40,6 +40,10 @@ for (const line of ['• **18:00** gym', '○ [[meeting 10:30]]', '• read http
 assert.deepStrictEqual(findTime('○ dinner 6pm-8pm').end, 1200);
 assert.strictEqual(withTime('○ dinner 6pm-8pm', 1140), '○ 19:00-21:00 dinner');
 assert.strictEqual(withTime('○ dinner 6-8pm', 1140), '○ 19:00-21:00 dinner');
+for (const [text, start, end] of [['10-2pm', 600, 840], ['11-1pm', 660, 780], ['11-12pm', 660, 720], ['12-1pm', 720, 780], ['6-8pm', 1080, 1200], ['9-11am', 540, 660]]) {
+  const t = findTime('• ' + text + ' work');
+  assert.deepStrictEqual([t.start, t.end], [start, end], text);
+}
 assert.strictEqual(withTime('○ 22:00-02:00 party', 1200), '○ 20:00 party');   // past midnight: no length to keep, nothing left behind
 assert.strictEqual(withTime('• 14:00 study', 840, 960), '• 14:00-16:00 study');   // stretched
 assert.strictEqual(withTime('• 14:00-16:00 study ***', 870, 960), '• 14:30-16:00 study ***');
