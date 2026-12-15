@@ -41,9 +41,12 @@ const axes = (y, side) => { const x = nrm(sub(side, mul(y, dot(side, y)))); retu
 const turn = (b0, b1) => { const R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; // rotation from one set of axes to another
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) R[r][c] += b1[k][r] * b0[k][c];
   return qFromMat(R); };
-const half = (a, b) => { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1, q = a.map((x, i) => x + s * b[i]), l = Math.hypot(...q); return q.map(x => x / l); };
 // what a hand can hold: the bars and handles, always in the same order
 const bars = gear => gear.filter(p => p.m === 'grip' || p.m === 'bar');
+const alongBar = (point, bar) => {
+  const axis = sub(bar.b, bar.a);
+  return clamp(dot(sub(point, bar.a), axis) / (dot(axis, axis) || 1), 0, 1);
+};
 // the one nearest to the hand (-1: nothing)
 function nearest(h, list) { let best = -1, bd = 7;
   list.forEach((p, n) => { const ab = sub(p.b, p.a), l = len(ab); if (l < 3) return; const d = len(sub(h, add(p.a, mul(ab, clamp(dot(sub(h, p.a), ab) / (l * l), 0, 1))))); if (d < bd) { bd = d; best = n; } });
@@ -51,9 +54,21 @@ function nearest(h, list) { let best = -1, bd = 7;
 // each hand picks its bar, and which way its thumb points along it, once for the whole movement: picked again every frame, hands flip over mid-rep
 const HOLDS = new WeakMap();
 function holdOf(pose) { let h = HOLDS.get(pose); if (h) return h; h = [null, null];
+  bars(pose.build(0)).forEach((bar, n) => {
+    if (bar.hand != null) h[bar.hand] = { n, way: bar.hand === 0 ? -1 : 1, along: .5 };
+  });
+  if (h.every(Boolean)) { HOLDS.set(pose, h); return h; }
   const runs = [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1].map(p => { const all = pose.build(p), o = { fist: [0, 0], q: new Float32Array(60), t: new Float32Array(60), ask: [0, 0] }; bones(all.filter(p => BODY[p.m]), all.filter(p => !BODY[p.m] && p.m !== 'floor' && !p.bx), pose.under, o); return o.ask; });
-  for (const i of [0, 1]) { const votes = {}; for (const r of runs) if (r[i].n >= 0) votes[r[i].n] = (votes[r[i].n] || 0) + 1; const [n, c] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0] || [-1, 0];
-    if (Object.values(votes).reduce((a, b) => a + b, 0) > 5) h[i] = { n: +n, way: runs.reduce((a, r) => a + r[i].fit[n], 0) < 0 ? -1 : 1 }; }
+  for (const i of [0, 1]) {
+    if (h[i]) continue;
+    const votes = {};
+    for (const r of runs) if (r[i].n >= 0) votes[r[i].n] = (votes[r[i].n] || 0) + 1;
+    const [n, count] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0] || [-1, 0];
+    if (count <= runs.length / 2) continue;
+    const way = runs.reduce((a, r) => a + r[i].fit[n], 0) < 0 ? -1 : 1;
+    const samples = runs.map(r => r[i].spots[n]).sort((a, b) => a - b);
+    h[i] = { n: +n, way, along: samples[Math.floor(samples.length / 2)] };
+  }
   HOLDS.set(pose, h); return h; }
 // The path of every limb over the whole movement, worked out once and smoothed, so nothing can snap from one frame to the next.
 // Stays in step with the machine: the smoothing reaches only a few hundredths of the movement.
@@ -65,8 +80,53 @@ function pathOf(pose) { let a = PATHS.get(pose); if (a) return a; const hold = h
   const pick = (A, k) => A[loop ? (k + STEPS) % STEPS : k < 0 ? -k : k > STEPS ? 2 * STEPS - k : k], soft = A => A.map((_, k) => { const o = new Float32Array(A[0].length); let t = 0; for (let d = -3; d <= 3; d++) { const g = Math.exp(-d * d / 3.4), v = pick(A, k + d); t += g; for (let i = 0; i < o.length; i++) o[i] += g * v[i]; } return o.map(x => x / t); });
   a = { q: soft(q), at: soft(at) }; if (loop) a = { q: soft(a.q), at: soft(a.at) }; /* footfalls are quick: once more */ PATHS.set(pose, a); return a; }
 function follow(pose, p, out) { const a = pathOf(pose), x = clamp(p, 0, 1) * STEPS, k = Math.min(STEPS - 1, Math.floor(x)), f = x - k;
-  HUMAN.groups.forEach((g, i) => { const c = [0, 1, 2, 3].map(j => a.q[k][i * 4 + j] * (1 - f) + a.q[k + 1][i * 4 + j] * f), l = Math.hypot(...c) || 1, u = c.map(v => v / l), r = qRot(u, HUMAN.rest[g].o);
+  HUMAN.groups.forEach((g, i) => {
+    const c = [0, 1, 2, 3].map(j => a.q[k][i * 4 + j] * (1 - f) + a.q[k + 1][i * 4 + j] * f), l = Math.hypot(...c) || 1, u = c.map(v => v / l), r = qRot(u, HUMAN.rest[g].o);
     out.q.set(u, i * 4); for (let j = 0; j < 3; j++) out.t[i * 4 + j] = a.at[k][i * 3 + j] * (1 - f) + a.at[k + 1][i * 3 + j] * f - r[j]; }); }
+
+// Put the smoothed arm back on the equipment at the exact position of this frame.
+function pinHands(out, gear, cur, hold) {
+  const list = bars(gear), rest = HUMAN.rest, groups = HUMAN.groups;
+  const read = g => {
+    const i = groups.indexOf(g) * 4, q = out.q.slice(i, i + 4);
+    return { q, o: add(qRot(q, rest[g].o), out.t.slice(i, i + 3)) };
+  };
+  const write = (g, q, o) => {
+    const i = groups.indexOf(g) * 4;
+    out.q.set(q, i); out.t.set(sub(o, qRot(q, rest[g].o)), i);
+  };
+  for (const i of [0, 1]) {
+    const bar = hold[i] && list[hold[i].n], surface = cur.find(b => b.g === 'H' + i)?.support;
+    if (!bar && !surface) continue;
+    const h = 'H' + i, a = 'A' + i, f = 'F' + i, w = 'W' + i;
+    const hand = read(h), shoulder = read(a), fore = read(f), twist = read(w);
+    let q, wrist;
+    if (bar) {
+      const axis = sub(bar.b, bar.a), grip = mul(nrm(axis), hold[i].way);
+      q = qMul(qArc(qRot(hand.q, rest[h].k), grip), hand.q);
+      wrist = sub(add(bar.a, mul(axis, hold[i].along)), qRot(q, rest[h].c));
+    } else {
+      const { point, normal, fingers, weight = 1 } = surface;
+      q = turn(axes(rest[h].y, rest[h].x), axes(fingers, mul(cross(normal, fingers), i ? -1 : 1)));
+      if (weight < 1) {
+        const sign = q.reduce((sum, x, j) => sum + x * hand.q[j], 0) < 0 ? -1 : 1;
+        q = q.map((v, j) => hand.q[j] * (1 - weight) + sign * v * weight);
+        const l = Math.hypot(...q); q = q.map(v => v / l);
+      }
+      wrist = add(mul(hand.o, 1 - weight), mul(add(point, mul(normal, 1.6)), weight));
+      out.fist[i] = surface.curl || 0;
+    }
+    const pole = sub(fore.o, shoulder.o), dir = nrm(sub(wrist, shoulder.o));
+    const side = sub(pole, mul(dir, dot(pole, dir)));
+    const hint = len(side) > .001 ? side : mul(qRot(shoulder.q, rest[a].x), -1);
+    const [elbow] = Fig.V.ik(shoulder.o, wrist, 27, 22.8, hint);
+    const align = (g, rot, d) => qMul(qArc(qRot(rot, rest[g].y), nrm(d)), rot);
+    write(a, align(a, shoulder.q, sub(elbow, shoulder.o)), shoulder.o);
+    write(f, align(f, fore.q, sub(wrist, elbow)), elbow);
+    write(w, align(f, twist.q, sub(wrist, elbow)), elbow);
+    write(h, q, wrist);
+  }
+}
 // joints of this frame (from the shapes body() made) -> one turn + offset per limb
 function bones(cur, gear, under, out, hold = [null, null]) {
   const list = bars(gear);
@@ -87,12 +147,17 @@ function bones(cur, gear, under, out, hold = [null, null]) {
     // hand: along the forearm (or flat on the floor), turned so the fist lies along what it holds
     const wr = add(F.a, mul(fd, 22.8)), hy = nrm(sub(H.b, H.a)), bar = hold[i] && list[hold[i].n], grip = bar && mul(nrm(sub(bar.b, bar.a)), hold[i].way), ry = grip ? R['H' + i].yg : R['H' + i].y;
     const flat = qMul(qArc(nrm(qRot(Q['F' + i], ry)), hy), Q['F' + i]); let q = flat;
-    if (out.ask) { const k0 = mul(qRot(flat, R['H' + i].x), under ? -1 : 1); out.ask[i] = { n: nearest(add(wr, mul(hy, R['H' + i].grip)), list), fit: list.map(p => dot(nrm(sub(p.b, p.a)), k0)) }; }
+    if (out.ask) {
+      const k0 = mul(qRot(flat, R['H' + i].x), under ? -1 : 1), point = add(wr, mul(hy, R['H' + i].grip));
+      out.ask[i] = { n: H.support ? -1 : nearest(point, list), fit: list.map(p => dot(nrm(sub(p.b, p.a)), k0)), spots: list.map(p => alongBar(point, p)) };
+    }
     if (grip) q = turn(axes(R['H' + i].k, ry), axes(grip, hy)); // the fist lies along the bar; the wrist gives a little
     else if (H.palm || dot(hy, fd) < .9) q = turn(axes(ry, R['H' + i].x), axes(hy, mul(cross(H.palm ? mul(H.palm, -1) : [0, 1, 0], hy), i ? 1 : -1))); // palm on a wall or the body, or down on the floor
     let wrist = wr, fore = Q['F' + i];
     if (grip) { // the bar goes through the middle of the closed hand: move the wrist there, and fold the arm again to reach it
-      const in3 = qRot(q, R['H' + i].c), c = add(wr, in3), ab = sub(bar.b, bar.a), t = clamp(dot(sub(c, bar.a), ab) / dot(ab, ab), 0, 1); const at0 = add(bar.a, mul(ab, t)); wrist = sub(at0, in3);
+      const in3 = qRot(q, R['H' + i].c), c = add(wr, in3), ab = sub(bar.b, bar.a);
+      const t = hold[i].along ?? alongBar(c, bar);
+      const at0 = add(bar.a, mul(ab, t)); wrist = sub(at0, in3);
       for (const b of gear) if (b.m === 'grip' || b.m === 'bar') { const bd = sub(b.b, b.a), bl = len(bd); if (bl < 3) continue; const q0 = sub(at0, add(b.a, mul(bd, clamp(dot(sub(at0, b.a), bd) / (bl * bl), 0, 1)))); if (len(q0) < 6 && Math.abs(dot(bd, grip)) / bl > .8) { b.ra = Math.min(b.ra, 1.25); b.rb = Math.min(b.rb, 1.25); } } // as thick as a hand can close on
       const s0 = A[0].a, v = sub(wrist, s0), l = clamp(len(v), 5, 49.6), d = mul(v, 1 / (len(v) || 1)), x = (27 * 27 - 22.8 * 22.8 + l * l) / (2 * l), pole = sub(sub(F.a, s0), mul(nrm(off(A[0], A[1])), 3)) /* a straight arm still knows where its elbow points */, side = nrm(sub(pole, mul(d, dot(pole, d)))), el = add(s0, add(mul(d, x), mul(side, Math.sqrt(Math.max(0, 27 * 27 - x * x)))));
       const ua = nrm(sub(el, s0)), fa = nrm(sub(wrist, el)); set('A' + i, qMul(qArc(nrm(qRot(Q['A' + i], R['A' + i].y)), ua), Q['A' + i]), s0); fore = qMul(qArc(nrm(qRot(fore, R['F' + i].y)), fa), fore); set('F' + i, fore, el);
@@ -145,7 +210,7 @@ const VS_BODY = `#version 300 es
     for (int i = 0; i < 4; i++) { int b = int(aB[i]); float w = aW[i]; vec3 q = p0, m = n0; if (b == 0) spine(q, m); p += w * (rot(uQ[b], q) + uT[b].xyz); n += w * rot(uQ[b], m); }
     vN = uV * normalize(n); vU = aU; vK = aL; gl_Position = uPV * vec4(p, 1.0);
   }`;
-// A plain grey mannequin. The working muscle turns orange: uGroup says which muscle every spot of the skin belongs to (tools/muscles.mjs),
+// Neutral skin under soft studio lights. uGroup identifies each working muscle (tools/muscles.mjs),
 // and looking at a ring of spots around it gives the colour a soft edge.
 const FS_BODY = `#version 300 es
   precision highp float; in vec3 vN; in vec2 vU; in float vK; out vec4 o;
@@ -154,11 +219,12 @@ const FS_BODY = `#version 300 es
   void main() { vec3 n = normalize(vN); float h = act(vU), w = 1.0;
     for (int i = 0; i < 18; i++) { float a = float(i) * 2.39996, r = 0.0016 * sqrt(float(i) + 1.0), g = exp(-float(i) / 14.0); h += g * act(vU + r * vec2(cos(a), sin(a))); w += g; } h /= w;
     float k = smoothstep(0.03, 0.30, h) * (0.45 + 0.55 * smoothstep(0.25, 0.85, h)); // helpers: a lighter orange
-    vec3 c = mix(vec3(0.74, 0.74, 0.745), vec3(0.98, 0.36, 0.12), k);
+    vec3 c = mix(vec3(0.78, 0.72, 0.68), vec3(0.98, 0.36, 0.12), k);
     c = mix(c, mix(vec3(0.175, 0.175, 0.18), vec3(0.90, 0.31, 0.10), 0.85 * k), smoothstep(-0.03, 0.03, vK)); // shorts: they turn orange too when the muscle under them works
     vec3 L1 = normalize(vec3(-0.35, 0.80, 0.60)), L2 = normalize(vec3(0.85, 0.05, 0.40)); // soft studio light
     float dif = pow(max(dot(n, L1) * 0.62 + 0.38, 0.0), 1.3), fil = max(dot(n, L2), 0.0), rim = pow(1.0 - max(n.z, 0.0), 3.0);
-    o = vec4(c * (0.34 + 0.74 * dif + 0.14 * fil) * (1.0 - 0.22 * rim) + 0.06 * pow(max(dot(n, normalize(L1 + vec3(0, 0, 1))), 0.0), 22.0), 1.0); }`;
+    vec3 light = vec3(0.35, 0.37, 0.40) + vec3(0.73, 0.70, 0.67) * dif + vec3(0.12, 0.14, 0.16) * fil;
+    o = vec4(c * light * (1.0 - 0.19 * rim) + 0.04 * pow(max(dot(n, normalize(L1 + vec3(0, 0, 1))), 0.0), 22.0), 1.0); }`;
 // machines: one sphere mesh stretched into a tapered capsule per part
 const VS_GEAR = `#version 300 es
   in vec3 aP; in vec3 iA; in vec3 iB; in vec2 iR; in vec3 iC;
@@ -244,7 +310,9 @@ return { gl, draw({ w, h, prims: all, act, pose, p, floorY, box, yaw, pitch, zoo
   if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); } // only grows: small tiles use a corner of it
   const cur = all.filter(p => BODY[p.m]);
   S.act.fill(0); HUMAN.muscles.forEach((m, i) => { S.act[i] = act[m] || 0; });
-  const gearAll = all.filter(p => !BODY[p.m] && p.m !== 'floor'), boxes = gearAll.filter(p => p.bx), gear = gearAll.filter(p => !p.bx); bones(cur, gear, pose.under, S, holdOf(pose)); follow(pose, p, S); const A = new Float32Array(gear.length * 3), B = new Float32Array(gear.length * 3), R = new Float32Array(gear.length * 2), C = new Float32Array(gear.length * 3);
+  const gearAll = all.filter(p => !BODY[p.m] && p.m !== 'floor'), boxes = gearAll.filter(p => p.bx), gear = gearAll.filter(p => !p.bx), hold = holdOf(pose);
+  bones(cur, gear, pose.under, S, hold); follow(pose, p, S); pinHands(S, gear, cur, hold);
+  const A = new Float32Array(gear.length * 3), B = new Float32Array(gear.length * 3), R = new Float32Array(gear.length * 2), C = new Float32Array(gear.length * 3);
   gear.forEach((p, i) => { A.set(p.a, i * 3); B.set(p.b, i * 3); R.set(p.m === 'plate' || p.m === 'shell' ? [-p.ra, -p.rb] : [p.ra, p.rb], i * 2); C.set(GEARC[p.m] || GEARC.steel, i * 3); });
   for (const [k, d] of [['A', A], ['B', B], ['R', R], ['C', C]]) { gl.bindBuffer(gl.ARRAY_BUFFER, S.gb[k]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); }
   { const n = boxes.length, BC = new Float32Array(n * 3), BX = new Float32Array(n * 3), BY = new Float32Array(n * 3), BH = new Float32Array(n * 4), BK = new Float32Array(n * 3);
@@ -288,7 +356,11 @@ function picture() {
 }
 let E; // undefined: not tried yet, null: this browser can't
 globalThis.Body3D = { holdOf, limbs(prims, under, hold, pose, p) { // where every limb is, for the tests
-  const o = { fist: [0, 0], q: new Float32Array(60), t: new Float32Array(60) }; bones(prims.filter(p => BODY[p.m]), prims.filter(p => !BODY[p.m] && p.m !== 'floor' && !p.bx), under, o, hold); if (pose) follow(pose, p, o); return o;
+  const o = { fist: [0, 0], q: new Float32Array(60), t: new Float32Array(60) };
+  const cur = prims.filter(p => BODY[p.m]), gear = prims.filter(p => !BODY[p.m] && p.m !== 'floor' && !p.bx);
+  bones(cur, gear, under, o, hold);
+  if (pose) { follow(pose, p, o); pinHands(o, gear, cur, hold || holdOf(pose)); }
+  return o;
 }, draw(o) {
   if (E && E.gl.isContextLost()) E = undefined; // a phone drops the 3D memory of a page left in the background: build it again
   if (E === undefined) try { if (globalThis.Image && !picture()) return 'wait'; E = engine(); } catch (e) { console.warn('3D figure off:', e.message); E = null; }

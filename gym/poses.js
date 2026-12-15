@@ -12,7 +12,8 @@ const GRIPS = {
 };
 function pulldownBuild(p, g = GRIPS.wide, low = false) {
   const prims = [], { P, S } = pen(prims);
-  const barY = 103 - (103 - g.end[0]) * p, barZ = 5 + (g.end[1] - 5) * p, half = g.half[0] + (g.half[1] - g.half[0]) * p;
+  const startY = g.v ? 93 : 103;
+  const barY = startY - (startY - g.end[0]) * p, barZ = 5 + (g.end[1] - 5) * p, half = g.half[0] + (g.half[1] - g.half[0]) * p;
   const B = body(prims, { pel: [0, 0, 0], lean: -p * g.lean, hands: SIDES.map(s => [s * half, barY, barZ]), elbows: SIDES.map(g.pole),
     feet: [[-14, -49, 40], [14, -49, 40]], knees: [[-.2, 0, 1], [.2, 0, 1]] }), kn = mid(B.kn[0], B.kn[1]);
 
@@ -51,7 +52,7 @@ const pulldown = (g, arms, low) => ({
   frame(t) {
     let p, label, color;
     if (t < .4) { p = 0; label = 'READY'; color = '#7a7a7a'; }
-    else if (t < 1.4) { p = ease((t - .4) / 1); label = 'PULL ↓'; color = '#ff3b30'; }
+    else if (t < 1.4) { p = ease(t - .4); label = 'PULL ↓'; color = '#ff3b30'; }
     else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ff3b30'; }
     else { p = 1 - ease((t - 1.9) / 1.7); label = 'SLOW UP ↑'; color = '#555555'; }
     return { p, label, color, act: { 'upper-back': 1, biceps: arms, deltoids: .35, forearm: .3, trapezius: .25 } }; // the working muscles stay coloured all the time
@@ -89,7 +90,7 @@ const pen = prims => {
 // j = {pel, lean, side?, twist?, hands:[L,R], elbows:[pole,pole], feet:[L,R], knees:[pole,pole], toes?:[dir,dir], nod?}
 // returns joint positions the equipment can hold on to
 function body(prims, j) {
-  const { P, S } = pen(prims), T = v => tw(j, v), out = { sh: [], el: [], hd: [], hip: [], kn: [], an: [] };
+  const { P, S } = pen(prims), T = v => tw(j, v), out = { sh: [], el: [], hd: [], hip: [], kn: [], an: [], palms: [] };
   let n0 = prims.length; const tag = g => { for (; n0 < prims.length; n0++) prims[n0].g = g; }; // which limb a shape belongs to (its bone in the 3D body)
   for (const s of SIDES) {
     P(T([s * 6, 12, -1]), T([s * 7, 42, 0]), 11.5, 13.5, 'skin');                       // rib cage
@@ -132,6 +133,8 @@ function body(prims, j) {
     if (flat) fd = nrm(mix(nrm(f), nrm(flat.d), flat.k == null ? 1 : flat.k)); else if (fd[1] < dip) { const fl = tdir(j, [0, .3, 1]), h = nrm([fd[0] + fl[0] * .5, 0, fd[2] + fl[2] * .5]), y = clamp(dip, -1, 0); fd = add(mul(h, Math.sqrt(1 - y * y)), [0, y, 0]); }
     const hd = add(wr, mul(fd, 2.5)), thumb = perp(tdir(j, [0, 0, 1]), f, [0, 0, 1]);
     const palm = P(wr, add(wr, mul(fd, 5)), 3, 3.5, 'skin'); if (flat) palm.palm = nrm(flat.n); P(add(hd, mul(fd, 2)), add(hd, mul(fd, 5)), 3.2, 2.4, 'skin'); // palm, closed fingers
+    if (flat?.chest) palm.support = { point: add(j.hands[i], mul(flat.n, 1.6)), normal: mul(flat.n, -1), fingers: perp(flat.d, flat.n, fd) };
+    out.palms.push(palm);
     P(add(hd, mul(thumb, 2)), add(add(hd, mul(thumb, 3.2)), mul(fd, 2.5)), 1.7, 1.4, 'skin');                  // thumb
     tag('H' + i); out.sh.push(sh); out.el.push(el); out.hd.push(hd);
 
@@ -184,7 +187,7 @@ const arc = (j, o, p, from, to, pole) => hands(j, o, 0, swing(from, to, p), [0, 
 const mv = (labels, yaw, pitch, joints) => ({ labels, view: { yaw, pitch }, joints });
 const w = (o, d) => (o.w == null ? d : o.w);
 
-const FP = { y: 91.5, z: -15, r: 53 }; // front pulldown lever pivot, torso-local (see frontpull)
+const FP = { y: 146.5, z: -9, r: 43, grip: 27 }; // fixed machine pivot and grip radius
 const MOVES = {
   // presses: flat / incline / decline / seated machine / standing cable (o.pos + o.angle)
   press: mv(['PRESS ↑', 'SLOW DOWN ↓'], 0.75, 0.32, (p, o) => {
@@ -211,7 +214,7 @@ const MOVES = {
   // straighten the elbows overhead (o.lean > 0 faces away from a cable)
   overext: mv(['EXTEND ↑', 'SLOW DOWN ↓'], 1.2, 0.15, (p, o) => {
     const j = POS[o.pos || 'seat']({ lean: o.lean || 0 });
-    hands(j, o, p, [o.both ? 10 : 15, 64, -18], [o.both ? 10 : 15, 105, 8], [.25, 1, .35]); return o.both ? cup(j) : j;
+    hands(j, o, p, [o.both ? 10 : 15, 64, -18], [o.both ? 10 : 15, o.both ? 98 : 105, 8], [.25, 1, .35]); return o.both ? cup(j) : j;
   }),
   skull: mv(['EXTEND ↑', 'SLOW DOWN ↓'], 1.25, 0.3, (p, o) => {
     const j = LIE({ angle: 0 });
@@ -230,7 +233,7 @@ const MOVES = {
   }),
   dip: mv(['PUSH UP ↑', 'SLOW DOWN ↓'], 0.7, 0.15, (p, o) => {
     if (o.bench) {
-      const j = { pel: [0, 30 + 24 * p, -6], lean: -0.04, feet: [[-12, 6, 62], [12, 6, 62]], knees: [[-.2, 1, .3], [.2, 1, .3]] };
+      const j = { pel: [0, 27 + 17 * p, -6], lean: -0.04, feet: [[-12, 6, 62], [12, 6, 62]], knees: [[-.2, 1, .3], [.2, 1, .3]] };
       j.hands = SIDES.map(s => [s * 19, 46, -22]); j.elbows = SIDES.map(s => [s * .1, .2, -1]);
       return j;
     }
@@ -241,7 +244,7 @@ const MOVES = {
   }),
   pullover: mv(['PULL OVER ↑', 'SLOW BACK'], 1.3, 0.3, (p, o) => {
     const j = LIE({ angle: 0 });
-    return cup(arc(j, o, p, [10, 102, 14], [10, 52, 55], [.6, 1, .2]));
+    return cup(arc(j, o, p, [10, 94, 14], [10, 52, 48], [.6, 1, .2]));
   }),
 };
 MOVES.uprow = mv(['PULL UP ↑', 'SLOW DOWN ↓'], 0.4, 0.12, (p, o) => {
@@ -277,13 +280,12 @@ Object.assign(MOVES, {
     if (o.one) { j.feet = [[-16, 6, 24], [14, 6, -8]]; j.lean = 1.2; j.pel = [0, 76, 0]; }
     return hangPull(j, o, p, [w(o, 17), 22, 12]);
   }),
-  // plate-loaded front pulldown: sit facing the machine, knees under pads; each handle swings down
-  // in an arc around a pivot above and behind the shoulder, from high in front to beside the chest
-  frontpull: mv(['PULL ↓', 'SLOW UP ↑'], 1.25, 0.15, (p, o) => {
-    const j = { pel: [0, 55, 0], lean: -0.1 * p, feet: [[-15, 6, 36], [15, 6, 36]], knees: [[-.2, 0, 1], [.2, 0, 1]] };
-    const a = -0.03 - 0.87 * p, x = 24 - 2 * p; // angle around the pivot: level in front, down to the chest
-    j.hands = SIDES.map(s => at(j, s, [x, FP.y + FP.r * Math.sin(a), FP.z + FP.r * Math.cos(a)]));
-    j.elbows = SIDES.map(s => dirAt(j, s, lerp3([.5, -.2, -1], [.6, -1, -.6], p)));
+  // The bar follows the machine pivot while the lifter leans back slightly and drives the elbows down.
+  frontpull: mv(['PULL ↓', 'SLOW UP ↑'], .72, .10, p => {
+    const j = { pel: [0, 55, 0], lean: -.12 * p, head: [-.05 * (1 - p), 0], feet: [[-15, 6, 36], [15, 6, 36]], knees: [[-.2, 0, 1], [.2, 0, 1]] };
+    const a = .22 - 1.21 * p;
+    j.hands = SIDES.map(s => [s * FP.grip, FP.y + FP.r * Math.sin(a), FP.z + FP.r * Math.cos(a)]);
+    j.elbows = SIDES.map(s => dirAt(j, s, lerp3([.55, -.25, -1], [.40, -1, -.65], p)));
     return j;
   }),
   pullup: mv(['PULL UP ↑', 'SLOW DOWN ↓'], 0.55, 0.12, (p, o) => {
@@ -355,7 +357,7 @@ Object.assign(MOVES, {
 
 // ---- legs moves ----
 const sideHands = (j, o, w0 = 21) => { j.hands = SIDES.map(s => at(j, s, [w0, 0, 7])); j.elbows = SIDES.map(s => dirAt(j, s, [.2, 0, -1])); return j; };
-const crossArms = j => { j.palms = SIDES.map(s => ({ d: dirAt(j, s, [-.85, .5, -.05]), n: tdir(j, [0, 0, -1]) })); return j; }; // hands flat on the chest
+const crossArms = j => { j.palms = SIDES.map(s => ({ d: dirAt(j, s, [-.85, .5, -.05]), n: tdir(j, [0, 0, -1]), chest: true })); return j; }; // hands flat on the chest
 const holdHands = (j, local, pole = [.2, -.5, -1]) => { j.hands = SIDES.map(s => at(j, s, local)); j.elbows = SIDES.map(s => dirAt(j, s, pole)); return j; };
 Object.assign(MOVES, {
   legpress: mv(['PUSH ↗', 'SLOW BACK'], 1.3, 0.2, (p, o) => {
@@ -373,7 +375,7 @@ Object.assign(MOVES, {
       knees: SIDES.map(s => [s * (o.sumo ? .8 : .3), 0, 1]), toes: SIDES.map(s => [s * (o.sumo ? 6 : 2), -4, 11]) };
     if (o.hold === 'front') return holdHands(j, [13, 54, 18], [.2, -1, 1.2]);
     if (o.hold === 'goblet') return cup(holdHands(j, [9.5, 42, 24], [.4, -1, .3]));
-    if (o.hold === 'hang') { j.hands = SIDES.map(s => add(tw(j, [s * 10, 51, 0]), [0, -51, 19 - 8 * (1 - p)])); j.elbows = SIDES.map(s => [s, 0, -.6]); return cup(j); }
+    if (o.hold === 'hang') { j.hands = SIDES.map(s => add(tw(j, [s * 10, 51, 0]), [0, -44, 15 - 4 * (1 - p)])); j.elbows = SIDES.map(s => [s, 0, -.6]); return cup(j); }
     if (o.hold === 'handles') return holdHands(j, [22, 58, 6], [.3, -1, .1]);
     return holdHands(j, [30, 53, -6], [.3, -1, -.3]);   // bar on the upper back
   }),
@@ -693,7 +695,14 @@ const GEAR = {
   rack: (P, j, B, p, o) => { const z = o.rackZ == null ? -16 : o.rackZ; cage(P, z); for (const s of [-1, 1]) { box(P, [s * 50, (o.hookY || 112) - 6, z + 5], [s * 50, (o.hookY || 112) + 6, z + 5], 4.2, 2, 'plate'); box(P, [s * 50, (o.hookY || 112) - 5, z + 4], [s * 50, (o.hookY || 112) - 5, z + 12], 3, 1.6, 'plate'); if (z > -40) box(P, [s * 50, 48, z], [s * 50, 48, z + 46], 2.4, 3.4, 'steel'); } }, // hooks and safety arms
   smith: (P, j, B) => { const c = mid(B.hd[0], B.hd[1]); barbell(P, c, 76); for (const s of [-1, 1]) { const z = c[2] - 5; path(P, [[s * 56, 0, z], [s * 56, 212, z], [s * 56, 212, z - 40], [s * 56, 0, z - 52]], 4.5, 3, 'steel', 16); tube(P, [s * 56, 3, z + 24], [s * 56, 3, z - 66], 3.4); foot(P, s * 56, z + 22); foot(P, s * 56, z - 64); for (const y of [40, 85, 130]) horn(P, [s * 56, y, z - 49], s, 1, 15); for (let y = 30; y < 200; y += 16) P([s * 50, y, z], [s * 54, y, z], 1.3, 1.3, 'bar'); } box(P, [-56, 212, c[2] - 25], [56, 212, c[2] - 25], 3, 3, 'steel'); box(P, [-56, 180, c[2] - 50], [56, 180, c[2] - 50], 3, 4, 'steel'); for (const s of [-1, 1]) P([s * 54, 8, c[2]], [s * 54, 210, c[2]], 1.4, 1.4, 'bar'); }, // the bar rides chrome guide rods
   dumbbells: (P, j, B, p, o) => SIDES.forEach((s, i) => { if (!(o.one && s < 0)) dumbbell(P, B.hd[i], o.arnold ? add(mul(flatGrip(j, B, i), s * Math.cos(Math.PI * p)), mul(neutral(j, B, i), Math.sin(Math.PI * p))) : o.dbAxis === 'f' ? neutral(j, B, i) : flatGrip(j, B, i, o.dbAxis === 'y' ? [0, 1, 0] : [1, 0, 0])); }),
-  dumbbellOne: (P, j, B) => { const c = mid(B.hd[0], B.hd[1]); for (const [a, b, r, m] of [[-2.2, 2.2, 8, 'plate'], [-17.6, -2.2, 1.5, 'steel'], [-22, -17.6, 8, 'plate']]) P(add(c, [0, a, 0]), add(c, [0, b, 0]), r, r, m); }, // held by its upper end
+  dumbbellOne: (P, j, B) => {
+    const c = mid(B.hd[0], B.hd[1]);
+    for (const [a, b, r, m] of [[-2.2, 2.2, 8, 'plate'], [-17.6, -2.2, 1.5, 'steel'], [-22, -17.6, 8, 'plate']]) P(add(c, [0, a, 0]), add(c, [0, b, 0]), r, r, m);
+    SIDES.forEach((s, i) => {
+      const normal = [s, 0, 0], fingers = perp(sub(B.hd[i], B.el[i]), normal, [0, 0, 1]);
+      B.palms[i].support = { point: add(c, [s * (8 * 1.19), 0, 0]), normal, fingers, curl: .4 };
+    });
+  },
   // two pulley columns either side (fly, raise, pushdown pairs) or one in front / behind
   cables: (P, j, B, p, o) => { const z = o.cz || -12, cx = o.cx || 78; for (const [s, i] of [[-1, 0], [1, 1]]) { const from = [s * (cx - 6), o.cy || 160, z + 6]; column(P, [s * cx, 0, z], from, [stirrup(P, j, B, i, from, o)], p, 0.5, 'frame'); } box(P, [-cx - 6, 210, z], [cx + 6, 210, z], 3, 4, 'frame'); for (const s of [-1, 1]) path(P, [[s * 14, 210, z], [s * 17, 222, z + 4], [s * 38, 222, z + 4], [s * 41, 210, z]], 1.6, 1.6, 'grip', 6); },
   cableOne: (P, j, B, p, o) => {
@@ -848,9 +857,14 @@ Object.assign(GEAR, {
   frontPulldown: (P, j, B) => {
     chair(P, j, { back: false, lean: 0, fwd: 40 });
     SIDES.forEach((s, i) => { const k = B.kn[i]; P(add(k, [-7 * s, 9, -4]), add(k, [7 * s, 9, -4]), 4.5, 4.5, 'pad'); }); // thigh pads
+    const [left, right] = j.hands, gripHalf = 6;
+    const bar = [add(left, [gripHalf, 0, 0]), add(left, [15, 2, 0]), add(right, [-15, 2, 0]), add(right, [-gripHalf, 0, 0])];
+    for (let k = 1; k < bar.length; k++) P(bar[k - 1], bar[k], 1.25, 1.25, 'bar');
     SIDES.forEach((s, i) => {
-      const pv = at(j, s, [28, FP.y, FP.z]), hd = B.hd[i];
-      path(P, [pv, add(mix(pv, hd, .75), [s * 5, 4, 0]), add(hd, [s * 7, 0, 0])], 2.6, 2.8, 'steel', 10); P(add(hd, [-7, 0, 0]), add(hd, [7, 0, 0]), 1.5, 1.5, 'grip');  // lever arm, level handle
+      const pv = [s * (FP.grip + gripHalf), FP.y, FP.z], hd = j.hands[i];
+      path(P, [pv, add(hd, [s * gripHalf, 0, 0])], 2.6, 2.8, 'steel', 10);
+      const grip = P(add(hd, [-gripHalf, 0, 0]), add(hd, [gripHalf, 0, 0]), 1.25, 1.25, 'grip');
+      grip.hand = i;
       hub(P, pv, 5.5); tube(P, pv, [s * 27, 152, -34], 3);
       const horn = add(pv, mul(nrm(sub(pv, hd)), 22)); P(pv, horn, 2.2, 2.2, 'steel'); P(add(horn, [-3 * s, 0, 0]), add(horn, [3 * s, 0, 0]), 9, 9, 'plate'); // weight horn behind
     });
@@ -928,11 +942,11 @@ Object.assign(GEAR, {
   ellipticalFrame: (P, j, B) => {
     P([-12, 34, -58], [12, 34, -58], 31, 31, 'shell'); box(P, [0, 20, -82], [0, 16, 20], 12, 13, 'shell', [1, 0, 0]); box(P, [0, 10, 10], [0, 10, 66], 5, 5, 'shell', [1, 0, 0]); for (const z of [-92, 66]) box(P, [-28, 4, z], [28, 4, z], 4.5, 4, 'shell');
     for (const s of [-1, 1]) path(P, [[s * 12, 8, 60], [s * 7, 70, 54], [s * 6, 122, 54]], 3, 3, 'shell', 20); box(P, [-14, 122, 52], [14, 122, 52], 7, 5, 'shell', [0, 0, 1]); screen(P, [0, 146, 56]);
-    SIDES.forEach((s, i) => { const a = B.an[i], h = B.hd[i], k = [s * 22, 36, 50 + (h[2] - 30) * -.4]; box(P, add(a, [0, -7, -14]), add(a, [0, -7, 18]), 7, 2, 'pad', [1, 0, 0]); tube(P, add(a, [s * 6, -8, 10]), k, 2.6); tube(P, add(a, [0, -9, -6]), [s * 13, 34 + (a[1] - 24) * 2, -58 + a[2] * .6], 2.6); hub(P, [s * 18, 82, 52], 4); path(P, [k, [s * 20, 82, 52], add(h, [0, -14, 3]), h], 2.2, 2.6, 'steel', 14); path(P, [add(h, [0, -12, 3]), h, add(h, [s * -2, 12, 3])], 2.1, 2.1, 'grip', 6); });
+    SIDES.forEach((s, i) => { const a = B.an[i], h = B.hd[i], k = [s * 22, 36, 50 + (h[2] - 30) * -.4]; box(P, add(a, [0, -7, -14]), add(a, [0, -7, 18]), 7, 2, 'pad', [1, 0, 0]); tube(P, add(a, [s * 6, -8, 10]), k, 2.6); tube(P, add(a, [0, -9, -6]), [s * 13, 34 + (a[1] - 24) * 2, -58 + a[2] * .6], 2.6); hub(P, [s * 18, 82, 52], 4); path(P, [k, [s * 20, 82, 52], add(h, [0, -14, 3]), h], 2.2, 2.6, 'steel', 14); const grip = P(add(h, [0, -10, 0]), add(h, [0, 10, 0]), 1.25, 1.25, 'grip'); grip.hand = i; });
   },
   stairs: (P, j, B, p) => {
     for (let i = -2; i < 5; i++) { const n = STEP.at + i - 2 * (p % .5), k = clamp(Math.min(n + 2.1, 1.9 - n) * 3, 0, 1), [y, z] = STEP.pos(n); if (k > .02) { box(P, [-21, y - 2, z], [21, y - 2, z], 11 * k, 2.4 * k, 'plate', [0, 0, 1]); box(P, [-20, y + .6, z - 8 * k], [20, y + .6, z - 8 * k], 1, .5, 'sign', [0, 0, 1]); } }
-    for (const s of [-1, 1]) { box(P, [s * 27, 12, -38], [s * 27, 66, 34], 4, 12, 'shell', [1, 0, 0]); box(P, [s * 27, 12, -20], [s * 27, 70, 46], 4, 18, 'shell', [1, 0, 0]); box(P, [s * 27, 10, -44], [s * 27, 10, 62], 5, 8, 'shell', [1, 0, 0]); box(P, [s * 27, 14, 46], [s * 27, 86, 52], 4, 14, 'shell', [1, 0, 0]); path(P, [[s * 30, 4, -48], [s * 30, 66, -40], [s * 29, 124, 18], [s * 27, 128, 46]], 2.4, 2.8, 'frame', 24); path(P, [[s * 29, 124, 18], [s * 26, 127, 14], [s * 26, 127, 34]], 2, 2, 'grip', 4); }
+    for (const s of [-1, 1]) { box(P, [s * 27, 12, -38], [s * 27, 66, 34], 4, 12, 'shell', [1, 0, 0]); box(P, [s * 27, 12, -20], [s * 27, 70, 46], 4, 18, 'shell', [1, 0, 0]); box(P, [s * 27, 10, -44], [s * 27, 10, 62], 5, 8, 'shell', [1, 0, 0]); box(P, [s * 27, 14, 46], [s * 27, 86, 52], 4, 14, 'shell', [1, 0, 0]); path(P, [[s * 30, 4, -48], [s * 30, 66, -40], [s * 29, 124, 18], [s * 27, 128, 46]], 2.4, 2.8, 'frame', 24); tube(P, [s * 29, 124, 18], [s * 26, 127, 17], 2); const grip = P([s * 26, 127, 17], [s * 26, 127, 35], 1.25, 1.25, 'grip'); grip.hand = (s + 1) / 2; }
     box(P, [0, 8, 62], [0, 88, 58], 27, 6, 'shell', [1, 0, 0]); box(P, [0, 84, 54], [0, 138, 50], 4.5, 4.5, 'silver'); box(P, [-30, 130, 48], [30, 130, 48], 6, 3, 'shell', [0, 0, 1]); screen(P, [0, 154, 50]);
   },
 });
@@ -994,8 +1008,8 @@ Object.assign(MOVES, {
   }, j => Object.assign(hang(j), { arc: [60, 10, 10] })),
   latReach: hmv('HOLD · BREATHE', 1.0, 0.45, p => {
     const j = { pel: [0, 33 - 2 * p, -8 - 3 * p], lean: 1.15, bend: [.3, .14 + .12 * p, 0], feet: [[-10, 5, -22], [10, 5, -22]], knees: [[-.1, -.5, 1], [.1, -.5, 1]], toes: [[0, -1, -11], [0, -1, -11]] };
-    return arms(j, [[-32, 4, 84], [-10, 4, 88]], [[-.3, 1, 0], [.3, 1, 0]]);
-  }, j => arms(Object.assign(j, { pel: [0, 47, 13], lean: 1.4 }), [[-18, 4, 66], [18, 4, 66]], [[-.3, 0, -1], [.3, 0, -1]])),
+    return arms(j, [[-24, 4, 65], [1, 4, 64]], [[-.3, 1, 0], [.3, 1, 0]]);
+  }, j => arms(Object.assign(j, { pel: [0, 47, 11], lean: 1.52 }), [[-24, 4, 65], [1, 4, 64]], [[-.3, 1, 0], [.3, 1, 0]])),
   spineTwist: hmv('HOLD · BREATHE', 0.9, 0.9, p => {
     const r = .95 + .15 * p, j = { pel: [2, 20, 0], lean: UP, roll: -r, bend: [0, 0, r], feet: [[-22 - 4 * p, 8, 28], [-14 - 4 * p, 20, 32]], knees: [[-1, -.15 - .1 * p, -.5], [-1, .05 - .1 * p, -.5]] };
     j.head = [0, 0]; return arms(j, SIDES.map(s => [s * 60, 6, -46]), SIDES.map(s => [s * .3, 1, 0]));
@@ -1013,14 +1027,14 @@ Object.assign(MOVES, {
     return arms(j, SIDES.map(s => [s * 10, 15, 62 + 8 * p]), SIDES.map(s => [s * .6, -.1, -.4]));
   }, j => tall(j, [13, 20, 28])),
   quadStand: hmv('HOLD · BREATHE', -1.25, 0.1, p => {
-    const j = STAND({}); j.feet = [[-8, 6, 2], [10, 76 + 5 * p, -25 + 2 * p]]; j.knees = [[-.1, 0, 1], [0, -1, .3 - .25 * p]]; j.toes = [[-1, -4, 12], [0, 4, -11]];
-    return arms(j, [at(j, -1, [19, 6, 10]), [13, 84 + 5 * p, -29 + 2 * p]], [dirAt(j, -1, [.8, 0, -1]), [.3, 0, -1]]);
+    const j = STAND({}); j.feet = [[-8, 6, 2], [10, 96 + 3 * p, -23 + 2 * p]]; j.knees = [[-.1, 0, 1], [0, -1, .3 - .25 * p]]; j.toes = [[-1, -4, 12], [0, 4, -11]];
+    return arms(j, [at(j, -1, [19, 6, 10]), [13, 97 + 3 * p, -23 + 2 * p]], [dirAt(j, -1, [.8, 0, -1]), [.3, 0, -1]]);
   }, j => Object.assign(hang(j), { arc: [0, 0, -6], feet: [[-8, 6, 2], [10, 6, 2]], knees: [[-.1, 0, 1], [0, -.3, 1]], toes: [[-1, -4, 12], [1, -4, 12]] })),
   calfWall: hmv('HOLD · BREATHE', 1.3, 0.15, p => {
     const j = { pel: [0, 80, 2 + 5 * p], lean: 0.2 + .04 * p, feet: [[-10, 6, 20], [10, 6, -34]], knees: [[-.1, 0, 1], [.1, 0, 1]] };
     j.palms = SIDES.map(() => ({ d: [0, 1, .1], n: [0, 0, 1] }));
     return arms(j, SIDES.map(s => [s * 16, 124, 59]), SIDES.map(s => [s, -.5, 0]));
-  }, (j, e) => Object.assign(j, { pel: [0, 79, -10], lean: .28, palms: e.palms })),
+  }, (j, e) => Object.assign(j, { pel: [0, 79, -5], lean: .28, palms: e.palms })),
   catCow: hmv('ROUND ↔ ARCH', 1.3, 0.2, p => {
     const b = .95 - 1.6 * p, j = { pel: [0, 48, -4], lean: 1.42 - b / 2, bend: [b, 0, 0], head: [.55 - 1.15 * p, 0], feet: [[-10, 5, -42], [10, 5, -42]], knees: [[-.1, -1, .2], [.1, -1, .2]], toes: [[0, -1, -11], [0, -1, -11]] };
     return arms(j, SIDES.map(s => [s * 20, 4, 46]), SIDES.map(s => [s * .2, 0, -1]));
@@ -1032,8 +1046,8 @@ Object.assign(MOVES, {
   // more stretches to choose from
   childPose: hmv('SINK BACK · BREATHE', 1.3, 0.3, p => {
     const j = { pel: [0, 30 - 2 * p, -14 - 3 * p], lean: 1.3 + .06 * p, bend: [.5, 0, 0], feet: [[-10, 5, -26], [10, 5, -26]], knees: [[-.35, -.3, 1], [.35, -.3, 1]], toes: [[0, -1, -11], [0, -1, -11]] };
-    return arms(j, SIDES.map(s => [s * 15, 5, 80]), SIDES.map(s => [s, .3, 0]));
-  }, j => arms(Object.assign(j, { pel: [0, 47, 13], lean: 1.4, up: 3 }), SIDES.map(s => [s * 17, 5, 74]), SIDES.map(s => [s * .3, 0, -1]))),
+    return arms(j, SIDES.map(s => [s * 15, 5, 68]), SIDES.map(s => [s, .3, 0]));
+  }, j => arms(Object.assign(j, { pel: [0, 47, 13], lean: 1.4, up: 3 }), SIDES.map(s => [s * 15, 5, 68]), SIDES.map(s => [s * .3, 0, -1]))),
   cobra: hmv('PRESS UP · BREATHE', 1.35, 0.2, p => {
     const j = { pel: [0, 15, 0], lean: 1.4 - .05 * p, bend: [-.8 - .2 * p, 0, 0], head: [-.3 - .12 * p, 0], feet: [[-10, 5, -86], [10, 5, -86]], knees: [[0, 1, 0], [0, 1, 0]], toes: [[0, -1, -11], [0, -1, -11]] };
     return arms(j, SIDES.map(s => [s * 20, 4, 36]), SIDES.map(s => [s * .4, 0, -1]));
@@ -1059,7 +1073,7 @@ Object.assign(MOVES, {
     return arms(j, SIDES.map(s => [s * 43, 162, -2]), SIDES.map(s => [s, -.4, -.2]));
   }, (j, e) => Object.assign(j, { pel: [0, 83, -8], lean: 0, palms: e.palms })),
   bicepsWall: hmv('HOLD · BREATHE', 2.3, 0.1, p => {
-    const j = STAND({});
+    const j = STAND({}); j.pel = [5, 86, -5];
     j.twist = -.1; j.bend = [0, 0, -.15 - .2 * p]; j.palms = [null, { d: [0, .1, -1], n: [1, 0, 0] }];
     return arms(j, [at(j, -1, [20, 6, 10]), [46, 132, -42]], [dirAt(j, -1, [.6, 0, -1]), [0, -1, 0]]);
   }, (j, e) => Object.assign(j, { twist: .15, bend: [0, 0, .35], palms: e.palms })),
@@ -1095,13 +1109,13 @@ Object.assign(MOVES, {
   }, j => Object.assign(tall(j, [20, 46, 12]), { pel: [0, 47, 5], up: 2 })),
   // hips + hamstrings: from a low lunge, rock back onto the back knee and straighten the front leg; 8 reps
   hipHam: hmv('ROCK BACK ↔ FORWARD', 1.4, 0.2, p => {
-    const j = { pel: mix([0, 42, 10], [0, 45, -20], p), lean: 0.6 + 0.15 * p, bend: [.15 + .35 * p, 0, 0], feet: [[-10, 5, -46], [10, 6, 44]], knees: [[-.1, -1, -.1], mix([.1, .2, 1], [.1, 1, 0], p)], toes: [[0, -1, -11], mix([1, -4, 12], [1, 10, 4], p)] };
-    return arms(j, SIDES.map(s => [s * 20, 5, 36 - 16 * p]), SIDES.map(s => [s, 0, -.2]));
+    const j = { pel: mix([0, 44, 5], [0, 45, -22], p), lean: 1.39 + .12 * p, bend: [.12 + .15 * p, 0, 0], feet: [[-10, 10, -51], [10, 6, 44]], knees: [[-.1, -1, -.1], mix([.1, .2, 1], [.1, 1, 0], p)], toes: [[0, -1, -11], mix([1, -4, 12], [1, 10, 4], p)] };
+    return arms(j, SIDES.map(s => [s * 23, 5, 42]), SIDES.map(s => [s, 0, -.2]));
   }),
   // the world's greatest stretch: deep lunge, back-leg hand on the floor, the other arm turns up to the sky; 8 reps
   worldGreatest: hmv('TURN · REACH UP', 0.9, 0.3, p => {
-    const j = { pel: [0, 44, -4], lean: 1.05, bend: [.15, 0, 1.15 * p], feet: [[-10, 8, -52], [12, 6, 38]], knees: [[-.1, -1, -.2], [.1, .2, 1]], toes: [[0, -6, 9], [0, -4, 12]] }, a = Math.PI * .95 * p;
-    return arms(j, [[-8, 4, 36], [22 + 34 * Math.sin(a), 62 - 56 * Math.cos(a), 34]], [[-1, 0, 0], [1, 0, -.4]]);
+    const j = { pel: [0, 45, -6], lean: 1.37, bend: [.15, 0, 1.15 * p], feet: [[-10, 8, -52], [12, 6, 38]], knees: [[-.1, -1, -.2], [.1, .2, 1]], toes: [[0, -6, 9], [0, -4, 12]] }, a = Math.PI * .95 * p;
+    return arms(j, [[-13, 4, 43], [22 + 34 * Math.sin(a), 62 - 56 * Math.cos(a), 34]], [[-1, 0, 0], [1, .4, -1]]);
   }),
   backHug: hmv('HUG · BREATHE', 0.7, 0.15, p => {
     const j = STAND({ lean: 0.04 }); j.bend = [.35 + .16 * p, 0, 0];
@@ -1123,24 +1137,24 @@ const EX = {
   'Neck side stretch': E('neckSide', []),
   'Cross-body shoulder stretch': E('crossBody', []),
   'Overhead triceps stretch': E('overheadTri', []),
-  'Kneeling lat reach': E('latReach', ['mat']),
-  'Lying spinal twist': E('spineTwist', ['mat']),
+  'Kneeling lat reach': E('latReach', ['mat'], { support: [1, 2.2] }),
+  'Lying spinal twist': E('spineTwist', ['mat'], { support: [1, 0] }),
   'Kneeling hip flexor stretch': E('hipFlexor', ['mat']),
   'Figure-4 glute stretch': E('figure4', ['mat']),
   'Seated hamstring stretch': E('hamstring', ['mat']),
-  'Standing quad stretch': E('quadStand', []),
-  'Wall calf stretch': E('calfWall', ['wall']),
-  'Cat-cow': E('catCow', ['mat']),
+  'Standing quad stretch': E('quadStand', [], { ankleGrip: true }),
+  'Wall calf stretch': E('calfWall', ['wall'], { support: [2, 62, -1] }),
+  'Cat-cow': E('catCow', ['mat'], { support: [1, 2.2] }),
   'Butterfly stretch': E('butterfly', ['mat']),
   'Wrist and forearm stretch': E('wrist', []),
-  "Child's pose": E('childPose', ['mat']),
-  'Cobra': E('cobra', ['mat']),
+  "Child's pose": E('childPose', ['mat'], { support: [1, 2.2] }),
+  'Cobra': E('cobra', ['mat'], { support: [1, 2.2] }),
   'Standing side bend': E('sideBend', []),
   'Standing forward fold': E('forwardFold', []),
   'Knees to chest': E('kneesChest', ['mat']),
   'Seated straddle': E('straddle', ['mat']),
-  'Doorway chest stretch': E('doorway', ['door']),
-  'Biceps wall stretch': E('bicepsWall', ['sideWall']),
+  'Doorway chest stretch': E('doorway', ['door'], { support: [2, 2, -1] }),
+  'Biceps wall stretch': E('bicepsWall', ['sideWall'], { support: [0, 50, -1, 1] }),
   'Upper-back hug': E('backHug', []),
   'Seated twist': E('seatTwist', ['mat']),
   'Pigeon pose': E('pigeon', ['mat']),
@@ -1148,8 +1162,8 @@ const EX = {
   '90/90 hip stretch': E('ninety', ['mat']),
   'Ankle sits': E('ankleSit', ['mat']),
   'Plantar stretch sits': E('plantarSit', ['mat']),
-  'Dynamic hip/hamstring stretch': E('hipHam', ['mat']),
-  "World's greatest stretch": E('worldGreatest', ['mat']),
+  'Dynamic hip/hamstring stretch': E('hipHam', ['mat'], { support: [1, 2.2] }),
+  "World's greatest stretch": E('worldGreatest', ['mat'], { support: [1, 2.2, 1, 0] }),
   // push: chest
   'Assisted dip': E('dip', ['dipFrame'], { yaw: 1.15 }),
   'Chest press': E('press', ['chestPress'], { pos: 'seat', lean: -0.12, labels: ['PUSH →', 'SLOW BACK ←'] }),
@@ -1185,7 +1199,7 @@ const EX = {
   'Cable Y-raise': E('raise', ['cables'], { grip: [0, 0, 1], to: [50, 98, 26], from: [14, 2, 18], pole: [1, .5, -.5], cx: 70, cz: 26, cy: 16 }),
   'Cable upright row': E('uprow', ['cableOne'], { cz: 46, cy: 14, bar: true, yaw: 1.15 }),
   // push: triceps
-  'Bench dip': E('dip', ['dipBench'], { bench: true }),
+  'Bench dip': E('dip', ['dipBench'], { bench: true, support: [1, 44.4] }),
   'Dumbbell overhead triceps extension': E('overext', ['bench', 'dumbbellOne'], { both: true }),
   'Dumbbell skull crusher': E('skull', ['bench', 'dumbbells'], { dbAxis: 'f' }),
   'Dumbbell triceps kickback': E('kickback', ['dumbbells'], { one: true, dbAxis: 'f' }),
@@ -1297,6 +1311,23 @@ function makePose(name, ex) {
   const raw = p => {
     const prims = [], j = move.joints(p, o), B = body(prims, j), { P } = pen(prims);
     for (const g of ex.gear) GEAR[g](P, j, B, p, o);
+    if (o.support) { // axis and plane coordinate, outward normal sign, optional single hand
+      const [axis, plane, sign = 1, hand] = o.support;
+      const normal = [0, 0, 0]; normal[axis] = sign;
+      B.palms.forEach((palm, i) => {
+        if (hand != null && i !== hand) return;
+        const point = [...j.hands[i]]; point[axis] = plane;
+        const fingers = nrm(j.palms?.[i]?.d || (ex.move === 'spineTwist' ? [SIDES[i], 0, 0] : [0, 0, 1]));
+        palm.support = { point, normal, fingers: perp(fingers, normal, [0, 0, 1]) };
+      });
+    }
+    if (o.ankleGrip && p > .65) {
+      // Close around the lifted ankle as the reaching hand arrives, then follow the ankle.
+      const palm = B.palms[1], weight = ease(clamp((p - .65) / (IN - .65), 0, 1));
+      const normal = [1, 0, 0], ankle = add(B.an[1], [3.5, 1, 0]);
+      palm.support = { point: ankle, normal,
+        fingers: [0, 0, -1], curl: .65 * weight, weight };
+    }
     return prims;
   };
   // frame the whole movement: centre it in depth, fit the box to what it covers
@@ -1310,7 +1341,11 @@ function makePose(name, ex) {
   // all of the man, and the machine up to half his size past him, so he never gets small
   const past = Math.max(man[1] - man[0], man[3] - man[2]) * .45, [l, r, d, t] = man.map((v, i) => (i % 2 ? Math.min(all[i], v + past) : Math.max(all[i], v - past)));
   const half = (r - l) / 2 + 4, tall = (t - d) / 2 + 4, c = add(mul(rt, (l + r) / 2), mul(up, (d + t) / 2)), yc = 80 + c[1], off = [c[0], 0, c[2]];
-  const shift = pr => ({ ...pr, a: sub(pr.a, off), b: sub(pr.b, off) });
+  const shift = pr => {
+    const shifted = { ...pr, a: sub(pr.a, off), b: sub(pr.b, off) };
+    if (pr.support) shifted.support = { ...pr.support, point: sub(pr.support.point, off) };
+    return shifted;
+  };
   return {
     view: { yaw, pitch, box: { x0: -half, x1: half, y0: yc - tall, y1: yc + tall } },
     loop: !!move.cardio, cycle: move.cardio ? move.cycle : move.hold ? (move.sweep ? 5 : HOLD.total) : 3.6,
@@ -1325,7 +1360,7 @@ function makePose(name, ex) {
         return { p, label, color: '#ff3b30', act: { ...f } }; }
       let p, label, color;
       if (t < .4) { p = 0; label = 'READY'; color = '#7a7a7a'; }
-      else if (t < 1.4) { p = ease((t - .4) / 1); label = labels[0]; color = '#ff3b30'; }
+      else if (t < 1.4) { p = ease(t - .4); label = labels[0]; color = '#ff3b30'; }
       else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ff3b30'; }
       else { p = 1 - ease((t - 1.9) / 1.7); label = labels[1]; color = '#555555'; }
       return { p, label, color, act: { ...f } };
@@ -1341,7 +1376,7 @@ function poseFor(name) {
   const p = POSES[name] || made[name] || (EX[name] && (made[name] = makePose(name, EX[name])));
   if (p) p.under = /curl|chin-up|reverse-grip|D\.Y\./i.test(name) && !/hammer|reverse curl|leg curl/i.test(name); // palms up: the 3D hands need to know
   // the grip: thumb beside the first finger on pulling machines and cable bars; a full grip, thumb closed over the fingers, for everything else (a bar above the body must not slip)
-  if (p) p.hook = /lat pulldown|cable pulldown|low row|seated row|iso-lateral .*row|cable row|pushdown \(bar\)/i.test(name);
+  if (p) p.hook = name !== 'Front lat pulldown' && /lat pulldown|cable pulldown|low row|seated row|iso-lateral .*row|cable row|pushdown \(bar\)/i.test(name);
   return p || null;
 }
 
