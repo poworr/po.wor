@@ -1,4 +1,5 @@
-// Moving ASCII figure: 3D capsules/spheres, lit and drawn as characters on a canvas.
+// Moving figure. body3d.js draws the real 3D man; without WebGL2 this file draws capsules/spheres itself.
+// Clock, controls and the fallback live here.
 // createFigure(canvas, {onFrame, mini}) -> (mini: small, slower, no controls, stops off screen)
 // {setPose(poseSet|null), setSpeed, setPaused, isPaused, seek(0..1), resetView, destroy}
 // poseSet = {view:{yaw, pitch, box:{x0,x1,y0,y1}}, cycle, frame(t) -> {p, label, color, act}, build(p) -> prims}
@@ -22,13 +23,13 @@ function ik(S, W, l1, l2, pole) {
 const V = { add, sub, mul, dot, len, nrm, mix, clamp, ease, rotX, ik };
 
 const MAT = {
-  // black, white and greys; only the worked muscles turn orange (HOT)
-  skin: { c: [205, 205, 205], sh: .45 }, shorts: { c: [78, 78, 78], sh: .1 }, hair: { c: [45, 45, 45], sh: .1 },
-  shoe: { c: [225, 225, 225], sh: .2 }, steel: { c: [125, 125, 125], sh: .7 }, pad: { c: [92, 92, 92], sh: .15 },
-  cable: { c: [205, 205, 205], sh: .6 }, bar: { c: [210, 210, 210], sh: 1 }, plate: { c: [110, 110, 110], sh: .5 },
-  grip: { c: [40, 40, 40], sh: .1 }, floor: { c: [50, 50, 50], sh: 0 }, foam: { c: [160, 160, 160], sh: .2 },
+  // greys on the light page: a mid-grey body, a darker machine; only the worked muscles turn red (HOT)
+  skin: { c: [168, 166, 162], sh: .45 }, shorts: { c: [52, 52, 52], sh: .1 }, hair: { c: [40, 40, 40], sh: .1 },
+  shoe: { c: [235, 235, 232], sh: .2 }, steel: { c: [112, 112, 110], sh: .7 }, pad: { c: [70, 70, 70], sh: .15 }, mat: { c: [70, 70, 70], sh: .15 },
+  cable: { c: [150, 150, 148], sh: .6 }, bar: { c: [120, 120, 118], sh: 1 }, plate: { c: [80, 80, 80], sh: .5 },
+  grip: { c: [35, 35, 35], sh: .1 }, floor: { c: [214, 214, 210], sh: 0 }, foam: { c: [130, 130, 128], sh: .2 },
 };
-const HOT = [255, 106, 61];
+const HOT = [255, 59, 48]; // the one red accent
 const RAMP = ' .:-=+*#%@';
 const LIGHT = nrm([-0.45, 0.65, 0.62]), HALF = nrm(add(LIGHT, [0, 0, 1]));
 
@@ -37,11 +38,11 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   const blocks = mini || solid;       // shaded square blocks instead of letters
   const off = blocks && typeof document !== 'undefined' ? document.createElement('canvas') : null; let img = null;
   const D = 420;                      // camera distance: perspective strength
-  let pose = null, floor = [], yaw = 0, pitch = 0, box = null, pivot = [0, 0, 0];
+  let pose = null, floor = [], yaw = 0, pitch = 0, box = null, pivot = [0, 0, 0], floorY = 0;
   let zoom = 1, panX = 0, panY = 0;   // pan in world units
   let speed = 1, paused = false, dirty = true;
   let cols = 120, rows = 0, W = 0, H = 0, dpr = 1, font = 8, cw = 1, chh = 2, ratio = 2;
-  let zb, nx, ny, nz, id;
+  let zb, nx, ny, nz, id, upp = 0;    // upp: world units per pixel of the last 3D picture
   let clock = 0, last = 0, lastDraw = 0, raf = 0, rep = 0, lastCycle = 0, onScreen = true;
   const colors = new Map();
   const css = (r, g, b) => {
@@ -54,7 +55,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   function resize() {
     const r = canvas.getBoundingClientRect(); dpr = devicePixelRatio || 1;
     W = r.width; H = r.height; canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr);
-    cols = Math.round(mini ? clamp(W / 1.5, 24, 64) : solid ? clamp(W / 4, 90, 260) : clamp(W / 5, 90, 170));
+    cols = Math.round(mini ? clamp(W / 1.2, 24, 110) : solid ? clamp(W / 1.6, 90, 420) : clamp(W / 5, 90, 170)); // shortcut: ~1.6 px cells, smoothed; finer costs phone frames
     const charW = W / cols; font = charW / 0.6; const lineH = blocks ? charW : font * 1.15; ratio = lineH / charW; // blocks are square
     rows = Math.max(1, Math.floor(H / lineH));
     if (box) cw = Math.max((box.x1 - box.x0) / cols, (box.y1 - box.y0) / (rows * ratio)) * 1.08;
@@ -100,7 +101,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     // blocks: one pixel per cell in a small image, then scaled up sharp
     if (blocks && (!img || img.width !== cols || img.height !== rows)) { off.width = cols; off.height = rows; img = new ImageData(cols, rows); }
     if (blocks) img.data.fill(0);
-    const put = (i, r, g, b) => { const o = i * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255; };
+    const put = (i, r, g, b, a = 255) => { const o = i * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = a; };
     const frx = 80 * fc[3], fry = (80 * Math.abs(Math.sin(pitch)) + 4) * fc[3];
     for (let row = 0; row < rows; row++) {
       const py = (rows / 2 - row - .5) * chz;
@@ -109,12 +110,12 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
         if (id[i] < 0) { // soft floor shadow
           if (mini) continue;
           const px = (col + .5 - cols / 2) * cwz, ex = (px - fc[0]) / frx, ey = (py - fc[1]) / fry, e = ex * ex + ey * ey;
-          if (e < 1 && blocks) { const v = e < .45 ? 30 : 22; put(i, v, v, v); }
+          if (e < 1 && blocks) put(i, 0, 0, 0, e < .45 ? 26 : 14); // a soft shadow on the light floor
           else if (e < 1 && ((row + col) & 1)) { ctx.fillStyle = css(46, 50, 56); ctx.fillText(e < .45 ? ':' : '.', col * charW, row * lineH); }
           continue;
         }
         const pr = prims[id[i]], m = MAT[pr.m], n = [nx[i], ny[i], nz[i]];
-        if (pr.m === 'floor' && blocks) { put(i, 44, 44, 44); continue; }
+        if (pr.m === 'floor' && blocks) { put(i, 214, 214, 210); continue; }
         if (pr.m === 'floor') { ctx.fillStyle = css(48, 54, 62); ctx.fillText(Math.abs(n[0]) > Math.abs(n[1]) ? '|' : '-', col * charW, row * lineH); continue; }
         const body = pr.m !== 'steel' && pr.m !== 'plate';
         const b = clamp((body ? .3 : .12) + (body ? .7 : .45) * Math.max(0, dot(n, LIGHT)) + m.sh * .55 * Math.pow(Math.max(0, dot(n, HALF)), 22), 0, 1);
@@ -133,7 +134,19 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
         ctx.fillText(RAMP[Math.max(1, Math.round(b * (RAMP.length - 1)))], col * charW, row * lineH);
       }
     }
-    if (blocks) { off.getContext('2d').putImageData(img, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, cols * charW, rows * lineH); }
+    if (blocks) { off.getContext('2d').putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, cols * charW, rows * lineH); }
+  }
+
+  // the real 3D man, copied from the shared WebGL canvas; false = not available here
+  function draw3D(prims, act) {
+    if (!globalThis.Body3D || !(W > 0 && H > 0)) return false;
+    const k = Math.min(2, dpr), w = Math.round(W * k), h = Math.round(H * k);
+    const r = Body3D.draw({ w, h, prims, act, under: pose.under, floorY, box, yaw, pitch, zoom, panX, panY });
+    if (!r) return false;
+    upp = r.upp * k;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(r.canvas, 0, r.canvas.height - h, w, h, 0, 0, canvas.width, canvas.height);
+    return true;
   }
 
   // a floor grid under the scene gives depth when you turn it
@@ -148,7 +161,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     raf = 0;
     if (!pose || document.hidden || !onScreen) return;
     raf = requestAnimationFrame(tick);
-    if (now - lastDraw < (mini ? 83 : 33)) return; // ~30 fps is plenty (12 for small ones) and saves battery
+    if (now - lastDraw < (mini ? 60 : upp ? 15 : 31)) return; // 60 fps in 3D, 30 for the fallback, 15 for small ones: saves battery
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (paused && !dirty) return;    // nothing moves: don't redraw
     lastDraw = now; dirty = false;
@@ -156,7 +169,8 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     const cyc = Math.floor(clock / pose.cycle);
     if (cyc !== lastCycle) { rep++; lastCycle = cyc; }
     const t = clock % pose.cycle, f = pose.frame(t);
-    draw(floor.concat(pose.build(f.p)), f.act);
+    const prims = pose.build(f.p);
+    if (!draw3D(prims, f.act)) { upp = 0; draw(floor.concat(globalThis.Poses ? Poses.caps(prims) : prims), f.act); } // boxes drawn as rows of round parts
     globalThis.__frames = (globalThis.__frames || 0) + 1;
     onFrame({ label: f.label, color: f.color, rep: rep + 1, at: t / pose.cycle, paused });
   }
@@ -167,7 +181,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   // ---- pointer: drag = turn, shift/right/two-finger drag = move, wheel/pinch = zoom, double-tap = reset ----
   const pts = new Map();
   let g = null, lastTap = 0;
-  const unitsPerPx = () => (cw / zoom) * cols / Math.max(1, W);
+  const unitsPerPx = () => upp || (cw / zoom) * cols / Math.max(1, W);
   function gesture() {
     const ps = [...pts.values()];
     if (ps.length >= 2) {
@@ -218,6 +232,7 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     setPose(p) {
       pose = p; clock = 0; rep = 0; lastCycle = 0; dirty = true;
       if (!p) { stop(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      floorY = Math.min(...p.build(0).map(q => Math.min(q.a[1] - q.ra, q.b[1] - q.rb)));
       box = p.view.box; pivot = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0];
       floor = mini ? [] : makeFloor(); resetView(); resize(); start();
     },

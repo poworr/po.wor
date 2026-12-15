@@ -11,51 +11,10 @@ const GRIPS = {
   reverse: { half: [17, 17], end: [52, 19], pole: s => [s * 0.35, -1, 0.45], lean: 0.28 },  // palms toward you: elbows forward, to the upper chest
 };
 function pulldownBuild(p, g = GRIPS.wide) {
-  const prims = [];
-  const P = (a, b, ra, rb, m, mus) => prims.push({ a, b, ra, rb, m, mus });
-  const S = (c, r, m, mus) => P(c, c, r, r, m, mus);
-  const lean = p * g.lean, T = v => rotX(v, lean);
-
-  // torso, leaned back around the hips
-  for (const s of [-1, 1]) {
-    P(T([s * 6, 12, -1]), T([s * 7, 42, 0]), 11.5, 13.5, 'skin');           // rib cage halves
-    P(T([s * 3, 45, 8]), T([s * 14, 46, 6.5]), 7.5, 7.5, 'skin', 'chest');  // pecs
-    P(T([s * 16, 45, -4]), T([s * 10, 20, -3]), 7.5, 4, 'skin', 'lat');     // lats
-    P(T([s * 5, 58, -2]), T([s * 16, 54, -2]), 6, 5.5, 'skin', 'trap');     // traps
-    S(T([s * 21, 51, -1]), 7.5, 'skin', 'delt');                            // shoulders
-    for (const y of [21, 28, 35]) S(T([s * 4.3, y, 9.6]), 3.9, 'skin', 'core'); // abs
-    S(T([s * 9.5, 71, 0]), 2.4, 'skin');                                    // ears
-  }
-  P(T([0, 2, 1]), T([0, 16, 1]), 12.5, 12.5, 'skin');                       // belly
-  P(T([0, 52, -1]), T([0, 63, 0]), 5.5, 5, 'skin');                         // neck
-  S(T([0, 72, 1]), 10, 'skin'); S(T([0, 66, 3.5]), 7, 'skin');              // head, jaw
-  S(T([0, 74.5, -1.5]), 10, 'hair'); S(T([0, 70.5, 10.4]), 1.8, 'skin');    // hair, nose
-  P([-9, 0, 0], [9, 0, 0], 13, 13, 'shorts');                               // hips
-
-  for (const s of [-1, 1]) {  // legs
-    const hip = [s * 9.5, 0, 3], knee = [s * 11, 3, 42], ankle = [s * 12, -40, 45], toe = [s * 13, -45, 57];
-    P(hip, mix(hip, knee, .55), 11, 9, 'shorts');
-    P(mix(hip, knee, .45), knee, 8.6, 6.2, 'skin', 'quad');
-    S(knee, 6, 'skin');
-    P(knee, ankle, 5.6, 3.6, 'skin');
-    P(mix(knee, ankle, .15), mix(knee, ankle, .5), 6.2, 5, 'skin');
-    P(add(ankle, [0, -1, -3]), toe, 4.3, 3.8, 'shoe');
-  }
-
-  // arms: hands ride the bar, elbows solved by IK
+  const prims = [], { P, S } = pen(prims);
   const barY = 103 - (103 - g.end[0]) * p, barZ = 5 + (g.end[1] - 5) * p, half = g.half[0] + (g.half[1] - g.half[0]) * p;
-  for (const s of [-1, 1]) {
-    const sh = T([s * 20, 51, 0]);
-    const [el, wr] = ik(sh, [s * half, barY, barZ], 29, 28, g.pole(s));
-    const u = sub(el, sh), f = sub(wr, el);
-    let bend = sub(f, mul(nrm(u), dot(f, nrm(u)))); bend = len(bend) > 0.5 ? nrm(bend) : [0, 0, 1];
-    P(sh, el, 5.6, 4.4, 'skin');
-    P(add(mix(sh, el, .3), mul(bend, 2.4)), add(mix(sh, el, .75), mul(bend, 2.2)), 5, 4.2, 'skin', 'bicep');
-    P(add(mix(sh, el, .2), mul(bend, -2.4)), add(mix(sh, el, .7), mul(bend, -2.2)), 4.6, 4, 'skin', 'tri');
-    P(el, wr, 4.6, 3.1, 'skin');
-    P(el, mix(el, wr, .45), 5.2, 4.4, 'skin', 'fore');
-    S(add(wr, mul(nrm(f), 2.5)), 4, 'skin');
-  }
+  const B = body(prims, { pel: [0, 0, 0], lean: -p * g.lean, hands: SIDES.map(s => [s * half, barY, barZ]), elbows: SIDES.map(g.pole),
+    feet: [[-14, -49, 40], [14, -49, 40]], knees: [[-.2, 0, 1], [.2, 0, 1]] }), kn = mid(B.kn[0], B.kn[1]);
 
   // bar, cable, frame, seat, knee pad, weight stack
   const by = barY + 1, top = 150, fz = -34;
@@ -70,19 +29,18 @@ function pulldownBuild(p, g = GRIPS.wide) {
     }
   }
   P([0, by + (g.v ? 10 : 0), barZ], [0, top, barZ], 1.1, 1.1, 'cable');
+  // like photos/latpd.jpg: stack tower (kept to the right so the back stays in view), top arm out to the pulley,
+  // cushion seat on one post, round knee roller, floor rails
   S([0, top, barZ], 4.5, 'steel');
-  P([0, top + 3, barZ], [0, top + 3, fz], 2.6, 2.6, 'steel');
-  P([-48, top + 3, fz], [66, top + 3, fz], 3, 3, 'steel');
-  for (const s of [-1, 1]) P([s * 48, -60, fz], [s * 48, top + 3, fz], 2.2, 2.2, 'steel');
-  P([-48, -60, fz], [66, -60, fz], 3, 3, 'steel');
-  for (const z of [-4, 6, 16, 24]) P([-17, -10, z], [17, -10, z], 6, 6, 'pad');
-  P([0, -16, 10], [0, -60, 10], 3, 3, 'steel');
-  P([-22, 16, 41], [22, 16, 41], 5.5, 5.5, 'pad');
-  P([0, 12, 41], [0, -60, 41], 2.2, 2.2, 'steel');
   const lift = 46 * p * 0.75;
-  P([57, -60, fz], [57, top, fz], 0.9, 0.9, 'steel'); P([73, -60, fz], [73, top, fz], 0.9, 0.9, 'steel');
-  for (let i = 0; i < 11; i++) P([56, -55 + i * 5.4 + (i >= 5 ? lift : 0), fz], [74, -55 + i * 5.4 + (i >= 5 ? lift : 0), fz], 2.5, 2.5, 'plate');
-  P([65, -55 + 10 * 5.4 + lift + 3, fz], [65, top + 3, fz], 1.1, 1.1, 'cable');
+  tower(P, 65, fz, top + 58, 11, 6, lift, -55);
+  box(P, [79, top + 3, fz], [-5, top + 3, fz], 4, 4, 'steel'); box(P, [0, top + 3, fz], [0, top + 3, barZ + 5], 4, 4, 'steel');
+  pads(P, [0, -16, -10], [0, -16, 22], 6, [-12, 12]);
+  box(P, [0, -20, 8], [0, -55, 8], 3.5, 3.5, 'steel');
+  P([-24, kn[1] + 12, kn[2] - 6], [24, kn[1] + 12, kn[2] - 6], 5.5, 5.5, 'pad'); // roller holds the thighs down
+  box(P, [0, kn[1] + 10, kn[2] - 6], [0, -55, kn[2] - 6], 3, 3, 'steel');
+  box(P, [0, -53, 48], [0, -53, fz], 3.5, 2, 'steel'); box(P, [-24, -53, 28], [24, -53, 28], 3.5, 2, 'steel', [0, 0, 1]);
+  P([65, -55 + 6 + 10 * 4.4 + lift + 3.8, fz], [65, top + 3, fz], 1.1, 1.1, 'cable');
   return prims;
 }
 
@@ -92,11 +50,11 @@ const pulldown = (g, arms) => ({
   frame(t) {
     let p, label, color;
     if (t < .4) { p = 0; label = 'READY'; color = '#7a7a7a'; }
-    else if (t < 1.4) { p = ease((t - .4) / 1); label = 'PULL ↓'; color = '#ffffff'; }
-    else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ffffff'; }
-    else { p = 1 - ease((t - 1.9) / 1.7); label = 'SLOW UP ↑'; color = '#a8a8a8'; }
+    else if (t < 1.4) { p = ease((t - .4) / 1); label = 'PULL ↓'; color = '#ff3b30'; }
+    else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ff3b30'; }
+    else { p = 1 - ease((t - 1.9) / 1.7); label = 'SLOW UP ↑'; color = '#555555'; }
     const squeeze = t > 1.4 && t < 1.9 ? 0.15 * Math.sin((t - 1.4) * Math.PI / .5) : 0;
-    return { p, label, color, act: { lat: clamp(p + squeeze, 0, 1), bicep: p * arms, delt: p * .35, fore: p * .3, trap: p * .25 } };
+    return { p, label, color, act: { 'upper-back': clamp(p + squeeze, 0, 1), biceps: p * arms, deltoids: p * .35, forearm: p * .3, trapezius: p * .25 } };
   },
   build: p => pulldownBuild(p, g),
 });
@@ -114,7 +72,7 @@ const tdir = (j, v) => rotY(rotX(rotZ(v, j.side || 0), -(j.lean || 0)), j.twist 
 const tw = (j, v) => add(j.pel, tdir(j, v));
 const perp = (v, axis, fb) => { const a = nrm(axis), q = sub(v, mul(a, dot(v, a))); return len(q) > 1e-3 ? nrm(q) : fb; };
 const pen = prims => {
-  const P = (a, b, ra, rb, m, mus) => prims.push({ a, b, ra, rb, m, mus });
+  const P = (a, b, ra, rb, m, mus) => { const o = { a, b, ra, rb, m, mus }; if (m === 'steel' && len(sub(b, a)) > 10) o.bx = [ra, rb]; prims.push(o); return o; }; // long steel = square tube
   return { P, S: (c, r, m, mus) => P(c, c, r, r, m, mus) };
 };
 
@@ -122,6 +80,7 @@ const pen = prims => {
 // returns joint positions the equipment can hold on to
 function body(prims, j) {
   const { P, S } = pen(prims), T = v => tw(j, v), out = { sh: [], el: [], hd: [], hip: [], kn: [], an: [] };
+  let n0 = prims.length; const tag = g => { for (; n0 < prims.length; n0++) prims[n0].g = g; }; // which limb a shape belongs to (its bone in the 3D body)
   for (const s of SIDES) {
     P(T([s * 6, 12, -1]), T([s * 7, 42, 0]), 11.5, 13.5, 'skin');                       // rib cage
     P(T([s * 3, 45, 8]), T([s * 14, 46, 6.5]), 7.5, 7.5, 'skin', 'chest');              // pecs
@@ -132,27 +91,36 @@ function body(prims, j) {
     P(T([s * 3.5, 9, -9]), T([s * 3.5, 26, -9]), 4.6, 4, 'skin', 'lower-back');         // spinal erectors
     P(T([s * 15, 15, 2]), T([s * 15.5, 31, 1]), 5.4, 5, 'skin', 'obliques');            // obliques
     S(T([s * 21, 51 + up, -1]), 7.5, 'skin', 'deltoids');                               // shoulders
-    for (const y of [21, 28, 35]) S(T([s * 4.3, y, 9.6]), 3.9, 'skin', 'abs');          // abs
-    S(T([s * 9.5, 71, 0]), 2.4, 'skin');                                                // ears
+    for (const y of [14, 21, 28, 35]) S(T([s * 4.3, y, 9.8]), 3.9, 'skin', 'abs');      // abs
+    for (const y of [27, 32.5, 38]) P(T([s * 15.5, y, 5]), T([s * 12.5, y - 3, 9]), 2.6, 2, 'skin'); // ribs under the chest (serratus)
+    S(T([s * 19.5, 50 + (j.shrug || 0) * 7, 4]), 5.6, 'skin', 'deltoids');              // front of the shoulder
+    P(T([s * 7.6, 72.5, -1]), T([s * 7.4, 70, -.4]), 1.5, 1.2, 'skin');                 // ears
     S(T([s * 7, -2, -8]), 9.5, 'shorts', 'gluteal');                                    // glutes
   }
   P(T([0, 2, 1]), T([0, 16, 1]), 12.5, 12.5, 'skin');                                   // belly
   P(T([0, 52, -1]), T([0, 63, 0]), 5.5, 5, 'skin', 'neck');                             // neck
-  S(T([0, 72, 1]), 10, 'skin'); S(T([0, 66, 3.5]), 7, 'skin');                          // head, jaw
-  S(T([0, 74.5, -1.5]), 10, 'hair'); S(T([0, 70.5, 10.4]), 1.8, 'skin');                // hair, nose
+  P(T([0, 74, -2.5]), T([0, 73, 1.6]), 8.4, 7.8, 'skin'); P(T([0, 68, 2.2]), T([0, 64.6, 4.6]), 6.2, 4.2, 'skin'); // skull, jaw
+  S(T([0, 75.5, -2.8]), 8.6, 'hair'); P(T([0, 71.6, 8.6]), T([0, 69.4, 9.8]), .9, 1.4, 'skin');                  // hair, nose
   P(T([-9, 0, 0]), T([9, 0, 0]), 13, 13, 'shorts');                                     // hips
 
+  tag('T');
   SIDES.forEach((s, i) => {
     // arm: elbow from IK; biceps away from the elbow point, triceps on it
-    const sh = T([s * 20, 51 + (j.shrug || 0) * 7, 0]), [el, wr] = ik(sh, j.hands[i], 29, 28, j.elbows[i]);
+    const sh = T([s * 20, 51 + (j.shrug || 0) * 7, 0]), [el, wr] = ik(sh, j.hands[i], 27, 30, j.elbows[i]);
     const back = perp(j.elbows[i], sub(el, sh), tdir(j, [0, 0, -1])), f = sub(wr, el);
     P(sh, el, 5.6, 4.4, 'skin');
     P(add(mix(sh, el, .3), mul(back, -2.4)), add(mix(sh, el, .75), mul(back, -2.2)), 5, 4.2, 'skin', 'biceps');
     P(add(mix(sh, el, .2), mul(back, 2.4)), add(mix(sh, el, .7), mul(back, 2.2)), 4.6, 4, 'skin', 'triceps');
+    tag('A' + i);
     P(el, wr, 4.6, 3.1, 'skin');
     P(el, mix(el, wr, .45), 5.2, 4.4, 'skin', 'forearm');
-    const hd = add(wr, mul(nrm(f), 2.5)); S(hd, 4, 'skin');
-    out.sh.push(sh); out.el.push(el); out.hd.push(hd);
+    tag('F' + i);
+    let fd = nrm(f); const dip = (3 - wr[1]) / 7.5; // hands resting on the floor bend flat instead of going through it
+    if (fd[1] < dip) { const fl = tdir(j, [0, .3, 1]), h = nrm([fl[0], 0, fl[2]]), y = clamp(dip, -1, 0); fd = add(mul(h, Math.sqrt(1 - y * y)), [0, y, 0]); }
+    const hd = add(wr, mul(fd, 2.5)), thumb = perp(tdir(j, [0, 0, 1]), f, [0, 0, 1]);
+    P(wr, add(wr, mul(fd, 5)), 3, 3.5, 'skin'); P(add(hd, mul(fd, 2)), add(hd, mul(fd, 5)), 3.2, 2.4, 'skin'); // palm, closed fingers
+    P(add(hd, mul(thumb, 2)), add(add(hd, mul(thumb, 3.2)), mul(fd, 2.5)), 1.7, 1.4, 'skin');                  // thumb
+    tag('H' + i); out.sh.push(sh); out.el.push(el); out.hd.push(hd);
 
     // leg: quads on the knee side, hamstrings and calves behind, adductors inside
     const hip = T([s * 9.5, 0, 3]), [kn, an] = ik(hip, j.feet[i], 39, 43, j.knees[i]);
@@ -160,14 +128,17 @@ function body(prims, j) {
     const inner = perp([-s, 0, 0], sub(kn, hip), [-s, 0, 0]);
     P(hip, mix(hip, kn, .55), 11, 9, 'shorts');
     P(add(mix(hip, kn, .42), mul(fr, 2.2)), add(kn, mul(fr, 1)), 8.4, 6, 'skin', 'quadriceps');
+    P(add(add(mix(hip, kn, .45), mul(fr, 2)), mul(inner, -3.4)), add(add(mix(hip, kn, .86), mul(fr, 1.8)), mul(inner, -2.6)), 6.4, 4.6, 'skin', 'quadriceps'); // outer thigh
+    S(add(add(mix(hip, kn, .86), mul(fr, 2.2)), mul(inner, 3)), 4.6, 'skin', 'quadriceps');                                                                // teardrop above the knee
     P(add(mix(hip, kn, .5), mul(fr, -3)), add(mix(hip, kn, .92), mul(fr, -2)), 7, 5.2, 'skin', 'hamstring');
     P(add(mix(hip, kn, .45), mul(inner, 3)), add(mix(hip, kn, .8), mul(inner, 2.5)), 6, 4.4, 'skin', 'adductors');
-    S(kn, 6, 'skin');
+    S(add(kn, mul(fr, .8)), 5.6, 'skin'); tag('U' + i);
     P(kn, an, 5.6, 3.6, 'skin');
-    P(add(mix(kn, an, .12), mul(fr2, -2.4)), add(mix(kn, an, .5), mul(fr2, -1.8)), 6.2, 4.6, 'skin', 'calves');
+    for (const k of [-1, 1]) P(add(add(mix(kn, an, .12), mul(fr2, -2.6)), mul(inner, k * 2.2)), add(add(mix(kn, an, k > 0 ? .62 : .56), mul(fr2, -1.2)), mul(inner, k)), 5, 3, 'skin', 'calves'); // two calf heads
+    tag('L' + i);
     const toe = (j.toes && j.toes[i]) || [s * 1, -4, 12];
-    P(sub(an, mul(nrm(toe), 3)), add(an, toe), 4.3, 3.8, 'shoe');
-    out.hip.push(hip); out.kn.push(kn); out.an.push(an);
+    P(sub(an, mul(nrm(toe), 3)), add(an, toe), 4.3, 3, 'shoe'); S(sub(an, mul(nrm(toe), 2)), 4.4, 'shoe'); // foot, heel
+    tag('K' + i); out.hip.push(hip); out.kn.push(kn); out.an.push(an);
   });
   return out;
 }
@@ -369,10 +340,14 @@ const sideHands = (j, o, w0 = 21) => { j.hands = SIDES.map(s => at(j, s, [w0, 0,
 const holdHands = (j, local, pole = [.2, -.5, -1]) => { j.hands = SIDES.map(s => at(j, s, local)); j.elbows = SIDES.map(s => dirAt(j, s, pole)); return j; };
 Object.assign(MOVES, {
   legpress: mv(['PUSH ↗', 'SLOW BACK'], 1.3, 0.2, (p, o) => {
-    const j = { pel: [0, 50, 0], lean: -0.75, feet: SIDES.map(s => mix([s * 15, 80, 30], [s * 16, 104, 64], p)), knees: SIDES.map(s => [s * .25, 1, .1]), toes: SIDES.map(s => [s, 9, 8]) };
+    const j = { pel: [0, 50, 0], lean: -0.75, feet: SIDES.map(s => mix([s * 15, 80, 30], [s * 16, 104, 64], p)), knees: SIDES.map(s => [s * .25, 1, .1]), toes: SIDES.map(s => [s, 10, -3]) };
     return holdHands(j, [24, 4, 8]);
   }),
   squat: mv(['STAND UP ↑', 'SLOW DOWN ↓'], 1.0, 0.15, (p, o) => {
+    if (o.hack) { // lying back on a sled: hips travel along the rails, feet on the tilted plate in front
+      const u = [0, Math.cos(.62), -Math.sin(.62)], foot = [0, 24, 50];
+      return holdHands({ pel: add(foot, mul(u, 42 + 36 * p)), lean: -.62, feet: SIDES.map(s => [s * 15, foot[1], foot[2]]), knees: SIDES.map(s => [s * .3, .4, 1]), toes: SIDES.map(s => [s * 2, 5, 11]) }, [22, 58, 8], [.3, -1, .1]);
+    }
     const wide = o.sumo ? 26 : 16, deep = o.machine ? 0.18 : 0.55;
     const j = { pel: mix([0, 48, -20], [0, 86, 0], p), lean: deep * (1 - p) + 0.03 * p, feet: SIDES.map(s => [s * wide, 6, 8]),
       knees: SIDES.map(s => [s * (o.sumo ? .8 : .3), 0, 1]), toes: SIDES.map(s => [s * (o.sumo ? 6 : 2), -4, 11]) };
@@ -517,8 +492,32 @@ Object.assign(MOVES, {
 });
 
 // ---- equipment ----
-const pads = (P, a, b, r = 5.5, n = [-8, 0, 8], axis = [1, 0, 0]) => { for (const x of n) P(add(a, mul(axis, x)), add(b, mul(axis, x)), r, r, 'pad'); };
-const post = (P, top, r = 2.4) => P(top, [top[0], 0, top[2]], r, r, 'steel');
+// Machines are charcoal square tubes and thick black cushions, like the gym photos in photos/.
+// box: a rounded block from a to b; hw = half width along `side` (default world X), hd = half depth across both.
+// The part still carries a radius, so a renderer that only knows round parts draws it with caps().
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const box = (P, a, b, hw, hd, m, side) => Object.assign(P(a, b, Math.min(hw, hd), Math.min(hw, hd), m), { bx: [hw, hd], sx: side });
+function boxAxes(pr) {
+  const y = len(sub(pr.b, pr.a)) > 1e-3 ? nrm(sub(pr.b, pr.a)) : [0, 1, 0];
+  const x = perp(pr.sx || (Math.abs(y[0]) > .9 ? [0, 0, 1] : [1, 0, 0]), y, Math.abs(y[2]) > .9 ? [1, 0, 0] : [0, 0, 1]);
+  return [x, y, cross(x, y)];
+}
+// round parts standing in for boxes: a row of capsules across the wider side
+function caps(prims) {
+  const out = [];
+  for (const pr of prims) {
+    if (!pr.bx) { out.push(pr); continue; }
+    const [hw, hd] = pr.bx, [x, , z] = boxAxes(pr), r = Math.min(hw, hd), ax = hw >= hd ? x : z, n = Math.max(1, Math.round(Math.max(hw, hd) / r));
+    for (let i = 0; i < n; i++) { const o = mul(ax, (n === 1 ? 0 : (i / (n - 1) - .5) * 2) * (Math.max(hw, hd) - r)); out.push({ ...pr, a: add(pr.a, o), b: add(pr.b, o), ra: r, rb: r, bx: undefined }); }
+  }
+  return out;
+}
+// a cushion across the old row of round pads: same footprint, one block
+const pads = (P, a, b, r = 5.5, n = [-8, 0, 8], axis = [1, 0, 0]) => {
+  const lo = Math.min(...n), hi = Math.max(...n), c = mul(axis, (lo + hi) / 2);
+  box(P, add(a, c), add(b, c), (hi - lo) / 2 + r, r * .8, 'pad', axis);
+};
+const post = (P, top, r = 2.4) => box(P, top, [top[0], 0, top[2]], r * 1.5, r * 1.5, 'steel');
 function dumbbell(P, c, axis, r = 7) {
   const a = nrm(axis);
   P(add(c, mul(a, -7)), add(c, mul(a, 7)), 1.6, 1.6, 'grip');
@@ -533,11 +532,17 @@ function barbell(P, c, half = 62) {
   }
 }
 // a cable column: frame, weight stack that rises with p, pulley at `from`, cable to each hand in `to`
+// weight-stack tower: two square uprights, top beam, floor foot, chrome guide rods, a stack of plates; the top `lift` plates rise with p
+function tower(P, x, z, h, n, lift, rise, y0 = 0) {
+  for (const s of [-1, 1]) box(P, [x + s * 11, y0, z], [x + s * 11, y0 + h, z], 3, 3.5, 'steel');
+  box(P, [x - 14, y0 + h, z], [x + 14, y0 + h, z], 4.5, 4, 'steel', [0, 0, 1]); box(P, [x - 15, y0 + 2, z], [x + 15, y0 + 2, z], 12, 2, 'steel', [0, 0, 1]);
+  box(P, [x, y0 + h - 36, z + 2], [x, y0 + h - 9, z + 2], 8, 1.5, 'plate'); // sign plate
+  for (const s of [-1, 1]) P([x + s * 4, y0 + 4, z], [x + s * 4, y0 + h - 4, z], .7, .7, 'bar');
+  for (let i = 0; i < n; i++) { const y = y0 + 6 + i * 4.4 + (i >= n - lift ? rise : 0); box(P, [x, y, z], [x, y + 3.8, z], 8, 5.5, 'plate'); }
+}
 function column(P, base, from, to, p, stackOut = 1) {
   const [x, , z] = base;
-  P([x - 8, 0, z], [x - 8, 212, z], 2.2, 2.2, 'steel'); P([x + 8, 0, z], [x + 8, 212, z], 2.2, 2.2, 'steel');
-  P([x - 10, 212, z], [x + 10, 212, z], 3, 3, 'steel'); P([x - 10, 2, z], [x + 10, 2, z], 3, 3, 'steel');
-  for (let i = 0; i < 10; i++) { const y = 8 + i * 5 + (i >= 5 ? 26 * p * stackOut : 0); P([x - 7, y, z], [x + 7, y, z], 2.4, 2.4, 'plate'); }
+  tower(P, x, z, 212, 12, 6, 26 * p * stackOut);
   S2(P, from, 3.6, 'steel');
   for (const h of to) { P(from, h, .9, .9, 'cable'); S2(P, h, 2.6, 'grip'); }
 }
@@ -556,36 +561,81 @@ function benchUnder(P, j, o = {}) {
   post(P, sub(a, [0, 6, 0])); post(P, sub(b, [0, 6, 0]));
   if (o.hook) for (const s of [-1, 1]) P([s * 2, 46, 48], [s * 14, 46, 48], 5, 5, 'pad');
 }
-// handles on levers: pivot (torso-local) -> each hand
-function levers(P, j, B, pivot, stackAt = [44, 0, -40], p = 0) {
-  if (B.hd.length) SIDES.forEach((s, i) => { const pv = at(j, s, pivot); P(pv, B.hd[i], 2.6, 2.6, 'steel'); P(add(B.hd[i], [-4 * s, 0, 0]), add(B.hd[i], [4 * s, 0, 0]), 2.4, 2.4, 'grip'); S2(P, pv, 4, 'steel'); post(P, pv, 2.6); });
-  const [x, , z] = stackAt;
-  P([x - 9, 0, z], [x - 9, 150, z], 2, 2, 'steel'); P([x + 9, 0, z], [x + 9, 150, z], 2, 2, 'steel'); P([x - 11, 150, z], [x + 11, 150, z], 2.6, 2.6, 'steel');
-  for (let i = 0; i < 9; i++) { const y = 8 + i * 5 + (i >= 4 ? 30 * p : 0); P([x - 8, y, z], [x + 8, y, z], 2.5, 2.5, 'plate'); }
+const tube = (P, a, b, w = 2.8) => box(P, a, b, w, w, 'steel');
+// chrome peg sticking out sideways, with n weight plates on it
+function horn(P, c, s, n = 0, r = 14) {
+  P(c, add(c, [s * 17, 0, 0]), 1.6, 1.6, 'bar');
+  for (let i = 0; i < n; i++) P(add(c, [s * (4 + i * 5), 0, 0]), add(c, [s * (7.5 + i * 5), 0, 0]), r, r, 'plate');
+}
+// handles on levers: pivot (torso-local, or o.pw in the room) -> each hand; the pivots hang on the stack tower
+function levers(P, j, B, pivot, stackAt = [44, 0, -40], p = 0, o = {}) {
+  const [x, , z] = stackAt, h = o.h || 165;
+  if (B.hd.length) {
+    const pv = SIDES.map(s => (o.pw ? [s * o.pw[0], o.pw[1], o.pw[2]] : at(j, s, pivot))), dz = pv[1][2] > j.pel[2] + 10 ? 14 : -20;
+    SIDES.forEach((s, i) => { tube(P, pv[i], B.hd[i], 2.4); P(add(B.hd[i], [-5 * s, 0, 0]), add(B.hd[i], [5 * s, 0, 0]), 2.2, 2.2, 'grip'); P(add(pv[i], [-4, 0, 0]), add(pv[i], [4, 0, 0]), 4.5, 4.5, 'plate'); if (pv[i][1] > 30) tube(P, pv[i], add(pv[i], [0, 0, dz])); });
+    const k = add(pv[1], [0, 0, pv[1][1] > 30 ? dz : 0]); tube(P, [-k[0], k[1], k[2]], k); if (k[1] > 30) tube(P, k, [x, k[1], z]);
+  }
+  tower(P, x, z, h, 10, 5, 30 * p);
+  tube(P, [0, 3, z], [x - 14, 3, z]); tube(P, [0, 3, z], [0, 3, j.pel[2] + 12 * (z > 0 ? -1 : 1)]); // floor rails to the seat
+}
+// plate-loaded machine: a leaning square-tube frame at z0..z1, levers with plates from pivot pv to the hands, storage pegs
+function plateFrame(P, B, { z0, z1, top, pv, horns = [42, 84] }) {
+  for (const s of [-1, 1]) {
+    const t0 = [s * 40, top, mix([z0], [z1], .25)[0]], t1 = [s * 40, top, mix([z0], [z1], .6)[0]];
+    tube(P, [s * 50, 0, z0], t0); tube(P, [s * 50, 0, z1], t1); tube(P, t0, t1); tube(P, [s * 50, 3, z0], [s * 50, 3, z1]);
+    for (const y of horns) horn(P, mix([s * 50, 0, z0], t0, y / top), s);
+  }
+  const zt = mix([z0], [z1], .25)[0]; tube(P, [-40, top, zt], [40, top, zt]); tube(P, [-50, 3, z0], [50, 3, z0]); tube(P, [0, 3, z0], [0, 3, 8]);
+  SIDES.forEach((s, i) => { const a = [s * pv[0], pv[1], pv[2]], h = B.hd[i];
+    P(add(a, [-5, 0, 0]), add(a, [5, 0, 0]), 4.5, 4.5, 'plate'); tube(P, a, [s * pv[0], top, zt]); tube(P, a, h, 2.4);
+    P(add(h, [-5 * s, 0, 0]), add(h, [5 * s, 0, 0]), 2.2, 2.2, 'grip'); horn(P, mix(a, h, .3), s, 2, 13); });
+}
+// fly arms from a tower: out along the top, then straight down to an upright handle
+function flyTop(P, B, z, p) {
+  SIDES.forEach((s, i) => { const h = B.hd[i], a = [s * 12, 172, z * .7], e = [h[0] + s * 5, 168, h[2]];
+    tube(P, a, e, 2.4); tube(P, e, add(h, [s * 5, 12, 0]), 2.2); tube(P, add(h, [s * 5, 12, 0]), add(h, [0, 8, 0]), 1.8); P(add(h, [0, -8, 0]), add(h, [0, 8, 0]), 2.2, 2.2, 'grip'); });
+  tube(P, [-12, 174, z * .7], [12, 174, z * .7], 3.5); tube(P, [0, 174, z * .7], [0, 174, z], 3.5);
+  tower(P, 0, z, 186, 10, 5, 30 * p); tube(P, [0, 3, z], [0, 3, 10]);
+}
+// four-post cage open at the front: posts at z and z-44, storage pegs with plates behind
+function cage(P, z, x = 50, h = 215) {
+  for (const s of [-1, 1]) {
+    for (const k of [z, z - 44]) box(P, [s * x, 0, k], [s * x, h, k], 3.2, 3.2, 'steel');
+    tube(P, [s * x, h, z], [s * x, h, z - 44]); tube(P, [s * x, 3, z], [s * x, 3, z - 44]); horn(P, [s * x, 50, z - 44], s, 2, 17); horn(P, [s * x, 95, z - 44], s, 2, 12);
+  }
+  for (const y of [h, 3]) tube(P, [-x, y, z - 44], [x, y, z - 44]); tube(P, [-x, h, z], [x, h, z]);
 }
 const mid = (a, b) => mix(a, b, .5);
 const GEAR = {
   bench: (P, j, B, p, o) => benchUnder(P, j, { ...o, prone: o.prone || o.pos === 'prone' }),
   barbell: (P, j, B) => barbell(P, mid(B.hd[0], B.hd[1])),
-  rack: (P, j, B, p, o) => { for (const s of [-1, 1]) { const z = o.rackZ == null ? -16 : o.rackZ; P([s * 50, 0, z], [s * 50, o.rackH || 150, z], 2.6, 2.6, 'steel'); P([s * 50, (o.hookY || 112), z], [s * 50, (o.hookY || 112), z + 8], 1.8, 1.8, 'steel'); } },
-  smith: (P, j, B) => { const c = mid(B.hd[0], B.hd[1]); barbell(P, c, 58); for (const s of [-1, 1]) { P([s * 54, 0, c[2]], [s * 54, 215, c[2]], 2.8, 2.8, 'steel'); } P([-56, 215, c[2]], [56, 215, c[2]], 3, 3, 'steel'); },
+  rack: (P, j, B, p, o) => { const z = o.rackZ == null ? -16 : o.rackZ; cage(P, z); for (const s of [-1, 1]) P([s * 50, (o.hookY || 112), z], [s * 50, (o.hookY || 112), z + 9], 1.8, 1.8, 'steel'); },
+  smith: (P, j, B) => { const c = mid(B.hd[0], B.hd[1]); barbell(P, c, 76); cage(P, c[2] - 5, 54); for (const s of [-1, 1]) P([s * 54, 8, c[2]], [s * 54, 210, c[2]], 1.4, 1.4, 'bar'); }, // the bar rides chrome guide rods
   dumbbells: (P, j, B, p, o) => SIDES.forEach((s, i) => { if (!(o.one && s < 0)) dumbbell(P, B.hd[i], o.dbAxis === 'f' ? tdir(j, [0, 0, 1]) : o.dbAxis === 'y' ? tdir(j, [0, 1, 0]) : tdir(j, [1, 0, 0])); }),
   dumbbellOne: (P, j, B, p, o) => { const c = o.both ? mid(B.hd[0], B.hd[1]) : B.hd[1]; dumbbell(P, add(c, [0, 4, 0]), [0, 1, 0], 8); },
   // two pulley columns either side (fly, raise, pushdown pairs) or one in front / behind
-  cables: (P, j, B, p, o) => { for (const [s, i] of [[-1, 0], [1, 1]]) { const x = s * (o.cx || 78), z = o.cz || -12; column(P, [x, 0, z], [x - s * 6, o.cy || 160, z + 6], [B.hd[i]], p, 0.5); } },
+  cables: (P, j, B, p, o) => { const z = o.cz || -12, cx = o.cx || 78; for (const [s, i] of [[-1, 0], [1, 1]]) column(P, [s * cx, 0, z], [s * (cx - 6), o.cy || 160, z + 6], [B.hd[i]], p, 0.5); tube(P, [-cx, 212, z], [cx, 212, z], 3.5); },
   cableOne: (P, j, B, p, o) => {
     const z = o.cz == null ? 52 : o.cz, x = o.cx || 0, y = o.cy || 205, from = [x, y, z - Math.sign(z || 1) * 6];
     const hs = o.one ? [B.hd[1]] : o.bar ? [mid(B.hd[0], B.hd[1])] : [B.hd[0], B.hd[1]];
     column(P, [x, 0, z], from, hs, p);
     if (o.bar) P(B.hd[0], B.hd[1], 1.5, 1.5, 'bar');
   },
-  machine: (P, j, B, p, o) => { benchUnder(P, j); levers(P, j, B, o.pivot || [36, 70, -6], o.stack || [52, 0, -44], p); },
-  elbowPads: (P, j, B, p, o) => { benchUnder(P, j); SIDES.forEach((s, i) => { const pv = at(j, s, [20, 52, -8]); P(pv, B.el[i], 2.6, 2.6, 'steel'); P(add(B.el[i], [0, 4, -4]), add(B.el[i], [0, 4, 6]), 5, 5, 'pad'); }); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -46], p); },
-  flyArms: (P, j, B, p, o) => { benchUnder(P, j); SIDES.forEach((s, i) => { const pv = at(j, s, [22, 82, -6]); P(pv, B.hd[i], 2.5, 2.5, 'steel'); P(add(B.hd[i], [0, -5, 0]), add(B.hd[i], [0, 5, 0]), 2.4, 2.4, 'grip'); }); P(at(j, -1, [22, 82, -6]), at(j, 1, [22, 82, -6]), 3, 3, 'steel'); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -46], p); },
+  machine: (P, j, B, p, o) => { benchUnder(P, j); levers(P, j, B, o.pivot || [36, 70, -6], o.stack || [52, 0, -44], p, o); },
+  plateLoaded: (P, j, B, p, o) => { benchUnder(P, j); plateFrame(P, B, o.frame); },
+  elbowPads: (P, j, B, p, o) => { benchUnder(P, j); SIDES.forEach((s, i) => { const pv = at(j, s, [20, 52, -8]); P(pv, B.el[i], 2.6, 2.6, 'steel'); const u = nrm(sub(B.el[i], B.sh[i])), n = [-u[1] * s, u[0] * s, 0], c = add(add(B.el[i], mul(u, -5)), mul(n, 8)); P(add(c, [0, 0, -7]), add(c, [0, 0, 9]), 5, 5, 'pad'); }); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -46], p); },
+  flyArms: (P, j, B, p) => { benchUnder(P, j); flyTop(P, B, -42, p); },
+  // assist dip / chin: front posts with chin grips on top and dip grips half way, a knee cushion on the stack's lever
   dipFrame: (P, j, B, p) => {
-    for (const s of [-1, 1]) { P([s * 25, 124, 14], [s * 25, 124, -6], 2.4, 2.4, 'grip'); P([s * 25, 124, 14], [s * 34, 0, 18], 2.6, 2.6, 'steel'); }
-    const kn = mid(B.kn[0], B.kn[1]); pads(P, add(kn, [0, -8, -8]), add(kn, [0, -8, 8]), 5.5, [-9, 0, 9]); P(add(kn, [0, -14, 0]), [0, 0, -26], 2.4, 2.4, 'steel');
-    levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -60], 1 - p);
+    for (const s of [-1, 1]) {
+      tube(P, [s * 33, 0, 44], [s * 33, 218, 44], 3.2); tube(P, [s * 33, 3, 44], [s * 33, 3, -46]);
+      tube(P, [s * 33, 120, 44], [s * 29, 120, 12], 2.6); P([s * 25, 124, 16], [s * 25, 124, -8], 2.3, 2.3, 'grip'); tube(P, [s * 29, 120, 12], [s * 25, 121, 12], 2.2);
+      tube(P, [s * 33, 216, 44], [s * 33, 216, 4], 2.6); P([s * 33, 214, 4], [s * 12, 214, 4], 2, 2, 'grip');
+      box(P, [s * 22, 24, 26], [s * 22, 24, 38], 9, 1.5, 'plate', [1, 0, 0]); // step
+    }
+    tube(P, [-33, 218, 44], [33, 218, 44]); tube(P, [-33, 3, 44], [33, 3, 44]); tube(P, [-33, 24, 40], [33, 24, 40], 2.2);
+    const kn = mid(B.kn[0], B.kn[1]); pads(P, add(kn, [0, -10, -20]), add(kn, [0, -10, 6]), 5.5, [-11, 0, 11]); tube(P, add(kn, [0, -15, 4]), [0, 60, 44], 2.6);
+    tower(P, 56, 46, 205, 10, 5, 30 * (1 - p)); tube(P, [33, 60, 44], [-33, 60, 44], 2.6);
   },
   dipBench: (P) => { pads(P, [0, 40, -40], [0, 40, -12], 5.5, [-14, -5, 5, 14]); post(P, [0, 35, -26]); },
 };
@@ -593,28 +643,43 @@ const GEAR = {
 
 Object.assign(GEAR, {
   pullbar: (P, j, B, p, o) => {
+    if (o.knees) return GEAR.dipFrame(P, j, B, p);
     P([-70, 214, 4], [70, 214, 4], 2.2, 2.2, 'bar');
-    for (const s of [-1, 1]) { P([s * 70, 0, -6], [s * 70, 222, -6], 2.8, 2.8, 'steel'); P([s * 70, 214, 4], [s * 70, 214, -6], 2.4, 2.4, 'steel'); }
-    if (o.knees) { const kn = mid(B.kn[0], B.kn[1]); pads(P, add(kn, [0, -8, -8]), add(kn, [0, -8, 8]), 5.5, [-9, 0, 9]); P(add(kn, [0, -14, 0]), [0, 0, -40], 2.4, 2.4, 'steel'); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -70], 1 - p); }
+    for (const s of [-1, 1]) { tube(P, [s * 70, 0, -10], [s * 70, 222, -10], 3.2); tube(P, [s * 70, 0, -54], [s * 70, 222, -54], 3.2); tube(P, [s * 70, 216, 4], [s * 70, 216, -54]); tube(P, [s * 70, 3, -10], [s * 70, 3, -54]); }
+    for (const y of [222, 150, 100, 30]) tube(P, [-70, y, -54], [70, y, -54], 2.4);
   },
   seatRow: (P, j, B, p, o) => {
     pads(P, [0, 40, -14], [0, 40, 20]); post(P, [0, 35, 4]);
     for (const s of [-1, 1]) P([s * 14, 18, 66], [s * 14, 40, 64], 4, 4, 'pad');
     P([-20, 4, 66], [20, 4, 66], 2.4, 2.4, 'steel');
   },
-  chestPad: (P, j, B) => { pads(P, tw(j, [0, 22, 24]), tw(j, [0, 48, 24]), 5.5, [-9, 0, 9], tdir(j, [1, 0, 0])); post(P, tw(j, [0, 30, 30]), 2.6); pads(P, [0, 40, -14], [0, 40, 20]); post(P, [0, 35, 4]); },
-  rowLevers: (P, j, B, p, o) => levers(P, j, B, o.pivot || [30, 110, 64], [56, 0, 70], p),
+  chestPad: (P, j, B) => { pads(P, tw(j, [0, 22, 24]), tw(j, [0, 48, 24]), 5.5, [-9, 0, 9], tdir(j, [1, 0, 0])); tube(P, tw(j, [0, 34, 29]), [0, 3, 44], 2.8); pads(P, [0, 40, -14], [0, 40, 20]); tube(P, [0, 35, 4], [0, 3, 30], 3); },
+  rowLevers: (P, j, B, p, o) => levers(P, j, B, o.pivot, [52, 0, 72], p, o),
+  // iso-lateral row: levers rise from the floor frame, a plate peg low on each; wide base, no stack
+  isoRow: (P, j, B) => {
+    for (const s of [-1, 1]) { tube(P, [s * 44, 3, -18], [s * 44, 3, 88]); }
+    tube(P, [-44, 3, 88], [44, 3, 88]); tube(P, [-44, 3, -18], [44, 3, -18]); tube(P, [0, 3, -18], [0, 3, 88]);
+    SIDES.forEach((s, i) => { const h = B.hd[i], a = [s * 30, 16, 66], k = add(mix(a, h, .8), [s * 6, 8, 8]); tube(P, [s * 30, 3, 66], a, 4); P(add(a, [-5, 0, 0]), add(a, [5, 0, 0]), 5, 5, 'plate');
+      tube(P, a, k, 2.8); tube(P, k, h, 2); P(add(h, [-5 * s, 0, 0]), add(h, [5 * s, 0, 0]), 2.2, 2.2, 'grip'); horn(P, mix(a, k, .28), s, 2, 14); });
+  },
+  plateRow: (P, j, B, p, o) => plateFrame(P, B, o.frame),
   rearFly: (P, j, B, p) => {
-    pads(P, tw(j, [0, 22, 24]), tw(j, [0, 50, 24]), 5.5, [-9, 0, 9], tdir(j, [1, 0, 0])); pads(P, [0, 40, -14], [0, 40, 20]); post(P, [0, 35, 4]);
-    SIDES.forEach((s, i) => { const pv = at(j, s, [12, 84, 50]); P(pv, B.hd[i], 2.5, 2.5, 'steel'); P(add(B.hd[i], [0, -5, 0]), add(B.hd[i], [0, 5, 0]), 2.4, 2.4, 'grip'); post(P, pv); });
-    levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, 80], p);
+    pads(P, tw(j, [0, 22, 24]), tw(j, [0, 50, 24]), 5.5, [-9, 0, 9], tdir(j, [1, 0, 0])); tube(P, tw(j, [0, 36, 29]), [0, tw(j, [0, 36, 29])[1], 84], 2.8); pads(P, [0, 40, -14], [0, 40, 20]); post(P, [0, 35, 4]);
+    flyTop(P, B, 84, p);
   },
   preacherPad: (P, j, B, p, o) => {
     pads(P, at(j, 1, [0, 34, 30]), at(j, 1, [0, 16, 50]), 5.5, [-18, -6, 6, 18], tdir(j, [1, 0, 0])); post(P, at(j, 1, [0, 20, 44]), 2.6);
     pads(P, [0, 40, -14], [0, 40, 20]); post(P, [0, 35, 4]);
     if (o.machine) levers(P, j, B, [16, 22, 40], [46, 0, 70], p); else P(add(B.hd[0], [-6, 0, 0]), add(B.hd[1], [6, 0, 0]), 1.6, 1.6, 'bar');
   },
-  tbar: (P, j, B) => { const c = mid(B.hd[0], B.hd[1]); P([0, 6, -96], add(c, [0, 0, 10]), 1.8, 1.8, 'bar'); P(add(c, [0, 2, 6]), add(c, [0, 2, 14]), 16, 16, 'plate'); P(B.hd[0], B.hd[1], 1.8, 1.8, 'grip'); S2(P, [0, 6, -96], 4, 'steel'); },
+  // T-bar: a long floor frame, foot plates, the lever from its far end, plates on the near end
+  tbar: (P, j, B) => {
+    const c = mid(B.hd[0], B.hd[1]), an = mid(B.an[0], B.an[1]), e = add(c, [0, -5, 0]), far = [0, 12, -96];
+    for (const s of [-1, 1]) { tube(P, [s * 9, 3, -98], [s * 9, 3, 62]); box(P, [s * 19, 1, an[2] - 10], [s * 19, 1, an[2] + 20], 9, 1.2, 'plate', [1, 0, 0]); }
+    tube(P, [-34, 3, 62], [34, 3, 62]); tube(P, [-34, 3, -98], [34, 3, -98]); tube(P, [0, 3, -96], far, 4);
+    tube(P, far, e, 3); P(e, add(e, mul(nrm(sub(e, far)), 30)), 2, 2, 'bar'); const n = nrm(sub(e, far)); for (const k of [9, 14, 19]) P(add(e, mul(n, k)), add(e, mul(n, k + 3.5)), 17, 17, 'plate');
+    tube(P, e, c, 2); P(add(B.hd[0], [-6, 0, 0]), add(B.hd[1], [6, 0, 0]), 1.8, 1.8, 'grip');
+  },
   platform: (P) => { pads(P, [-60, 1, -30], [60, 1, -30], 1.2, [0, 20, 40, 60], [0, 0, 1]); },
   backBench: (P, j, B) => {
     const h = tw(j, [0, -4, 14]); pads(P, add(h, [0, -2, -4]), add(h, [0, 8, 6]), 6, [-10, 0, 10]);
@@ -625,33 +690,57 @@ Object.assign(GEAR, {
 
 
 const handles = (P, B) => B.hd.forEach(h => P(add(h, [0, 0, -5]), add(h, [0, 0, 5]), 2.4, 2.4, 'grip'));
-const ankleRoller = (P, B, dy = 0, dz = 0) => { const c = mid(B.an[0], B.an[1]); P(add(c, [-18, dy, dz]), add(c, [18, dy, dz]), 5, 5, 'pad'); return c; };
+// the swinging arm from beside the knee to the ankle roller
+const kneeArm = (P, B, dy = 0, dz = 0) => SIDES.forEach((s, i) => { const k = [s * 24, B.kn[i][1], B.kn[i][2]], a = [s * 24, B.an[i][1] + dy, B.an[i][2] + dz]; tube(P, k, a, 2.4); P(add(k, [-4, 0, 0]), add(k, [4, 0, 0]), 6, 6, 'plate'); });
+const ankleRoller = (P, B, dy = 0, dz = 0) => { const c = mid(B.an[0], B.an[1]); P(add(c, [-21, dy, dz]), add(c, [21, dy, dz]), 5.5, 5.5, 'pad'); return c; };
 Object.assign(GEAR, {
-  sled: (P, j, B, p) => {
+  // arc leg press: the foot plate stands on the frame, stack tower beside it. linear: a plate-loaded sled on two chrome rails
+  sled: (P, j, B, p, o) => {
     benchUnder(P, j); handles(P, B);
-    const c = mid(B.an[0], B.an[1]), n = nrm([0, 0.6, 0.8]);
-    pads(P, add(c, [-24, -14, 6]), add(c, [24, -14, 6]), 3.5, [-8, 0, 8, 16], [0, .8, -.6]);
-    for (const s of [-1, 1]) { P([s * 30, 0, 10], add(c, [s * 30, -6, 10]), 2.6, 2.6, 'steel'); P([s * 30, 0, 10], [s * 30, 120, 120], 2.4, 2.4, 'steel'); }
-    for (let i = 0; i < 3; i++) P(add(c, [-38, -6 + i * 5, 14]), add(c, [-31, -6 + i * 5, 14]), 13, 13, 'plate');
+    const c = mid(B.an[0], B.an[1]), f = add(c, [0, 5, 7]);
+    box(P, add(f, [0, -18, 5.4]), add(f, [0, 20, -6]), 27, 2, 'plate', [1, 0, 0]);
+    if (o.stack) { tube(P, [0, 4, 70], add(f, [0, -6, 6]), 4); for (const s of [-1, 1]) tube(P, [s * 26, 3, -40], [s * 26, 3, 92]); tube(P, [-26, 3, 92], [26, 3, 92]); tube(P, [-26, 3, -40], [26, 3, -40]); tower(P, 48, 66, 165, 10, 5, 30 * p); return; }
+    const on = (s, t) => [s * 33, 68 + t * .577, 42 + t * .817];
+    for (const s of [-1, 1]) {
+      tube(P, on(s, -78), on(s, 82), 3); P(add(on(s, -70), [0, 5, 0]), add(on(s, 78), [0, 5, 0]), 1.5, 1.5, 'bar');
+      tube(P, on(s, 82), [s * 33, 0, 112], 3); tube(P, on(s, -78), [s * 33, 0, on(s, -78)[2]], 3); tube(P, [s * 33, 3, -22], [s * 33, 3, 112]); horn(P, [s * 33, 60, 111], s, 2, 17);
+      tube(P, add(f, [s * 24, -4, 8]), add(f, [s * 33, -10, 12]), 3); horn(P, add(f, [s * 33, 14, 34]), s, 3, 17);
+    }
+    tube(P, [-33, 3, 112], [33, 3, 112]); tube(P, on(-1, 82), on(1, 82));
   },
   squatPad: (P, j, B, p, o) => {
     pads(P, tw(j, [0, 6, -13]), tw(j, [0, 62, -13]), 5.5, [-8, 0, 8], tdir(j, [1, 0, 0]));
-    for (const s of [-1, 1]) P(at(j, s, [6, 64, -2]), at(j, s, [16, 62, 6]), 4.5, 4.5, 'pad');
+    for (const s of [-1, 1]) P(at(j, s, [7, 64, -6]), at(j, s, [16, 63, 8]), 4.5, 4.5, 'pad');
     handles(P, B);
-    pads(P, [-24, 3, -6], [24, 3, -6], 2.5, [0, 10, 20], [0, 0, 1]);
-    for (const s of [-1, 1]) { const top = tw(j, [s * 18, 70, -20]); P([s * 18, 0, -50], top, 2.6, 2.6, 'steel'); }
-    if (o.swing) { const pv = [0, 190, -70]; P(pv, tw(j, [0, 62, -16]), 3, 3, 'steel'); S2(P, pv, 5, 'steel'); post(P, pv, 3); }
+    if (o.hack) { // hack squat: sled on two chrome rails along the back, tilted foot plate
+      const u = tdir(j, [0, 1, 0]), m = tw(j, [0, 0, -24]), t0 = (8 - m[1]) / u[1], on = (s, t) => add([s * 17, m[1], m[2]], mul(u, t)), t1 = t0 + 190, foot = mid(B.an[0], B.an[1]);
+      for (const s of [-1, 1]) { const hi = on(s, t1), lo = on(s, t0); tube(P, lo, hi, 3); P(add(lo, [0, 5, 3]), add(hi, [0, 5, 3]), 1.5, 1.5, 'bar'); tube(P, hi, [s * 34, 0, hi[2] - 16], 3); tube(P, [s * 34, 3, hi[2] - 16], [s * 26, 3, 84]); horn(P, mix([s * 34, 0, hi[2] - 16], hi, .35), s); horn(P, at(j, s, [17, 50, -22]), s, 3, 17); tube(P, [s * 22, 0, 74], [s * 22, 26, 60], 2.8); }
+      box(P, add(foot, tdir(j, [0, -7, -14])), add(foot, tdir(j, [0, -7, 24])), 27, 2, 'plate', [1, 0, 0]); tube(P, [-34, 3, on(1, t1)[2] - 16], [34, 3, on(1, t1)[2] - 16]);
+      return;
+    }
+    box(P, [0, 1, -12], [0, 1, 30], 27, 1.6, 'plate', [1, 0, 0]); // foot plate
+    for (const s of [-1, 1]) tube(P, [s * 22, 3, -92], [s * 22, 3, 34]); tube(P, [-36, 3, -92], [36, 3, -92]);
+    if (o.swing) { // pendulum: peaked side frames, the pad swings from the top, plates behind
+      for (const s of [-1, 1]) { const q = [[s * 46, 0, -84], [s * 46, 150, -84], [s * 46, 222, -44], [s * 46, 160, 66], [s * 46, 0, 70]]; for (let i = 0; i < 4; i++) tube(P, q[i], q[i + 1], 3); tube(P, [s * 46, 3, -84], [s * 46, 3, 70]);
+        tube(P, [s * 12, 216, -48], tw(j, [s * 12, 60, -18]), 2.6); horn(P, [s * 46, 130, -84], s, 2, 17); horn(P, [s * 46, 40, -84], s, 2, 17); }
+      tube(P, [-46, 218, -46], [46, 218, -46], 3.4); tube(P, [-46, 3, -84], [46, 3, -84]);
+    } else for (const s of [-1, 1]) { // V squat: two arms from a low pivot behind, pegs with plates
+      const pv = [s * 20, 48, -86], up = tw(j, [s * 12, 58, -19]), lo = tw(j, [s * 12, 12, -19]); tube(P, [s * 20, 0, -92], pv, 3); tube(P, pv, up, 2.8); tube(P, pv, lo, 2.4); tube(P, up, lo, 2.4); horn(P, mix(pv, up, .3), s, 3, 17); P(add(pv, [-5, 0, 0]), add(pv, [5, 0, 0]), 5, 5, 'plate');
+    }
   },
   seatPads: (P, j, B, p, o) => {
-    benchUnder(P, j); handles(P, B);
-    if (o.curl) { const k = mid(B.kn[0], B.kn[1]); P(add(k, [-18, 8, -6]), add(k, [18, 8, -6]), 5, 5, 'pad'); ankleRoller(P, B, 0, -6); }
-    else ankleRoller(P, B, 0, 6);
-    levers(P, j, { hd: [] }, [0, 0, 0], [52, 0, -40], p);
+    benchUnder(P, j); handles(P, B); const dy = o.curl ? -8 : 6, dz = o.curl ? -4 : 6; ankleRoller(P, B, dy, dz); kneeArm(P, B, dy, dz);
+    if (o.curl) { const k = mid(B.kn[0], B.kn[1]); P(add(k, [-20, 11, -8]), add(k, [20, 11, -8]), 5, 5, 'pad'); }
+    for (const s of [-1, 1]) { const k = B.kn[1]; tube(P, [s * 24, k[1], k[2]], [s * 24, 36, 6], 2.8); tube(P, [s * 24, 36, 6], [s * 24, 0, 6], 2.8); tube(P, [s * 24, 3, -44], [s * 24, 3, 30]); }
+    tube(P, [-24, 36, 6], [24, 36, 6], 2.6); levers(P, j, { hd: [] }, [0, 0, 0], [54, 0, -14], p);
   },
-  lyingBench: (P, j, B, p) => { benchUnder(P, j, { prone: true }); handles(P, B); ankleRoller(P, B, 6, 0); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, 60], p); },
+  lyingBench: (P, j, B, p) => { benchUnder(P, j, { prone: true }); handles(P, B); ankleRoller(P, B, 8, 0); kneeArm(P, B, 8, 0); for (const s of [-1, 1]) { const k = B.kn[1]; tube(P, [s * 24, k[1], k[2]], [s * 24, 0, k[2]], 2.8); tube(P, [s * 24, 3, k[2]], [s * 24, 3, 40]); } levers(P, j, { hd: [] }, [0, 0, 0], [54, 0, 6], p); },
   calfBlock: (P, j, B, p, o) => {
-    pads(P, [-22, 4, 14], [22, 4, 14], 4, [0], [1, 0, 0]); P([-22, 4, 8], [22, 4, 8], 4, 4, 'steel');
-    if (o.machine) { for (const s of [-1, 1]) P(at(j, s, [6, 60, -2]), at(j, s, [18, 58, 6]), 4.5, 4.5, 'pad'); P(at(j, -1, [18, 58, -6]), [0, 0, -40], 3, 3, 'steel'); handles(P, B); levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -50], p); }
+    box(P, [0, 4, 5], [0, 4, 24], 24, 3.5, 'plate', [1, 0, 0]);
+    if (!o.machine) return;
+    const y = at(j, 1, [0, 62, 0])[1]; // standing calf: shoulder cushions on two arms from the post, stack behind
+    for (const s of [-1, 1]) { pads(P, at(j, s, [13, 63, -10]), at(j, s, [13, 63, 8]), 5, [-2, 2]); tube(P, at(j, s, [13, 66, -8]), [s * 10, y - 10, -44], 2.8); tube(P, [s * 10, 0, -44], [s * 10, 182, -44], 3); tube(P, [s * 24, 3, 24], [s * 10, 3, -44]); }
+    handles(P, B); tube(P, [-10, 182, -44], [10, 182, -44]); levers(P, j, { hd: [] }, [0, 0, 0], [40, 0, -60], p);
   },
   frontPulldown: (P, j, B) => {
     pads(P, [0, 47, -12], [0, 47, 18], 5.5, [-8, 0, 8]); post(P, [0, 42, 2], 3);                  // seat
@@ -666,14 +755,17 @@ Object.assign(GEAR, {
   },
   kneePads: (P, j, B, p, o) => {
     benchUnder(P, j); handles(P, B);
-    SIDES.forEach((s, i) => { const k = add(B.kn[i], [s * (o.inward ? -8 : 8), 0, -2]); P(add(k, [0, -6, -6]), add(k, [0, -6, 8]), 5, 5, 'pad'); });
-    levers(P, j, { hd: [] }, [0, 0, 0], [0, 0, -46], p);
+    SIDES.forEach((s, i) => { const k = add(B.kn[i], [s * (o.inward ? -9 : 9), 0, -2]); box(P, add(k, [0, -8, -2]), add(k, [0, 6, -2]), 2.8, 9, 'pad', [1, 0, 0]); tube(P, [s * 7, 32, 12], add(k, [s * (o.inward ? -2 : 2), -9, -2]), 2.4); tube(P, [s * 7, 26, 12], add(B.an[i], [0, -4, -6]), 2); box(P, add(B.an[i], [0, -6, -6]), add(B.an[i], [0, -6, 12]), 6, 1.2, 'plate', [1, 0, 0]); });
+    levers(P, j, { hd: [] }, [0, 0, 0], [56, 0, -30], p);
   },
   ankleCable: (P, j, B, p, o) => { const z = o.cz, x = o.cx || 0; column(P, [x, 0, z], [x, 16, z - Math.sign(z) * 6], [B.an[1]], p); handles(P, { hd: B.hd.slice(0, 1) }); },
   hipBench: (P, j, B, p, o) => {
     pads(P, [-24, 42, -52], [24, 42, -52], 5.5, [0, 7], [0, 0, 1]); post(P, [-18, 36, -48]); post(P, [18, 36, -48]);
     const c = mid(B.hd[0], B.hd[1]);
-    if (o.machine) { P(add(c, [-22, 2, 0]), add(c, [22, 2, 0]), 6, 6, 'pad'); P(add(c, [0, 2, 0]), [0, 4, -60], 2.8, 2.8, 'steel'); levers(P, j, { hd: [] }, [0, 0, 0], [60, 0, -40], p); }
+    if (o.machine) { // Booty Builder: hip cushion on two arms, tilted foot plates in front of the stack
+      P(add(c, [-24, 2, 0]), add(c, [24, 2, 0]), 6, 6, 'pad');
+      for (const s of [-1, 1]) { tube(P, add(c, [s * 27, 2, 0]), [s * 27, 12, -46], 2.6); tube(P, [s * 27, 3, -66], [s * 27, 3, 74]); box(P, [s * 16, 1, 26], [s * 16, 9, 54], 11, 1.6, 'plate', [1, 0, 0]); }
+      tube(P, [-27, 3, 74], [27, 3, 74]); tower(P, 0, 80, 175, 10, 5, 30 * p); }
     else if (o.db) dumbbell(P, add(c, [0, 6, 0]), [1, 0, 0], 8); else barbell(P, add(c, [0, 4, 0]));
   },
   stepBox: (P) => { pads(P, [6, 42, 14], [6, 42, 40], 5, [0, 10, 20]); for (const z of [16, 38]) { post(P, [2, 38, z]); post(P, [26, 38, z]); } },
@@ -694,7 +786,7 @@ Object.assign(GEAR, {
     P([-26, 180, -20], [26, 180, -20], 2.8, 2.8, 'steel'); handles(P, B);
   },
   wall: P => { for (let y = 10; y <= 170; y += 20) P([-40, y, 62], [40, y, 62], 2.5, 2.5, 'steel'); },
-  mat: P => { for (let z = -100; z <= 100; z += 20) P([-34, 1, z], [34, 1, z], 1.2, 1.2, 'pad'); },
+  mat: P => box(P, [0, 1, -100], [0, 1, 100], 34, 1.2, 'mat', [1, 0, 0]),
   // stretching pole: along the spine, or across the upper back (fixed on the floor)
   pole: (P, j, B, p, o) => (o.across ? P([-45, 8.5, -42], [45, 8.5, -42], 7.5, 7.5, 'foam') : P(tw(j, [0, -20, -13]), tw(j, [0, 74, -13]), 7.5, 7.5, 'foam')),
   floorMat: (P) => pads(P, [-30, 1, -40], [30, 1, -40], 1.2, [0, 20, 40, 60, 80], [0, 0, 1]),
@@ -799,8 +891,8 @@ Object.assign(MOVES, {
   }),
   // more stretches to choose from
   childPose: hmv('SINK BACK · BREATHE', 1.3, 0.3, p => {
-    const j = { pel: [0, 28, -16], lean: 1.4 + 0.05 * p, feet: [[-10, 5, -30], [10, 5, -30]], knees: [[-.1, 1, .6], [.1, 1, .6]], toes: [[0, -1, -11], [0, -1, -11]] };
-    return arms(j, SIDES.map(s => [s * 14, 9, 70 + 3 * p]), SIDES.map(s => [s * .3, 1, 0]));
+    const j = { pel: [0, 30 - 2 * p, -16], lean: 1.62 + 0.06 * p, feet: [[-10, 5, -26], [10, 5, -26]], knees: [[-.35, -.3, 1], [.35, -.3, 1]], toes: [[0, -1, -11], [0, -1, -11]] };
+    return arms(j, SIDES.map(s => [s * 15, 5, 80 + 4 * p]), SIDES.map(s => [s, .3, 0]));
   }),
   cobra: hmv('PRESS UP · BREATHE', 1.35, 0.2, p => {
     const j = { pel: [0, 17, 0], lean: 1.15 - 0.15 * p, feet: [[-10, 5, -86], [10, 5, -86]], knees: [[0, 1, 0], [0, 1, 0]], toes: [[0, -1, -11], [0, -1, -11]] };
@@ -916,12 +1008,12 @@ const EX = {
   'Dynamic hip/hamstring stretch': E('hipHam', ['mat']),
   "World's greatest stretch": E('worldGreatest', ['mat']),
   // push: chest
-  'Assisted dip': E('dip', ['dipFrame']),
-  'Chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, labels: ['PUSH →', 'SLOW BACK ←'] }),
-  'Decline chest press': E('press', ['machine'], { pos: 'seat', lean: -0.3, w: 22, labels: ['PUSH ↘', 'SLOW BACK'] }),
-  'Horizontal bench press': E('press', ['machine'], { pos: 'lie', angle: 0, pivot: [36, 30, 30], stack: [52, 0, -50] }),
-  'Dual axis chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, w: 20, labels: ['PUSH →', 'SLOW BACK ←'] }),
-  'Iso-lateral incline press': E('press', ['machine'], { pos: 'seat', lean: -0.45, pivot: [36, 20, -20], labels: ['PUSH ↗', 'SLOW BACK'] }),
+  'Assisted dip': E('dip', ['dipFrame'], { yaw: 1.15 }),
+  'Chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, pw: [42, 9, 22], labels: ['PUSH →', 'SLOW BACK ←'] }),
+  'Decline chest press': E('press', ['plateLoaded'], { pos: 'seat', lean: -0.3, w: 22, frame: { z0: -66, z1: 0, top: 178, pv: [30, 168, -32] }, labels: ['PUSH ↘', 'SLOW BACK'] }),
+  'Horizontal bench press': E('press', ['plateLoaded'], { pos: 'lie', angle: 0, frame: { z0: -128, z1: -84, top: 122, pv: [32, 112, -104], horns: [40] } }),
+  'Dual axis chest press': E('press', ['machine'], { pos: 'seat', lean: -0.12, w: 20, pw: [30, 172, 4], h: 180, labels: ['PUSH →', 'SLOW BACK ←'] }),
+  'Iso-lateral incline press': E('press', ['plateLoaded'], { pos: 'seat', lean: -0.45, frame: { z0: -84, z1: -18, top: 182, pv: [30, 150, -66] }, labels: ['PUSH ↗', 'SLOW BACK'] }),
   'Pec fly': E('fly', ['flyArms'], { pos: 'seat', lean: -0.06, from: [56, 48, 2], to: [6, 48, 46] }),
   'Barbell bench press': E('press', ['bench', 'barbell', 'rack'], { pos: 'lie', angle: 0, w: 28, rackZ: -62, rackH: 125, hookY: 116 }),
   'Smith incline press': E('press', ['bench', 'smith'], { pos: 'lie', angle: 0.6, w: 27 }),
@@ -938,7 +1030,7 @@ const EX = {
   'Standing cable chest press': E('press', ['cables'], { pos: 'stand', lean: 0.22, w: 22, cy: 120, labels: ['PUSH →', 'SLOW BACK ←'] }),
   // push: shoulders
   'Shoulder press': E('overhead', ['machine'], { pivot: [30, 70, -18] }),
-  'Iso-lateral shoulder press': E('overhead', ['machine'], { pivot: [34, 66, -22] }),
+  'Iso-lateral shoulder press': E('overhead', ['plateLoaded'], { lean: -0.12, frame: { z0: -70, z1: -4, top: 196, pv: [32, 150, -50] } }),
   'Lateral raise (machine)': E('raise', ['elbowPads'], { pos: 'seat', lean: -0.02, from: [17, 14, 12], to: [64, 58, 14], pole: [.2, -.4, -1] }),
   'Barbell overhead press': E('overhead', ['barbell', 'rack'], { pos: 'stand', w: 26, rackZ: -14, rackH: 160, hookY: 140 }),
   'Dumbbell shoulder press': E('overhead', ['bench', 'dumbbells'], { lean: -0.1 }),
@@ -962,19 +1054,19 @@ const EX = {
   // pull: back
   'Low row (pulley)': E('row', ['seatRow', 'cableOne'], { pos: 'seat', cz: 98, cy: 30, bar: true, w: 9 }),
   'Front lat pulldown': E('frontpull', ['frontPulldown']),
-  'Iso-lateral row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad' }),
-  'Seated row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad', w: 10, pivot: [28, 30, 70] }),
-  'Assisted chin-up': E('pullup', ['pullbar'], { knees: true, chin: true, w: 16 }),
+  'Iso-lateral row': E('row', ['chestPad', 'isoRow'], { pos: 'pad' }),
+  'Seated row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad', w: 10, pw: [24, 168, 50], h: 186 }),
+  'Assisted chin-up': E('pullup', ['pullbar'], { knees: true, chin: true, w: 16, yaw: 2.6 }),
   'T-bar row': E('row', ['tbar'], { w: 6 }),
-  'Iso-lateral D.Y. row': E('row', ['chestPad', 'rowLevers'], { pos: 'pad', w: 16, pivot: [34, 120, 50] }),
+  'Iso-lateral D.Y. row': E('row', ['chestPad', 'plateRow'], { pos: 'pad', w: 16, frame: { z0: 108, z1: 48, top: 192, pv: [28, 180, 72] } }),
   'Back extension': E('backext', ['backBench']),
-  'Rear delt fly (machine)': E('reardelt', ['rearFly']),
+  'Rear delt fly (machine)': E('reardelt', ['rearFly'], { yaw: 2.55 }),
   'Barbell row': E('row', ['barbell']),
   'Deadlift': E('deadlift', ['barbell', 'platform']),
   'One-arm dumbbell row': E('row', ['bench', 'dumbbells'], { one: true, dbAxis: 'f', restW: [-18, 52, 36], yaw: 1.0 }),
   'Chest-supported dumbbell row': E('row', ['bench', 'dumbbells'], { pos: 'prone', dbAxis: 'x' }),
   'Dumbbell rear delt fly': E('reardelt', ['dumbbells'], { pos: 'bent', dbAxis: 'f' }),
-  'Dumbbell shrug': E('shrug', ['dumbbells'], { dbAxis: 'f' }),
+  'Dumbbell shrug': E('shrug', ['dumbbells'], { dbAxis: 'f', yaw: 2.75 }),
   'Dumbbell curl': E('curl', ['dumbbells']),
   'Dumbbell hammer curl': E('curl', ['dumbbells'], { dbAxis: 'f' }),
   'Incline dumbbell curl': E('inclineCurl', ['bench', 'dumbbells']),
@@ -984,7 +1076,7 @@ const EX = {
   'Biceps curl (machine)': E('preacher', ['preacherPad'], { machine: true }),
   'Seated arm curl (EZ bar)': E('preacher', ['preacherPad'], { w: 12 }),
   // pull: cables
-  'Cable face pull': E('facepull', ['cableOne'], { cz: 64, cy: 166 }),
+  'Cable face pull': E('facepull', ['cableOne'], { cz: 96, cy: 166 }),
   'Cable rear delt fly': E('reardelt', ['cables'], { pos: 'stand', from: [-12, 48, 48], cz: 40, cy: 140 }),
   'Cable biceps curl (bar)': E('curl', ['cableOne'], { cz: 44, cy: 14, bar: true, w: 15 }),
   'Cable rope hammer curl': E('curl', ['cableOne'], { cz: 44, cy: 14, w: 10 }),
@@ -999,7 +1091,7 @@ const EX = {
   'Cable shrug': E('shrug', ['cableOne'], { cz: 40, cy: 14, bar: true, w: 18 }),
 
   // legs and glutes
-  'Arc leg press': E('legpress', ['sled']),
+  'Arc leg press': E('legpress', ['sled'], { stack: true }),
   'Linear leg press': E('legpress', ['sled']),
   'Hip abduction': E('abduct', ['kneePads']),
   'Hip adduction': E('abduct', ['kneePads'], { inward: true, labels: ['KNEES IN ↔', 'SLOW OPEN'] }),
@@ -1010,7 +1102,7 @@ const EX = {
   'Lying leg curl': E('legcurl', ['lyingBench'], { lying: true }),
   'V squat': E('squat', ['squatPad'], { machine: true, hold: 'handles' }),
   'Standing calf raise': E('calf', ['calfBlock'], { machine: true }),
-  'Hack squat': E('squat', ['squatPad'], { machine: true, hold: 'handles' }),
+  'Hack squat': E('squat', ['squatPad'], { machine: true, hack: true }),
   'Barbell back squat': E('squat', ['barbell', 'rack'], { rackZ: -26, hookY: 140, rackH: 170 }),
   'Barbell front squat': E('squat', ['barbell', 'rack'], { hold: 'front', rackZ: -26, hookY: 140, rackH: 170 }),
   'Smith machine squat': E('squat', ['smith']),
@@ -1067,23 +1159,24 @@ function makePose(name, ex) {
   // frame the whole movement: centre it in depth, fit the box to what it covers
   let x0 = 1e9, x1 = -1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
   const BODY = { skin: 1, shorts: 1, hair: 1, shoe: 1 };
-  for (const p of [0, .25, .5, .75, 1]) for (const pr of raw(p)) if (BODY[pr.m]) for (const v of [pr.a, pr.b]) {
+  let g0 = 1e9, g1 = -1e9, gt = 0; // how far the machine reaches
+  for (const p of [0, .25, .5, .75, 1]) for (const pr of raw(p)) if (!BODY[pr.m]) for (const v of [pr.a, pr.b]) { g0 = Math.min(g0, v[0], v[2]); g1 = Math.max(g1, v[0], v[2]); gt = Math.max(gt, v[1]); } else for (const v of [pr.a, pr.b]) {
     x0 = Math.min(x0, v[0] - pr.ra); x1 = Math.max(x1, v[0] + pr.ra); y1 = Math.max(y1, v[1] + pr.ra);
     z0 = Math.min(z0, v[2]); z1 = Math.max(z1, v[2]);
   }
-  const zc = (z0 + z1) / 2, half = Math.max(x1 - x0, z1 - z0) / 2 + 14, xc = (x0 + x1) / 2;
+  const zc = (z0 + z1) / 2, half0 = Math.max(x1 - x0, z1 - z0) / 2 + 14, half = clamp((g1 - g0) / 2, half0, half0 * 1.2), xc = (x0 + x1) / 2;
   const shift = pr => ({ ...pr, a: [pr.a[0], pr.a[1], pr.a[2] - zc], b: [pr.b[0], pr.b[1], pr.b[2] - zc] });
   return {
-    view: { yaw: o.yaw != null ? o.yaw : lying ? 1.3 : move.view.yaw, pitch: move.view.pitch, box: { x0: xc - half, x1: xc + half, y0: -4, y1: y1 + 10 } },
+    view: { yaw: o.yaw != null ? o.yaw : lying ? 1.3 : move.view.yaw, pitch: move.view.pitch, box: { x0: xc - half, x1: xc + half, y0: -4, y1: clamp(gt + 6, y1 + 10, y1 + 45) } },
     cycle: move.cardio ? move.cycle : move.hold ? 4 : 3.6,
     frame(t) {
-      if (move.cardio) return { p: (t % move.cycle) / move.cycle, label: 'STEADY', color: '#ffffff', act: { ...f } };
-      if (move.hold) { const b = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4); return { p: move.sweep ? b : 0.8 + 0.2 * b, label: labels[0], color: '#ffffff', act: { ...f } }; }
+      if (move.cardio) return { p: (t % move.cycle) / move.cycle, label: 'STEADY', color: '#ff3b30', act: { ...f } };
+      if (move.hold) { const b = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4); return { p: move.sweep ? b : 0.8 + 0.2 * b, label: labels[0], color: '#ff3b30', act: { ...f } }; }
       let p, label, color;
       if (t < .4) { p = 0; label = 'READY'; color = '#7a7a7a'; }
-      else if (t < 1.4) { p = ease((t - .4) / 1); label = labels[0]; color = '#ffffff'; }
-      else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ffffff'; }
-      else { p = 1 - ease((t - 1.9) / 1.7); label = labels[1]; color = '#a8a8a8'; }
+      else if (t < 1.4) { p = ease((t - .4) / 1); label = labels[0]; color = '#ff3b30'; }
+      else if (t < 1.9) { p = 1; label = 'SQUEEZE'; color = '#ff3b30'; }
+      else { p = 1 - ease((t - 1.9) / 1.7); label = labels[1]; color = '#555555'; }
       const act = {}; for (const [k, v] of Object.entries(f)) act[k] = v * (0.3 + 0.7 * p);
       return { p, label, color, act };
     },
@@ -1099,10 +1192,10 @@ const BORROW = {
 };
 const made = {};
 function poseFor(name) {
-  if (POSES[name] || POSES[BORROW[name]]) return POSES[name] || POSES[BORROW[name]];
-  if (!EX[name]) return null;
-  return made[name] || (made[name] = makePose(name, EX[name]));
+  const p = POSES[name] || POSES[BORROW[name]] || made[name] || (EX[name] && (made[name] = makePose(name, EX[name])));
+  if (p) p.under = /curl|chin-up|reverse-grip/i.test(name) && !/hammer|reverse curl|leg curl/i.test(name); // palms up: the 3D hands need to know
+  return p || null;
 }
 
-globalThis.Poses = { POSES, EX, MOVES, GEAR, body, poseFor };
+globalThis.Poses = { POSES, EX, MOVES, GEAR, body, poseFor, caps, boxAxes };
 })();
