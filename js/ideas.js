@@ -13,7 +13,7 @@
 
 (() => {
 
-const SHAPES = ['circle', 'dashed', 'dotted', 'square', 'bullet'];   // also the order a tap on the shape goes round
+const SHAPES = ['circle', 'dashed', 'dotted', 'square', 'bullet'];
 const SYMBOL = { circle: '◯', dashed: '◎', square: '□', dotted: '◌', bullet: '·' };
 const KEYS = { 1: 'circle', 2: 'square', 3: 'dotted', 4: 'bullet', 5: 'dashed' };   // ⌘1–5
 const LINE = /^([◯◎□◌·]) (.+?)(?: ‖ (.*?))?(?: ⟦(\w+) (open|used|archived) ([01]) (\w+)(?: ([^\s⟧]+))?⟧)?$/su;   // s: . also matches the kept line breaks
@@ -52,54 +52,13 @@ window.fakeKeywords = (text) => {
   return (words.slice(0, 4).join(' ') || text.slice(0, 30)).toLowerCase();
 };
 
-// ===== The hand-drawn outline =====
-// A path in a 100×100 box stretched over the keywords (the line keeps its width: non-scaling-stroke).
-// The wobble comes from the idea's id, so the same idea is drawn the same way every time.
-function random(seedText) {
-  let seed = 0;
-  for (const c of seedText) seed = Math.imul(seed ^ c.charCodeAt(0), 2654435761);
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function ring(rnd, overshoot) {   // a pen going round once, a little past where it started
-  const a0 = rnd() * Math.PI * 2, p1 = rnd() * 6, p2 = rnd() * 6, N = 48;
-  let d = '';
-  for (let k = 0; k <= N; k++) {
-    const t = a0 + (Math.PI * 2 + overshoot) * k / N;
-    const r = (1 + 0.035 * Math.sin(2 * t + p1) + 0.02 * Math.sin(3 * t + p2)) * (1 - 0.05 * k / N);
-    d += (k ? 'L' : 'M') + (50 + 49 * r * Math.cos(t)).toFixed(1) + ' ' + (50 + 47 * r * Math.sin(t)).toFixed(1);
-  }
-  return d;
-}
-function box(rnd) {   // four strokes, each a bit bent and running past the corner
-  const j = () => (rnd() - 0.5) * 5;
-  const c = [[2 + j(), 3 + j()], [98 + j(), 1 + j()], [99 + j(), 97 + j()], [1 + j(), 99 + j()]];
-  let d = '';
-  for (let k = 0; k < 4; k++) {
-    const [ax, ay] = c[k], [bx, by] = c[(k + 1) % 4];
-    const ex = (bx - ax) * 0.04, ey = (by - ay) * 0.04;
-    d += 'M' + (ax - ex).toFixed(1) + ' ' + (ay - ey).toFixed(1) +
-      'Q' + ((ax + bx) / 2 + j()).toFixed(1) + ' ' + ((ay + by) / 2 + j()).toFixed(1) + ' ' + (bx + ex).toFixed(1) + ' ' + (by + ey).toFixed(1);
-  }
-  return d;
-}
+// ===== The outline =====
+// A border around the words (css/style.css .idea-mark): its corners stay the same however long the words are.
 window.ideaMark = mark;   // the ideas view draws the same outlines (js/scan.js)
-function mark(shape, seedText) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('class', 'idea-mark ' + shape);   // dashed and dotted: the same ring, drawn with dashes or dots (css)
-  svg.setAttribute('aria-hidden', 'true');
-  const rnd = random(seedText + shape);
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', shape === 'square' ? box(rnd) : shape === 'bullet' ? 'M50 50L50 50' : ring(rnd, shape === 'circle' ? 0.45 : 0));
-  svg.append(path);
-  return svg;
+function mark(shape) {
+  const el = Object.assign(document.createElement('span'), { className: 'idea-mark ' + shape });
+  el.setAttribute('aria-hidden', 'true');
+  return el;
 }
 
 // ===== One idea, drawn =====
@@ -109,49 +68,36 @@ const button = (className, text) => Object.assign(document.createElement('button
 
 // Change line i's idea, save the note and draw it again
 function change(doc, i, how) {
-  const idea = ideaOf(doc.lines[i]);
+  const idea = ideaOf(doc.lines[i].trim());
   if (!idea) return;
   how(idea);
   const now = Date.now();
   if (!idea.id) idea.id = now.toString(36);
   idea.lastTouchedAt = now;
-  doc.lines[i] = ideaLine(idea);
+  doc.lines[i] = doc.lines[i].match(/^ */)[0] + ideaLine(idea);
   saveDoc(doc);
   draw(doc);
 }
 
 window.ideaLook = (doc, i) => {
-  const idea = ideaOf(doc.lines[i], String(doc.date).startsWith('note:') ? doc.date.slice(5) : null);
+  const idea = ideaOf(doc.lines[i].trim(), String(doc.date).startsWith('note:') ? doc.date.slice(5) : null);
   if (!idea) return null;
   const key = doc.date + ':' + (idea.id || i);
   const el = document.createElement('div');
   el.className = 'idea';
+  el.style.marginLeft = doc.lines[i].match(/^ */)[0].length + 'ch';
   el.dataset.shape = idea.shape;
   if (idea.id) el.dataset.id = idea.id;   // the ideas view points at it (js/scan.js)
 
-  // the shape: tap to go round circle → dashed → dotted → square → bullet
-  const shape = button('idea-shape', '');
-  shape.title = idea.shape + ': tap to change (⌘1 circle, ⌘5 dashed, ⌘3 dotted, ⌘2 square, ⌘4 bullet)';
-  shape.setAttribute('aria-label', 'shape: ' + idea.shape + ', tap to change');
-  shape.append(mark(idea.shape, idea.id || idea.keywords));
-  shape.addEventListener('click', (event) => {
-    event.stopPropagation();
-    change(doc, i, (it) => { it.shape = SHAPES[(SHAPES.indexOf(it.shape) + 1) % SHAPES.length]; });
-  });
-
-  // the keywords, with the outline around them: click to change them
+  // the keywords, with the outline around them: click to change them (the row's click: js/planner.js edit → editIdea)
   const words = document.createElement('span');
   words.className = 'idea-words';
   const kw = Object.assign(document.createElement('span'), { className: 'idea-kw', textContent: idea.keywords });
   words.append(kw);
-  if (idea.shape !== 'bullet') words.append(mark(idea.shape, idea.id || idea.keywords));
-  kw.addEventListener('click', (event) => {
-    event.stopPropagation();
-    editKeywords(doc, i, idea, el, words, kw);
-  });
+  if (idea.shape !== 'bullet') words.append(mark(idea.shape));
 
   el.append(Object.assign(document.createElement('div'), { className: 'idea-top' }));
-  el.firstChild.append(shape, words);
+  el.firstChild.append(words);
 
   // ↻ other keywords from the same full text
   if (idea.fullText) {
@@ -165,7 +111,7 @@ window.ideaLook = (doc, i) => {
       el.classList.add('busy');
       try {
         const keywords = await summarizeToIdea(idea.fullText, null, idea.keywords);   // js/ai.js
-        const j = doc.lines.findIndex((l) => ideaOf(l)?.id === idea.id);   // where it is now
+        const j = doc.lines.findIndex((l) => ideaOf(l.trim())?.id === idea.id);   // where it is now
         if (j >= 0) change(doc, j, (it) => { it.keywords = keywords; });
       } catch (e) {
         showNote('other keywords: ' + e.message + ' (the idea is unchanged)');
@@ -200,41 +146,88 @@ window.ideaSmall = (idea) => {
   el.dataset.shape = idea.shape;
   const words = Object.assign(document.createElement('span'), { className: 'idea-words' });
   words.append(Object.assign(document.createElement('span'), { className: 'idea-kw', textContent: idea.keywords }));
-  if (idea.shape !== 'bullet') words.append(mark(idea.shape, idea.id || idea.keywords));
+  if (idea.shape !== 'bullet') words.append(mark(idea.shape));
   el.append(words);
   return el;
 };
 
-// Click the keywords: type new ones. Enter or clicking away keeps them, Esc doesn't. ⌘1–5 changes the shape.
-function editKeywords(doc, i, idea, el, words, kw) {
-  const input = Object.assign(document.createElement('input'), { className: 'idea-kw-edit', value: idea.keywords, spellcheck: false });
+// Typing on an idea (a click, or ↑ ↓ onto it): only its words, never its saved line. false: line i isn't an idea.
+window.editIdea = (doc, i) => {
+  if (!ideaOf(doc.lines[i].trim())) return false;
+  const before = current;
+  current = null;   // leave the line you were on (js/planner.js)
+  at = -1;
+  span = 1;
+  draw(doc);
+  if (before && before !== doc) draw(before);
+  const el = doc.el.querySelector('.row[data-i="' + i + '"] .idea');
+  if (!el) return false;   // in a /code block it's just text
+  editKeywords(doc, i, el);
+  return true;
+};
+
+// Enter, ↑ ↓ or clicking away keeps the words, Esc doesn't. ⌘1–5 changes the shape.
+// Backspace with no words left: no more idea, its full text comes back as plain lines.
+function editKeywords(doc, i, el) {
+  const idea = ideaOf(doc.lines[i].trim());
+  const words = el.querySelector('.idea-words');
+  const input = Object.assign(document.createElement('textarea'), { className: 'idea-kw-edit', value: idea.keywords, rows: 1, spellcheck: false });
   input.setAttribute('aria-label', 'keywords');
-  input.style.width = Math.max(idea.keywords.length + 2, 8) + 'ch';
+  const fit = () => {   // as big as its words; css field-sizing does it where the browser can
+    if (CSS.supports('field-sizing', 'content')) return;
+    input.style.width = Math.max(input.value.length + 2, 8) + 'ch';
+    grow(input);   // js/planner.js
+  };
+  const was = doc.lines[i];
   let shape = idea.shape;
+  const put = () => {   // saved as you type, like any line
+    const now = Date.now();
+    doc.lines[i] = was.match(/^ */)[0] + ideaLine({ ...idea, id: idea.id || now.toString(36), keywords: input.value.trim() || idea.keywords, shape, lastTouchedAt: now });
+    saveDoc(doc);
+  };
+  const setShape = (to) => {
+    shape = to;
+    put();
+    el.dataset.shape = shape;
+    words.querySelector('.idea-mark')?.remove();
+    if (shape !== 'bullet') words.append(mark(shape));
+  };
   let done = false;
   const finish = (keep) => {
     if (done) return;
     done = true;
-    if (keep) change(doc, i, (it) => { it.keywords = input.value.trim() || it.keywords; it.shape = shape; });
-    else draw(doc);
+    if (!keep && doc.lines[i] !== was) { doc.lines[i] = was; saveDoc(doc); }
+    draw(doc);
   };
   input.addEventListener('click', (event) => event.stopPropagation());
-  input.addEventListener('input', () => { input.style.width = Math.max(input.value.length + 2, 8) + 'ch'; });
+  input.addEventListener('input', () => { fit(); put(); });
   input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;   // Enter and the arrows pick a word in the Japanese keyboard
     const n = shapeKey(event);
+    const plain = !event.shiftKey && !event.metaKey && !event.altKey && !event.ctrlKey;
     if (n) {
       event.preventDefault();
-      shape = n;
-      el.dataset.shape = shape;
-      words.querySelector('.idea-mark')?.remove();
-      if (shape !== 'bullet') words.append(mark(shape, idea.id || idea.keywords));
+      setShape(n);
     } else if (event.key === 'Enter') { event.preventDefault(); finish(true); }
     else if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    else if (event.key === 'ArrowUp' && plain && i > 0) { event.preventDefault(); finish(true); edit(doc, i - 1, doc.lines[i - 1].length); }
+    else if (event.key === 'ArrowDown' && plain) {
+      event.preventDefault();
+      finish(true);
+      if (i + 1 < doc.lines.length) edit(doc, i + 1, 0); else writeAtEnd(doc);   // under the last idea: a new line
+    } else if (event.key === 'Backspace' && !input.value) {
+      event.preventDefault();
+      done = true;
+      doc.lines.splice(i, 1, ...idea.fullText.split('\n'));
+      saveDoc(doc);
+      edit(doc, i, doc.lines[i].length);
+    }
   });
   input.addEventListener('blur', () => finish(true));
-  kw.replaceWith(input);
+  el.querySelector('.idea-kw').replaceWith(input);
+  fit();
   input.focus();
-  input.select();
+  input.setSelectionRange(input.value.length, input.value.length);
 }
 
 // ===== Where a page's lines are =====
@@ -255,9 +248,10 @@ function writeLines(name, lines) {
 // → { name, a, b, value, s, e, text }: lines a to b of page name are value, and the idea is value[s..e]
 function selected({ whole = false } = {}) {
   if (document.activeElement === page && current) {
+    if (page.value.split('\n').some((l) => ideaOf(l.trim()))) return null;   // already an idea: circling part of it would cut it up
     let [s, e] = selection();   // without the spaces at its ends (js/planner.js)
     if (s === e) {
-      if (!whole || span !== 1 || ideaOf(page.value.trim())) return null;
+      if (!whole || span !== 1) return null;
       const p = parts(page.value);   // the whole line, without its bullet (js/planner.js)
       s = (p.indent + p.block + p.bullet).length;
       e = page.value.length - p.stars.length;
@@ -296,7 +290,7 @@ function shapeKey(event) {
 // ⌘1–5: the selected text (or the line you're on) becomes an idea of that shape, your exact words, or an idea changes shape.
 document.addEventListener('keydown', (event) => {
   const shape = shapeKey(event);
-  if (!shape || event.target.closest?.('input')) return;   // the keywords box has its own ⌘1–5
+  if (!shape || event.target.closest?.('.idea-kw-edit')) return;   // the keywords box has its own ⌘1–5
   if (document.activeElement === page && current && span === 1 && page.selectionStart === page.selectionEnd && ideaOf(page.value.trim())) {
     event.preventDefault();   // already an idea: just its shape
     const idea = ideaOf(page.value.trim());
@@ -323,7 +317,7 @@ for (const [shape, name, key] of [['circle', 'circle', 1], ['dashed', 'dashed ci
   b.title = name + ' your words (⌘' + key + ')';
   b.setAttribute('aria-label', name + ' your words');
   b.dataset.shape = shape;
-  b.append(mark(shape, 'bar'));
+  b.append(mark(shape));
   b.addEventListener('click', () => { const sel = selected(); if (sel) makeIdea(sel, shape, true); });
   bar.append(b);
 }

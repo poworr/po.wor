@@ -1704,6 +1704,33 @@
     "mastered": false
   },
   {
+    "id": "css-158",
+    "what": "border-style: solid, dashed or dotted edges",
+    "syntax": ".idea-mark {\n  border: 1.5px solid var(--muted);\n  border-radius: 19px;\n}\n.idea-mark.dashed {\n  border-style: dashed;   /* only the style changes */\n}\n.idea-mark.dotted {\n  border-style: dotted;\n  border-width: 2px;      /* a bit thicker, so the dots show */\n}",
+    "result": "the same rounded outline three ways: a full line, short dashes, or dots",
+    "parts": [
+      [
+        "border: 1.5px solid …",
+        "width, style and colour in one go"
+      ],
+      [
+        "border-style: dashed",
+        "change the style, keep the width and colour"
+      ],
+      [
+        "border-style: dotted",
+        "dots as wide as the border"
+      ]
+    ],
+    "use": "drop areas, drafts, telling kinds of boxes apart without another colour",
+    "explain": "The browser picks the length of the dashes and gaps. To choose them yourself, draw an SVG path with stroke-dasharray (css-135).",
+    "example": "the idea shapes on the ideas board (css/style.css)",
+    "builtFrom": "",
+    "remember": "Width, style, colour: change just the middle one.",
+    "mastered": false,
+    "category": "Box model and sizing"
+  },
+  {
     "id": "css-13",
     "category": "Box model and sizing",
     "what": "display: how a box sits",
@@ -4092,8 +4119,8 @@
   {
     "id": "css-135",
     "what": "stroke-dasharray 7 5 or 0.1 6: dashes or dots from one path",
-    "syntax": ".idea-mark.dashed path {\n  stroke-dasharray: 7 5;     /* 7px line, 5px gap */\n}\n.idea-mark.dotted path {\n  stroke-width: 2.2;\n  stroke-dasharray: 0.1 6;   /* a tiny dash, 6px gap */\n  stroke-linecap: round;     /* each tiny dash becomes a round dot */\n}",
-    "result": "the same hand-drawn circle: ◯ solid, ◎ dashed, ◌ dotted, with one class each",
+    "syntax": ".ring.dashed path {\n  stroke-dasharray: 7 5;     /* 7px line, 5px gap */\n}\n.ring.dotted path {\n  stroke-width: 2.2;\n  stroke-dasharray: 0.1 6;   /* a tiny dash, 6px gap */\n  stroke-linecap: round;     /* each tiny dash becomes a round dot */\n}",
+    "result": "the same SVG circle drawn solid, dashed or dotted, with one class each",
     "parts": [
       [
         "stroke-dasharray: 7 5",
@@ -4110,7 +4137,7 @@
     ],
     "use": "dashed or dotted outlines, chart guide lines, marching-ants borders on SVG",
     "explain": "The path stays the same; only the CSS class changes how it's drawn.",
-    "example": "the notebook's idea shapes (css/style.css)",
+    "example": "a general SVG example. The ideas board drew its outlines this way before it changed to border-style (css-158).",
     "builtFrom": "",
     "remember": "Two numbers: line, gap. A round cap turns tiny lines into dots.",
     "mastered": false,
@@ -4144,6 +4171,37 @@
     "mastered": false
   },
   {
+    "id": "css-159",
+    "category": "Effects and animation",
+    "what": "backdrop-filter: blur() saturate(): chain two effects for liquid glass",
+    "syntax": ".glass .tabbar {\n  background: rgba(40,40,44,.72);\n  backdrop-filter: blur(24px) saturate(1.6);\n  -webkit-backdrop-filter: blur(24px) saturate(1.6);   /* Safari on iPhone */\n}",
+    "result": "a see-through bar where what scrolls behind it is blurred and its colors look stronger",
+    "parts": [
+      [
+        "blur(24px)",
+        "smudges what is behind it by 24px"
+      ],
+      [
+        "saturate(1.6)",
+        "colors 1.6 times stronger (1 = unchanged, 0 = grey)"
+      ],
+      [
+        "two functions, one space apart",
+        "they run left to right, one after the other"
+      ],
+      [
+        "-webkit-backdrop-filter",
+        "the same rule spelled for Safari, so it works on iPhone"
+      ]
+    ],
+    "use": "frosted, Apple-style glass bars and pop-ups",
+    "explain": "Blur alone makes glass look washed out; saturate brings the color back.",
+    "example": "gym/index.html: the Glass look (body.glass) for the tab bar and pop-ups",
+    "builtFrom": "css-109",
+    "remember": "Blur softens, saturate brightens; list both, and add -webkit- for Safari.",
+    "mastered": false
+  },
+  {
     "id": "css-58",
     "category": "Forms, tables and dialogs",
     "what": "textarea reset: a box that looks like text",
@@ -4172,6 +4230,33 @@
     "example": "po.wor planner: the line you type on looks the same as the other lines.",
     "remember": "Take off the frame and it looks like paper.",
     "mastered": false
+  },
+  {
+    "id": "css-157",
+    "what": "field-sizing: a text box as big as its words",
+    "syntax": ".idea-kw-edit {\n  field-sizing: content;   /* grows and shrinks with the text */\n  min-width: 8ch;          /* never too small to click */\n  max-width: 100%;         /* then it wraps and grows down */\n  resize: none;\n}",
+    "result": "the box gets wider as you type, and once it reaches max-width it wraps and gets taller",
+    "parts": [
+      [
+        "field-sizing: content",
+        "size the box by what's typed in it"
+      ],
+      [
+        "min-width: 8ch",
+        "about 8 characters, even when empty"
+      ],
+      [
+        "max-width: 100%",
+        "stop at the parent's edge, then wrap"
+      ]
+    ],
+    "use": "editing a label or a title in place, chat boxes that grow",
+    "explain": "Normally a textarea has a fixed size and you resize it with JavaScript (scrollHeight, javascript-74). This does it in CSS alone. Not every browser may have it, so check with CSS.supports (javascript-326) and keep the JavaScript way as the fallback.",
+    "example": "editing an idea's keywords on the ideas board (css/style.css)",
+    "builtFrom": "",
+    "remember": "field-sizing: content = the content sets the size.",
+    "mastered": false,
+    "category": "Forms, tables and dialogs"
   },
   {
     "id": "css-59",
@@ -4397,37 +4482,6 @@
     "explain": "In a flex container an auto margin swallows all the free space on its side, so margin-top: auto pushes an item as far down as it can go.",
     "remember": "It only works inside a flex (or grid) container with spare space.",
     "use": "footers and buttons pinned to the bottom of cards of different heights",
-    "mastered": false
-  },
-  {
-    "id": "css-155",
-    "category": "Effects and animation",
-    "what": "backdrop-filter: blur() saturate(): chain two effects for liquid glass",
-    "syntax": ".glass .tabbar {\n  background: rgba(40,40,44,.72);\n  backdrop-filter: blur(24px) saturate(1.6);\n  -webkit-backdrop-filter: blur(24px) saturate(1.6);   /* Safari on iPhone */\n}",
-    "result": "a see-through bar where what scrolls behind it is blurred and its colors look stronger",
-    "parts": [
-      [
-        "blur(24px)",
-        "smudges what is behind it by 24px"
-      ],
-      [
-        "saturate(1.6)",
-        "colors 1.6 times stronger (1 = unchanged, 0 = grey)"
-      ],
-      [
-        "two functions, one space apart",
-        "they run left to right, one after the other"
-      ],
-      [
-        "-webkit-backdrop-filter",
-        "the same rule spelled for Safari, so it works on iPhone"
-      ]
-    ],
-    "use": "frosted, Apple-style glass bars and pop-ups",
-    "explain": "Blur alone makes glass look washed out; saturate brings the color back.",
-    "example": "gym/index.html: the Glass look (body.glass) for the tab bar and pop-ups",
-    "builtFrom": "css-109",
-    "remember": "Blur softens, saturate brightens; list both, and add -webkit- for Safari.",
     "mastered": false
   }
 ]

@@ -59,7 +59,7 @@ function openNote(id, writing) {
   drawHow();
   drawUnder();
   const doc = shown[0];
-  if (writing) edit(doc, doc.lines.length - 1, doc.lines[doc.lines.length - 1].length);
+  if (writing) writeAtEnd(doc);   // js/planner.js
 }
 
 function newNote() {
@@ -434,8 +434,7 @@ window.noteHome = (doc) => {
       }
       board.style.height = bottom + GRID + 'px';
       board.onclick = (event) => {   // click an empty spot: keep writing at the end
-        const last = doc.lines.length - 1;
-        if (event.target === board && !String(getSelection())) edit(doc, last, doc.lines[last].length);
+        if (event.target === board && !String(getSelection())) writeAtEnd(doc);   // js/planner.js
       };
     }
   };

@@ -63,7 +63,7 @@ function updateIdea(idea, how) {
 function words(idea) {
   const el = make('span', 'idea-words');
   el.append(make('span', 'idea-kw', idea.keywords));
-  if (idea.shape !== 'bullet') el.append(ideaMark(idea.shape, idea.id || idea.keywords));   // js/ideas.js
+  if (idea.shape !== 'bullet') el.append(ideaMark(idea.shape));   // js/ideas.js
   return el;
 }
 

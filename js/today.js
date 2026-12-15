@@ -48,7 +48,7 @@ function taskFor(goal, n, data) {
 
 // Today's suggestions: the time shared out over up to 5 goals (1 minute: one goal), starting at goal `start`
 // (the day of the year, so a short day isn't always the same goal). data: { lessons, ossu, solved, mastered }
-function suggest(goals, minutes, data, start = 0) {
+function suggestTasks(goals, minutes, data, start = 0) {
   const n = Math.min(goals.length, 5, minutes);
   if (!n) return [];
   const each = Math.max(1, Math.floor(minutes / n));
@@ -73,7 +73,7 @@ function cleanPicks(answer, cap, max = 5) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { suggest, goalsFrom, cleanPicks, kindOf };   // node js/today.test.js
+if (typeof module !== 'undefined') module.exports = { suggestTasks, goalsFrom, cleanPicks, kindOf };   // node js/today.test.js
 
 // ===== The box (only in the browser) =====
 // Inside (() => { ... })() so its names (draw …) stay apart from js/planner.js's: a function declared in a plain
@@ -108,7 +108,7 @@ if (typeof document !== 'undefined') (() => {
     const goals = id ? goalsFrom(localStorage.getItem('planner:note:' + id) || '') : [];
     const minutes = read('today:minutes', 10);
     const start = Math.floor((day - new Date(day.getFullYear(), 0, 1)) / 864e5);   // the day of the year turns which goal comes first
-    picks = suggest(goals, minutes, await studyData(), start);
+    picks = suggestTasks(goals, minutes, await studyData(), start);
     note = '';
     draw(goals, minutes);
   };

@@ -19,6 +19,7 @@ WED 16
    - The kinds and keywords are the Today station's (js/today.js `kindOf`): code (c, python, code, program), cs (ossu, cs, computer science), music, journal, reading.
    - The habit's name decides its kind: "code" or "C and Python" → code, "reading" → reading.
    - A habit of kind "other" (gym) only gets × when you tap it, as now.
+   - **Journal is different** (your change, Dec 15): anything written on that day's page ticks it, not only a done task.
    - My call: worked out each time, **not saved**. Untick the task and the × goes away.
    - Your own taps still work. A tapped × or – is saved as now, and a tapped × always counts.
    - An auto × looks the same as a tapped one, but its tooltip names the task, e.g. "from: C lesson: a pointer".
