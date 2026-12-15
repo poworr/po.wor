@@ -7,7 +7,7 @@
 // A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
 // Ideas work on every page: notes, days (and the week and month show them small).
-// Select some text: a small bar over it circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
+// Select some text: a small bar by it (on a phone: above the keyboard) circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
 // with your words underneath. ⌘1–5 do the same as the shapes in the bar, on the selection or the line you're on.
 // js/planner.js look() and js/note.js noteLook draw each idea line with ideaLook; show() draws the small one (ideaSmall).
 
@@ -331,17 +331,41 @@ window.aiHere?.().then((yes) => { tasksButton.hidden = !yes; });   // only when 
 bar.append(tasksButton);
 document.body.append(bar);
 let lastUp = null;   // where the mouse let go, to put the bar there
+// Phones: the bar takes the bullet row's place above the keyboard while text is selected, so it never covers your words
+// or iOS's own Cut / Copy menu, and it stays put. Computers: by the text, and it scrolls with it.
+const dock = () => { bar.style.top = (visualViewport.offsetTop + visualViewport.height - bar.offsetHeight) + 'px'; };
+// Your text is under the bar: move the page up just enough to show it (its first line stays on screen).
+// Only when the bar appears or the keyboard opens, never while you scroll.
+function showText() {
+  const sel = !bar.hidden && selected();
+  if (!sel) return;
+  const box = (sel.row || page).getBoundingClientRect();
+  const under = Math.min(box.bottom + 12 - bar.getBoundingClientRect().top, box.top - visualViewport.offsetTop - 12);
+  if (under > 0) scrollBy(0, under);
+}
+if (phone) {   // js/planner.js, like its placeBar
+  bar.classList.add('docked');
+  visualViewport.addEventListener('resize', () => { dock(); showText(); });
+  visualViewport.addEventListener('scroll', dock);
+}
 
 function placeButton() {
   if (sumButton.disabled) return;   // busy: it stays where it is
   const sel = selected();
   if (!sel) { bar.hidden = true; return; }
+  if (phone) {
+    const appears = bar.hidden;
+    bar.hidden = false;
+    dock();
+    if (appears) showText();
+    return;
+  }
   const box = (sel.row || page).getBoundingClientRect();
   const near = lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
   const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 48 : box.top - 44;
   bar.hidden = false;
   bar.style.left = Math.max(8, Math.min(x, innerWidth - bar.offsetWidth - 8)) + 'px';
-  bar.style.top = Math.max(8, y) + 'px';
+  bar.style.top = Math.max(8, y) + scrollY + 'px';
 }
 document.addEventListener('selectionchange', placeButton);
 page.addEventListener('select', placeButton);
@@ -495,7 +519,7 @@ function placeBusy(sel) {
   const box = (sel.row || page).getBoundingClientRect();
   bar.hidden = false;
   bar.style.left = Math.max(8, box.left) + 'px';
-  bar.style.top = Math.max(8, box.top - 44) + 'px';
+  bar.style.top = Math.max(8, box.top - 44) + scrollY + 'px';
 }
 
 // ⌘Z (when you're not typing): the last idea you made goes back to your plain text, as it was.
