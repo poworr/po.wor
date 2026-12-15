@@ -15,6 +15,8 @@ let busy = false;    // a sync is running
 let again = false;   // something changed while it ran: sync once more after
 
 const settings = () => { try { return JSON.parse(localStorage.getItem('po.wor:sync')) || null; } catch (e) { return null; } };
+// No connection: Chrome says 'Failed to fetch', Safari (iPhone, the Mac app) 'Load failed', Firefox 'NetworkError…'
+const offline = (e) => /Failed to fetch|Load failed|NetworkError/.test(e.message);
 const headers = (token) => ({ Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' });
 
 // ===== Lock and unlock with the passphrase =====
@@ -90,7 +92,7 @@ async function sync() {
     localStorage.setItem('po.wor:sync-time', Date.now());
     localStorage.removeItem('po.wor:sync-error');
   } catch (e) {
-    localStorage.setItem('po.wor:sync-error', e.message === 'Failed to fetch' ? 'offline: it syncs when you are back online' : e.message);
+    localStorage.setItem('po.wor:sync-error', offline(e) ? 'offline: it syncs when you are back online' : e.message);
   }
   busy = false;
   showStatus();
@@ -167,7 +169,7 @@ if (document.getElementById('sync-box')) {   // the buttons live in the notebook
       if (error) { localStorage.removeItem('po.wor:sync'); message.textContent = error; showStatus(); return; }
       document.getElementById('sync-box').close();
     } catch (e) {
-      message.textContent = e.message === 'Failed to fetch' ? 'no internet' : e.message;
+      message.textContent = offline(e) ? 'no internet right now: check your Wi-Fi, then press start syncing again' : e.message;
     }
   });
 }
