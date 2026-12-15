@@ -61,6 +61,7 @@
 
     <div class="planner-head">
       <h1 class="planner-title" id="title"></h1>
+      <button id="week-hours" hidden title="show the week by the hour">hours</button>
       <!-- Today only (js/board.js): a phone shows the board or the list, a computer both -->
       <div class="today-acts" id="today-acts">
         <button id="show-board">board</button>
@@ -86,6 +87,7 @@
           <p class="board-hint" id="board-hint">start writing…  or click anywhere</p>
         </div>
         <div class="day-list">
+          <p class="sum-note" id="left-line" hidden><button></button></p>
           <div class="today-box" id="today-box" hidden></div>   <!-- the Today station: what to do today (js/today.js) -->
           <div class="doc" id="doc"></div>
           <p class="sum-note" id="sum-undo" role="status" hidden><span id="sum-count"></span>
@@ -94,9 +96,26 @@
       </div>
     </section>
 
-    <!-- Week: Monday to Sunday, one line per note (tasks and events on top). Click a day to open it. -->
+    <!-- Week: plan it (js/week.js). The tray: what you want to get done, and what was left undone; then Monday to Sunday. -->
     <section id="week-view" hidden>
+      <div class="week-tray">
+        <div class="tray-part" id="tray-part">
+          <h2>this week</h2>
+          <div class="doc" id="tray"></div>
+        </div>
+        <div class="tray-part" id="left" hidden>
+          <h2>left from before</h2>
+          <div id="left-list"></div>
+          <button id="left-all" hidden></button>
+        </div>
+      </div>
       <div id="week"></div>
+      <!-- A task's row of days -->
+      <div class="plan-box" id="plan" role="dialog" aria-label="plan this task" hidden>
+        <p class="plan-name"></p>
+        <div class="plan-days"></div>
+      </div>
+      <p class="plan-box" id="moved" role="status" hidden><span id="moved-text"></span> <button id="moved-undo">undo</button></p>
     </section>
 
     <!-- Month: a line a day with what you wrote, and the habits (js/month.js). Scrolls sideways on a phone. -->
@@ -293,6 +312,7 @@
   <script src="js/course.js"></script>   <!-- the course steps, for the Today station's next step -->
   <script src="js/today.js"></script>   <!-- the Today station on today's page: suggestions from your Goals note -->
   <script src="js/habits.js"></script>   <!-- the habit tracker's logic for the month: auto ticks, streaks -->
+  <script src="js/week.js"></script>   <!-- the week: its tray, planning, hours -->
   <script src="js/board.js"></script>   <!-- today's free board, and sum up -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/note.js"></script>

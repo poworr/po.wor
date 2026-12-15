@@ -23,7 +23,7 @@ function tagsIn(text) {
 // A note's name: its first line that isn't a /block line, without # > or a bullet
 function noteName(text) {
   const line = text.split('\n').find((l) => l.trim() && !/^\/[a-z]+(\s+\d+){0,4}\s*$/.test(l));
-  return line ? line.trim().replace(/^(#{1,6}|>|[•×○⊗–=])\s+/, '') : 'untitled';
+  return line ? line.trim().replace(/^(#{1,6}|>|[•×○⊗–=›])\s+/, '') : 'untitled';
 }
 // Every note, newest changed first: { id, name, text }
 function allNotes() {

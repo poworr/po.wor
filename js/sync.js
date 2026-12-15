@@ -109,7 +109,7 @@ window.syncSoon = () => {
 
 // Show what came in, but never while you're typing a line (that waits until you stop)
 function redraw() {
-  if (window.boardBusy?.()) return;   // writing or moving a piece: it draws when you're done (js/board.js)
+  if (typeof busyHands === 'function' && busyHands()) return;   // writing or moving a piece: it draws when you're done (js/board.js)
   const typing = document.activeElement && document.activeElement.matches('textarea, input');
   if (!typing && typeof render === 'function') render();   // js/planner.js
 }

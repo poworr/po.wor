@@ -51,7 +51,8 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
 ### Part 2: Week
 
 - A tray, "this week", over the seven days. Drag a task onto a day and it joins that day's list. Drag it back to take it out.
-- A switch shows hours. An event or task with a time sits at its hour; one without sits on top of the day.
+- The week opens on the hours, like a calendar; a button switches to the plain list. An event or task with a time sits at its hour; one without sits on top of the day.
+- Click an empty hour to write there (drag down to make it longer). Drag a block to another hour or day: it keeps its length. Pull its top or bottom edge to stretch it, a quarter of an hour at a time. On a phone: tap an hour to write, tap a block first, then pull its edge.
 - A task not done by the end of its day shows in the tray the next day, to be planned again. The old day isn't rewritten by itself;
   once the task is planned, it stays visible there, marked as moved. **(my call)**
 - Only tasks from the day this part ships and later move to the tray, so old ones do not flood it. **(my call)**

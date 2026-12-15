@@ -93,10 +93,11 @@ function render() {
   const own = OWN.includes(view);
   $('days').hidden = own;
   $('title').hidden = own;
+  $('week-hours').hidden = view !== 'week';
+  window.closeWeekPlan?.();
   $('today-acts').hidden = view !== 'day';   // sum up, hide list (js/board.js)
   if (view === 'day') renderDay();
-  if (view === 'week') renderWeek();
-  else weekShown = false;
+  if (view === 'week') window.drawWeek?.();     // js/week.js
   if (view === 'month') renderMonth();
   if (view === 'note') window.showNotes?.();     // js/note.js
   // the blueprint's title block (notebook.html): which page, and today
@@ -114,107 +115,7 @@ function renderDay() {
   makeDoc($('doc'), day, '• start writing…');
   window.drawToday?.();   // the Today station on top of today (js/today.js)
   window.drawBoard?.(day);   // the free board beside the list (js/board.js)
-}
-
-// Week: a long row of days to scroll through sideways (a trackpad swipe, or shift + scroll). It stops on a date:
-// the first column always starts on a day. 7 fit on screen; more load as you near either end.
-// The first day on screen is `day`, so < > and the arrow keys move one day, and t goes back to today.
-// Opening the week starts on the Monday. Narrow screens (phones): the 7 days from Monday in a list, as before.
-// Every line shows, one line each (long ones end in …), with the tasks and events on top.
-// Click a day (or anything in it) to open that day. Click a • or ○ to mark it done.
-const AROUND = 56;        // days drawn before and after the first one on screen
-let weekShown = false;    // the week was already on screen (so don't jump back to Monday)
-const narrow = () => matchMedia('(max-width: 700px)').matches;
-const dayWidth = () => $('week').firstChild.getBoundingClientRect().width;   // exact: a column can be 140.43px
-
-function renderWeek() {
-  if (!weekShown || narrow()) day = addDays(day, -((day.getDay() + 6) % 7));   // start on the Monday
-  weekShown = true;
-  current = null;
-  at = -1;
-  const week = $('week');
-  week.innerHTML = '';
-  const first = narrow() ? day : addDays(day, -AROUND);
-  const count = narrow() ? 7 : AROUND * 2 + 7;
-  for (let n = 0; n < count; n++) week.appendChild(weekColumn(addDays(first, n)));
-  weekTarget = null;
-  if (!narrow()) week.scrollLeft = AROUND * dayWidth();   // the first day on screen: day
-  weekTitle();
-}
-
-// The title: the days on screen
-function weekTitle() {
-  $('title').textContent = format(day, { day: 'numeric', month: 'short' }) + ' – ' +
-    format(addDays(day, 6), { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-// Scrolling: the first day on screen becomes `day`. When it stops near an end, draw more days around it.
-let weekStop;
-let weekTarget = null;   // where < > is sliding to (a column number), until the scrolling stops
-$('week').addEventListener('scroll', () => {
-  const week = $('week');
-  if (view !== 'week' || narrow() || !week.firstChild) return;   // left already: a hidden week has no width, and no date
-  const width = dayWidth();
-  const first = new Date(week.firstChild.dataset.date + 'T00:00');
-  day = addDays(first, Math.round(week.scrollLeft / width));
-  weekTitle();
-  clearTimeout(weekStop);
-  weekStop = setTimeout(() => {   // stopped scrolling
-    weekTarget = null;
-    if (view !== 'week') return;
-    const n = Math.round(week.scrollLeft / width);
-    if (n < 14 || n > week.children.length - 21) renderWeek();
-  }, 200);
-});
-
-// < > and the arrow keys on the week: slide one day (or more)
-function slideWeek(n) {
-  const week = $('week');
-  weekTarget = (weekTarget ?? Math.round(week.scrollLeft / dayWidth())) + n;   // presses in a row add up
-  const target = week.children[weekTarget];
-  if (target) week.scrollTo({ left: target.offsetLeft - week.firstChild.offsetLeft, behavior: 'smooth' });
-}
-
-function weekColumn(date) {
-  const heading = document.createElement('p');
-  heading.className = 'week-date';
-  heading.textContent = format(date, { weekday: 'short', day: 'numeric' });
-  heading.classList.toggle('today', keyOf(date) === keyOf(new Date()));   // today is bold
-  if (date.getDate() === 1) heading.textContent += ' ' + format(date, { month: 'short' });   // a new month: say which
-
-  const list = document.createElement('div');
-  list.className = 'week-list';
-  const lines = load(date).split('\n');
-  const isTask = (i) => /^[•×○⊗] /.test(lines[i].trim());   // a task or an event
-  const order = lines.map((line, i) => i)
-    .filter((i) => lines[i].trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(lines[i]))   // no empty lines or dividers
-    .sort((a, b) => isTask(b) - isTask(a));                                     // tasks and events first
-  order.forEach((i) => {
-    const line = lines[i];
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.dataset.page = keyOf(date);   // which day and line: select text here for Sum to idea (js/ideas.js)
-    row.dataset.i = i;
-    row.append(show(line));
-    row.addEventListener('click', (event) => {
-      if (!event.target.classList.contains('bullet')) return;
-      event.stopPropagation();   // just mark it done, stay on the week
-      lines[i] = markDone(line);
-      save(date, lines.join('\n'));
-      list.replaceWith(weekColumn(date).lastChild);   // redraw this day only, so the row doesn't move
-    });
-    list.appendChild(row);
-  });
-
-  const column = document.createElement('div');   // one column per day
-  column.className = 'week-day';
-  column.dataset.date = keyOf(date);
-  column.append(heading, list);
-  column.addEventListener('click', () => {   // open that day (not when you just selected some text)
-    if (String(getSelection())) return;
-    day = date; view = 'day'; render();
-  });
-  return column;
+  window.drawLeftLine?.();   // what was left undone (js/week.js)
 }
 
 // Month: like a bullet journal's month page: a line a day and the habits (js/month.js).
@@ -243,7 +144,6 @@ $('next').addEventListener('click', () => { step(1); });
 // < and >: a day, a week or a month back or forward
 function step(n) {
   if (view === 'month') day = new Date(day.getFullYear(), day.getMonth() + n, 1);
-  else if (view === 'week' && !narrow()) { slideWeek(n); return; }
   else day = addDays(day, view === 'week' ? 7 * n : n);
   render();
 }
@@ -407,7 +307,7 @@ function markLine(line) {
   let text = line.slice(2);
   if (line[1] !== ' ') return null;
   if (symbol === '•') return '× ' + text;
-  if (symbol === '×') return '• ' + text;
+  if (symbol === '×' || symbol === '›') return '• ' + text;   // › moved to another day (js/week.js): back on this one
   if (symbol === '○' && text.includes('\u0336')) return '○ ' + text.replace(/\u0336/g, '');
   if (symbol === '○') return '⊗ ' + text;
   if (symbol === '⊗') return '○ ' + text.replace(/[^\u0336]/g, '$&\u0336');   // cross out every letter
@@ -439,7 +339,8 @@ page.placeholder = '• start writing…';
 // Show one day's text in el
 let shown = [];   // the pages on screen right now
 function makeDoc(el, date, placeholder) {
-  const doc = { el, date, lines: load(date).split('\n'), placeholder };
+  const saved = load(date);
+  const doc = { el, date, lines: saved.split('\n'), placeholder, saved };   // saved: its text as it was last read or saved here
   shown.push(doc);
   draw(doc);
 }
@@ -469,6 +370,7 @@ function draw(doc) {
   });
   if (home) home.done();
   window.boardMarkNew?.();   // the lines sum up just added (js/board.js)
+  window.markTray?.(doc);    // → on the week's tray (js/week.js)
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
   }
@@ -507,7 +409,17 @@ function typeOn(doc, i, caret) {
 }
 
 function saveDoc(doc) {
+  const now = load(doc.date);
+  if (now !== doc.saved && typeof mergeLines === 'function') {   // a sync, another tab or the week changed it while you typed: both stay (js/week.js)
+    const merged = mergeLines(doc.lines, doc.saved.split('\n'), now.split('\n'), doc === current ? at : -1);
+    doc.lines.splice(0, doc.lines.length, ...merged.lines);
+    if (doc === current) {
+      at = merged.at;
+      setTimeout(() => { if (doc === current && document.activeElement === page) redrawKeep(); });
+    }
+  }
   save(doc.date, doc.lines.join('\n'));
+  doc.saved = load(doc.date);
 }
 
 // What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
@@ -540,7 +452,8 @@ function show(line) {
   // a div, not a p: copied text gets no blank line between lines
   const p = element('div', line || ' ');   // an empty line keeps its height
   if (stars) p.className = 'priority-' + stars[1].length;
-  if (/^[•×○⊗] /.test(line)) {           // a bullet you can click
+  if (/^[•×○⊗›] /.test(line)) {           // a bullet you can click
+    if (line[0] === '›') p.classList.add('moved');   // planned on another day (js/week.js)
     p.firstChild.textContent = p.firstChild.textContent.slice(1);
     p.prepend(Object.assign(document.createElement('span'), { className: 'bullet', textContent: line[0] }));
   }
@@ -998,7 +911,7 @@ document.addEventListener('mouseup', (event) => {
 
 // A line is: spaces, # heading or > quote, a bullet, the text, * ** *** priority
 function parts(line) {
-  const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=] )?(.*?)(\s\*{1,3})?$/);
+  const m = line.match(/^( *)((?:#{1,6}|>) )?([•×○⊗–=›] )?(.*?)(\s\*{1,3})?$/);
   return { indent: m[1], block: m[2] || '', bullet: m[3] || '', text: m[4], stars: m[5] || '' };
 }
 
@@ -1045,7 +958,7 @@ function toggleMark(mark) {
 function markLines(mark, s, e) {
   const n = mark.length;
   const pieces = page.value.slice(s, e).split('\n').map((piece) => {
-    const m = piece.match(/^( *(?:(?:#{1,6}|>) )?(?:[•×○⊗–=] )?)(.*?)(\s\*{1,3})?$/);
+    const m = piece.match(/^( *(?:(?:#{1,6}|>) )?(?:[•×○⊗–=›] )?)(.*?)(\s\*{1,3})?$/);
     return { lead: m[1], text: m[2], end: m[3] || '' };
   });
   const has = (t) => t.length > 2 * n && t.startsWith(mark) && t.endsWith(mark);
@@ -1230,13 +1143,15 @@ loadAutosave(() => syncFromFile());
 // Read the autosave file when the page opens, when you come back to it, and when you stop
 // typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
 // Never while you're typing a line: that waits until you stop.
+// You're writing on the board or dragging something: no redraw under your hands (it comes when you're done)
+const busyHands = () => Boolean(window.boardBusy?.()) || Boolean(window.weekBusy?.());
 async function syncFromFile() {
-  if (document.activeElement === page || window.boardBusy?.()) return;
-  if (await readAutosave() && document.activeElement !== page && !window.boardBusy?.()) render();
+  if (document.activeElement === page || busyHands()) return;
+  if (await readAutosave() && document.activeElement !== page && !busyHands()) render();
 }
 window.addEventListener('focus', syncFromFile);
 // Another tab or the Chrome extension's popup changed what's saved: show it (not while you're typing a line)
-window.addEventListener('storage', () => { if (document.activeElement !== page && !window.boardBusy?.()) render(); });
+window.addEventListener('storage', () => { if (document.activeElement !== page && !busyHands()) render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
 page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after the line shows its result
 

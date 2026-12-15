@@ -92,7 +92,7 @@ const SUM_BULLET = { task: '• ', event: '○ ', note: '– ' };
 // Lines that are not on the day's list yet (done or not, however indented), each once
 function newLines(lines, dayText) {
   const bare = (line) => {   // the words only: "× Pay rent" and "• pay rent!!" are the same thing
-    const text = line.trim().replace(/^[•×○⊗–=] /, '').toLowerCase();
+    const text = line.trim().replace(/^[•×○⊗–=›] /, '').toLowerCase();
     return text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || text;
   };
   const have = new Set(dayText.split('\n').map(bare));
@@ -197,7 +197,7 @@ if (typeof document !== 'undefined') (() => {
   // ===== Writing =====
   function write(piece, caret = piece.text.length) {
     if (typing?.piece === piece) return;
-    if (typing) stopTyping();
+    if (typing) stopTyping(true);   // only to the next line: a sync that waits keeps waiting, or it would swap the pieces under this one
     choose(piece);
     const el = elOf(piece);
     const box = Object.assign(document.createElement('textarea'), { className: 'piece-box', value: piece.text, rows: 1, spellcheck: false });
@@ -302,7 +302,7 @@ if (typeof document !== 'undefined') (() => {
     return true;
   }
 
-  function stopTyping() {
+  function stopTyping(going) {
     if (!typing) return;
     const { piece, el, box } = typing;
     typing = null;
@@ -315,7 +315,7 @@ if (typeof document !== 'undefined') (() => {
     } else el.replaceWith(drawPiece(piece));
     size();
     bar();
-    free();
+    if (!going) free();
   }
   // Scroll the board so the piece you write in is in sight (a phone's keyboard covers half of it)
   function show(el) {
@@ -347,7 +347,7 @@ if (typeof document !== 'undefined') (() => {
     write(piece);
   }
   function remove(piece) {
-    remember(piece);
+    remember({ ...piece, deleted: true });
     pieces = pieces.filter((p) => p !== piece);
     elOf(piece)?.remove();
     choose(null);
@@ -450,7 +450,8 @@ if (typeof document !== 'undefined') (() => {
     if (was.line) ink = was.drawn ? ink.filter((l) => l.id !== was.line.id) : [...ink, was.line];
     else {
       const now = find(was.id);
-      if (now) Object.assign(now, { x: was.x, y: was.y, shape: was.shape }); else pieces.push(was);
+      if (now) Object.assign(now, { x: was.x, y: was.y, shape: was.shape });
+      else if (was.deleted) pieces.push({ ...was, deleted: undefined });   // joined to another line meanwhile: it's not lost, so it doesn't come back twice
     }
     keep();
     drawBoard(day);
@@ -602,7 +603,7 @@ if (typeof document !== 'undefined') (() => {
     bar();
   }
   window.boardShape = circle;
-  window.boardDelete = () => { const piece = view === 'day' && chosen; if (typing) stopTyping(); if (piece) remove(piece); };
+  window.boardDelete = () => { const id = view === 'day' && chosen?.id; if (typing) stopTyping(); const piece = id && find(id); if (piece) remove(piece); };
 
   // ===== Sum up =====
   let busy = false;

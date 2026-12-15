@@ -38,4 +38,5 @@ for (const [habit, task] of [['music', 'hum a melody idea'], ['music', 'make a 4
   assert.ok(autoDone(habit, '× ' + task + ' (5m)'), habit + ' ← ' + task);
 for (const task of ['read problem set 0', 'watch lecture 1 part 1 (0:00–25:00)', 'lecture 1 finger exercises'])
   assert.ok(autoDone('CS', '× ' + task + ' (10m)'), 'cs ← ' + task);
+assert.strictEqual(autoDone('code', '› C lesson 3'), '');   // moved to another day isn't done (js/week.js)
 assert.strictEqual(autoDone('reading', '× read problem set 0 (10m)'), '');   // a course step, not reading
