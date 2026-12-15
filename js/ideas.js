@@ -373,11 +373,11 @@ function placeButton() {
   }
   const box = (sel.row || page).getBoundingClientRect();
   const near = !piece && lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
-  const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 48 : box.top - 44;
+  const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 48 : box.top - (piece ? 52 : 44);   // a piece's circle sticks out a little
   bar.hidden = false;
   bar.style.left = Math.max(8, Math.min(x, innerWidth - bar.offsetWidth - 8)) + 'px';
   const under = piece && y < 8;   // no room over a piece at the top: under it
-  bar.style.top = (under ? box.bottom + 6 : Math.max(8, y)) + scrollY + 'px';
+  bar.style.top = (under ? box.bottom + 12 : Math.max(8, y)) + scrollY + 'px';
 }
 document.addEventListener('selectionchange', placeButton);
 window.placeIdeaBar = placeButton;   // js/board.js

@@ -1,4 +1,5 @@
-// board.js: today's free board. Click anywhere and write, drag a piece to move it, circle it (◯ ◎ ◌ □), or draw with the pen.
+// board.js: today's free board. Write line by line like in a terminal: Enter starts the next line right under it. Every line is
+// a piece of its own: click anywhere to write there, drag a piece to move it, circle it (◯ ◎ ◌ □), or draw with the pen.
 // The day's list beside it is the day's page, as always (js/planner.js). "sum up" reads the pieces it hasn't read yet
 // and adds tasks (•), events (○) and notes (–) to the end of that list; the board stays as you left it.
 // Saved apart from the list, one name a day, so old days never change and backup, autosave and sync carry it:
@@ -97,11 +98,13 @@ function newLines(lines, dayText) {
   const have = new Set(dayText.split('\n').map(bare));
   return lines.filter((line) => { const b = bare(line); if (!b || have.has(b)) return false; have.add(b); return true; });
 }
+const ownBullet = (text) => /^\s*[•×○⊗–=] \S/.test(text);   // you said yourself what it is
 const oneLineOf = (text) => text.replace(/\s+/g, ' ').trim();
 // The AI's answer → lines, in the order of the pieces. A piece it left out is kept, as a note.
 function sumLines(answer, pieces, dayText) {
   const items = Array.isArray(answer && answer.items) ? answer.items : [];
   return newLines(pieces.flatMap((p, i) => {
+    if (ownBullet(p.text)) return [oneLineOf(p.text)];
     const its = items.filter((it) => it && it.n === i + 1 && SUM_BULLET[it.kind] && oneLineOf(String(it.text || '')));
     return its.length ? its.map((it) => SUM_BULLET[it.kind] + oneLineOf(it.text)) : ['– ' + oneLineOf(p.text)];
   }), dayText);
@@ -207,11 +210,37 @@ if (typeof document !== 'undefined') (() => {
     el.removeAttribute('role');   // a text box inside a button is hidden from screen readers
     el.append(box);
     fit();
-    box.addEventListener('input', () => { typing.fresh = false; piece.text = box.value; fit(); keep(); bar(); });
+    box.addEventListener('input', () => {
+      const bullet = BULLETS.find((b) => box.value.startsWith(b.type + ' '));   // ". " → "• ", like on the list (js/planner.js)
+      if (bullet) {
+        const at = box.selectionStart;
+        box.value = bullet.symbol + box.value.slice(1);
+        box.setSelectionRange(at, at);
+      }
+      typing.fresh = false;
+      const under = column(piece), tall = el.offsetHeight;
+      piece.text = box.value;
+      fit();
+      shift(under, el.offsetHeight - tall);   // it wrapped: the lines under it make room
+      keep();
+      bar();
+    });
+    box.addEventListener('paste', (event) => {   // several lines: a piece each
+      const text = event.clipboardData.getData('text').replace(/\r/g, '').replace(/\n+$/, '');
+      if (!text.includes('\n')) return;
+      event.preventDefault();
+      nextLine(box, text.split('\n'));
+    });
     box.addEventListener('keydown', (event) => {
       event.stopPropagation();   // the notebook's own keys are for when you're not typing
       if (event.isComposing) return;   // the Japanese keyboard picks words with Enter and the arrows
-      if (event.key === 'Escape') { event.preventDefault(); stopTyping(); elOf(piece)?.focus({ preventScroll: true }); }
+      if (event.key === 'Escape') { event.preventDefault(); stopTyping(); elOf(piece)?.focus({ preventScroll: true }); return; }
+      const start = box.selectionStart, plain = start === box.selectionEnd && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
+      const oneRow = el.offsetHeight < parseFloat(getComputedStyle(box).lineHeight) * 1.9;
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); nextLine(box, ['', '']); return; }   // shift + Enter: a new line in this piece
+      if (event.key === 'Backspace' && plain && !start && joinUp(box)) { event.preventDefault(); return; }
+      const to = plain && (event.key === 'ArrowUp' && (oneRow || !start) ? near(piece, -1) : event.key === 'ArrowDown' && (oneRow || start === box.value.length) ? near(piece, 1) : null);
+      if (to) { event.preventDefault(); write(to, Math.min(start, to.text.length)); return; }
       const shape = window.ideaShapeKey?.(event);
       if (shape) { event.preventDefault(); circle(shape); }
     });
@@ -221,6 +250,58 @@ if (typeof document !== 'undefined') (() => {
     show(el);
     bar();
   }
+  // ===== Lines: pieces right under each other, in one column =====
+  const tallOf = (p) => elOf(p)?.offsetHeight || 0;
+  const sameColumn = (a, b) => a !== b && Math.abs(a.x - b.x) <= 3;
+  function column(piece) {   // the lines that follow it without a gap
+    const out = [];
+    for (let y = piece.y + tallOf(piece), next; (next = pieces.find((p) => sameColumn(p, piece) && !out.includes(p) && Math.abs(p.y - y) <= 3)); y = next.y + tallOf(next)) out.push(next);
+    return out;
+  }
+  function near(piece, way) {   // the next one up (-1) or down (1) in its column
+    return pieces.filter((p) => sameColumn(p, piece) && (p.y - piece.y) * way > 0).sort((a, b) => (a.y - b.y) * way)[0];
+  }
+  function shift(list, by) {
+    if (by) for (const p of list) { p.y = Math.max(0, p.y + by); elOf(p).style.top = p.y + 'px'; }
+  }
+  // Split the line at the cursor and put parts in between: ['', ''] is Enter, more is a paste. Each part is a line of its own.
+  function nextLine(box, parts) {
+    const { piece, el } = typing;
+    const [s, e] = [box.selectionStart, box.selectionEnd], rest = box.value.slice(e);
+    const under = column(piece);
+    const bottom = () => last.y + tallOf(last);
+    let last = piece;
+    const was = piece.y + el.offsetHeight;
+    piece.text = box.value.slice(0, s) + parts[0];
+    el.querySelector('.piece-text').textContent = piece.text || '\u200b';
+    parts.slice(1).forEach((part, i) => {
+      const line = { id: newId(), x: piece.x, y: bottom(), text: part + (i === parts.length - 2 ? rest : ''), shape: '', summed: '' };
+      pieces.push(line);
+      plane.append(drawPiece(line));
+      last = line;
+    });
+    if (!last.text) elOf(last).querySelector('.piece-text').textContent = '\u200b';   // as tall as a line, before you type
+    shift(under, bottom() - was);
+    write(last, last.text.length - rest.length);
+    keep();
+    size();
+  }
+  // Backspace at the start: this line joins the one above it; an empty one just goes
+  function joinUp(box) {
+    const { piece, el } = typing;
+    const up = near(piece, -1);
+    const touching = up && Math.abs(up.y + tallOf(up) - piece.y) <= 3;
+    if (!up || (!touching && box.value)) return false;
+    const under = column(piece), caret = up.text.length, bottom = piece.y + el.offsetHeight;
+    up.text += box.value;
+    piece.text = '';
+    write(up, caret);   // leaves this one, and empty it goes
+    if (touching) shift(under, up.y + tallOf(up) - bottom);
+    keep();
+    size();
+    return true;
+  }
+
   function stopTyping() {
     if (!typing) return;
     const { piece, el, box } = typing;
@@ -252,8 +333,15 @@ if (typeof document !== 'undefined') (() => {
   }
   window.visualViewport?.addEventListener('resize', () => { if (typing) show(typing.el); });
 
+  let ids = 0;
+  const newId = () => Date.now().toString(36) + (ids++ % 1296).toString(36);   // two in one moment (a paste) are still two
   function add(x, y) {
-    const piece = { id: Date.now().toString(36), x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)), text: '', shape: '', summed: '' };
+    // close to the start of a line, or right under one: in line with it
+    const beside = pieces.find((p) => Math.abs(p.x - x) < 14);
+    if (beside) x = beside.x;
+    const over = beside && pieces.find((p) => p.x === x && Math.abs(p.y + tallOf(p) - y) < 12);
+    if (over) y = over.y + tallOf(over);
+    const piece = { id: newId(), x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)), text: '', shape: '', summed: '' };
     pieces.push(piece);
     plane.append(drawPiece(piece));
     write(piece);
@@ -317,7 +405,7 @@ if (typeof document !== 'undefined') (() => {
     const at = spot(event);
     stroke = { pointer: event.pointerId };
     if (pen === 'erase') { rub(at); return; }
-    stroke.line = { id: Date.now().toString(36), d: at };
+    stroke.line = { id: newId(), d: at };
     stroke.path = drawInk(stroke.line);
     sheet.append(stroke.path);
   }, true);
@@ -446,7 +534,8 @@ if (typeof document !== 'undefined') (() => {
     if (el) { const piece = find(el.dataset.id); if (piece) write(piece); return; }
     if (wasTyping || chosen) { stopTyping(); choose(null); return; }
     const b = plane.getBoundingClientRect();
-    add(event.clientX - b.left - 8, event.clientY - b.top - 14);   // the cursor lands where you clicked
+    const x = event.clientX - b.left - 8, y = event.clientY - b.top - 13;   // the cursor lands where you clicked
+    if (!pieces.length && x < 180 && y < 60) add(16, 16); else add(x, y);   // on "start writing…": right there
   });
   document.addEventListener('pointerdown', (event) => {   // anywhere else: nothing is chosen any more
     if (!chosen || board.contains(event.target) || event.target.closest('.idea-bar')) return;
@@ -470,7 +559,7 @@ if (typeof document !== 'undefined') (() => {
     if (pen) { if (event.key !== 'Escape') return; setPen(''); }
     else if (!piece) {
       if (event.key !== 'Enter' || event.target !== board) return;
-      add(16, pieces.length ? Math.max(...pieces.map((p) => elOf(p).offsetTop + elOf(p).offsetHeight)) + 12 : 16);
+      add(16, pieces.length ? Math.max(...pieces.map((p) => elOf(p).offsetTop + elOf(p).offsetHeight)) : 16);
     } else if (event.altKey || (event.metaKey && !shape) || event.ctrlKey) return;
     else if (shape) circle(shape);
     else if (event.key === 'Enter') write(piece);
@@ -578,9 +667,10 @@ if (typeof document !== 'undefined') (() => {
     $('sum-offer').hidden = true;
     buttons();
     try {
-      if (!(await aiHere())) throw new Error('there is no AI on this device');   // js/today.js
+      const ask = its.some((p) => !ownBullet(p.text));   // all of them have a bullet already: nothing to sort
+      if (ask && !(await aiHere())) throw new Error('there is no AI on this device');   // js/today.js
       const user = its.map((p, i) => (i + 1) + ': ' + oneLineOf(p.text)).join('\n');
-      const answer = JSON.parse((await askAI(SUM_SYSTEM, user, SUM_SCHEMA, (m) => { $('sum-up').textContent = m; })).replace(/^```(json)?|```$/g, '').trim());
+      const answer = !ask ? {} : JSON.parse((await askAI(SUM_SYSTEM, user, SUM_SCHEMA, (m) => { $('sum-up').textContent = m; })).replace(/^```(json)?|```$/g, '').trim());
       put(name, sumLines(answer, its, dayText(name)), its);
     } catch (e) {   // nothing is lost: the pieces are still there, and can go over as notes
       $('sum-why').textContent = 'couldn’t sum up: ' + (e instanceof SyntaxError ? 'the AI’s answer wasn’t readable' : e.message) + '.';
