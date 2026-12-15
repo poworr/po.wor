@@ -38,6 +38,7 @@ assert.deepStrictEqual(mergeInk(I('a', 'b'), I('a', 'b'), I('b')).map((x) => x.i
 assert.deepStrictEqual(thin([0, 0, 5, 0, 10, 0, 20, 0]), [0, 0, 20, 0]);   // points on a straight line go
 assert.deepStrictEqual(thin([0, 0, 10, 10, 20, 0]), [0, 0, 10, 10, 20, 0]);   // a corner stays
 assert.deepStrictEqual(thin([7, 7]), [7, 7]);
+assert.deepStrictEqual(thin([0, 0, 50, 0, 100, 0, 10, 0]), [0, 0, 100, 0, 10, 0]);   // out and back over itself: the far end stays
 assert.strictEqual(inkPath([3, 4]), 'M3 4l0 0');   // a dot
 assert.strictEqual(inkPath([0, 0, 10, 0, 20, 10]), 'M0 0Q10 0 15 5L20 10');
 
