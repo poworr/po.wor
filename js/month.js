@@ -8,6 +8,8 @@
 //          Then sleep: how long you slept, 1 to 24 hours, a dot a day joined by a line down the month.
 //          Press on a day's sleep row and drag: the dot follows (half hours).
 //          The hours are written at the end of the row: click them to type (7.5, Enter). Click a date to open the day.
+//          A habit named code, CS, music, journal or reading is done by itself on a day with a done task (×) of
+//          its kind (js/habits.js). Under each icon: 🔥 days in a row; the last row: days done this month.
 // A month starts with the habits of the month before it; changing them changes only this month.
 // Saved like a day (js/planner.js save), so backup, autosave and auto sync carry it (js/backup.js, js/sync.js):
 //   'planner:habits:2026-12' = { habits: [{ id, icon, name }], marks: { '27 mx4a1b': 'done' or 'skip' }, sleep: { '27': 7.5 } }
@@ -39,6 +41,16 @@ function habitsOf(ym) {
   return { habits: from ? from.habits.map((h) => ({ ...h })) : [], marks: {}, sleep: {} };
 }
 const keep = (ym, data) => save('habits:' + ym, JSON.stringify(data));   // js/planner.js save: stamps it and syncs
+
+// A habit on a day: what you tapped, else done when that day has a done task of its kind (js/habits.js autoDone).
+// Earlier months: the same habit by id, or by name. months: a cache of read(), for one drawing.
+function stateOn(habit, date, months) {
+  const ym = monthOf(date);
+  const data = ym === shown.ym ? shown.data : (months[ym] ??= read(ym));
+  const same = data && (data.habits.find((h) => h.id === habit.id) || data.habits.find((h) => h.name === habit.name));
+  const tapped = same && data.marks[date.getDate() + ' ' + same.id];
+  return tapped || (autoDone(habit.name, load(date)) ? 'done' : '');   // js/planner.js load
+}
 
 // ===== One line a day: what you wrote, counted =====
 const KINDS = [   // [what the line starts with, one, many]
@@ -93,6 +105,23 @@ function drawMonth(date) {
   if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--sq))');   // a square each
   else grid.style.removeProperty('--habit-cols');
 
+  // each habit's streak (under its icon, this month only) and done days (the last row), drawn again after a tap
+  const months = {};
+  const thisMonth = ym === monthOf(new Date());
+  const tally = {};
+  const recount = (habit) => {
+    const t = tally[habit.id];
+    let done = 0;
+    for (let n = 1; n <= new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate(); n++)
+      if (stateOn(habit, new Date(date.getFullYear(), date.getMonth(), n), months) === 'done') done++;
+    t.count.textContent = done;
+    t.count.title = habit.name + ': done ' + done + (done === 1 ? ' day' : ' days') + ' this month';
+    const run = thisMonth ? streak((d) => stateOn(habit, d, months), new Date()) : 0;   // js/habits.js
+    t.streak.replaceChildren(...(run ? [make('span', '', '🔥'), make('span', '', run)] : []));
+    t.streak.title = run ? run + (run === 1 ? ' day' : ' days') + ' in a row' : '';
+  };
+  for (const habit of data.habits) tally[habit.id] = { streak: make('span', 'j-habit-streak'), count: make('div', 'j-count') };
+
   // the top row: the month on the left page, the spine, each habit (name up, icon under), +, the sleep scale, h
   const title = make('div', 'j-head j-title j-page-left', format(date, { month: 'long', year: 'numeric' }).toUpperCase());   // js/planner.js
   grid.append(title, make('div', 'j-head j-gutter j-page-right'));
@@ -100,7 +129,7 @@ function drawMonth(date) {
     const head = make('button', 'j-head j-habit');
     head.type = 'button';
     head.title = habit.name + ': rename, change the icon or remove';
-    head.append(make('span', 'j-habit-name', habit.name), make('span', 'j-habit-icon', habit.icon));
+    head.append(make('span', 'j-habit-name', habit.name), make('span', 'j-habit-icon', habit.icon), tally[habit.id].streak);
     head.addEventListener('click', () => editHabit(ym, habit.id));
     grid.append(head);
   });
@@ -132,7 +161,8 @@ function drawMonth(date) {
     when.addEventListener('click', open);
     when.dataset.n = n;   // the keys below find a day's cells by it
 
-    const { parts, plain } = summary(load(d));
+    const text = load(d);
+    const { parts, plain } = summary(text);
     const line = make('button', 'j-sum');
     line.dataset.n = n;
     line.type = 'button';
@@ -147,17 +177,21 @@ function drawMonth(date) {
       const mark = make('button', 'j-mark');
       mark.dataset.n = n;
       mark.type = 'button';
+      const task = autoDone(habit.name, text);   // a done task of its kind that day: done by itself (js/habits.js)
+      const now = () => data.marks[key] || (task ? 'done' : '');
       const show = () => {
-        const state = data.marks[key] || '';
+        const state = now();
         mark.dataset.mark = state;
+        mark.title = task && !data.marks[key] ? 'from: ' + task : '';
         mark.setAttribute('aria-label', habit.name + ', ' + WEEKDAYS[d.getDay()] + ' ' + n + ': ' + (state === 'done' ? 'done' : state === 'skip' ? 'skipped' : 'not done'));
       };
       show();
       mark.addEventListener('click', () => {
-        const state = NEXT[data.marks[key] || ''];
-        if (state) data.marks[key] = state; else delete data.marks[key];
+        const state = NEXT[now()];
+        if (state && !(state === 'done' && task)) data.marks[key] = state; else delete data.marks[key];   // done by a task: nothing to keep
         keep(ym, data);   // the first mark also keeps this month's habits as they are
         show();
+        recount(habit);
       });
       grid.append(mark);
     }
@@ -175,6 +209,12 @@ function drawMonth(date) {
     hours.title = 'type the hours you slept';
     hours.addEventListener('click', () => typeHours(hours, n));
     grid.append(sleep, hours);
+  }
+  // the last row: how many days each habit was done this month
+  if (data.habits.length) {
+    grid.append(make('div', 'j-foot j-foot-label', 'done this month'), make('div', 'j-foot j-gutter'));
+    for (const habit of data.habits) { grid.append(tally[habit.id].count); recount(habit); }
+    grid.append(make('div', 'j-foot j-foot-end'));
   }
   fit();
 }
@@ -315,11 +355,12 @@ function fit() {
   if (document.documentElement.dataset.theme === 'blueprint') { snap(grid); drawLine(); return; }
   const days = grid.querySelectorAll('.j-date').length;
   const head = grid.querySelector('.j-head').offsetHeight;
+  const foot = grid.querySelector('.j-foot')?.offsetHeight || 0;   // the done-this-month row
   const room = innerHeight - grid.getBoundingClientRect().top - 12;
-  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr)';
-  const height = Math.max(room + scrollY, head + days * 16);
+  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr) auto';
+  const height = Math.max(room + scrollY, head + days * 16 + foot);
   grid.style.height = height + 'px';
-  grid.style.setProperty('--sq', Math.min(28, Math.floor((height - head) / days)) + 'px');   // a habit is a square as tall as a row
+  grid.style.setProperty('--sq', Math.min(28, Math.floor((height - head - foot) / days)) + 'px');   // a habit is a square as tall as a row
   drawLine();
 }
 // Blueprint: every line of the month lies on a line of the paper's 20px grid, which starts at the page's top left
@@ -343,10 +384,11 @@ function snap(grid) {
   grid.style.setProperty('--sq', SQ + 'px');
   const days = grid.querySelectorAll('.j-date').length;
   const head = up(grid.querySelector('.j-head').offsetHeight);
+  const foot = grid.querySelector('.j-foot') ? SQ : 0;   // the done-this-month row: one square
   const space = innerHeight - (up(top) - scrollY) - 3 * SQ;   // room above the title block
-  const row = Math.max(SQ, down((space - head) / days));
-  grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)';
-  grid.style.height = head + days * row + 'px';
+  const row = Math.max(SQ, down((space - head - foot) / days));
+  grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)' + (foot ? ' ' + foot + 'px' : '');
+  grid.style.height = head + days * row + foot + 'px';
 }
 addEventListener('resize', fit);
 PHONE.addEventListener('change', () => { if (view === 'month') render(); });
@@ -375,6 +417,7 @@ function editHabit(ym, id) {
   $('habit-name').value = habit ? habit.name : '';
   $('habit-title').textContent = habit ? 'habit (this month)' : 'new habit';
   $('habit-remove').hidden = !habit;
+  $('habit-five').hidden = !!habit;   // only when adding
   showIcons();
   box.showModal();
   $('habit-name').focus();
@@ -394,6 +437,18 @@ $('habit-form').addEventListener('submit', (event) => {
 $('habit-remove').addEventListener('click', () => {
   const data = habitsOf(editing.ym);
   data.habits = data.habits.filter((h) => h.id !== editing.id);   // its marks stay saved, unseen
+  keep(editing.ym, data);
+  box.close();
+  render();
+});
+// one tap: the 5 study and practice habits, each one you don't have yet (its kind: js/habits.js kindOfHabit)
+const FIVE = [['code', '💻'], ['CS', '🧠'], ['music', '🎸'], ['journal', '📝'], ['reading', '📖']];
+$('habit-five').addEventListener('click', () => {
+  const data = habitsOf(editing.ym);
+  const have = new Set(data.habits.map((h) => kindOfHabit(h.name)));
+  FIVE.forEach(([name, icon], i) => {
+    if (!have.has(kindOfHabit(name))) data.habits.push({ id: Date.now().toString(36) + i, icon, name });
+  });
   keep(editing.ym, data);
   box.close();
   render();

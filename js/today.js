@@ -16,9 +16,9 @@ const courseNext = (...args) => (typeof nextStep === 'function' ? nextStep : req
 // What kind of goal a line is
 function kindOf(goal) {
   if (/\bc\b|python|code|program/i.test(goal)) return 'code';
-  if (/ossu|\bcs\b|computer science/i.test(goal)) return 'cs';
-  if (/music|beat|song/i.test(goal)) return 'music';
-  if (/journal|diary/i.test(goal)) return 'journal';
+  if (/ossu|\bcs\b|computer science|lecture|problem set|finger exercise/i.test(goal)) return 'cs';   // also the course's steps (js/course.js)
+  if (/music|beat|song|melody|loop|track/i.test(goal)) return 'music';   // also this file's own music tasks
+  if (/journal|diary|about today|write a page/i.test(goal)) return 'journal';   // also this file's own journal tasks
   if (/read|book/i.test(goal)) return 'reading';
   return 'other';
 }
@@ -73,7 +73,7 @@ function cleanPicks(answer, cap, max = 5) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { suggest, goalsFrom, cleanPicks };   // node js/today.test.js
+if (typeof module !== 'undefined') module.exports = { suggest, goalsFrom, cleanPicks, kindOf };   // node js/today.test.js
 
 // ===== The box (only in the browser) =====
 // Inside (() => { ... })() so its names (draw …) stay apart from js/planner.js's: a function declared in a plain

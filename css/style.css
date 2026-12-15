@@ -958,6 +958,26 @@ footer > span {
   background: currentColor;
 }
 .j-end { border-left: 1px solid var(--line); }
+.j-habit-streak {   /* 🔥 over 5: days in a row, stacked so it fits a narrow square (js/month.js) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 9px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.j-habit-streak:empty { display: none; }
+.j-foot { box-shadow: inset 0 1px 0 var(--line-strong); }   /* the done-this-month row */
+.j-foot-label { grid-column: span 2; align-self: center; text-align: right; padding-right: 8px; font-size: 11px; color: var(--faint); }
+.j-foot-end { grid-column: span 3; }
+.j-count {
+  align-self: center;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
 /* Sleep: 4 to 10 hours across (js/month.js across), a faint line every hour, a dot a day, the dots joined by a line */
 .j-sleep-head {
   position: relative;

@@ -2250,6 +2250,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-325",
+    "what": "a streak: count back with continue and break",
+    "syntax": "const log = { '2026-03-02': '', '2026-03-01': 'done', '2026-02-28': 'skip', '2026-02-27': 'done', '2026-02-26': '' };\nconst key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\nlet count = 0;\nfor (let back = 0, tries = 0; tries < 365; back++, tries++) {   // two counters, both step each time\n  const date = new Date(2026, 2, 2 - back);   // 2 - 3 = day -1: Date rolls back into February\n  const state = log[key(date)] || '';\n  if (state === 'done') count++;\n  else if (state === 'skip') continue;        // skip: no count, no break\n  else if (back === 0) continue;              // today, not done yet: the day isn't over\n  else break;                                 // a missed day ends the run\n}\nconsole.log(count + ' days in a row');",
+    "result": "2 days in a row",
+    "parts": [
+      [
+        "for (let a = 0, b = 0; …; a++, b++)",
+        "two counters: declared with one let, stepped with a comma"
+      ],
+      [
+        "continue",
+        "jump to the next day: a skip doesn't count and doesn't end the run"
+      ],
+      [
+        "break",
+        "the first missed day stops the count"
+      ],
+      [
+        "new Date(y, m, d - back)",
+        "day 0 or below rolls into the month before by itself"
+      ]
+    ],
+    "use": "habit streaks, login streaks, days in a row of anything",
+    "explain": "Walk back one day at a time from today. continue and break let each kind of day decide: count it, step over it, or stop. The limit (365) keeps a loop with only skips from running forever.",
+    "example": "the month page's 🔥 habit streak (js/habits.js streak)",
+    "builtFrom": "",
+    "remember": "Done counts, skip continues, a miss breaks.",
+    "mastered": false,
+    "category": "Conditions and loops"
+  },
+  {
     "id": "javascript-97",
     "category": "Conditions and loops",
     "what": "while + pop: drop empty lines from the end",
