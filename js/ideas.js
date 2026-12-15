@@ -2,7 +2,7 @@
 // An idea is one line of the note, so it saves, syncs and backs up with the note:
 //   ◯ japan kyoto spring ‖ maybe next spring we could go to Japan… ⟦mxabc123 open 0 mxabc999⟧
 //   shape  keywords         ‖ your full text (hidden)                ⟦id status circled lastTouched theme⟧
-// The theme (its place on the ideas board, js/scan.js) is last and only there once it has one; spaces in it are _.
+// The theme is last, and only on ideas from before 2026-12-15 (the ideas board is gone); spaces in it are _.
 // Shapes: ◯ circle = an idea, ◎ dashed circle, □ square = one-off / to-do, ◌ dotted = something to build, · bullet = notes on active work.
 // A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
@@ -54,7 +54,7 @@ window.fakeKeywords = (text) => {
 
 // ===== The outline =====
 // A border around the words (css/style.css .idea-mark): its corners stay the same however long the words are.
-window.ideaMark = mark;   // the ideas view draws the same outlines (js/scan.js)
+window.ideaMark = mark;   // the board draws the same outlines (js/board.js)
 function mark(shape) {
   const el = Object.assign(document.createElement('span'), { className: 'idea-mark ' + shape });
   el.setAttribute('aria-hidden', 'true');
@@ -87,7 +87,6 @@ window.ideaLook = (doc, i) => {
   el.className = 'idea';
   el.style.marginLeft = doc.lines[i].match(/^ */)[0].length + 'ch';
   el.dataset.shape = idea.shape;
-  if (idea.id) el.dataset.id = idea.id;   // the ideas view points at it (js/scan.js)
 
   // the keywords, with the outline around them: click to change them (the row's click: js/planner.js edit → editIdea)
   const words = document.createElement('span');
@@ -286,6 +285,7 @@ function shapeKey(event) {
   if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return null;
   return KEYS[event.key] || null;
 }
+window.ideaShapeKey = shapeKey;   // js/board.js
 
 // ⌘1–5: the selected text (or the line you're on) becomes an idea of that shape, your exact words, or an idea changes shape.
 document.addEventListener('keydown', (event) => {
@@ -318,7 +318,11 @@ for (const [shape, name, key] of [['circle', 'circle', 1], ['dashed', 'dashed ci
   b.setAttribute('aria-label', name + ' your words');
   b.dataset.shape = shape;
   b.append(mark(shape));
-  b.addEventListener('click', () => { const sel = selected(); if (sel) makeIdea(sel, shape, true); });
+  b.addEventListener('click', () => {
+    if (window.boardChosen?.()) { boardShape(shape); return; }   // a piece of the board (js/board.js)
+    const sel = selected();
+    if (sel) makeIdea(sel, shape, true);
+  });
   bar.append(b);
 }
 const sumButton = button('sum-button', 'Sum to idea');
@@ -329,6 +333,10 @@ tasksButton.title = 'small, doable tasks from what you wrote (AI), to pick and a
 tasksButton.hidden = true;
 window.aiHere?.().then((yes) => { tasksButton.hidden = !yes; });   // only when an AI can run here (js/today.js)
 bar.append(tasksButton);
+const deleteButton = button('sum-button board-delete', 'delete');
+deleteButton.title = 'take this piece off the board (backspace)';
+deleteButton.addEventListener('click', () => boardDelete());   // js/board.js
+bar.append(deleteButton);
 document.body.append(bar);
 let lastUp = null;   // where the mouse let go, to put the bar there
 // Phones: the bar takes the bullet row's place above the keyboard while text is selected, so it never covers your words
@@ -337,7 +345,7 @@ const dock = () => { bar.style.top = (visualViewport.offsetTop + visualViewport.
 // Your text is under the bar: move the page up just enough to show it (its first line stays on screen).
 // Only when the bar appears or the keyboard opens, never while you scroll.
 function showText() {
-  const sel = !bar.hidden && selected();
+  const sel = !bar.hidden && !window.boardChosen?.() && selected();   // the board scrolls its own pieces
   if (!sel) return;
   const box = (sel.row || page).getBoundingClientRect();
   const under = Math.min(box.bottom + 12 - bar.getBoundingClientRect().top, box.top - visualViewport.offsetTop - 12);
@@ -351,8 +359,11 @@ if (phone) {   // js/planner.js, like its placeBar
 
 function placeButton() {
   if (sumButton.disabled) return;   // busy: it stays where it is
-  const sel = selected();
+  const piece = window.boardChosen?.();
+  const sel = piece || selected();
   if (!sel) { bar.hidden = true; return; }
+  bar.classList.toggle('shapes-only', Boolean(piece));   // the board has its own sum up
+  for (const b of bar.querySelectorAll('.idea-bar-shape')) b.setAttribute('aria-pressed', Boolean(piece) && piece.shape === b.dataset.shape);
   if (phone) {
     const appears = bar.hidden;
     bar.hidden = false;
@@ -361,13 +372,15 @@ function placeButton() {
     return;
   }
   const box = (sel.row || page).getBoundingClientRect();
-  const near = lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
+  const near = !piece && lastUp && Date.now() - lastUp.t < 1500 && lastUp.y >= box.top - 10 && lastUp.y <= box.bottom + 10;
   const x = near ? lastUp.x : box.left, y = near ? lastUp.y - 48 : box.top - 44;
   bar.hidden = false;
   bar.style.left = Math.max(8, Math.min(x, innerWidth - bar.offsetWidth - 8)) + 'px';
-  bar.style.top = Math.max(8, y) + scrollY + 'px';
+  const under = piece && y < 8;   // no room over a piece at the top: under it
+  bar.style.top = (under ? box.bottom + 6 : Math.max(8, y)) + scrollY + 'px';
 }
 document.addEventListener('selectionchange', placeButton);
+window.placeIdeaBar = placeButton;   // js/board.js
 page.addEventListener('select', placeButton);
 page.addEventListener('keyup', placeButton);
 page.addEventListener('blur', () => setTimeout(placeButton));

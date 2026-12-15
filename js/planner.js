@@ -18,10 +18,11 @@ const $ = (id) => document.getElementById(id);
 
 // The view with its own top line and keys, in its own file (js/note.js).
 // The address says when it's open (#note/id), so a reload and a bookmark open on it.
-const OWN = ['note', 'ideas'];   // ideas: js/scan.js. Both are the one "notes" place: notes, board and index tabs
+const OWN = ['note'];
+if (location.hash === '#ideas') history.replaceState(null, '', '#note');   // an old address: the ideas board is gone, its ideas are in your pages
 
 // day, week, month, or one of OWN
-let view = OWN.find((name) => location.hash.startsWith('#' + name)) || 'day';
+let view = [...OWN, 'week', 'month'].find((name) => location.hash.startsWith('#' + name)) || 'day';   // #week, #month: from the study page's row
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -82,27 +83,26 @@ function render() {
   window.leaveNote?.();   // a page you renamed: its [[links]] follow first (js/note.js)
   shown = [];
   for (const button of document.querySelectorAll('[data-view]')) {
-    button.setAttribute('aria-pressed', button.dataset.view === (view === 'ideas' ? 'note' : view));   // ideas is a tab of notes
+    if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   }
   $('day-view').hidden = view !== 'day';
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
   $('note-view').hidden = view !== 'note';
-  $('ideas-view').hidden = view !== 'ideas';
-  $('notes-top').hidden = !OWN.includes(view);   // js/note.js hides it again inside one note
   document.body.classList.toggle('month-full', view === 'month');   // a computer: no po.wor header on the month (js/month.js)
   const own = OWN.includes(view);
   $('days').hidden = own;
   $('title').hidden = own;
+  $('today-acts').hidden = view !== 'day';   // sum up, hide list (js/board.js)
   if (view === 'day') renderDay();
   if (view === 'week') renderWeek();
   else weekShown = false;
   if (view === 'month') renderMonth();
   if (view === 'note') window.showNotes?.();     // js/note.js
-  if (view === 'ideas') window.showIdeas?.();    // js/scan.js
   // the blueprint's title block (notebook.html): which page, and today
-  $('tb-name').textContent = 'notebook · ' + (view === 'ideas' ? 'board' : view);
+  $('tb-name').textContent = 'notebook · ' + view;
   $('tb-date').textContent = format(new Date(), { day: 'numeric', month: 'short', year: 'numeric' });
+  window.placeIdeaBar?.();   // another screen: the bar over what you picked goes (js/ideas.js)
   remember();
 }
 
@@ -113,6 +113,7 @@ function renderDay() {
   at = -1;
   makeDoc($('doc'), day, '• start writing…');
   window.drawToday?.();   // the Today station on top of today (js/today.js)
+  window.drawBoard?.(day);   // the free board beside the list (js/board.js)
 }
 
 // Week: a long row of days to scroll through sideways (a trackpad swipe, or shift + scroll). It stops on a date:
@@ -152,7 +153,7 @@ let weekStop;
 let weekTarget = null;   // where < > is sliding to (a column number), until the scrolling stops
 $('week').addEventListener('scroll', () => {
   const week = $('week');
-  if (narrow() || !week.firstChild) return;
+  if (view !== 'week' || narrow() || !week.firstChild) return;   // left already: a hidden week has no width, and no date
   const width = dayWidth();
   const first = new Date(week.firstChild.dataset.date + 'T00:00');
   day = addDays(first, Math.round(week.scrollLeft / width));
@@ -160,6 +161,7 @@ $('week').addEventListener('scroll', () => {
   clearTimeout(weekStop);
   weekStop = setTimeout(() => {   // stopped scrolling
     weekTarget = null;
+    if (view !== 'week') return;
     const n = Math.round(week.scrollLeft / width);
     if (n < 14 || n > week.children.length - 21) renderWeek();
   }, 200);
@@ -232,7 +234,7 @@ function grow(box) {
 // ===== Buttons =====
 
 for (const button of document.querySelectorAll('[data-view]')) {
-  button.addEventListener('click', () => { goTo(button.dataset.view); });
+  button.addEventListener('click', () => smooth(() => goTo(button.dataset.view)));
 }
 $('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); render(); });
 $('prev').addEventListener('click', () => { step(-1); });
@@ -246,14 +248,19 @@ function step(n) {
   render();
 }
 
-// ===== The dot: day, week, month, note =====
-// Point at it (or click it) to see the list. Or use the keys: option + d w m n,
-// and option + ← → to go through them in order.
+// ===== The row of pages: today, week, month, notes (study is its own page, study.html) =====
+// Click one, or use the keys: option + d w m n s, and option + ← → to go through them in order.
+
+// A soft change from one screen to the next. Only for clicks: keys change at once.
+function smooth(change) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) change();
+  else document.startViewTransition(change);
+}
 
 // Back and forward: each screen is a step in the browser's history (the view, the date, and the address for a note),
 // so the back button returns to the screen before, not to the page you came from
 let restoring = false;
-function remember(url = location.pathname + location.hash) {
+function remember(url = location.pathname + (OWN.includes(view) || location.hash === '#' + view ? location.hash : '')) {
   const state = { view, day: keyOf(day) };
   const now = history.state;
   const same = now && now.view === state.view && now.day === state.day && new URL(url, location.href).href === location.href;
@@ -269,34 +276,24 @@ addEventListener('popstate', (event) => {
   restoring = false;
 });
 
-const VIEWS = ['day', 'week', 'month', 'note'];   // ⌥← ⌥→ go round these (the ideas are a tab of note)
-function goTo(name) {
+const VIEWS = ['day', 'week', 'month', 'note'];   // ⌥← ⌥→ go round these
+function goTo(name, date) {   // date: a certain day
   page.blur();   // stop writing first
   view = name;
+  if (name === 'day') { day = date || new Date(); day.setHours(0, 0, 0, 0); }   // the tab says today
   remember(OWN.includes(name) ? '#' + name : location.pathname);   // the address: #note for note, nothing for the rest
-  openViews(false);
   render();
 }
-function openViews(on) {
-  $('views').classList.toggle('open', on);
-  $('views-dot').setAttribute('aria-expanded', on);
-}
-$('views-dot').addEventListener('click', (event) => {
-  event.stopPropagation();
-  openViews(!$('views').classList.contains('open'));
-});
-document.addEventListener('click', (event) => { if (!$('views').contains(event.target)) openViews(false); });
-
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note', KeyI: 'ideas' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note' };
   let name = keys[event.code];
-  if (name === 'ideas') window.ideasTab?.('board');   // ⌥i: the notes place, on the board tab (js/scan.js)
+  if (event.code === 'KeyS') { event.preventDefault(); location.href = 'study.html'; return; }
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
     const n = event.code === 'ArrowLeft' ? -1 : 1;
-    name = VIEWS[(VIEWS.indexOf(view === 'ideas' ? 'note' : view) + n + VIEWS.length) % VIEWS.length];
+    name = VIEWS[(VIEWS.indexOf(view) + n + VIEWS.length) % VIEWS.length];
   }
   if (!name) return;
   event.preventDefault();
@@ -471,6 +468,7 @@ function draw(doc) {
     (home ? home.box(i) : doc.el).appendChild(row);
   });
   if (home) home.done();
+  window.boardMarkNew?.();   // the lines sum up just added (js/board.js)
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
   }
@@ -1233,12 +1231,12 @@ loadAutosave(() => syncFromFile());
 // typing a line, so what you wrote in the Mac app (or elsewhere) shows up here.
 // Never while you're typing a line: that waits until you stop.
 async function syncFromFile() {
-  if (document.activeElement === page) return;
-  if (await readAutosave() && document.activeElement !== page) render();
+  if (document.activeElement === page || window.boardBusy?.()) return;
+  if (await readAutosave() && document.activeElement !== page && !window.boardBusy?.()) render();
 }
 window.addEventListener('focus', syncFromFile);
 // Another tab or the Chrome extension's popup changed what's saved: show it (not while you're typing a line)
-window.addEventListener('storage', () => { if (document.activeElement !== page) render(); });
+window.addEventListener('storage', () => { if (document.activeElement !== page && !window.boardBusy?.()) render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromFile(); });
 page.addEventListener('blur', () => setTimeout(syncFromFile, 100));   // after the line shows its result
 
@@ -1253,7 +1251,7 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  note   ⌥i  ideas   ⌥,  settings' +
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  notes   ⌥s  study   ⌥,  settings' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
 
 const LEGEND = $('legend').textContent;

@@ -3306,6 +3306,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-333",
+    "what": "findLastIndex: the newest match, searched from the end",
+    "syntax": "const undos = [['mon', 'a'], ['tue', 'b'], ['mon', 'c'], ['tue', 'd']];   // [the day, what it was]\nconst last = undos.findLastIndex(([day]) => day === 'mon');\nconsole.log(last, undos.findIndex(([day]) => day === 'mon'));\nconst [[, was]] = undos.splice(last, 1);   // take that one out\nconsole.log(was, undos.length);",
+    "result": "2 0\nc 3",
+    "parts": [
+      [
+        "findLastIndex(…)",
+        "the place of the last match, or -1"
+      ],
+      [
+        "([day]) =>",
+        "take the first part of each pair"
+      ],
+      [
+        "const [[, was]] =",
+        "splice gives a list: open it, skip the first part, keep the second"
+      ]
+    ],
+    "use": "undo for one page only, the latest entry of one kind",
+    "explain": "findIndex starts at the front, findLastIndex at the back. findLast gives the item itself instead of its place. Check for -1 before splice: splice(-1, 1) would take out the last item.",
+    "example": "⌘Z on the notebook's free board: the last change of this day (js/board.js)",
+    "remember": "Last in the name, last in the list.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Arrays"
+  },
+  {
     "id": "javascript-143",
     "category": "Arrays",
     "what": "findIndex + splice: replace or remove by id",
@@ -4339,7 +4366,7 @@
     ],
     "use": "grouping notes by week, tasks by day, cards by deck",
     "explain": "A Map keeps keys in the order you added them, even keys that look like numbers, which a plain object would sort first.",
-    "example": "the notebook's ideas view (js/scan.js)",
+    "example": "the notebook's first ideas view (removed since)",
     "builtFrom": "",
     "remember": "No group yet? Make one. Then push.",
     "mastered": false
@@ -4369,7 +4396,7 @@
     ],
     "use": "colours for tags, avatars or columns that stay the same between visits",
     "explain": "Sort the names first (a-z) so each one is handed out in the same order every time and keeps its colour.",
-    "example": "the notebook's ideas board (js/scan.js papers())",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "Hash to a colour; taken? Step to the next.",
     "mastered": false,
@@ -4469,6 +4496,37 @@
     "builtFrom": "JSON.stringify before and after, compared with !==",
     "remember": "Objects can't be compared; their text can.",
     "mastered": false
+  },
+  {
+    "id": "javascript-335",
+    "what": "a three-way merge by id: mine, theirs, and what both started from",
+    "syntax": "const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);\nfunction mergePieces(mine, base, theirs) {\n  const was = new Map(base.map((p) => [p.id, p])), there = new Map(theirs.map((p) => [p.id, p]));\n  const here = new Set(mine.map((p) => p.id));\n  const kept = mine.flatMap((p) => {\n    const b = was.get(p.id), t = there.get(p.id);\n    if (!b || !same(p, b)) return [p];   // new or changed here: mine\n    return t ? [t] : [];                 // not touched here: theirs, or gone if they deleted it\n  });\n  const added = theirs.filter((t) => !here.has(t.id) && !(was.has(t.id) && same(t, was.get(t.id))));\n  return [...kept, ...added];            // not here: new from them, or changed by them after I deleted it\n}\nconst P = (id, text) => ({ id, text });\nconst base = [P('a', 'one'), P('b', 'two'), P('c', 'three')];\nconst mine = [P('a', 'ONE'), P('b', 'two'), P('m', 'mine')];                   // changed a, deleted c, added m\nconst theirs = [P('a', 'one'), P('b', 'TWO'), P('c', 'three'), P('t', 'theirs')];   // changed b, added t\nconsole.log(mergePieces(mine, base, theirs).map((p) => p.id + ':' + p.text).join(' '));",
+    "result": "a:ONE b:TWO m:mine t:theirs",
+    "parts": [
+      [
+        "base",
+        "the last version both sides had: it shows who changed what"
+      ],
+      [
+        "new Map(base.map((p) => [p.id, p]))",
+        "look a piece up by its id"
+      ],
+      [
+        "[p], [t] or []",
+        "flatMap: keep mine, take theirs, or drop it"
+      ],
+      [
+        "same(p, b)",
+        "compare as text (javascript-151)"
+      ]
+    ],
+    "use": "the same board open on two devices or in two tabs",
+    "explain": "With only mine and theirs you cannot tell \"they added it\" from \"I deleted it\". The base tells you. If both sides changed the same piece, mine wins here. A piece one side deleted stays if the other side was changing it.",
+    "example": "the notebook's free board when another tab or device saved (js/board.js mergePieces)",
+    "remember": "Ask the base: who moved away from it?",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Objects and data"
   },
   {
     "id": "javascript-100",
@@ -4613,6 +4671,33 @@
     "example": "Grabbing elements to change them.",
     "remember": "All = all of them.",
     "mastered": false
+  },
+  {
+    "id": "javascript-334",
+    "what": "CSS.escape: put any text safely in a selector",
+    "syntax": "const elOf = (piece) => plane.querySelector('[data-id=\"' + CSS.escape(piece.id) + '\"]');",
+    "result": "finds the piece even if its id has quotes, spaces or brackets in it",
+    "parts": [
+      [
+        "CSS.escape(text)",
+        "puts a \\ before the characters that mean something in CSS"
+      ],
+      [
+        "'[data-id=\"' + … + '\"]'",
+        "the escaped id inside an attribute selector"
+      ],
+      [
+        "CSS.escape('a b')",
+        "gives a\\ b"
+      ]
+    ],
+    "use": "ids that come from saved data, files or people",
+    "explain": "Without it, an id like a\"]b breaks the selector and querySelector throws a SyntaxError. It also fixes ids that start with a digit in '#' + CSS.escape(id).",
+    "example": "the notebook's free board finds a piece by its id (js/board.js elOf)",
+    "remember": "Text from outside goes through escape first.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
   },
   {
     "id": "javascript-57",
@@ -5644,6 +5729,33 @@
     "category": "DOM"
   },
   {
+    "id": "javascript-331",
+    "what": "document.startViewTransition: fade from one screen to the next",
+    "syntax": "function smooth(change) {\n  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) change();\n  else document.startViewTransition(change);\n}\nsmooth(() => showWeek());",
+    "result": "the old screen fades into the new one; in a browser without it, the change happens at once",
+    "parts": [
+      [
+        "!document.startViewTransition",
+        "not in this browser: just change"
+      ],
+      [
+        "startViewTransition(change)",
+        "take a picture of the page, run change, fade from the picture to the new page"
+      ],
+      [
+        "change",
+        "the function itself, no () after it"
+      ]
+    ],
+    "use": "switching views, tabs or themes inside one page",
+    "explain": "change runs a moment later, not at once: a line right after startViewTransition(change) still sees the old page. To wait for the change, use await document.startViewTransition(change).updateCallbackDone.",
+    "example": "clicking today, week, month in the notebook (js/planner.js smooth)",
+    "remember": "Picture, change, fade.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-230",
     "category": "DOM",
     "what": "IntersectionObserver: do work only while something is on screen",
@@ -5924,7 +6036,7 @@
     ],
     "use": "picking a category, a theme, a sort order",
     "explain": "Listen for change, not click: change fires only after the choice is made, and also from the keyboard.",
-    "example": "the notebook's ideas board (js/scan.js opened())",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "Options in, selected on one, listen for change.",
     "mastered": false,
@@ -6038,7 +6150,7 @@
     ],
     "use": "a card that must hold other controls, so it can't be a <button> itself",
     "explain": "A <button> can't contain a <select>. When you need a div, add the three things a button gives for free: focus, a role and the keys.",
-    "example": "the notebook's ideas board (js/scan.js postit())",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "A fake button needs Tab, a role, Enter and Space.",
     "mastered": false,
@@ -6378,7 +6490,7 @@
     ],
     "use": "dragging cards between columns, sorting a list by hand",
     "explain": "Inside one page it's simpler to keep the dragged thing in a variable; setData is still set so the drag starts everywhere.",
-    "example": "the notebook's ideas board (js/scan.js postit())",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "Draggable, then dragstart says what's in your hand.",
     "mastered": false,
@@ -6409,7 +6521,7 @@
     ],
     "use": "kanban columns, a trash area, a file drop zone",
     "explain": "dragleave also fires when you move onto a child of the column. Checking relatedTarget stops the highlight from flickering.",
-    "example": "the notebook's ideas board (js/scan.js drawBoard())",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "No preventDefault in dragover, no drop.",
     "mastered": false,
@@ -6856,6 +6968,33 @@
     ],
     "builtFrom": "Element.setPointerCapture",
     "example": "gym/index.html: Generate full body (swipe a row right, drag ≡)"
+  },
+  {
+    "id": "javascript-332",
+    "what": "pointercancel and event.buttons: a drag that never gets stuck",
+    "syntax": "board.addEventListener('pointermove', (event) => {\n  if (!drag || event.pointerId !== drag.id) return;\n  if (!drag.touch && !event.buttons) { endDrag(true); return; }   // let go outside the window\n  // move the piece …\n});\nboard.addEventListener('pointerup', () => endDrag(true));       // keep the new place\nboard.addEventListener('pointercancel', () => endDrag(false));  // put it back",
+    "result": "a piece never stays glued to the mouse, and a drag the phone takes over ends cleanly",
+    "parts": [
+      [
+        "'pointercancel'",
+        "the browser took the finger, for example to scroll: no pointerup will come"
+      ],
+      [
+        "event.buttons",
+        "the mouse buttons held down right now; 0 = none"
+      ],
+      [
+        "event.pointerId",
+        "follow only the finger or mouse that started it"
+      ]
+    ],
+    "use": "anything you drag, draw or swipe",
+    "explain": "Every drag needs three ways out: pointerup, pointercancel, and a move with no button held (the release was missed). Do not mix up event.buttons (held now) and event.button (which one was just pressed, 0 = left).",
+    "example": "dragging pieces on the notebook's free board (js/board.js)",
+    "remember": "Up, cancelled, or no buttons: all three mean let go.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-272",

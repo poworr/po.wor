@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
 </head>
 <body class="planner-page study-page">
 
@@ -27,6 +28,17 @@
 
   <!-- Study (js/study.js): one thing at a time, a dictionary, flashcards, japanese practice and courses.
        Saved in this browser, and carried to your other devices by autosave and sync (js/backup.js). -->
+  <!-- The same row of pages as the notebook -->
+  <div class="planner-bar">
+    <nav class="tabs" aria-label="pages">
+      <a href="notebook.html">today</a>
+      <a href="notebook.html#week">week</a>
+      <a href="notebook.html#month">month</a>
+      <a href="notebook.html#note">notes</a>
+      <a href="study.html" aria-current="page">study</a>
+    </nav>
+  </div>
+
   <main class="study">
     <nav class="st-tabs" aria-label="study">
       <button data-part="focus">Focus</button>

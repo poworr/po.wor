@@ -212,7 +212,7 @@ function pairs(list, className) {
   return el.children.length ? [el] : [];
 }
 const firstLook = (c) => [cell('h1', '', headword(c)), cell('p', '', meaning(c)), cell('pre', '', c.syntax), ...pairs([['You get', c.result]], 'st-facts')];
-const explained = (c) => [...pairs(c.parts || []), ...pairs([['Best for', c.use], ['Real project', c.example], ['Remember', c.remember]], 'st-facts')];
+const explained = (c) => [...(c.explain && c.explain !== meaning(c) ? [cell('p', '', c.explain)] : []), ...pairs(c.parts || []), ...pairs([['Best for', c.use], ['Real project', c.example], ['Remember', c.remember]], 'st-facts')];
 
 // ===== The same job in other languages, or done another way (study/data/same.json; check: node js/same.test.js) =====
 // Under a card: the jobs it does. firstOpen: show the first one straight away.

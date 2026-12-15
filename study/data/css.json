@@ -3831,6 +3831,33 @@
     "mastered": false
   },
   {
+    "id": "css-166",
+    "what": "the scale property: grow something without touching transform",
+    "syntax": ".piece {\n  transition: scale 0.2s var(--ease), opacity 0.2s;\n}\n.piece.moving {\n  scale: 1.04;   /* a little bigger while you hold it */\n  opacity: 0.9;\n}",
+    "result": "a piece you pick up grows a little, and goes back when you let go",
+    "parts": [
+      [
+        "scale: 1.04",
+        "104% of its size; the layout around it stays the same"
+      ],
+      [
+        "scale: 1.2 1",
+        "two numbers: width, then height"
+      ],
+      [
+        "transition: scale",
+        "animate only this, not the movement"
+      ]
+    ],
+    "use": "a lifted card, a hover effect on something that also moves",
+    "explain": "scale, rotate and translate are properties of their own. The order is fixed: translate, rotate, scale, then transform. So scale also enlarges a movement inside transform: with scale 1.04, transform: translate(500px) moves 520px. Move it with the translate property (css-156) and it moves exactly 500px.",
+    "example": "the pieces on the notebook's free board (css/style.css .piece.moving)",
+    "remember": "translate before scale stays true; transform comes last and gets scaled.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Effects and animation"
+  },
+  {
     "id": "css-129",
     "what": "rotate(var(--tilt)): a different tilt for each element",
     "syntax": ".postit {\n  transform: rotate(var(--tilt));\n  transition: transform 0.15s;\n}\n.postit:hover,\n.postit:focus-visible { transform: none; }\n\n/* JavaScript: note.style.setProperty('--tilt', '-1.5deg'); */",
@@ -3851,7 +3878,7 @@
     ],
     "use": "sticky notes, photos on a table, a hand-made look",
     "explain": "One rule for all of them, one variable each. The tilt comes from a hash of the idea, so it stays the same after a redraw.",
-    "example": "the notebook's ideas board (css/style.css, js/scan.js tiltOf)",
+    "example": "the notebook's first ideas board (removed since)",
     "builtFrom": "",
     "remember": "One rule, one variable each: each note leans its own way.",
     "mastered": false,
@@ -3973,6 +4000,33 @@
     "example": "po.wor header: the box lid swings open on its corner, a little springy.",
     "remember": "origin = where the hinge is.",
     "mastered": false
+  },
+  {
+    "id": "css-165",
+    "what": "@view-transition: a soft fade from one page to the next",
+    "syntax": "@view-transition { navigation: auto; }        /* on both pages */\n::view-transition { pointer-events: none; }   /* you can already click while it fades */\n::view-transition-group(*) {\n  animation-duration: 0.25s;                  /* every moving part */\n}\n@media (prefers-reduced-motion: reduce) {\n  @view-transition { navigation: none; }\n}",
+    "result": "clicking from the notebook to the study page fades across instead of flashing",
+    "parts": [
+      [
+        "navigation: auto",
+        "animate when a link, Back or Forward opens another page of this site"
+      ],
+      [
+        "::view-transition",
+        "a layer over the page while the change runs"
+      ],
+      [
+        "::view-transition-group(*)",
+        "every part being animated; * means all of them"
+      ]
+    ],
+    "use": "a site with separate pages that should feel like one app",
+    "explain": "It only works between pages of the same site, and both pages need the rule. A browser that does not know it just opens the page as usual. For a change inside one page, use document.startViewTransition (javascript-331).",
+    "example": "every page of the site (css/style.css, \"Whole page\")",
+    "remember": "One line on both pages, and the browser does the fade.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Effects and animation"
   },
   {
     "id": "css-43",
@@ -4281,7 +4335,7 @@
     ],
     "use": "highlights, hover backgrounds and borders that follow the theme",
     "explain": "",
-    "example": "the notebook's ideas view (js/scan.js)",
+    "example": "the notebook's first ideas view (removed since)",
     "builtFrom": "",
     "remember": "Mix a little of your colour with nothing: a faint tint.",
     "mastered": false
@@ -4371,6 +4425,37 @@
     "example": "editing an idea's keywords on the ideas board (css/style.css)",
     "builtFrom": "",
     "remember": "field-sizing: content = the content sets the size.",
+    "mastered": false,
+    "category": "Forms, tables and dialogs"
+  },
+  {
+    "id": "css-167",
+    "what": "a text box sized by its words: both in grid-area 1 / 1",
+    "syntax": ".piece { display: grid; width: max-content; max-width: 320px; }\n.piece-text, .piece-box {\n  grid-area: 1 / 1;   /* the same cell, on top of each other */\n  font: inherit;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.piece-box { width: 0; min-width: 100%; height: 0; min-height: 100%; }   /* adds no size, then fills the cell */\n.piece.typing .piece-text { visibility: hidden; }   /* unseen, but still gives the size */",
+    "result": "the textarea is exactly as big as the words in the hidden text, and grows and wraps with them",
+    "parts": [
+      [
+        "grid-area: 1 / 1",
+        "row 1, column 1 for both (css-122)"
+      ],
+      [
+        "width: 0; min-width: 100%",
+        "the box asks for nothing, then stretches to the cell"
+      ],
+      [
+        "visibility: hidden",
+        "hides the words but keeps their space"
+      ],
+      [
+        "white-space: pre-wrap",
+        "wrap the text the way a textarea does"
+      ]
+    ],
+    "use": "text you click to edit in place, without a jump",
+    "explain": "On every input event, copy the textarea's value into the hidden text. Both need the same font, line height and padding or they drift apart. It works in browsers without field-sizing (css-157).",
+    "example": "writing on the notebook's free board (css/style.css .piece-text, .piece-box)",
+    "remember": "The words make the room, the box moves in.",
+    "builtFrom": "",
     "mastered": false,
     "category": "Forms, tables and dialogs"
   },
@@ -4553,6 +4638,33 @@
     "builtFrom": "cursor, touch-action, user-select",
     "remember": "grab = a hand. touch-action none = the finger is mine.",
     "mastered": false
+  },
+  {
+    "id": "css-168",
+    "what": "-webkit-touch-callout: no iPhone menu on a long press",
+    "syntax": ".piece {\n  -webkit-touch-callout: none;   /* no pop-up menu */\n  -webkit-user-select: none;     /* no selected text (Safari) */\n  user-select: none;\n}",
+    "result": "holding a finger on a piece picks it up, with no iPhone menu in the way",
+    "parts": [
+      [
+        "-webkit-touch-callout: none",
+        "turns off the menu Safari shows when you hold a link or picture"
+      ],
+      [
+        "user-select: none",
+        "a long press does not start selecting words"
+      ],
+      [
+        "-webkit-",
+        "a name only Safari on iPhone and iPad uses; others skip the line"
+      ]
+    ],
+    "use": "hold-to-drag and hold-to-do-something on a phone",
+    "explain": "On a computer it does nothing, so test it on a real iPhone. Keep text people want to copy selectable: the free board turns user-select back on in the box you type in.",
+    "example": "the notebook's free board (css/style.css .piece)",
+    "remember": "Callout = the bubble that pops up when you hold.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Forms, tables and dialogs"
   },
   {
     "id": "css-123",
