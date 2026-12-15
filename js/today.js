@@ -107,7 +107,7 @@ if (typeof document !== 'undefined') (() => {
     const folded = read('today:hide:' + key, false);
     box.classList.toggle('folded', folded);
     if (folded) {   // "hide" leaves one small line, to bring it back
-      const show = el('button', 'btn', 'show today’s tasks');
+      const show = el('button', 'btn', 'show recommendations');
       show.type = 'button';
       show.addEventListener('click', () => { keep('today:hide:' + key, false); drawToday(); });
       box.replaceChildren(show);
