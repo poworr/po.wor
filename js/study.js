@@ -1,11 +1,13 @@
-// study.js: the study page (study.html): japanese practice, programming and flashcards.
-// They used to live in the note view of notebook; notebook keeps the notes, this page keeps the studying.
-//   #programming            the syntax dictionary (study/data/*.json): languages, "I want to make…", search
-//   #programming/javascript one language: every syntax by group, A–Z, how it works
-//   #flashcards             review the cards from your notes (every /cards, /term and /vocab line of every note)
-//   #japanese               a writing question (js/japanese.js); 答えを書く opens a box for your answer under it
-// How well you know each card is saved under 'cards', your japanese answers under 'japanese-answers'.
-// Both have a time (js/backup.js stamp), so autosave, the sync file and auto sync carry them to your other devices.
+// study.js: the study page (study.html).
+//   #programming/javascript     Focus: one step at a time. First how the language works, then every card, topic by topic
+//   #dictionary/css/css-12      Dictionary: the words on the left, the one you picked on the right
+//   #dictionary/all             every language at once, "What do you want to make?" and "Same job, every language"
+//   #flashcards                 review the cards from your notes (every /cards, /term and /vocab line of every note)
+//   #japanese                   a writing question (js/japanese.js); 答えを書く opens a box for your answer under it
+//   #courses                    a free course in small steps (js/course.js)
+// Where you are in Focus is saved under 'study-place' (this browser only). How well you know each card is saved
+// under 'cards', your japanese answers under 'japanese-answers'. Those two have a time (js/backup.js stamp),
+// so autosave, the sync file and auto sync carry them to your other devices.
 
 (() => {
 
@@ -37,25 +39,28 @@ const textOf = (id) => localStorage.getItem('planner:note:' + id) || '';
 
 // ===== Which part is on screen =====
 let reviewing = null;   // the cards being reviewed: { queue, showing }
-let studyLang = '';     // the language being read
+const VIEWS = { focus: 'focus-view', dictionary: 'dict-view', flashcards: 'note-card', japanese: 'japanese-view', courses: 'courses-view' };
 function showPart(part) {
   if (part !== 'flashcards') reviewing = null;
-  $('note-study-list').hidden = part !== 'programming';
-  $('note-card').hidden = part !== 'flashcards';
-  $('japanese-view').hidden = part !== 'japanese';
-  $('courses-view').hidden = part !== 'courses';
-  for (const button of document.querySelectorAll('[data-part]')) button.classList.toggle('on', button.dataset.part === part);
+  for (const name in VIEWS) $(VIEWS[name]).hidden = name !== part;
+  for (const button of document.querySelectorAll('[data-part]')) {
+    if (button.dataset.part === part) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  }
+  $(part === 'dictionary' ? 'dict-side' : 'focus-view').prepend($('st-picks'));
+  $('st-topic').hidden = part !== 'focus';
+  document.body.classList.toggle('st-fixed', part === 'dictionary');   // the dictionary fits the window; only its two sides scroll
 }
 for (const button of document.querySelectorAll('[data-part]')) {
-  button.addEventListener('click', () => open(button.dataset.part));
+  button.addEventListener('click', () => { open(button.dataset.part); scrollTo(0, 0); });
 }
 // a new part or language is a step in the browser's history, so the back button returns to the one before
 const go = (hash) => { if (location.hash !== hash) history.pushState(null, '', hash); };
-function open(part, more) {
+function open(part, lang, id) {
   if (part === 'flashcards') return startReview();
   if (part === 'japanese') { showPart('japanese'); go('#japanese'); drawAnswer(); return; }
   if (part === 'courses') { showPart('courses'); go('#courses'); window.drawCourse(); return; }   // js/course.js
-  openStudy(more);
+  if (part === 'dictionary') return openDictionary(lang || place.lang, id);
+  openFocus(lang || place.lang);
 }
 
 // ===== Cards =====
@@ -101,36 +106,38 @@ function startReview() {
 // esc: stop, and show how many are due with a button to start again
 function stopReview() {
   reviewing = null;
-  const box = $('note-card');
-  const again = cell('button', '', 'review cards');
-  again.addEventListener('click', startReview);
   const due = dueCards().length;
-  box.replaceChildren(div('note-card-front', due ? due + ' cards due' : 'nothing due right now'), again);
+  $('note-card').replaceChildren(div('st-entry', cell('h1', '', 'Stopped'), cell('p', '', due ? due + ' to review' : 'Nothing to review right now')),
+    div('st-nav', action('Review', startReview, true)));
 }
 
 function drawCard() {
   const card = reviewing.queue[0];
   const box = $('note-card');
-  box.innerHTML = '';
   if (!card) {
-    box.append(div('note-card-front', 'nothing to review right now'), div('note-muted', 'add cards in notebook: a /cards, /term or /vocab block in any note'));
+    box.replaceChildren(div('st-entry', cell('h1', '', 'Nothing to review right now'),
+      cell('p', '', 'Add a card in the notebook: in any note, write a /cards, /term or /vocab block.')));
     return;
   }
-  box.append(div('note-card-front', card.front));
-  if (reviewing.showing) {
-    box.append(div('note-card-back', card.back));
-    box.append(div('note-muted', '1 again    2 hard    3 good    4 easy'));
-  } else {
-    box.append(div('note-muted', 'space  show the answer'));
-  }
-  box.append(div('note-muted note-card-left', reviewing.queue.length + ' left    esc  stop'));
+  const entry = div('st-entry', cell('h1', '', card.front));
+  if (reviewing.showing) entry.append(cell('p', '', card.back));
+  box.replaceChildren(div('st-count', cell('span', 'st-small', reviewing.queue.length + ' left')), entry,
+    reviewing.showing
+      ? div('st-nav st-four', ...['Again', 'Hard', 'Good', 'Easy'].map((name, i) => action(name, () => rate(card, i + 1), i === 2)))
+      : div('st-nav', action('Stop', stopReview), action('Show the answer', showAnswer, true)));
+}
+function showAnswer() { reviewing.showing = true; drawCard(); }
+function action(text, onClick, main) {
+  const button = cell('button', 'btn' + (main ? ' st-main' : ''), text);
+  button.addEventListener('click', onClick);
+  return button;
 }
 
 function reviewKeys(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   const card = reviewing.queue[0];
   if (event.key === 'Escape') stopReview();
-  else if (event.key === ' ' && card) { reviewing.showing = true; drawCard(); }
+  else if (event.key === ' ' && card && !reviewing.showing) showAnswer();
   else if (/^[1-4]$/.test(event.key) && card && reviewing.showing) rate(card, Number(event.key));
   else return;
   event.preventDefault();
@@ -153,7 +160,7 @@ function rate(card, how) {
   drawCard();
 }
 
-// ===== Study: the cards of the study app (study/data/*.json) =====
+// ===== The lessons and words (study/data/*.json) =====
 
 const STUDY = [
   ['html', 'HTML'], ['css', 'CSS'], ['javascript', 'JavaScript'], ['node', 'Node.js'], ['python', 'Python'],
@@ -161,249 +168,308 @@ const STUDY = [
   ['git', 'Git'], ['hardware', 'Hardware'], ['arduino', 'Arduino'], ['shortcuts', 'Shortcuts']
 ];
 const START = ['programming', 'web', 'map', 'clean'];   // learn.json pages about programming itself
-const loaded = {};   // a file of study/data, once loaded
-const getData = (name) => loaded[name] || (loaded[name] = fetch('study/data/' + name + '.json').then((r) => r.json()));
+const nameOf = (lang) => (STUDY.find(([id]) => id === lang) || [])[1];
+const known = (lang) => (nameOf(lang) ? lang : 'all');   // 'all': start here (Focus), every language (Dictionary)
 
+const loaded = {};   // a file of study/data, once loaded
+const getData = (name) => loaded[name] || (loaded[name] = fetch('study/data/' + name + '.json')
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch((e) => { delete loaded[name]; throw e; }));   // failed: try again next time
 const cell = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || '' });
 
-// The dictionary: search every language, the languages, "I want to make…", start here. lang given: one language to read.
-function openStudy(lang) {
-  showPart('programming');
-  if (lang && (STUDY.some(([id]) => id === lang) || START.includes(lang))) { openLanguage(lang); return; }
-  studyLang = '';
-  go('#programming');
-  const box = $('note-study-list');
-  box.innerHTML = '';
-  const top = box.appendChild(div('note-study-top'));
-  top.append(cell('h2', 'note-study-title', 'programming'));
-  const search = top.appendChild(cell('input', 'note-study-search'));
-  search.placeholder = 'search every language…';
-  const body = box.appendChild(div('note-study-body'));
-  const home = body.appendChild(div());
-
-  home.append(cell('h3', 'note-study-head', 'languages'));
-  const langs = home.appendChild(div('note-study-cards'));
-  const cards = {};
-  for (const [id, name] of STUDY) {
-    const card = cards[id] = langs.appendChild(document.createElement('button'));
-    card.append(div('note-study-card-top', cell('span', 'note-study-card-name', name), cell('span', 'note-muted', '')), cell('span', 'note-muted note-study-best', ''));
-    card.addEventListener('click', () => openLanguage(id));
-    getData(id).then((list) => { card.firstChild.lastChild.textContent = list.length; }).catch(() => {});
+// Load, then draw, unless you went somewhere else meanwhile
+let asked = 0;
+async function load(box, names, draw) {
+  const mine = ++asked;
+  let data;
+  try { data = await Promise.all(names.map(getData)); }
+  catch (e) {
+    if (mine === asked) box.replaceChildren(cell('h1', '', 'This didn’t load'), cell('p', '', 'Check your connection, then reload the page.'));
+    return;
   }
-  getData('langs').then((list) => {   // under each name: what it is best for
-    for (const l of list) if (cards[l.id] && l.best) cards[l.id].lastChild.textContent = l.best;
-  }).catch(() => {});
-
-  const guide = home.appendChild(div());
-  getData('guide').then((goals) => guide.append(cell('h3', 'note-study-head', 'I want to make…'), guideList(goals))).catch(() => {});
-
-  const start = home.appendChild(div());
-  getData('learn').then((pages) => {
-    const links = div('note-study-links');
-    for (const id of START) {
-      const learn = pages.find((p) => p.id === id);
-      if (!learn) continue;
-      const link = links.appendChild(cell('button', '', learn.title));
-      link.addEventListener('click', () => openLanguage(id));
-    }
-    start.append(cell('h3', 'note-study-head', 'start here: how programming works'), links);
-  });
-
-  // flashcards: the cards of every note's /cards blocks
-  const due = dueCards().length;
-  const review = cell('button', '', 'review cards');
-  review.title = 'review the cards of every note';
-  review.addEventListener('click', startReview);
-  home.append(cell('h3', 'note-study-head', 'flashcards'), div('note-study-links', review, cell('span', 'note-muted', due ? due + ' due' : 'nothing due')));
-
-  search.addEventListener('input', async () => {   // every language at once, a table per language
-    const words = search.value.trim().toLowerCase();
-    if (!words) { body.replaceChildren(home); return; }
-    const decks = await Promise.all(STUDY.map(([id]) => getData(id).catch(() => [])));
-    if (search.value.trim().toLowerCase() !== words) return;   // typed on meanwhile
-    const found = div();
-    STUDY.forEach(([id, name], i) => {
-      const hits = decks[i].filter((c) => matches(c, words));
-      if (hits.length) found.append(cell('h3', 'note-study-head', name + '  ·  ' + hits.length), syntaxTable(hits));
-    });
-    if (!found.children.length) found.append(cell('p', 'note-muted', 'nothing found'));
-    body.replaceChildren(found);
-  });
-  search.addEventListener('keydown', (event) => { if (event.key === 'Escape') search.blur(); });
-  langs.firstChild.focus();
-}
-const matches = (c, words) => [c.what, c.syntax, c.explain, c.use, c.example, c.category].join(' ').toLowerCase().includes(words);
-
-// I want to make…: one line each (goal, then the languages, main pick first). Click the goal: why, and best for.
-function guideList(goals) {
-  const list = div('note-study-goals');
-  for (const g of goals) {
-    const item = list.appendChild(div('note-study-goal'));
-    const line = item.appendChild(div('note-study-goal-line'));
-    const goal = line.appendChild(cell('button', 'note-study-goal-name', g.goal));
-    const use = line.appendChild(div('note-study-goal-langs'));
-    g.langs.forEach((id, i) => {
-      const button = use.appendChild(cell('button', i ? 'note-muted' : '', (STUDY.find(([s]) => s === id) || [id, id])[1]));
-      button.addEventListener('click', () => openLanguage(id));
-    });
-    goal.addEventListener('click', () => {
-      if (item.children.length > 1) { item.lastChild.remove(); item.classList.remove('open'); return; }
-      item.classList.add('open');
-      item.append(div('note-study-goal-more',
-        div('note-study-pair', cell('span', 'note-muted', 'why'), cell('span', '', g.why)),
-        div('note-study-pair', cell('span', 'note-muted', 'best for'), cell('span', '', g.best))));
-    });
-  }
-  return list;
+  if (mine === asked) draw(...data);
 }
 
-// One language: best for / pick it when / not for on top; the groups down the left; every syntax on the right,
-// a heading and a table per group. Click a group to jump to it. "how it works" and A–Z are their own pages.
-async function openLanguage(lang, section) {
-  studyLang = lang;
-  go('#programming/' + lang);
-  const name = (STUDY.find(([id]) => id === lang) || [lang, ''])[1];
-  const [pages, cards, langs] = await Promise.all([getData('learn'), name ? getData(lang) : [], getData('langs').catch(() => [])]);
-  const learn = pages.find((p) => p.id === lang);
-  const about = langs.find((l) => l.id === lang) || {};
-  const groups = [...new Set(cards.map((c) => c.category || 'other'))];
-  section = section || (cards.length ? 'all' : 'how it works');
-
-  const box = $('note-study-list');
-  box.innerHTML = '';
-  const top = box.appendChild(div('note-study-top'));
-  const back = top.appendChild(cell('button', '', '‹ programming'));
-  back.addEventListener('click', () => openStudy());
-  top.append(cell('h2', 'note-study-title', name || (learn && learn.title) || lang));
-  const search = top.appendChild(cell('input', 'note-study-search'));
-  search.placeholder = 'search ' + (name || '') + '…';
-  search.hidden = !cards.length;
-  if (about.best || about.pick || about.not) {   // best for / pick it when / not for
-    const sum = box.appendChild(div('note-study-about'));
-    for (const [label, text] of [['best for', about.best], ['pick it when', about.pick], ['not for', about.not]]) {
-      if (text) sum.append(div('note-study-pair', cell('span', 'note-muted', label), cell('span', '', text.replace(new RegExp('^' + label + '\\s*', 'i'), ''))));
-    }
-  }
-
-  const page2 = box.appendChild(div(cards.length ? 'note-study-page' : ''));
-  const side = page2.appendChild(div('note-study-side'));
-  const main = page2.appendChild(div('note-study-main'));
-  if (!cards.length) side.remove();
-  const tools = main.appendChild(div('note-study-tools'));
-  const body = main.appendChild(div('note-study-body'));
-
-  const sideButton = (text, onClick, className) => {
-    const button = side.appendChild(cell('button', className || '', text));
-    button.addEventListener('click', onClick);
-    return button;
-  };
-  const mark = (button) => { for (const b of side.children) b.classList.toggle('on', b === button); };
-  const heads = {};
-  const drawAll = () => {   // every group, one after another
-    body.replaceChildren();
-    for (const g of groups) {
-      const list = cards.filter((c) => (c.category || 'other') === g);
-      heads[g] = body.appendChild(cell('h3', 'note-study-head', g + '  ·  ' + list.length));
-      body.append(syntaxTable(list));
-    }
-  };
-  if (learn) sideButton('how it works', (e) => { mark(e.currentTarget); tools.hidden = true; body.replaceChildren(learnPage(learn)); });
-  if (cards.length) {
-    const all = sideButton('all syntax  ·  ' + cards.length, (e) => { mark(e.currentTarget); tools.hidden = false; drawAll(); scrollTo({ top: 0 }); });
-    for (const g of groups) {
-      sideButton(g, (e) => {
-        if (!heads[g] || !heads[g].isConnected) { all.click(); }
-        mark(e.currentTarget);
-        heads[g].scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 'note-study-group-link');
-    }
-    sideButton('A–Z', (e) => {
-      mark(e.currentTarget);
-      tools.hidden = false;
-      body.replaceChildren(syntaxTable(cards.slice().sort((a, b) => headword(a).toLowerCase().localeCompare(headword(b).toLowerCase()))));
-    });
-    // open every row at once, or close them all
-    const openAll = tools.appendChild(cell('button', '', 'open all'));
-    openAll.addEventListener('click', () => {
-      const opening = openAll.textContent === 'open all';
-      for (const row of body.querySelectorAll('.note-study-row')) {
-        const isOpen = row.nextSibling && row.nextSibling.classList.contains('note-study-more');
-        if (isOpen !== opening) row.click();
-      }
-      openAll.textContent = opening ? 'close all' : 'open all';
-    });
-  }
-  const first = [...side.children].find((b) => b.textContent.startsWith(section === 'how it works' ? 'how it works' : 'all syntax'));
-  if (first) first.click(); else body.append(learnPage(learn));
-
-  search.addEventListener('input', () => {   // search every group of this language
-    const words = search.value.trim().toLowerCase();
-    side.hidden = Boolean(words);
-    if (words) body.replaceChildren(syntaxTable(cards.filter((c) => matches(c, words))));
-    else (side.querySelector('.on') || side.firstChild).click();
-  });
-  search.addEventListener('keydown', (event) => { if (event.key === 'Escape') search.blur(); });
+function fillLanguages(allName, lang) {
+  $('st-lang').replaceChildren(new Option(allName, 'all'), ...STUDY.map(([id, name]) => new Option(name, id)));
+  $('st-lang').value = lang;
 }
+$('st-lang').addEventListener('change', (event) => {
+  open($('dict-view').hidden ? 'focus' : 'dictionary', event.target.value);
+});
 
-// A Learn page: headings, paragraphs, code, and messy vs clean examples
-function learnPage(learn) {
-  const el = div('note-learn');
-  if (!learn) return el;
-  if (START.includes(learn.id)) el.append(cell('h3', '', learn.title));
-  for (const s of learn.sections) {
-    el.append(cell('h3', '', s.h));
-    for (const p of s.p || []) el.append(cell('p', '', p));
-    if (s.code) el.append(cell('pre', 'note-study-code', s.code));
-    if (s.bad) el.append(cell('p', 'note-muted', 'messy'), cell('pre', 'note-study-code', s.bad));
-    if (s.good) el.append(cell('p', 'note-muted', 'clean'), cell('pre', 'note-study-code', s.good));
-    if (s.why) el.append(cell('p', '', s.why));
-    if (s.img) el.append(Object.assign(document.createElement('img'), { src: 'study/public/' + s.img, alt: s.alt || '', className: 'note-learn-img' }));
-  }
-  return el;
-}
-
-// The headword: "filter: keep only some items" → filter. No name: its first pieces of syntax.
+// The word: "filter: keep only some items" → filter. No name: its first pieces of syntax.
 function headword(c) {
   if (c.what && c.what.includes(': ')) return c.what.slice(0, c.what.indexOf(': '));
   return c.parts && c.parts.length ? c.parts.slice(0, 3).map(([piece]) => piece).join('  ·  ') : c.syntax.split('\n')[0];
 }
+const meaning = (c) => (c.what && c.what.includes(': ') ? c.what.slice(c.what.indexOf(': ') + 2) : c.what || c.explain || '');
 
-// The table: syntax | what it does | best for. Click a row: its code, what you get, each piece, a real project.
-function syntaxTable(cards) {
-  const table = cell('table', 'note-study-table');
-  if (!cards.length) { table.append(cell('caption', 'note-muted', 'nothing found')); return table; }
-  const head = table.createTHead().insertRow();
-  for (const h of ['syntax', 'what it does', 'best for']) head.append(cell('th', '', h));
-  const rows = table.createTBody();
-  for (const c of cards) {
-    const named = c.what && c.what.includes(': ');
-    const name = headword(c);
-    const meaning = named ? c.what.slice(c.what.indexOf(': ') + 2) : c.what || c.explain || '';
-    const row = rows.insertRow();
-    row.className = 'note-study-row';
-    row.tabIndex = 0;
-    const first = named && c.parts && c.parts.length ? c.parts[0][0] : '';   // a real piece of code under the name
-    const syntax = cell('td', 'note-study-name', name);
-    if (first && first !== name) syntax.append(cell('code', 'note-study-piece', first));
-    row.append(syntax, cell('td', '', meaning), cell('td', 'note-muted', c.use || ''));
-    const open = () => {
-      if (row.nextSibling && row.nextSibling.classList.contains('note-study-more')) { row.nextSibling.remove(); return; }
-      const more = cell('td');
-      more.colSpan = 3;
-      more.append(cell('pre', 'note-study-code', c.syntax));
-      if (c.result) more.append(div('note-study-pair', cell('span', 'note-muted', 'you get'), cell('span', '', c.result)));
-      for (const [piece, said] of c.parts || []) more.append(div('note-study-pair', cell('code', '', piece), cell('span', '', said)));
-      if (c.example) more.append(div('note-study-pair', cell('span', 'note-muted', 'in a real project'), cell('span', '', c.example)));
-      if (c.remember) more.append(div('note-study-pair', cell('span', 'note-muted', 'remember'), cell('span', '', c.remember)));
-      const tr = document.createElement('tr');
-      tr.className = 'note-study-more';
-      tr.append(more);
-      row.after(tr);
-    };
-    row.addEventListener('click', open);
-    row.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); open(); } });
+// Two columns: a piece or a label, and what it means
+function pairs(list, className) {
+  const el = cell('dl', 'st-pairs ' + (className || ''));
+  for (const [name, text] of list) if (text) el.append(cell('dt', '', name), cell('dd', '', text));
+  return el.children.length ? [el] : [];
+}
+const firstLook = (c) => [cell('h1', '', headword(c)), cell('p', '', meaning(c)), cell('pre', '', c.syntax), ...pairs([['You get', c.result]], 'st-facts')];
+const explained = (c) => [...pairs(c.parts || []), ...pairs([['Best for', c.use], ['Real project', c.example], ['Remember', c.remember]], 'st-facts')];
+
+// ===== The same job in other languages, or done another way (study/data/same.json; check: node js/same.test.js) =====
+// Under a card: the jobs it does. firstOpen: show the first one straight away.
+function sameJobs(id, firstOpen) {
+  const box = div('st-same');
+  box.hidden = true;
+  getData('same').then((jobs) => {
+    const its = jobs.filter((j) => Object.values(j.cards).flat().includes(id));
+    if (!its.length) return;
+    box.append(cell('h2', '', 'Same job, other ways'), div('st-goals', ...its.map((j, i) => jobRow(j, id, firstOpen && !i))));
+    box.hidden = false;
+  }).catch(() => {});   // the card itself is there; this is an extra
+  return box;
+}
+// One job: opens to how they differ, then the code of each card that does it (but not the card you're on)
+function jobRow(job, id, open) {
+  const row = cell('details', '');
+  row.append(cell('summary', '', job.job));
+  row.addEventListener('toggle', async () => {
+    if (!row.open || row.children.length > 1) return;
+    const body = div('st-ways', cell('p', '', job.tip));
+    row.append(body);
+    const langs = Object.keys(job.cards);
+    let decks;
+    try { decks = await Promise.all(langs.map(getData)); }
+    catch (e) { body.remove(); row.open = false; return; }   // click again to try again
+    const shown = new Set();   // a few words are in the list twice: once is enough here
+    langs.forEach((lang, i) => {
+      const its = job.cards[lang].map((one) => decks[i].find((c) => c.id === one)).filter(Boolean);
+      const current = its.find((c) => c.id === id);
+      if (current) shown.add(lang + headword(current));
+      for (const c of its) {
+        if (shown.has(lang + headword(c))) continue;
+        shown.add(lang + headword(c));
+        const name = cell('button', 'st-way', nameOf(lang) + ': ' + headword(c));
+        name.addEventListener('click', () => { go('#dictionary/' + lang + '/' + c.id); openDictionary(lang, c.id); });
+        body.append(div('st-code', name, cell('pre', '', c.syntax)));
+      }
+    });
+  });
+  row.open = open;
+  return row;
+}
+
+// ===== Focus: one step at a time =====
+// The topics of a language: how it works (a lesson: each heading is a step), then its cards by topic.
+// Where you are: { lang, at: { css: { topic: 'Flexbox', i: 3 } } }
+let place = { lang: 'all', at: {} };
+try { place = { ...place, ...JSON.parse(localStorage.getItem('study-place')) }; } catch (e) {}
+let topics = [];   // [{ name, steps }]
+
+function topicsOf(lang, pages, cards) {
+  const lessons = pages.filter((p) => (lang === 'all' ? START.includes(p.id) : p.id === lang || (lang === 'hardware' && p.id.startsWith('hw-'))));
+  const list = lessons.map((p) => ({ name: p.id === lang ? 'How it works' : p.title, steps: p.sections }));
+  for (const name of new Set(cards.map((c) => c.category || 'Other'))) list.push({ name, steps: cards.filter((c) => (c.category || 'Other') === name) });
+  return list;
+}
+
+function openFocus(asked) {
+  const lang = known(asked);
+  showPart('focus');
+  go('#programming/' + lang);
+  fillLanguages('Start here', lang);
+  load($('focus-card'), lang === 'all' ? ['learn'] : ['learn', lang], (pages, cards = []) => {
+    topics = topicsOf(lang, pages, cards);
+    place.lang = lang;
+    if (START.includes(asked)) place.at.all = { topic: pages.find((p) => p.id === asked)?.title, i: 0 };   // an old address: #programming/clean
+    $('st-topic').replaceChildren(...topics.map((t) => new Option(t.name, t.name)));
+    drawStep(0);
+  });
+}
+
+function here() {   // the topic and step you're on; the first when the saved one is gone
+  const at = place.at[place.lang] || {};
+  const t = Math.max(0, topics.findIndex((x) => x.name === at.topic));
+  return { t, i: Math.min(at.i || 0, topics[t].steps.length - 1) };
+}
+function drawStep(from) {   // from: 1 the next one comes in from the right, -1 from the left, 0 no movement
+  const { t, i } = here();
+  const { name, steps } = topics[t];
+  const step = steps[i];
+  place.at[place.lang] = { topic: name, i };
+  try { localStorage.setItem('study-place', JSON.stringify(place)); } catch (e) {}
+  $('st-topic').value = name;
+  $('focus-bar').max = steps.length;
+  $('focus-bar').value = i + 1;
+  $('focus-count').textContent = (i + 1) + ' of ' + steps.length;
+  $('focus-back').disabled = !t && !i;
+  $('focus-next').textContent = i + 1 < steps.length ? 'Next' : t + 1 < topics.length ? 'Next topic' : 'Start again';
+
+  const card = $('focus-card');
+  if (step.h) card.replaceChildren(...lessonStep(step));
+  else {
+    const more = action('Explain it', () => more.replaceWith(...explained(step), sameJobs(step.id)));
+    card.replaceChildren(...firstLook(step), ...(explained(step).length ? [more] : []));
   }
-  return table;
+  card.getAnimations().forEach((a) => a.cancel());
+  if (from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.animate([{ opacity: 0, transform: `translateX(${from * 16}px)` }, {}], { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+}
+function move(by, quiet) {
+  let { t, i } = here();
+  i += by;
+  if (i < 0) { if (!t) return; t--; i = topics[t].steps.length - 1; }
+  if (i >= topics[t].steps.length) { t = (t + 1) % topics.length; i = 0; }
+  place.at[place.lang] = { topic: topics[t].name, i };
+  drawStep(quiet ? 0 : by);
+  scrollTo(0, 0);
+}
+$('focus-back').addEventListener('click', () => move(-1));
+$('focus-next').addEventListener('click', () => move(1));
+$('st-topic').addEventListener('change', (event) => {
+  place.at[place.lang] = { topic: event.target.value, i: 0 };
+  drawStep(0);
+});
+
+// One heading of a lesson: its text, code, and messy against clean
+function lessonStep(s) {
+  const el = [cell('h1', '', s.h), ...(s.p || []).map((p) => cell('p', '', p))];
+  if (s.code) el.push(cell('pre', '', s.code));
+  if (s.bad) el.push(div('st-code', cell('span', 'st-small', 'Messy'), cell('pre', '', s.bad)));
+  if (s.good) el.push(div('st-code', cell('span', 'st-small', 'Clean'), cell('pre', '', s.good)));
+  if (s.why) el.push(cell('p', '', s.why));
+  if (s.img) el.push(Object.assign(document.createElement('img'), { src: 'study/public/' + s.img, alt: s.alt || '' }));
+  return el;
+}
+
+// ===== Dictionary: the words on the left, one page on the right =====
+let dict = { lang: '', words: [], about: null, az: false };   // words: [{ c, lang }]
+const narrow = matchMedia('(max-width: 800px)');   // the same width as css/style.css: the list, then the page
+let listTop = 0;   // narrow: how far down the list you were
+
+function openDictionary(asked, id) {
+  const lang = known(asked);
+  showPart('dictionary');
+  const address = '#dictionary/' + lang;
+  if (id === undefined) go(address);
+  fillLanguages('Every language', lang);
+  if (dict.lang === lang) { showWord(id); return; }
+  dict.lang = '';   // until it has loaded
+  $('dict-list').replaceChildren();
+  $('dict-find').value = '';
+  $('dict-find').placeholder = lang === 'all' ? 'Find in every language' : 'Find in ' + nameOf(lang);
+  const langs = lang === 'all' ? STUDY.map(([l]) => l) : [lang];
+  load($('dict-entry'), ['guide', 'langs', 'same', ...langs], (goals, abouts, jobs, ...decks) => {
+    dict = { ...dict, lang, words: decks.flatMap((deck, i) => deck.map((c) => ({ c, lang: langs[i] }))),
+      about: lang === 'all' ? (page) => (page === 'jobs' ? jobsPage(jobs) : goalsPage(goals)) : () => aboutPage(lang, abouts.find((l) => l.id === lang) || {}) };
+    drawList();
+    showWord(id);
+  });
+}
+
+function drawList() {
+  const words = $('dict-find').value.trim().toLowerCase();
+  const list = dict.words.filter(({ c }) => !words || [c.what, c.syntax, c.explain, c.use, c.example, c.category].join(' ').toLowerCase().includes(words));
+  const groupOf = ({ c, lang }) => (dict.lang === 'all' ? nameOf(lang) : c.category || 'Other');
+  const names = {};   // a word that's there twice also shows a piece of its code
+  for (const { c } of list) names[headword(c)] = (names[headword(c)] || 0) + 1;
+  const row = ({ c }) => {
+    const name = headword(c);
+    const button = cell('button', 'st-word', name);
+    if (names[name] > 1 && c.parts?.[0]) button.append(cell('span', 'st-small', '  ' + c.parts[0][0]));
+    button.title = button.textContent;
+    button.dataset.id = c.id;
+    return button;
+  };
+  const rows = [];
+  if (!words) {
+    const first = cell('button', 'st-word', dict.lang === 'all' ? 'What do you want to make?' : 'About ' + nameOf(dict.lang));
+    first.dataset.id = '';
+    rows.push(first);
+    if (dict.lang === 'all') {
+      const jobs = cell('button', 'st-word', 'Same job, every language');
+      jobs.dataset.id = 'jobs';
+      rows.push(jobs);
+    }
+  }
+  if (dict.az) {
+    const key = (w) => headword(w.c).toLowerCase();
+    rows.push(...list.slice().sort((a, b) => key(a).localeCompare(key(b))).map(row));
+  } else {
+    const groups = new Map();   // by name: a topic whose cards are apart in the file still gets one heading
+    for (const w of list) groups.set(groupOf(w), [...(groups.get(groupOf(w)) || []), w]);
+    for (const [name, its] of groups) rows.push(cell('h2', '', name), ...its.map(row));
+  }
+  if (!rows.length) rows.push(cell('p', 'st-none', 'Nothing found. Try a shorter word.'));
+  $('dict-list').replaceChildren(...rows);
+  $('dict-list').scrollTop = 0;
+  $('dict-topics').setAttribute('aria-pressed', !dict.az);
+  $('dict-az').setAttribute('aria-pressed', dict.az);
+  markWord();
+}
+const shownId = () => location.hash.split('/')[2] || '';
+function markWord() {
+  for (const b of $('dict-list').querySelectorAll('.st-word')) {
+    if (b.dataset.id === shownId()) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  }
+}
+
+// id: a card's id; '' the first page; nothing (an address with no word): the first page, or on a phone the list
+function showWord(id) {
+  const word = id && dict.words.find(({ c }) => c.id === id);
+  const reading = id !== undefined;
+  $('dict-view').classList.toggle('reading', reading);
+  $('dict-entry').replaceChildren(...(word ? [...firstLook(word.c), ...explained(word.c), sameJobs(word.c.id, true)] : dict.about(id)));
+  $('dict-page').scrollTop = 0;
+  markWord();
+  const row = $('dict-list').querySelector('[aria-current]');
+  if (narrow.matches) scrollTo(0, reading ? 0 : listTop);
+  else if (row) row.scrollIntoView({ block: 'nearest' });
+}
+function pickWord(id) {
+  const address = '#dictionary/' + dict.lang + '/' + id;
+  if (narrow.matches) { listTop = scrollY; go(address); }   // the phone's back button returns to the list
+  else history.replaceState(null, '', address);
+  showWord(id);
+}
+$('dict-list').addEventListener('click', (event) => {
+  const row = event.target.closest('.st-word');
+  if (row) pickWord(row.dataset.id);
+});
+$('dict-view').addEventListener('keydown', (event) => {   // ↑ ↓ through the words
+  if (!['ArrowUp', 'ArrowDown'].includes(event.key) || !event.target.closest('.st-side')) return;
+  const rows = [...$('dict-list').querySelectorAll('.st-word')];
+  const at = rows.indexOf(document.activeElement);
+  const row = at < 0 ? rows[0] : rows[at + (event.key === 'ArrowDown' ? 1 : -1)];
+  event.preventDefault();
+  if (!row) return;
+  row.focus();
+  if (!narrow.matches) pickWord(row.dataset.id);
+});
+$('dict-back').addEventListener('click', () => { go('#dictionary/' + dict.lang); showWord(); });
+$('dict-find').addEventListener('input', drawList);
+$('dict-topics').addEventListener('click', () => { dict.az = false; drawList(); });
+$('dict-az').addEventListener('click', () => { dict.az = true; drawList(); });
+
+// The first page of a language: what it's for, and a way into Focus
+function aboutPage(lang, about) {
+  const bare = (label, text) => (text || '').replace(new RegExp('^' + label + '\\s*', 'i'), '');
+  return [cell('h1', '', nameOf(lang)),
+    ...pairs([['Best for', bare('best for', about.best)], ['Pick it when', bare('pick it when', about.pick)], ['Not for', bare('not for', about.not)]], 'st-facts'),
+    action('Study it step by step', () => { open('focus', lang); scrollTo(0, 0); }, true)];
+}
+// Every job, by group: open one to see it in each language
+function jobsPage(jobs) {
+  return [cell('h1', '', 'Same job, every language'), ...[...new Set(jobs.map((j) => j.group))].flatMap((name) =>
+    [cell('h2', '', name), div('st-goals', ...jobs.filter((j) => j.group === name).map((j) => jobRow(j)))])];
+}
+// The first page of every language: a goal, then which language and why
+function goalsPage(goals) {
+  return [cell('h1', '', 'What do you want to make?'), div('st-goals', ...goals.map((g) => {
+    const goal = cell('details', '');
+    goal.append(cell('summary', '', g.goal), ...pairs([['Why', g.why], ['Best for', g.best]], 'st-facts'),
+      div('st-langs', ...g.langs.map((id) => action(nameOf(id) || id, () => open('dictionary', id)))));
+    return goal;
+  }))];
 }
 
 // ===== Japanese practice: your answer, right under the question =====
@@ -436,21 +502,21 @@ $('jp-mine').addEventListener('input', () => {
 // ===== Keys =====
 document.addEventListener('keydown', (event) => {
   if (reviewing) { reviewKeys(event); return; }
-  if (event.key === 'Escape' && studyLang && !event.target.matches('input, textarea')) {   // a language: back to the list
-    event.preventDefault();
-    studyLang = '';
-    openStudy();
-  }
+  if ($('focus-view').hidden || !topics.length || event.metaKey || event.ctrlKey || event.altKey || event.target.matches('select')) return;
+  if (event.key === 'ArrowRight') move(1, true);   // ← → step, with no movement: you may press them many times
+  else if (event.key === 'ArrowLeft') move(-1, true);
+  else return;
+  event.preventDefault();
 });
 
-// ===== Start: the part the address names (programming when it names none) =====
+// ===== Start: the part the address names (Focus when it names none) =====
 // autosave in Chrome and the Mac app works on this page too, and reads the file first (js/backup.js),
 // so what another device wrote comes in before you study
 loadAutosave(() => readAutosave());
 addEventListener('focus', () => readAutosave());
 function route() {
-  const [part, more] = location.hash.slice(1).split('/');
-  open(['flashcards', 'japanese', 'courses'].includes(part) ? part : 'programming', more);
+  const [part, lang, id] = location.hash.slice(1).split('/');
+  open(VIEWS[part] ? part : 'focus', lang, id);
 }
 route();
 addEventListener('popstate', route);   // back, forward, or a link to another part of this page (only the # changes)
