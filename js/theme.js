@@ -1,5 +1,5 @@
 // theme.js: the notebook's colours, picked in its settings box (js/settings.js): auto (follows the Mac or phone), light, dark or blueprint.
-// Only notebook.html loads it; every other page has no data-theme, so it follows the Mac or phone (like auto).
+// Every page loads it (not gym.html and popup.html: without data-theme they follow the Mac or phone, like auto).
 // Kept in this browser (po.wor:theme), so the Mac and the phone can each have their own.
 // It runs in <head>, before the page is drawn, so a page never flashes in the wrong colours.
 // css/style.css does the rest with :root[data-theme="…"].

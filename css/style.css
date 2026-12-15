@@ -1,18 +1,19 @@
 /* ===== Colors: light, or dark when the Mac is in dark mode =====
-   The theme picked in the notebook's settings box (js/theme.js, notebook.html only) sets <html data-theme="auto | light | dark | blueprint">:
+   The theme picked in the notebook's settings box (js/theme.js) sets <html data-theme="auto | light | dark | blueprint">:
    auto follows the Mac or phone, light and dark stay put, blueprint is blue drafting paper (at the end of this file). */
 :root {
   color-scheme: light dark;
-  --bg: #F5F5F5;           /* the page */
-  --text: #1D1D1F;
+  --bg: #FFFFFF;           /* the page */
+  --text: #1F1F1F;
   --box: #FFFFFF;          /* bubbles, panels, lists */
-  --box-end: #F2F2F2;      /* the bottom of a bubble */
-  --line: #DCDCDC;
-  --line-strong: #C8C8C8;
-  --line-hover: #A0A0A0;
-  --muted: #6E6E73;        /* dates, small grey text */
-  --faint: #A8A8A8;        /* placeholder text */
-  --hover: #E6E6E6;
+  --box-end: #FFFFFF;      /* the bottom of a bubble */
+  --line: #E2E2E2;
+  --line-strong: #CFCFCF;
+  --line-hover: #8A8A8A;
+  --muted: #666666;        /* dates, small grey text */
+  --faint: #767676;        /* placeholder text */
+  --hover: #F5F5F5;
+  --ease: cubic-bezier(.22, 1, .36, 1);   /* everything that moves */
   --tag: #4B5560;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,7 +26,7 @@
     --line-strong: #48484A;
     --line-hover: #636366;
     --muted: #98989D;
-    --faint: #636366;
+    --faint: #8E8E93;
     --hover: #2C2C2E;
     --tag: #A1A1A6;
   }
@@ -42,13 +43,18 @@
   --line-strong: #48484A;
   --line-hover: #636366;
   --muted: #98989D;
-  --faint: #636366;
+  --faint: #8E8E93;
   --hover: #2C2C2E;
   --tag: #A1A1A6;
 }
 :root[data-theme="dark"] .logo { filter: invert(1); }
 
 /* ===== Whole page ===== */
+@font-face { font-family: 'Study Fallback'; src: local('Menlo Regular'), local('Menlo-Regular'); size-adjust: 103%; }   /* as wide as Martian Mono at 80%: lines don't re-wrap when it arrives */
+@view-transition { navigation: auto; }   /* a soft change from one page to the next */
+::view-transition { pointer-events: none; }   /* you can already click on while it fades */
+::view-transition-group(*) { animation-duration: 0.25s; animation-timing-function: var(--ease); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 body {
   margin: 0;
   min-height: 100vh;
@@ -56,7 +62,9 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Lucida Grande', Verdana, sans-serif;
+  font-family: 'Martian Mono', 'Study Fallback', ui-monospace, 'Hiragino Sans', monospace;
+  font-stretch: 80%;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -500,7 +508,6 @@ footer > span {
 /* ===== Planner: plain text, black and white, like a terminal ===== */
 .planner {
   position: relative;   /* for the list that pops up while you type */
-  font-family: Menlo, Monaco, "DejaVu Sans Mono", monospace;
   font-size: 14px;
 }
 .planner button {
@@ -522,57 +529,115 @@ footer > span {
 .planner-bar {
   display: flex;
   justify-content: space-between;
-  margin: 0 0 24px -6px;
+  align-items: center;
+  gap: 8px 22px;
+  margin: 0 0 20px;
 }
 #days {
   white-space: nowrap;   /* < today > always on one line (the Mac app could break it) */
 }
-/* The dot: point at it (or click it) and day / week / month / todo drop down under it */
-.views {
-  position: relative;
-}
-.view-list {
-  display: none;
-  position: absolute;
-  z-index: 3;
-  top: 100%;
-  left: 0;
-  padding: 4px 0;
-  background: var(--box);
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-}
-.views.open .view-list {
-  display: block;
-}
-@media (hover: hover) {
-  .views:hover .view-list {
-    display: block;
-  }
-}
-.view-list button {
-  display: flex;
-  justify-content: space-between;
-  gap: 3ch;
-  width: 100%;
-  border-radius: 0;
-  white-space: nowrap;
-}
-.view-list kbd {
+/* The row of pages, the same on every page of the notebook */
+.tabs { display: flex; gap: 22px; }
+.planner .tabs button,
+.tabs a {
+  display: flex;   /* a link and a button center their word the same way */
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 2px 0 0;
   font: inherit;
-  opacity: 0.5;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+  background: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
 }
-@media (hover: none) {
-  .view-list kbd {
-    display: none;   /* phones have no option key */
-  }
+.planner .tabs [aria-current],
+.tabs [aria-current] { color: var(--text); border-color: var(--text); }
+@media (hover: hover) { .planner .tabs button:hover, .tabs a:hover { color: var(--text); background: none; } }
+.study-page > .planner-bar { margin: 0; padding: 28px 20px 0; font-size: 14px; }
+.planner-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 16px; }
+.planner-head:has(> #title[hidden]):has(> #today-acts[hidden]), .month-full .planner-head { display: none; }
+.planner-title { margin: 0; font-size: 16px; font-weight: 700; }
+
+/* Today (js/board.js): the free board, and the day's list beside it */
+.today-acts { display: flex; align-items: center; gap: 8px; }
+.today-acts[hidden] { display: none; }
+.planner .today-acts button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 8px; white-space: nowrap; transition: transform 0.14s, opacity 0.14s; }
+.planner .today-acts button:active { transform: scale(0.97); }
+.planner .today-acts .main { color: var(--bg); background: var(--text); border-color: var(--text); }
+.planner .today-acts .main:disabled { opacity: 0.35; cursor: default; }
+#show-board, #show-list { display: none; }
+.planner .today-acts button:disabled { opacity: 0.35; cursor: default; }
+.today-acts > #pen[hidden], .today-acts:not(.drawing) > [id^="pen-"], .today-acts.drawing > :not([id^="pen-"]) { display: none !important; }
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.board:is([data-pen="draw"], [data-pen="erase"]), .board:is([data-pen="draw"], [data-pen="erase"]) .piece { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+.today-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%); align-items: start; margin-bottom: -24px; }
+.today-page[data-show="board"] { grid-template-columns: minmax(0, 1fr); }
+.today-page[data-show="board"] .day-list { display: none; }
+.day-list { align-self: stretch; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); }
+.board {
+  position: sticky;   /* it stays while a long list scrolls */
+  top: 16px;
+  height: calc(100dvh - 154px);
+  min-height: 280px;
+  overflow: auto;   /* only when a piece is further out than the window */
+  overscroll-behavior: contain;
+  cursor: text;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.planner-title {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: normal;
+.board:focus-visible { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.board-plane { position: relative; min-width: 100%; min-height: 100%; }
+.board-hint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--faint); pointer-events: none; }
+.board-hint[hidden] { display: none; }
+.piece {
+  position: absolute;
+  display: grid;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 320px;
+  min-width: 44px;
+  padding: 7px 14px;
+  line-height: 1.6;
+  cursor: grab;
+  border-radius: 8px;
+  outline: none;
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: scale 0.2s var(--ease), opacity 0.2s;
 }
+.piece-text, .piece-box {   /* the words give the piece its size; the box you type in lies right over them */
+  grid-area: 1 / 1;
+  min-width: 2ch;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.piece-box { width: 0; min-width: 100%; height: 0; min-height: 100%; color: inherit; background: none; border: 0; border-radius: 0; outline: none; overflow: hidden; resize: none; user-select: text; -webkit-user-select: text; }
+.piece.typing { cursor: text; z-index: 2; }
+.piece.typing .piece-text { visibility: hidden; }
+.piece.chosen { background: var(--hover); }
+.piece:focus-visible:not(:has(.idea-mark)) { box-shadow: 0 0 0 2px var(--line-hover); }
+.piece:focus-visible .idea-mark { border-color: var(--text); }
+.piece.moving { z-index: 3; cursor: grabbing; scale: 1.04; opacity: 0.9; }
+.piece .idea-mark { animation: fade-in 0.25s var(--ease); }
+@keyframes fade-in { from { opacity: 0; } }
+@media (hover: hover) { .piece:hover { background: var(--hover); } }
+@media (prefers-reduced-motion: reduce) { .piece, .piece .idea-mark { transition: none; animation: none; } }
+.sum-note { margin: 0 0 12px; color: var(--muted); }
+.sum-note[hidden] { display: none; }
+.doc + .sum-note { margin: 12px 0 0; }
+.planner .sum-note button { text-decoration: underline; text-underline-offset: 4px; }
+.planner .row > .kind { flex: none; width: 6ch; padding: 0; font-size: 12px; text-align: right; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
 
 /* Day and week: one row per line.
    The line you're on shows what you typed; the others show the result. */
@@ -671,6 +736,8 @@ footer > span {
   background: var(--text);
 }
 .bullet { cursor: pointer; }   /* click a • or ○ to mark it done */
+
+.day-list .doc { flex: 1 0 auto; min-height: 8em; }   /* as tall as the board: click under the last line to write on */
 
 /* Priority: * ** or *** at the end of a line */
 .row > [class^="priority"] {
@@ -1031,6 +1098,7 @@ footer > span {
 /* a computer: the month is the whole page, without the po.wor header */
 @media (min-width: 701px) {
   .month-full > header { display: none; }
+  .month-full .planner { padding-bottom: 12px !important; }   /* js/month.js fit leaves 12px: nothing to scroll */
 }
 /* phones: the line a day keeps its room; swipe sideways for the habits */
 @media (max-width: 700px) {
@@ -1101,7 +1169,20 @@ footer > span {
   .planner button {
     padding: 6px 8px;
   }
-  .planner-bar > span > .views > button,
+  .tabs { width: 100%; justify-content: space-between; gap: 8px; }
+  .planner .tabs button, .tabs a { height: 44px; padding: 2px 0 0; }
+  .study-page > .planner-bar { padding: 0 20px; }
+  .planner .today-acts button { min-height: 44px; }
+  .today-acts { width: 100%; }
+  #sum-up, #pen-done { margin-left: auto; }
+  #hide-list { display: none; }
+  .planner .sum-note button { min-height: 44px; }
+  .planner .row > .kind { min-height: 44px; margin: -10px 0; width: 8ch; }
+  #show-board, #show-list { display: block; }
+  .today-page, .today-page[data-show="board"] { grid-template-columns: minmax(0, 1fr); }
+  .today-page:not([data-show="list"]) .day-list, .today-page[data-show="list"] .board { display: none; }
+  .day-list { padding: 0; border: 0; min-height: 50dvh; }
+  .board { position: relative; top: 0; height: calc(100dvh - 290px); overscroll-behavior: auto; }
   #days button {   /* finger-sized: at least 40 × 40 */
     min-width: 40px;
     min-height: 40px;
@@ -1148,11 +1229,6 @@ footer > span {
 
 /* ===== The planner page: plain white (or plain black in dark mode),
    and the header hides until you point at the very top ===== */
-.planner-page { --bg: #FFFFFF; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) .planner-page { --bg: #000000; }
-}
-:root[data-theme="dark"] .planner-page { --bg: #000000; }
 @media (hover: hover) {   /* phones can't point, so they keep the header */
   .planner-page header {
     position: fixed;
@@ -1419,14 +1495,6 @@ footer > span {
 .note-how[hidden] {
   display: none;
 }
-.note-study-head {   /* a week's heading on the ideas index (js/scan.js) */
-  margin: 32px 0 10px;
-  font-size: 12px;
-  font-weight: normal;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 /* ===== gym.html: the gym app in a frame ===== */
 .text .icon svg { vertical-align: -3px; }   /* an icon drawn in lines sits on the text line */
 .demo-line { margin: 0 0 12px; text-align: center; }
@@ -1565,28 +1633,14 @@ footer > span {
 }
 
 /* ===== study.html (js/study.js): one thing at a time =====
-   Always plain white. Three text sizes only: 28px the title, 16px to read, 13px small labels.
+   Three text sizes only: 28px the title, 16px to read, 13px small labels.
    Everything sits in one 1080px column; nothing floats over the text. */
-@font-face { font-family: 'Study Fallback'; src: local('Menlo Regular'), local('Menlo-Regular'); size-adjust: 103%; }   /* as wide as Martian Mono at 80%: lines don't re-wrap when it arrives */
-:root:has(.study-page) { color-scheme: light; scrollbar-gutter: stable; background: #FFFFFF; }
+:root:has(.study-page) { scrollbar-gutter: stable; }
 .study-page {
-  --bg: #FFFFFF !important;   /* white in dark mode too */
-  --text: #1F1F1F;
-  --box: #FFFFFF;
-  --box-end: #FFFFFF;
-  --line: #E2E2E2;
-  --line-strong: #CFCFCF;
-  --line-hover: #8A8A8A;
-  --muted: #666666;
-  --faint: #767676;
-  --hover: #F5F5F5;
-  --tag: #666666;
   min-height: 100dvh;
-  font: 400 16px/1.7 'Martian Mono', 'Study Fallback', ui-monospace, 'Hiragino Sans', monospace;
-  font-stretch: 80%;
-  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.7;
 }
-.study-page .logo { filter: none !important; }
 .study-page [hidden] { display: none !important; }
 .study-page *, .study-page *::before { box-sizing: border-box; }
 .study-page .study {
@@ -1649,7 +1703,7 @@ footer > span {
 @media (hover: hover) {
   .study .btn:hover { background: var(--hover); border-color: var(--line-strong); }
   .study .btn.st-main:hover,
-  .study .btn[aria-selected="true"]:hover { background: #000000; }
+  .study .btn[aria-selected="true"]:hover { background: var(--text); opacity: 0.85; }
   .st-tabs button:hover { color: var(--text); }
 }
 
@@ -1777,6 +1831,8 @@ footer > span {
 @media (max-width: 359px) {   /* the smallest phones: the five parts still fit in one row */
   .study-page .study { padding-left: 14px; padding-right: 14px; }
   .st-tabs button { font-size: 12px; }
+  .today-acts { gap: 6px; }
+  .planner .today-acts button { padding: 6px 9px; }
 }
 
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
@@ -2066,6 +2122,9 @@ footer > span {
 .idea-bar-shape:focus-visible {
   background: var(--hover);
 }
+/* a piece of the board (js/board.js): only the shapes; the one it has is marked */
+.idea-bar.shapes-only .sum-button:not(.board-delete), .idea-bar:not(.shapes-only) .board-delete { display: none; }
+.idea-bar-shape[aria-pressed="true"] { background: var(--hover); border-radius: 8px; }
 .idea-bar-shape .idea-mark {
   inset: 7px;
   border-color: currentColor;
@@ -2121,248 +2180,6 @@ footer > span {
   to { transform: rotate(360deg); }
 }
 
-/* ===== The ideas view (js/scan.js): every idea, shape and keywords only ===== */
-.ideas-filter {
-  margin-bottom: 18px;
-}
-.planner #ideas-view button[aria-pressed="true"] {   /* like a tag chip that's on, not a filled button */
-  color: var(--text);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.board {   /* the ideas board: a column a theme, as many side by side as fit */
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 22px 16px;
-  align-items: start;
-  margin-top: 14px;
-}
-.board-col {
-  --paper: var(--line);   /* unsorted: plain paper */
-  min-width: 0;
-}
-.board-col[data-paper="0"] { --paper: #FFE066; }   /* yellow */
-.board-col[data-paper="1"] { --paper: #FF9EBB; }   /* pink */
-.board-col[data-paper="2"] { --paper: #8FD0FF; }   /* blue */
-.board-col[data-paper="3"] { --paper: #A6E3A1; }   /* green */
-.board-col[data-paper="4"] { --paper: #FFC58A; }   /* orange */
-.board-col[data-paper="5"] { --paper: #C9B5FF; }   /* purple */
-.board-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 4px;
-  border-bottom: 2px solid var(--paper);
-}
-.planner .board-name {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  cursor: text;
-}
-span.board-name {
-  color: var(--muted);
-  cursor: default;
-}
-.board-rename {
-  font: inherit;
-  font-weight: 600;
-  width: 100%;
-  min-width: 0;
-}
-.board-notes {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 48px;   /* room to drop a post-it into an empty-looking column */
-}
-.board-col.drop .board-notes {
-  outline: 2px dashed var(--line-hover);
-  outline-offset: 6px;
-}
-.postit {   /* a sticky note, a little tilted like paper */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-height: 64px;
-  padding: 14px 12px;
-  background: color-mix(in srgb, var(--paper) 50%, var(--box));
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 12px -6px rgba(0, 0, 0, 0.18);
-  transform: rotate(var(--tilt));
-  transition: transform 0.15s, opacity 0.15s;
-  cursor: pointer;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"], [data-theme="dark"], [data-theme="blueprint"]) .postit {
-    background: color-mix(in srgb, var(--paper) 22%, var(--box));
-  }
-}
-:root[data-theme="dark"] .postit {
-  background: color-mix(in srgb, var(--paper) 22%, var(--box));
-}
-.postit:hover,
-.postit:focus-visible,
-.postit.open {
-  transform: none;
-}
-.postit[draggable="true"] {
-  cursor: grab;
-}
-.postit .idea-words {
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 8px 14px;
-}
-.postit .idea-kw {
-  overflow-wrap: anywhere;
-}
-.postit[data-shape="bullet"] .idea-words::before {   /* a bullet: just a dot */
-  content: '· ';
-  color: var(--muted);
-}
-.postit[data-shape="bullet"] .idea-words {
-  padding-left: 2px;
-}
-.postit.dim {
-  opacity: 0.25;
-}
-.postit.used .idea-kw::after {
-  content: ' ✓';
-  color: var(--muted);
-}
-.postit.used {
-  opacity: 0.55;
-}
-.postit.used.dim {
-  opacity: 0.2;
-}
-.postit-open {   /* tapped: the full text, the way back, the theme */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  font-size: 14px;
-  cursor: default;
-}
-.postit-open .idea-full {
-  margin: 0;
-}
-.postit-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.postit-theme {
-  font: inherit;
-  max-width: 100%;
-}
-@media (max-width: 700px) {   /* phones: a theme is a row of post-its you swipe through */
-  .board {
-    grid-template-columns: 1fr;
-  }
-  .board-notes {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 4px 4px 12px;
-  }
-  .postit {
-    flex: 0 0 150px;
-  }
-}
-.idea.flash {   /* the idea you came from the ideas view for */
-  animation: idea-flash 2s ease-out;
-}
-@keyframes idea-flash {
-  from { background: color-mix(in srgb, var(--text) 14%, transparent); }
-  to { background: transparent; }
-}
-.ideas-stat {
-  margin: 0 0 14px;
-  font-size: 13px;
-}
-.ideas-tabs-gap {
-  flex: 1;
-}
-.resurface {   /* once a week: 3 old circle ideas */
-  margin: 0 0 20px;
-  padding: 12px 14px;
-  border: 1px solid var(--muted);
-  border-radius: 10px;
-}
-.resurface-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-}
-.planner .resurface button {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.planner .resurface button:hover {
-  color: var(--text);
-}
-.resurface-item {
-  margin-top: 10px;
-}
-.resurface-item .idea-full {
-  margin: 2px 0 4px;
-  font-size: 13px;
-}
-.resurface-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
-}
-.planner .index-item {   /* one ◯ or ◌ in the index: keywords, then its note */
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.index-item .note-muted {
-  font-size: 13px;
-}
-.index-item.used,
-.postit.archived,
-.index-item.archived {
-  opacity: 0.55;
-}
-.index-item.used .idea-kw::after {
-  content: ' ✓';
-  color: var(--muted);
-}
-.postit.archived .idea-kw::after,
-.index-item.archived .idea-kw::after {
-  content: ' (archived)';
-  color: var(--muted);
-  font-weight: normal;
-}
 .idea-small {   /* an idea in the week or the month: shape and keywords, small */
   padding: 2px 0;
 }
@@ -2399,7 +2216,6 @@ span.board-name {
   --tag: #DCE8F8;
 }
 :root[data-theme="blueprint"] .logo { filter: invert(1); }
-:root[data-theme="blueprint"] .planner-page { --bg: var(--blueprint); }
 :root[data-theme="blueprint"] body {
   /* darker at the edges, a faint paper grain, then the grid: a fine line every 20px, a stronger one every 100px.
      The grid scrolls with the page (it starts at the top left), so the month can lie on it (js/month.js snap). */
@@ -2473,9 +2289,6 @@ span.board-name {
     background-image: linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--text) 30%, transparent) 50%, color-mix(in srgb, var(--text) 30%, transparent) calc(50% + 1px), transparent calc(50% + 1px));
   }
   :root[data-theme="blueprint"] .journal .j-sleep-hour { font-size: 14px; color: var(--text); }
-}
-:root[data-theme="blueprint"] .postit {   /* coloured paper pinned on the drawing, a little deeper */
-  background: color-mix(in srgb, var(--paper) 35%, var(--box));
 }
 /* The black board (settings → board: black): a green-black chalkboard, chalk-white grid and writing */
 :root[data-theme="blueprint"][data-board="black"] {

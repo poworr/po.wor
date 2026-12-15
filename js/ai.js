@@ -1,11 +1,11 @@
 // ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js),
-// and sort ideas into themes, for the ideas board (themeIdeas, js/scan.js).
+// and answers in JSON (askAI) for the board's sum up (js/board.js), the Today station and Make tasks.
 // One function, summarizeToIdea(text) → keywords, in front of the providers below.
 // It tries them in order and uses the first that can run here.
 // A provider: { name, available() → true/false, summarize(text, progress, avoid) → the model's answer }
 //   progress(message): shown on the button while it works (like the model downloading)
 //   avoid: the keywords it gave last time (regenerate): asks for different ones
-//   ask(system, user, schema, progress) → JSON text that fits schema (the board's themes; not every provider has it)
+//   ask(system, user, schema, progress) → JSON text that fits schema (not every provider has it)
 
 const IDEA_PROMPT =
   'Turn the following personal note into one idea written as 3–7 simple keywords.\n' +
@@ -182,18 +182,6 @@ async function summarizeToIdea(text, progress, avoid) {
   throw new Error(why.join('; ') || 'no AI is set up on this device');
 }
 
-// ===== Themes for the ideas board =====
-
-const THEME_PROMPT =
-  'Sort the ideas from a personal notebook into themes, by what each idea is about.\n' +
-  'Use 3–7 themes in all. A theme name is 1 or 2 simple lowercase words, like "travel" or "home projects".\n' +
-  'Every idea gets exactly one theme. Return JSON only.';
-const THEME_SCHEMA = {
-  type: 'object',
-  properties: { items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, theme: { type: 'string' } }, required: ['n', 'theme'] } } },
-  required: ['items']
-};
-
 // The first provider that can answer in JSON (same order as Sum to idea)
 async function askAI(system, user, schema, progress) {
   const why = [];
@@ -211,29 +199,6 @@ async function askAI(system, user, schema, progress) {
     }
   }
   throw new Error(why.join('; ') || 'no AI is set up on this device');
-}
-
-// ideas [{ id, keywords }] → Map(id → theme). themes: the names already on the board, to put ideas in when they fit.
-// 40 ideas at a time, each round knowing the themes of the rounds before.
-async function themeIdeas(ideas, themes = [], progress) {
-  const out = new Map();
-  const known = new Set(themes);
-  for (let start = 0; start < ideas.length; start += 40) {
-    const part = ideas.slice(start, start + 40);
-    if (ideas.length > 40) progress?.('sorting ' + Math.min(start + 40, ideas.length) + ' / ' + ideas.length + '…');
-    const user = (known.size ? 'Themes already used (keep using them when an idea fits; a new theme only when none fits): ' + [...known].join(', ') + '\n\n' : '') +
-      'Ideas:\n' + part.map((idea, k) => (k + 1) + ': ' + idea.keywords).join('\n');
-    let items;
-    try { items = JSON.parse((await askAI(THEME_PROMPT, user, THEME_SCHEMA, progress)).replace(/^```(json)?|```$/g, '').trim()).items; } catch (e) {
-      throw new Error(e instanceof SyntaxError ? "the AI's answer wasn't readable, try again" : e.message);
-    }
-    for (const it of items || []) {
-      const idea = part[it.n - 1];
-      const theme = String(it.theme || '').toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
-      if (idea && theme && !out.has(idea.id)) { out.set(idea.id, theme); known.add(theme); }
-    }
-  }
-  return out;
 }
 
 // settings (⌥,) → ollama model: which Ollama model to use (empty: the first one Ollama has).
