@@ -1116,6 +1116,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-339",
+    "what": "a regex built from named pieces: new RegExp with strings",
+    "syntax": "const CLOCK = '\\\\d{1,2}:\\\\d\\\\d|\\\\d{1,2}\\\\s*[ap]m';                    // 18:00 or 6pm\nconst SPAN = '(' + CLOCK + ')(?:\\\\s*-\\\\s*(' + CLOCK + '))?';           // one time, or from-to\nconst AT_START = new RegExp('^• ' + SPAN + '(?=\\\\s|$)', 'i');          // right after the bullet\nfor (const line of ['• 14:00-15:30 class', '• 6pm dinner', '• 6pmish call']) {\n  const m = line.match(AT_START);\n  console.log(m ? m[1] + ' to ' + (m[2] || '?') : 'no time');\n}",
+    "result": "14:00 to 15:30\n6pm to ?\nno time",
+    "parts": [
+      [
+        "'\\\\d'",
+        "in a string you write \\\\ to get one \\ in the regex"
+      ],
+      [
+        "'(' + CLOCK + ')'",
+        "the piece inside a group, used twice"
+      ],
+      [
+        "(?=\\\\s|$)",
+        "a space or the end must follow, but is not taken (javascript-280)"
+      ],
+      [
+        "'i'",
+        "the flags go in the second place: PM and pm"
+      ]
+    ],
+    "use": "a long pattern with a part that comes back, like times, dates or units",
+    "explain": "A regex written with / / cannot hold a variable. Put brackets around a piece that has | in it, or the \"or\" splits the whole pattern. These pieces are your own, so they need no escaping; words someone typed do (javascript-269).",
+    "example": "finding a task's time in the notebook's week (js/week.js CLOCK, SPAN)",
+    "remember": "Small named pieces, glued with +, double the backslashes.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Strings and regex"
+  },
+  {
     "id": "javascript-231",
     "category": "Strings and regex",
     "what": "encodeURIComponent: put any text safely into a link",

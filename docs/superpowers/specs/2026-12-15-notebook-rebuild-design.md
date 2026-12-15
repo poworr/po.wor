@@ -80,6 +80,7 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
   are subjects from the start, with everything they have now. "Add a subject" makes a new one.
 - **Focus** shows one step at a time for a subject, a goal or today's list, one tap away from any view.
 - study.html keeps working: it sends old links to the right place in the notebook.
+- The practice lessons (study/data/lessons.json, each with a task and a challenge) open inside the notebook. Today only the old study app shows them, so this comes before it is deleted.
 - Deleted: the old study app (study/public, study/server.js, its packages). First move the picture js/study.js still loads from there,
   and agree it with the "Syntax study app" session, which works in that folder. study/data stays.
 - The note blocks and the dot graph stay: the user chose to keep them.

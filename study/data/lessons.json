@@ -5667,5 +5667,32 @@
         "After building out, check out.type === \"object\" && out.properties, then set out.additionalProperties = false and out.required = Object.keys(out.properties)."
       ]
     }
+  },
+  {
+    "id": "javascript-52",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Find the time in a line",
+    "task": "Some lines start with a time right after the bullet, like 9:30 or 6pm. For each line print that time as 24-hour text with two digits (09:30, 18:00), or \"no time\". Build the pattern from a named piece with new RegExp. \"buy 2 apples\" and \"6pmish\" are not times, and 12am is 00:00.",
+    "solution": "const lines = ['• 9:30 dentist', '○ 6pm dinner', '• buy 2 apples', '• 12am sleep', '• 6pmish call'];\n\nconst CLOCK = '\\\\d{1,2}:\\\\d\\\\d|\\\\d{1,2}\\\\s*[ap]m';                  // 9:30 or 6pm\nconst AT_START = new RegExp('^[•○–] (' + CLOCK + ')(?=\\\\s|$)', 'i');   // right after the bullet\n\nfunction minutesOf(text) {   // since midnight\n  const [, h, m, part] = text.match(/^(\\d{1,2})(?::(\\d\\d))?\\s*([ap]m)?$/i);\n  const hour = part ? Number(h) % 12 + (part.toLowerCase() === 'pm' ? 12 : 0) : Number(h);\n  return hour * 60 + Number(m || 0);\n}\nconst timeText = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');\n\nfor (const line of lines) {\n  const found = line.match(AT_START);\n  console.log(found ? timeText(minutesOf(found[1])) : 'no time');\n}\n",
+    "expected": "09:30\n18:00\nno time\n00:00\nno time",
+    "remember": "Find the text, turn it into minutes, turn the minutes back into text.",
+    "walkthrough": "The notebook's week puts a task at its hour. So it has to find the time in the line first.\nCLOCK is the pattern for one time: digits, a colon and two digits, or digits and am or pm. It is a string, so each \\ is written twice.\nAT_START puts it together: the start of the line, a bullet, a space, then CLOCK in round brackets.\n(?=\\s|$) says a space or the end must follow. That is why 6pmish is not a time.\nminutesOf counts minutes since midnight. One number is easy to sort, compare and move.\nNumber(h) % 12 turns 12 into 0, so 12am is 0 and 12pm is 0 + 12 = 12.\ntimeText goes back: whole hours with Math.floor(n / 60), the rest with n % 60, and padStart adds the 0 in front.\nCommon mistake: forgetting the brackets around CLOCK. Then the | splits the whole pattern in two.",
+    "learn": [
+      "javascript-339",
+      "javascript-280",
+      "javascript-48"
+    ],
+    "useIt": "Calendars, reminders, and any app where people type times their own way.",
+    "challenge": {
+      "task": "Someone drags the block up or down. Write moved(start, end, dy): turn the px into minutes, snap the new start to a quarter of an hour, keep the same length, and never leave the day (0 to 1440).",
+      "setup": "// A block in the calendar. 1 hour is 48px tall, and a day has 1440 minutes.\nconst HOUR = 48;\nconst timeText = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');\n\n// dy: how many px it was dragged down (minus: up).\n// Return the new time as text, like 10:15-11:15\nfunction moved(start, end, dy) {\n}\n\nconsole.log(moved(570, 630, 40));\nconsole.log(moved(570, 630, -600));\nconsole.log(moved(570, 630, 2000));\n",
+      "solution": "// A block in the calendar. 1 hour is 48px tall, and a day has 1440 minutes.\nconst HOUR = 48;\nconst timeText = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');\n\n// dy: how many px it was dragged down (minus: up).\n// Return the new time as text, like 10:15-11:15\nfunction moved(start, end, dy) {\n  const length = end - start;\n  const minutes = Math.round((start + dy / HOUR * 60) / 15) * 15;        // to a quarter of an hour\n  const from = Math.min(1440 - length, Math.max(0, minutes));            // inside the day\n  return timeText(from) + '-' + timeText(from + length);\n}\n\nconsole.log(moved(570, 630, 40));\nconsole.log(moved(570, 630, -600));\nconsole.log(moved(570, 630, 2000));\n",
+      "expected": "10:15-11:15\n00:00-01:00\n23:00-24:00",
+      "hints": [
+        "dy / HOUR * 60 gives minutes. To snap to 15: Math.round(x / 15) * 15.",
+        "Save the length first (end - start). The latest start is 1440 - length: Math.min(1440 - length, Math.max(0, minutes))."
+      ]
+    }
   }
 ]
