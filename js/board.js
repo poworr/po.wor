@@ -38,13 +38,15 @@ function readInk(text) {
 function thin(d) {
   const last = d.length - 2;
   if (last < 4) return d;
-  const [ax, ay, bx, by] = [d[0], d[1], d[last], d[last + 1]], long = Math.hypot(bx - ax, by - ay);
+  const [ax, ay] = d, w = d[last] - ax, h = d[last + 1] - ay;
   let far = 0, at = 0;
   for (let i = 2; i < last; i += 2) {
-    const off = long ? Math.abs((bx - ax) * (ay - d[i + 1]) - (ax - d[i]) * (by - ay)) / long : Math.hypot(d[i] - ax, d[i + 1] - ay);
+    const x = d[i] - ax, y = d[i + 1] - ay;
+    const t = Math.min(1, Math.max(0, (x * w + y * h) / (w * w + h * h) || 0));   // the nearest spot between the two ends, not past them
+    const off = Math.hypot(x - t * w, y - t * h);
     if (off > far) { far = off; at = i; }
   }
-  if (far < 0.4) return [ax, ay, bx, by];
+  if (far < 0.4) return [...d.slice(0, 2), ...d.slice(last)];
   return [...thin(d.slice(0, at + 2)), ...thin(d.slice(at)).slice(2)];
 }
 // The points → a smooth line: curves that meet halfway between them

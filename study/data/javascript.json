@@ -2553,6 +2553,41 @@
     "mastered": false
   },
   {
+    "id": "javascript-337",
+    "what": "thinning a line (Douglas-Peucker): fewer points, the same shape",
+    "syntax": "function thin(d) {   // d: x, y, x, y, …\n  const last = d.length - 2;\n  if (last < 4) return d;\n  const [ax, ay] = d, w = d[last] - ax, h = d[last + 1] - ay;\n  let far = 0, at = 0;\n  for (let i = 2; i < last; i += 2) {   // which point is furthest from the line between the two ends?\n    const x = d[i] - ax, y = d[i + 1] - ay;\n    const t = Math.min(1, Math.max(0, (x * w + y * h) / (w * w + h * h) || 0));   // the nearest spot on it: 0 start, 1 end\n    const off = Math.hypot(x - t * w, y - t * h);\n    if (off > far) { far = off; at = i; }\n  }\n  if (far < 0.4) return [...d.slice(0, 2), ...d.slice(last)];   // all close enough: only the ends stay\n  return [...thin(d.slice(0, at + 2)), ...thin(d.slice(at)).slice(2)];   // split there, thin each half\n}\nconsole.log(thin([0, 0, 5, 0, 10, 0, 20, 0]).join(' '));     // straight: two points are enough\nconsole.log(thin([0, 0, 5, 5, 10, 10, 20, 0]).join(' '));    // the corner stays\nconsole.log(thin([0, 0, 50, 0, 100, 0, 10, 0]).join(' '));   // there and back: the far end stays",
+    "result": "0 0 20 0\n0 0 10 10 20 0\n0 0 100 0 10 0",
+    "parts": [
+      [
+        "far, at",
+        "how far off the furthest point is, and where it is"
+      ],
+      [
+        "t",
+        "the nearest spot on the line, kept between its two ends"
+      ],
+      [
+        "far < 0.4",
+        "less than 0.4px off: nobody can see it"
+      ],
+      [
+        "thin(…), thin(…)",
+        "the function calls itself on both halves (javascript-99)"
+      ],
+      [
+        ".slice(2)",
+        "the split point is in both halves: drop one"
+      ]
+    ],
+    "use": "saving drawings, GPS tracks and charts in less space",
+    "explain": "Keep the two ends. Find the point furthest from the straight line between them. If it is close enough, drop everything in between; if not, keep it and do the same on each side. Keeping t between 0 and 1 matters: without it, a stroke that goes out and comes back loses its far end.",
+    "example": "the pen lines on the notebook's free board (js/board.js thin)",
+    "remember": "Furthest point: close enough, drop; too far, split.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Functions, classes and errors"
+  },
+  {
     "id": "javascript-301",
     "what": "a copy that calls itself: change every value at every depth",
     "syntax": "function strict(schema) {\n  if (Array.isArray(schema)) return schema.map(strict);\n  if (!schema || typeof schema !== 'object') return schema;   // a plain value: as it is\n  const out = Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, strict(v)]));\n  if (out.type === 'object') out.additionalProperties = false;\n  return out;\n}\nconst schema = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' } } } } } };\nconsole.log(JSON.stringify(strict(schema)));",
@@ -5124,6 +5159,41 @@
     "mastered": false
   },
   {
+    "id": "javascript-338",
+    "what": "a smooth SVG line through points: Q curves that meet halfway",
+    "syntax": "function inkPath(d) {   // d: x, y, x, y, …\n  if (d.length < 4) return 'M' + d[0] + ' ' + d[1] + 'l0 0';   // a dot (with round line ends)\n  let path = 'M' + d[0] + ' ' + d[1];\n  for (let i = 2; i < d.length - 2; i += 2) {\n    path += 'Q' + d[i] + ' ' + d[i + 1] + ' ' + (d[i] + d[i + 2]) / 2 + ' ' + (d[i + 1] + d[i + 3]) / 2;\n  }\n  return path + 'L' + d[d.length - 2] + ' ' + d[d.length - 1];\n}\nconsole.log(inkPath([0, 0, 10, 0, 20, 10]));\nconsole.log(inkPath([3, 4]));",
+    "result": "M0 0Q10 0 15 5L20 10\nM3 4l0 0",
+    "parts": [
+      [
+        "M0 0",
+        "put the pen down here"
+      ],
+      [
+        "Q10 0 15 5",
+        "curve to 15 5, pulled towards 10 0"
+      ],
+      [
+        "(d[i] + d[i + 2]) / 2",
+        "halfway to the next point: where two curves meet"
+      ],
+      [
+        "L20 10",
+        "a straight last bit to the end"
+      ],
+      [
+        "l0 0",
+        "a line of no length: round ends make it a dot"
+      ]
+    ],
+    "use": "handwriting, drawing, soft charts",
+    "explain": "Your points become the pull points, and the curves join in the middle between them. There both curves run in the same direction, so you see no corner. Use stroke-linecap: round, or the dot does not show.",
+    "example": "the pen on the notebook's free board (js/board.js inkPath)",
+    "remember": "Points pull, midpoints join.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-63",
     "category": "DOM",
     "what": "[...el.children]: children as an array",
@@ -6992,6 +7062,33 @@
     "explain": "Every drag needs three ways out: pointerup, pointercancel, and a move with no button held (the release was missed). Do not mix up event.buttons (held now) and event.button (which one was just pressed, 0 = left).",
     "example": "dragging pieces on the notebook's free board (js/board.js)",
     "remember": "Up, cancelled, or no buttons: all three mean let go.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
+    "id": "javascript-336",
+    "what": "getCoalescedEvents: every pen point, also between two frames",
+    "syntax": "board.addEventListener('pointermove', (event) => {\n  const points = event.getCoalescedEvents?.() || [];\n  for (const e of points.length ? points : [event]) {\n    line.push(e.clientX, e.clientY);\n  }\n});",
+    "result": "a quick curve stays round instead of turning into a few straight pieces",
+    "parts": [
+      [
+        "getCoalescedEvents()",
+        "the small moves the browser joined into this one event"
+      ],
+      [
+        "?.() || []",
+        "a browser without it gives an empty list"
+      ],
+      [
+        "points.length ? points : [event]",
+        "nothing in the list: use the event itself"
+      ]
+    ],
+    "use": "drawing, handwriting, signatures",
+    "explain": "A pen or mouse can report more often than the screen redraws, so the browser joins those moves into one pointermove. This gets them back. The list is empty for events made in code, and the method is only there on https or localhost.",
+    "example": "the pen on the notebook's free board (js/board.js)",
+    "remember": "Coalesced = joined together. Ask for the pieces back.",
     "builtFrom": "",
     "mastered": false,
     "category": "Events"
