@@ -31,7 +31,7 @@ const shut = $('board-close');
 let groups = [], cur = 0;   // the tabs: { cols: [[board, …], …] }. cur: 0 the box, then the tabs
 strip.append(panel);
 panel.classList.add('full');
-idea.toolsIn(panel.querySelector('.tools'), 'select');
+idea.toolsIn(panel.querySelector('.tools'), true);
 
 const empty = (b) => b.pick || idea.isEmpty(b);
 const has = (g, b) => g.cols.some((c) => c.includes(b));

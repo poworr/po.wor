@@ -144,7 +144,7 @@ window.drawPointers = () => {   // js/planner.js render
 };
 
 // ===== The pencils and the AI on the day's lines =====
-const pencil = (t) => ['circle', 'square', 'dashed', 'dotted'].includes(t);
+const pencil = (t) => ['circle', 'square', 'dashed', 'dotted'].includes(t), ai = (t) => t === 'sum' || t === 'tasks';
 on.worksOn = (el) => {
   const t = ideaBoard.tool, row = el.closest('#doc .row');
   if (el.closest('#floats .mk')) return pencil(t);
@@ -153,10 +153,10 @@ on.worksOn = (el) => {
 let used = null;
 addEventListener('pointerdown', (e) => {
   const t = ideaBoard.tool;
-  used = !e.button && (t === 'sum' || pencil(t)) && e.target.closest('.day-lines') ? { el: e.target } : null;
+  used = !e.button && (ai(t) || pencil(t)) && e.target.closest('.day-lines') ? { el: e.target } : null;
 });
 addEventListener('pointerup', () => { const u = used; used = null; if (u) setTimeout(() => useHere(u.el)); });
-on.take = (t) => { if (t === 'select') rested(); else if ((t === 'sum' || pencil(t)) && view === 'day' && chosen()) useHere(null); };
+on.take = (t) => { if (t === 'select') rested(); else if ((ai(t) || pencil(t)) && view === 'day' && chosen()) useHere(null); };
 function useHere(el) {   // el: what was clicked. Selected words go first
   const t = ideaBoard.tool, c = chosen(), d = doc();
   if (!d || view !== 'day' || t === 'move') return;
@@ -168,9 +168,9 @@ function useHere(el) {   // el: what was clicked. Selected words go first
     const e = value.length - d.lines[b].length + sourceAt(d.lines[b], c.last.textContent, c.to, true);
     getSelection().removeAllRanges();
     if (e <= s) return;
-    if (t === 'sum') {
+    if (ai(t)) {
       const last = value.length - d.lines[b].length, start = wholeMarks(d.lines[a], s, a === b ? e : d.lines[a].length)[0], end = last + wholeMarks(d.lines[b], a === b ? s : 0, e - last)[1];
-      return sum(a, b, value, start, end);
+      return ask(t, a, b, value, start, end);
     }
     change((lines) => {
       const out = wrapLines(value, s, e, t).split('\n');
@@ -182,14 +182,15 @@ function useHere(el) {   // el: what was clicked. Selected words go first
   const row = el?.closest('#doc .row');
   if (!row || !canCircle(lineOf(row))) return;
   const i = Number(row.dataset.i), line = d.lines[i], idea = isIdea(line);
-  if (t === 'sum') { if (!idea) { const p = parts(line); sum(i, i, line, (p.indent + p.block + p.bullet).length, line.length - p.stars.length); } return; }
+  if (ai(t)) { if (!idea) { const p = parts(line); ask(t, i, i, line, (p.indent + p.block + p.bullet).length, line.length - p.stars.length); } return; }
   change((lines) => { lines[i] = idea ? line.match(/^ */)[0] + ideaLine({ ...idea, shape: idea.shape === t ? 'bullet' : t }) : markAll(line, t); });
   bounce(i);
 }
 function bounce(i) { const el = rowAt(i)?.firstElementChild; if (el && !calm.matches) ideaBoard.go(el, { y: 0 }, { ...ideaBoard.HOP, vel: { y: -120 }, done: () => { el.style.transform = el.style.opacity = ''; } }); }
-async function sum(a, b, value, s, e) {   // short words on top, yours underneath: an idea line, like Sum to idea (js/ideas.js)
+async function ask(t, a, b, value, s, e) {   // sum: short words on top, yours underneath, an idea line. tasks: small tasks to pick (js/ideas.js)
   const text = plainMarks(value.slice(s, e));
   if (!text.trim()) return;
+  if (t === 'tasks') return window.tasksFrom({ name: name(), a, b, value, s, e, text });
   for (let i = a; i <= b; i++) rowAt(i)?.classList.add('busy');
   await window.ideaFrom({ name: name(), a, b, value, s, e, text, quiet: true }, 'bullet', false);
   for (const r of rows()) r.classList.remove('busy');
