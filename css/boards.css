@@ -148,6 +148,7 @@ input.pane-name:not(:focus) { cursor: inherit; }
 [data-look="list"] .thought { width: auto !important; max-width: calc(100% - 16px) !important; }
 [data-look="list"] :is(.sum, .body), [data-look="list"] .sum + .body { display: inline; }
 [data-look="list"] .sum + .body { margin-left: 12px; }
+[data-look="list"] .writing .body { display: inline-block; vertical-align: top; }   /* a new line has its full height before the first letter */
 
 /* where things land */
 #slot { position: absolute; left: 0; top: 0; width: 60%; height: 2px; background: var(--text); border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .12s var(--ease); }

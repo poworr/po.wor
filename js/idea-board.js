@@ -343,9 +343,13 @@ function write(el, x, y) {
   };
   setTimeout(() => { if (el.isConnected) el.scrollIntoView({ block: 'nearest' }); }, narrow.matches ? 300 : 0);   // the phone's keyboard is up by then
 }
-function startAt(x, y) {   // a new idea where you clicked, ready to type in
+function startAt(x, y, exact) {   // a new idea where you clicked, ready to type in. exact: ⌥ was held
   const i = newIdea('');
   i.room = Math.max(10, Math.min(32, (plane.clientWidth - x - 16) / parseFloat(getComputedStyle(plane).fontSize)));
+  if (board.look === 'free' && !exact) {   // close to a tidy place: there
+    const p = plane.getBoundingClientRect(), s = tidySpot({ x: p.left + x, y: p.top + y - plane.scrollTop, ...measure(i, 'free', plane.clientWidth) }, otherIdeas(i.el), plane);
+    if (s?.take) { x = s.x - p.left; y = s.y - p.top + plane.scrollTop; }
+  }
   landAt(i, x, y, false);
   put(i.el, { ...place(i), r: 0, s: 1, o: 1 });
   settle(i);
@@ -359,7 +363,7 @@ plane.addEventListener('click', (e) => {
   if (onBoard() !== 'move' || moved || e.target.closest('.sizer, .side')) return;
   const el = e.target.closest('.thought'), p = plane.getBoundingClientRect();
   if (el) { if (!el.classList.contains('writing')) write(el, e.clientX, e.clientY); }
-  else if (!wasWriting) startAt(e.clientX - p.left - 14, e.clientY - p.top - 17 + plane.scrollTop);   // a click away from an idea you're writing only ends it
+  else if (!wasWriting) startAt(e.clientX - p.left - 14, e.clientY - p.top - 17 + plane.scrollTop, e.altKey);   // a click away from an idea you're writing only ends it
 });
 
 // ===== Show a board, as it is or as a list =====
@@ -417,17 +421,18 @@ function openBoard() {   // beside the day
   go(panel, { x: 0, y: 0, o: 1 }, SNAP);
 }
 
-// ===== The dashed box: a tidy place beside, under or over what's near, in the size of what you hold =====
+// ===== The dashed box: a tidy place beside, under or over what's near, or the board's top left corner, in the size of what you hold =====
 // Let go close to it (it turns dark) and it clicks in. Anywhere else, thrown, or with ⌥ held: it stays where you put it
 const SHOW = 90, TAKE = 28, SPACE = 6;
 const spotEl = make('div', '', { id: 'spot' });
 const seen = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
 function tidySpot(me, near, host) {   // the nearest free one, on the screen
   const space = host.getBoundingClientRect(), far = (s) => Math.hypot(s.x - me.x, s.y - me.y);
-  return near.flatMap((o) => {
+  const corner = host === plane ? [{ x: space.left + 8, y: space.top + 8 - plane.scrollTop }] : [];   // where the first idea goes (openPlace)
+  return corner.concat(near.flatMap((o) => {
     const y = Math.abs(o.h - me.h) < 10 ? o.y + (o.h - me.h) / 2 : o.y;   // one line beside one line: on the same line
     return [{ x: o.x, y: o.y + o.h + SPACE }, { x: o.x, y: o.y - me.h - SPACE }, { x: o.x + o.w + SPACE, y }, { x: o.x - me.w - SPACE, y }];
-  }).filter((s) => far(s) <= SHOW && s.x >= space.left && s.y >= space.top && s.x + me.w <= space.right && s.y + me.h <= space.bottom && !near.some((o) => meet({ ...s, w: me.w, h: me.h }, o)))
+  })).filter((s) => far(s) <= SHOW && s.x >= space.left && s.y >= space.top && s.x + me.w <= space.right && s.y + me.h <= space.bottom && !near.some((o) => meet({ ...s, w: me.w, h: me.h }, o)))
     .sort((a, b) => far(a) - far(b)).map((s) => ({ ...s, take: far(s) <= TAKE }))[0] || null;
 }
 function showSpot(s, el, host) {
