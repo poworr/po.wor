@@ -264,6 +264,7 @@ if (typeof document !== 'undefined') (() => {
         if (text.trim()) localStorage.setItem('planner:' + day, text); else localStorage.removeItem('planner:' + day);
         stamp('planner:' + day, (stampsOf[day] || 0) + 1);   // only just newer: what you wrote on the phone meanwhile still wins
       }
+      for (const [day, text] of Object.entries(todo.pages)) window.sameTick?.(day, pages[day] || '', text);   // ticked in Reminders: ticked on its goal's path too (js/goals.js). After every page is written
       keepState({ on: true, links: todo.links });
       if (Object.keys(todo.pages).length) { autosave(); render(); }
       let problem = '';

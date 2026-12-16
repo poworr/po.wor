@@ -1,5 +1,5 @@
 // ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js),
-// and answers in JSON (askAI) for the Today station and Make tasks.
+// and answers in JSON (askAI) for the goals page and Make tasks.
 // One function, summarizeToIdea(text) → keywords, in front of the providers below.
 // It tries them in order and uses the first that can run here.
 // A provider: { name, available() → true/false, summarize(text, progress, avoid) → the model's answer }
@@ -200,6 +200,16 @@ async function askAI(system, user, schema, progress) {
   }
   throw new Error(why.join('; ') || 'no AI is set up on this device');
 }
+
+// Can any AI that answers in JSON run here? (asked once per visit)
+let aiCheck = null;
+const aiHere = () => aiCheck ??= (async () => {   // js/goals.js, js/ideas.js
+  for (const id of ideaAI.order) {
+    const p = ideaAI.providers[id];
+    try { if (p.ask && await p.available()) return true; } catch (e) {}
+  }
+  return false;
+})();
 
 // settings (⌥,) → ollama model: which Ollama model to use (empty: the first one Ollama has).
 // On the website, Ollama must allow it. On a Mac with the Ollama app, once in Terminal, then restart Ollama:

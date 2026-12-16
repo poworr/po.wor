@@ -1,12 +1,12 @@
 // The habit tracker's logic (js/habits.js). Run: node js/habits.test.js (no output = all pass)
 const assert = require('assert');
-const { autoDone, streak, kindOfHabit } = require('./habits.js');
+const { autoDone, streak, kindOf } = require('./habits.js');
 
 // a habit's kind comes from its name
-assert.strictEqual(kindOfHabit('code'), 'code');
-assert.strictEqual(kindOfHabit('C and Python'), 'code');
-assert.strictEqual(kindOfHabit('reading'), 'reading');
-assert.strictEqual(kindOfHabit('gym'), 'other');
+assert.strictEqual(kindOf('code'), 'code');
+assert.strictEqual(kindOf('C and Python'), 'code');
+assert.strictEqual(kindOf('reading'), 'reading');
+assert.strictEqual(kindOf('gym'), 'other');
 
 // auto-tick: a done task (×) of the same kind; planned tasks (•) and other kinds don't count
 const page = '• read 2 pages (2m)\n× C lesson: a pointer (5m)\n× one line about today (1m)\n– a note about python';
@@ -33,10 +33,17 @@ assert.strictEqual(streak(states({ '2026-12-01': 'done', '2026-11-30': 'done', '
 assert.strictEqual(streak(() => 'done', today, 365), 365);   // looks back at most a year
 assert.strictEqual(streak(() => 'skip', today), 0);
 
-// the Today box's own tasks tick their habit once done (js/today.js taskFor)
+// tasks the old Today box put on past days still tick their habit
 for (const [habit, task] of [['music', 'hum a melody idea'], ['music', 'make a 4-bar loop'], ['journal', 'write a page'], ['reading', 'read 5 pages'], ['code', 'C lesson: a pointer']])
   assert.ok(autoDone(habit, '× ' + task + ' (5m)'), habit + ' ← ' + task);
 for (const task of ['read problem set 0', 'watch lecture 1 part 1 (0:00–25:00)', 'lecture 1 finger exercises'])
   assert.ok(autoDone('CS', '× ' + task + ' (10m)'), 'cs ← ' + task);
 assert.strictEqual(autoDone('code', '› C lesson 3'), '');   // moved to another day isn't done (js/week.js)
 assert.strictEqual(autoDone('reading', '× read problem set 0 (10m)'), '');   // a course step, not reading
+
+// a done step of a goal does the habit of that goal, whatever its own words
+const ofGoal = (line) => (line.includes('play C and G') ? 'music' : 'other');
+assert.strictEqual(autoDone('music', '× play C and G (5m)'), '');
+assert.strictEqual(autoDone('music', '× play C and G (5m)', ofGoal), 'play C and G (5m)');
+assert.strictEqual(autoDone('music', '• play C and G (5m)', ofGoal), '');
+assert.strictEqual(autoDone('reading', '× play C and G from the book', ofGoal), '');   // the goal's kind counts first

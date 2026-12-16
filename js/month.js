@@ -50,7 +50,7 @@ function stateOn(habit, date, months) {
   const data = ym === shown.ym ? shown.data : (months[ym] ??= read(ym));
   const same = data && (data.habits.find((h) => h.id === habit.id) || data.habits.find((h) => h.name === habit.name));
   const tapped = same && data.marks[date.getDate() + ' ' + same.id];
-  return tapped || (autoDone(habit.name, load(date)) ? 'done' : '');   // js/planner.js load
+  return tapped || (autoDone(habit.name, load(date), stepKind) ? 'done' : '');   // js/planner.js load
 }
 
 // ===== One line a day: what you wrote, counted =====
@@ -179,7 +179,7 @@ function drawMonth(date) {
       const mark = make('button', 'j-mark');
       mark.dataset.n = n;
       mark.type = 'button';
-      const task = autoDone(habit.name, text);   // what on that day's page does it by itself (js/habits.js)
+      const task = autoDone(habit.name, text, stepKind);   // what on that day's page does it by itself (js/habits.js)
       const now = () => data.marks[key] || (task ? 'done' : '');
       const show = () => {
         const state = now();
@@ -443,13 +443,13 @@ $('habit-remove').addEventListener('click', () => {
   box.close();
   render();
 });
-// one tap: the 5 study and practice habits, each one you don't have yet (its kind: js/habits.js kindOfHabit)
+// one tap: the 5 study and practice habits, each one you don't have yet (its kind: js/habits.js kindOf)
 const FIVE = [['code', '💻'], ['CS', '🧠'], ['music', '🎸'], ['journal', '📝'], ['reading', '📖']];
 $('habit-five').addEventListener('click', () => {
   const data = habitsOf(editing.ym);
-  const have = new Set(data.habits.map((h) => kindOfHabit(h.name)));
+  const have = new Set(data.habits.map((h) => kindOf(h.name)));
   FIVE.forEach(([name, icon], i) => {
-    if (!have.has(kindOfHabit(name))) data.habits.push({ id: Date.now().toString(36) + i, icon, name });
+    if (!have.has(kindOf(name))) data.habits.push({ id: Date.now().toString(36) + i, icon, name });
   });
   keep(editing.ym, data);
   box.close();

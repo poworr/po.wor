@@ -68,4 +68,10 @@ assert.deepStrictEqual(M('a|b', 'a|b', '× a|b', 1), ['b|× a', 0]);
 
 assert.strictEqual(letGo('• rent **'), '• ~~rent~~ **');
 assert.deepStrictEqual(leftovers({ '2026-12-16': letGo('• rent') }, '2026-12-17'), []);
+// the goals page: new lines come where they were put, also under a heading you're changing
+const inPlace = (mine, base, theirs, at) => { const m = mergeLines(mine.split('|'), base.split('|'), theirs.split('|'), at, true); return m.lines.join('|') + ' @' + m.at; };
+assert.strictEqual(inPlace('# music||# run now', '# music||# run', '# music|• hum|• sing||# run', 2), '# music|• hum|• sing||# run now @4');
+assert.strictEqual(inPlace('# music now||# run', '# music||# run', '# music|• hum||# run', 0), '# music now|• hum||# run @0');
+assert.strictEqual(inPlace('# music|• mine||# run', '# music||# run', '# music||# run|• 5k||# read', 1), '# music|• mine||# run|• 5k||# read @1');
+
 console.log('week: ok');

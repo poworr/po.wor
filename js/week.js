@@ -72,7 +72,8 @@ function letGoAll(text, i, line) {
 
 // A list you're typing on was changed somewhere else meanwhile. What they added comes at the end, what they took away goes,
 // but never the line you're on. at: that line (-1: none) → { lines, at }
-function mergeLines(mine, base, theirs, at) {
+// inPlace: what they added comes after the line it follows there, not at the end (the goals page)
+function mergeLines(mine, base, theirs, at, inPlace) {
   const minus = (a, b) => { const left = b.slice(); return a.filter((l) => { const n = left.indexOf(l); if (n < 0) return true; left.splice(n, 1); return false; }); };
   const gone = minus(base, theirs), added = minus(theirs, base).filter((l) => l.trim());
   const lines = [];
@@ -81,7 +82,23 @@ function mergeLines(mine, base, theirs, at) {
     const n = i === at ? -1 : gone.indexOf(l);
     if (n < 0) { if (i === at) now = lines.length; lines.push(l); } else gone.splice(n, 1);
   });
-  return { lines: [...lines, ...added], at: now };
+  if (!inPlace) return { lines: [...lines, ...added], at: now };
+  const old = base.slice();
+  let to = 0;
+  for (const l of theirs) {
+    const n = old.indexOf(l);
+    if (n < 0) {
+      lines.splice(to, 0, l);
+      if (to <= now) now++;
+      to++;
+      continue;
+    }
+    old.splice(n, 1);
+    const here = l.trim() ? lines.indexOf(l, to) : lines[to] === l ? to : -1;
+    if (here >= 0) to = here + 1;
+    else if (l.trim() && !lines.includes(l) && now >= to && !base.includes(lines[now])) to = now + 1;   // the line you're changing
+  }
+  return { lines, at: now };
 }
 
 // ===== A line's time: 18:00, 6pm, 9.30am, 18時, 9時半, or from-to: 14:00-15:30, 6-8pm =====

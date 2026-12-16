@@ -169,6 +169,7 @@ body:not(.show-tools) #add-picked { display: none; }
 @media (hover: hover) { .planner-page header.show { transform: none; } }   /* the box has to be there to catch a board */
 @media (min-width: 701px) {
   .gathering :is(.planner-head, #day-tools, #left-line, #today-box, #doc .row) { box-sizing: border-box; max-width: calc(44vw - 56px); }
+  .gathering .today-name:has(+ select) { display: none; }   /* the step gets the room */
 }
 
 /* ===== The box (box.html) ===== */

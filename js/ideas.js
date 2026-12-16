@@ -328,7 +328,7 @@ bar.append(sumButton);
 const tasksButton = button('sum-button', 'Make tasks');
 tasksButton.title = 'small, doable tasks from what you wrote (AI), to pick and add below it';
 tasksButton.hidden = true;
-window.aiHere?.().then((yes) => { tasksButton.hidden = !yes; });   // only when an AI can run here (js/today.js)
+aiHere().then((yes) => { tasksButton.hidden = !yes; });   // only when an AI can run here (js/ai.js)
 bar.append(tasksButton);
 document.body.append(bar);
 const pointers = () => view === 'day' && !phone;   // the day on a computer: pointers instead of this bar
@@ -447,8 +447,8 @@ async function makeIdea(sel, shape, exact) {
   writeLines(sel.name, lines);
 }
 // ===== Make tasks: the selected text → 4 to 6 small tasks to pick, added below it as • lines =====
-// The AI reads your words and your Goals note (js/today.js goalsFrom, js/links.js findNote); its answer is checked
-// by cleanPicks (js/today.js). Design: docs/superpowers/specs/2026-12-15-make-tasks-design.md
+// The AI reads your words and your goals (js/goals.js); its answer is checked
+// by cleanPicks (js/goals.js). Design: docs/superpowers/specs/2026-12-15-make-tasks-design.md
 const TASKS_SYSTEM = 'Someone wrote what they want to do. Turn it into 4 to 6 real, doable tasks.\n' +
   'Each task is one concrete action they could start right now, 25 minutes or less. The first one takes 5 minutes or less.\n' +
   'Use what they wrote: their time, their level, their words. A big goal becomes its next few steps, not the whole plan.\n' +
@@ -464,8 +464,7 @@ async function makeTasks(sel) {
   for (const r of rows) r.classList.add('busy');   // css/boards.css
   tasksButton.disabled = true;
   tasksButton.textContent = 'thinking…';
-  const goalsId = findNote('Goals');
-  const goals = goalsId ? goalsFrom(load('note:' + goalsId)) : [];
+  const goals = goalsOf(goalsText()).map((g) => g.words);
   let picks;
   try {
     const user = JSON.stringify({ wrote: sel.text, goals });
@@ -551,6 +550,6 @@ document.addEventListener('keydown', (event) => {
 });
 
 // The page was drawn before this file loaded: draw it again, with its ideas
-if (['day', 'week', 'month'].includes(view)) render();
+if (['day', 'week', 'month', 'goals'].includes(view)) render();
 
 })();
