@@ -67,7 +67,7 @@ function summary(text) {
   let done = 0, crossed = 0;   // tasks: clicked done (×), struck through (~~…~~)
   const plain = [];
   for (const raw of text.split('\n')) {
-    const line = raw.trim();
+    const line = plainMarks(raw).trim();   // js/board.js: without the circles
     if (!line || /^(---|<hr\s*\/?>)$/i.test(line)) continue;
     const k = KINDS.findIndex(([start]) => start.test(line));
     if (k === 0 && /~~.+~~/.test(line)) crossed++;

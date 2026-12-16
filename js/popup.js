@@ -30,7 +30,7 @@ function daysAgo(n) {
 const today = dateOf(new Date());
 
 function plain(text) {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return text.replace(/[◯◎◌□][\d.]*⟦([^⟦⟧]+)⟧/g, '$1').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
 // ===== Today's page =====

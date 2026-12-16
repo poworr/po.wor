@@ -1,5 +1,5 @@
 // ai.js: turn a note into short keywords, for "Sum to idea" (js/ideas.js),
-// and answers in JSON (askAI) for the board's sum up (js/board.js), the Today station and Make tasks.
+// and answers in JSON (askAI) for the Today station and Make tasks.
 // One function, summarizeToIdea(text) → keywords, in front of the providers below.
 // It tries them in order and uses the first that can run here.
 // A provider: { name, available() → true/false, summarize(text, progress, avoid) → the model's answer }

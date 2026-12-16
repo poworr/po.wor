@@ -1,0 +1,241 @@
+/* boards.css: idea boards and their pointers, on Today and in the box (js/idea-board.js, js/day-pointers.js, js/box-page.js) */
+
+/* ===== Circled words, anywhere ===== */
+.mk {
+  position: relative;
+  margin: 0 1px;
+  padding: 0 .36em;
+  font-size: calc(1em * var(--size, 1));
+  border: 1.5px solid var(--text);
+  border-radius: .86em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mk.square { border-radius: 3px; }
+.mk.dashed { border-style: dashed; }
+.mk.dotted { border: 2px dotted var(--text); }
+#doc .mk, #floats .mk, #plane .mk { cursor: grab; touch-action: none; }
+
+/* ===== The pointers: the mouse itself shows what's on. The buttons are for a phone, or when settings say so ===== */
+.pointing #doc, .pointing #doc *, .pointing #floats .mk { cursor: var(--pointer) !important; -webkit-touch-callout: none; }
+.pointing #doc :is(a, .link, .tag-link, button) { pointer-events: none; }   /* a pointer works on the words, also in a link */
+#plane:not([data-tool="move"]), #plane:not([data-tool="move"]) * { cursor: var(--pointer) !important; }
+.pointing #doc ::selection, #plane ::selection { color: var(--bg); background: var(--text); }
+.tools { display: none; gap: 4px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; }
+.tools::-webkit-scrollbar { display: none; }
+.tools button { flex: 0 0 auto; display: grid; place-items: center; min-width: 44px; height: 36px; padding: 0 8px; color: var(--text); background: none; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.tools button[aria-pressed="true"], .planner .tools button[aria-pressed="true"] { color: var(--text); background: none; border-color: var(--text); }
+.tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.show-tools #day-tools, .show-tools .pane.full .tools, .show-tools .still .tools { display: flex; }   /* on the day one row serves the board too */
+#day-tools { position: sticky; top: 0; z-index: 2; margin: 0 -8px 8px; padding: 4px 0; background: var(--bg); }
+body:not(.gathering) #day-tools :is([data-tool-pick="draw"], [data-tool-pick="erase"]) { display: none; }
+
+/* ===== A board ===== */
+.pane {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  transform-origin: 0 0;
+}
+#board { display: none; position: fixed; z-index: 10; top: 92px; right: 24px; bottom: 24px; width: 56vw; will-change: transform; }
+#board.full { position: absolute; right: auto; bottom: auto; }
+.pane.glide { transition: left .24s var(--ease), top .24s var(--ease), width .24s var(--ease), height .24s var(--ease); }
+.pane.tossed { position: fixed; z-index: 40; transform-origin: 50% 50%; pointer-events: none; }
+.pane button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.pane-bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; cursor: grab; touch-action: none; }
+.pane.towed, .pane.towed * { cursor: grabbing !important; }
+.pane-bar > button { flex: none; min-height: 36px; padding: 0 10px; white-space: nowrap; border-radius: 8px; }
+.pane-bar .as-list, .planner .pane-bar .as-list[aria-pressed="true"] { color: var(--muted); background: none; border-bottom: 2px solid transparent; border-radius: 0; }
+.pane-bar .as-list[aria-pressed="true"], .planner .pane-bar .as-list[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
+.pane-name { flex: 1; min-width: 60px; padding: 0; overflow: hidden; font: inherit; font-weight: 700; color: inherit; white-space: nowrap; text-overflow: ellipsis; background: none; border: 0; border-radius: 0; outline: none; }
+.pane-name::placeholder { color: var(--muted); }
+input.pane-name:not(:focus) { cursor: inherit; }
+.pane.full #board-others { display: none; }   /* the box has tabs for that */
+.others { position: absolute; z-index: 30; top: 48px; left: 12px; max-width: calc(100% - 24px); max-height: 60%; overflow: auto; padding: 6px; background: var(--box); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14); }
+.others button { display: block; width: 100%; min-height: 40px; padding: 6px 12px; text-align: left; overflow-wrap: anywhere; border-radius: 6px; }
+.others button:hover { background: var(--hover); }
+.others p { margin: 8px 12px; color: var(--muted); }
+
+.plane { position: relative; flex: 1; min-height: 0; margin: 0 10px 10px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.plane.wide { overflow-x: auto; }
+.plane.ruler { position: absolute; left: 0; top: 0; height: 0; margin: 0; overflow: hidden; visibility: hidden; pointer-events: none; font-size: 14px; line-height: 1.6; }
+#plane { cursor: text; }
+#plane:is([data-tool="draw"], [data-tool="erase"]) { touch-action: none; }
+.plane-hint { position: absolute; left: 8px; top: 8px; margin: 0; color: var(--faint); pointer-events: none; }
+.drawing { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-look="list"] .drawing { display: none; }
+
+/* ===== An idea on it ===== */
+.thought {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(12.9em, 100% - 8px);
+  padding: .43em .93em;
+  font-size: calc(14px * var(--size, 1));
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  border: 1.5px solid transparent;
+  border-radius: 1.36em;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#plane .thought { will-change: transform; }
+.thought.long { max-width: min(19.3em, 100% - 8px); }
+.thought .sum { display: block; }
+.thought .sum + .body { font-size: .857em; color: var(--muted); }
+.thought.marked { border-color: var(--text); }
+.thought.square { border-radius: 4px; }
+.thought.dashed { border-style: dashed; }
+.thought.dotted { border: 2px dotted var(--text); }
+.thought.busy, .row.busy { animation: think .7s ease-in-out infinite alternate; }
+@keyframes think { to { color: var(--faint); } }
+#plane:not([data-tool="move"]) .thought { user-select: text; -webkit-user-select: text; touch-action: auto; }
+#plane:is([data-tool="draw"], [data-tool="erase"]) .thought { user-select: none; -webkit-user-select: none; touch-action: none; }
+.thought.held { z-index: 20; cursor: grabbing; }
+.thought.flying { position: fixed; z-index: 60; max-width: 12.9em; font-family: inherit; }
+.thought.flying.long { max-width: 19.3em; }
+@media (hover: hover) { #plane .thought:hover { background: var(--hover); } }
+.thought:focus-visible { box-shadow: 0 0 0 2px var(--line-hover); }
+#plane .thought.writing { z-index: 5; cursor: text; touch-action: auto; user-select: text; -webkit-user-select: text; background: var(--hover); box-shadow: none; }
+.thought .body { display: block; min-width: .6em; min-height: 1.5em; outline: none; }
+.writing .body { white-space: pre-wrap; }
+
+/* bigger, smaller, longer */
+.sizer {
+  position: absolute;
+  z-index: 1;
+  right: -8px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  opacity: 0;
+  scale: .4;
+  cursor: nwse-resize;
+  touch-action: none;
+  transition: opacity .15s, scale .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.thought .sizer::before { content: ''; position: absolute; inset: -5px -14px -14px -5px; }   /* easy to hit */
+.marked:hover > .sizer, .marked:focus > .sizer, .mk:hover > .sizer, .sizing > .sizer { opacity: 1; scale: 1; }
+.side { position: absolute; right: -9px; top: 0; bottom: 0; width: 16px; opacity: 0; cursor: ew-resize; touch-action: none; transition: opacity .15s; }
+.side::after { content: ''; position: absolute; left: 6px; top: 50%; width: 4px; height: 18px; translate: 0 -50%; background: var(--text); border-radius: 2px; }
+.thought:hover > .side, .writing > .side, .sizing > .side { opacity: 1; }
+@media (hover: none) { .sizer { opacity: 1; scale: 1; } .thought:hover > .side { opacity: 0; } .marked > .side, .writing > .side { opacity: 1 !important; } }
+[data-look="list"] :is(.sizer, .side), .still :is(.sizer, .side), .card :is(.sizer, .side), .ruler :is(.sizer, .side) { display: none; }
+
+/* as a list: even rows, a size belongs to free */
+[data-look="list"] :is(.thought, .mk) { --size: 1 !important; }
+[data-look="list"] .thought { width: auto !important; max-width: calc(100% - 16px) !important; }
+[data-look="list"] :is(.sum, .body), [data-look="list"] .sum + .body { display: inline; }
+[data-look="list"] .sum + .body { margin-left: 12px; }
+
+/* where things land */
+#slot { position: absolute; left: 0; top: 0; width: 60%; height: 2px; background: var(--text); border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .12s var(--ease); }
+#spot { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 1.5px dashed var(--line-strong); opacity: 0; pointer-events: none; transition: opacity .15s, border-color .12s, transform .12s var(--ease); }
+#spot.on { opacity: 1; }
+#spot.take { border-color: var(--text); }
+#nib { position: fixed; z-index: 61; width: 2px; height: 20px; background: var(--text); border-radius: 1px; pointer-events: none; transition: left .07s, top .07s; }
+#nib[hidden] { display: none; }
+.mk.in-hand { position: fixed; z-index: 60; left: 0; top: 0; margin: 0; max-width: 60vw; white-space: pre-wrap; background: var(--bg); pointer-events: none; }
+
+/* ===== Today: one plain page, the board beside it ===== */
+.day-lines { position: relative; }
+#floats { position: absolute; inset: 0; pointer-events: none; }
+#floats .mk { position: absolute; left: 0; top: 0; margin: 0; white-space: pre; line-height: 1.6; pointer-events: auto; user-select: none; -webkit-user-select: none; outline: none; }
+#floats .mk:focus-visible { box-shadow: 0 0 0 2px var(--line-hover); }
+.planner #add-picked { min-height: 36px; padding: 6px 14px; white-space: nowrap; border: 1px solid var(--line-strong); border-radius: 8px; }
+body:not(.show-tools) #add-picked { display: none; }
+@media (hover: hover) { .planner-page header.show { transform: none; } }   /* the box has to be there to catch a board */
+@media (min-width: 701px) {
+  .gathering :is(.planner-head, #day-tools, #left-line, #today-box, #doc .row) { box-sizing: border-box; max-width: calc(44vw - 56px); }
+}
+
+/* ===== The box (box.html) ===== */
+.box-page { height: 100dvh; min-height: 0; overflow: hidden; }
+.box-page main { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 0; font-size: 14px; line-height: 1.6; }
+.box-page header { padding-bottom: 8px; }
+.shelf { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 0 20px; }
+.shelf button, .card button, .picks button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.shelf > a { display: flex; align-items: center; min-height: 36px; padding: 0 14px; white-space: nowrap; border: 1px solid var(--line-strong); border-radius: 8px; }
+#tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#tabs::-webkit-scrollbar, #strip::-webkit-scrollbar { display: none; }
+#tabs button { flex: 0 0 auto; min-height: 36px; padding: 0 12px; color: var(--muted); white-space: nowrap; border-radius: 8px; user-select: none; -webkit-user-select: none; }
+#tabs .g button { touch-action: none; }
+#tabs button:hover { color: var(--text); }
+#tabs .on button, #tabs button.on { font-weight: 700; color: var(--text); }
+#tabs .g { display: flex; flex: 0 0 auto; border-radius: 9px; }
+#tabs .g.many { box-shadow: inset 0 0 0 1px var(--line-strong); }   /* boards that share the screen share a frame */
+#strip { position: relative; flex: 1; display: flex; min-height: 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sheet { position: relative; flex: 0 0 100%; box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.sheet.new-sheet { display: grid; place-items: center; font-size: 16px; color: var(--faint); }
+#home { padding: 0 20px; }
+#zone { position: fixed; z-index: 50; background: var(--text); border-radius: 14px; opacity: .08; pointer-events: none; transition: left .12s, top .12s, width .12s, height .12s; }
+#zone[hidden] { display: none; }
+.chip { position: fixed; z-index: 60; left: 0; top: 0; padding: 8px 14px; color: var(--bg); white-space: nowrap; background: var(--text); border-radius: 10px; pointer-events: none; }
+#cards, .picks { display: grid; align-content: start; overflow: auto; }
+#cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px; box-sizing: border-box; height: 100%; margin: 0 -10px; padding: 10px 10px 60px; }
+.picks { flex: 1; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; padding: 6px 18px 18px; }
+.box-hint { grid-column: 1 / -1; max-width: 34em; margin: 12px 0; color: var(--muted); }
+.card { position: relative; align-self: start; }
+.card-open { display: block; width: 100%; padding: 0; text-align: left; border-radius: 14px; -webkit-touch-callout: none; }
+.pic { position: relative; display: block; box-sizing: border-box; height: 150px; overflow: hidden; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 14px; transition: translate .3s cubic-bezier(.34, 1.56, .64, 1), border-color .15s; }
+.picks .pic { height: 110px; }
+.picks .new .pic { display: grid; place-items: center; font-size: 22px; color: var(--muted); }
+@media (hover: hover) { .card:hover .pic { translate: 0 -4px; border-color: var(--text); } }
+.card .thought { cursor: pointer; }
+.mini { position: absolute; left: 8px; top: 8px; width: 560px; height: 400px; font-size: 14px; transform-origin: 0 0; }
+.card :is(b, small) { display: block; overflow-wrap: anywhere; }
+.card b.card-name { margin-top: 8px; }
+.card small { color: var(--muted); }
+.card-drop { position: absolute; z-index: 1; right: 4px; top: 4px; width: 36px; height: 36px; padding: 0; color: var(--muted); background: var(--bg); border-radius: 10px; opacity: 0; transition: opacity .15s; }
+.card:hover .card-drop, .card-drop:focus-visible { opacity: 1; }
+@media (hover: none) { .card-drop { width: 44px; height: 44px; opacity: 1; } }
+.card-ask { position: absolute; inset: 0 0 auto; z-index: 2; display: grid; place-content: center; gap: 6px; box-sizing: border-box; height: 150px; padding: 8px; text-align: center; background: var(--bg); border: 1px solid var(--text); border-radius: 14px; }
+.card-ask span { display: flex; justify-content: center; gap: 8px; }
+.card-ask button { min-width: 64px; min-height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; }
+.box-page #note { position: fixed; z-index: 70; left: 50%; bottom: 20px; translate: -50% 0; margin: 0; padding: 8px 14px; background: var(--box); border: 1px solid var(--line-strong); border-radius: 8px; }
+.box-page [hidden] { display: none !important; }
+
+/* ===== Phones: the board takes the lower half, above the keyboard ===== */
+@media (max-width: 700px) {
+  .thought { font-size: calc(16px * var(--size, 1)); }   /* 16: the iPhone doesn't zoom in when you write */
+  .pane-name { font-size: 16px; }
+  .pane-bar { flex-wrap: wrap; gap: 4px 12px; }
+  .pane-bar > button { min-height: 44px; }
+  .pane-bar .pane-name { flex: 1 1 60%; min-height: 36px; }
+  #board:not(.full) { top: auto; left: 8px; right: 8px; bottom: calc(8px + var(--keys, 0px)); width: auto; height: 56dvh; }
+  .gathering #doc { padding-bottom: 60dvh; }
+  .planner #add-picked { min-height: 44px; }
+  .gathering #add-picked { position: fixed; z-index: 11; right: 12px; bottom: calc(16px + 56dvh + var(--keys, 0px)); background: var(--bg); }   /* just above the board, in reach */
+  .tools button { height: 44px; }
+  .planner .tools button { padding: 0 8px; }
+  .shelf { padding: 0 14px; }
+  .shelf > a, #tabs button { min-height: 44px; }
+  #home { padding: 0 14px; }
+  #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .box-page footer { padding-top: 8px; padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane.glide, .sizer, .pic, #slot, #spot, #nib, #zone { transition: none; }
+  .thought.busy, .row.busy { animation: none; color: var(--faint); }
+}

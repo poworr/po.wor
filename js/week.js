@@ -187,7 +187,7 @@ if (typeof document !== 'undefined') (() => {
     row.dataset.page = page;
     row.dataset.i = i;
     row.append(show(text));   // js/planner.js: a sub-task a little in
-    row.title = text.trim().replace(/^\S /, '');   // a long one is cut with …
+    row.title = plainMarks(text).trim().replace(/^\S /, '');   // a long one is cut with …
     row.dataset.raw = line;   // the line as it is, to find it again
     if (/^ *[•○] /.test(line)) {   // what isn't done can be planned
       row.classList.add('task');

@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="notebook">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/boards.css">   <!-- circled words and idea boards -->
   <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
   <script>
     // Opened from the home screen icon: html.app hides the header and footer, and the clock's bar takes the page colour
@@ -62,38 +63,16 @@
     <div class="planner-head">
       <h1 class="planner-title" id="title"></h1>
       <button id="week-hours" hidden title="show the week by the hour">hours</button>
-      <!-- Today only (js/board.js): a phone shows the board or the list, a computer both -->
-      <div class="today-acts" id="today-acts">
-        <button id="show-board">board</button>
-        <button id="show-list">list</button>
-        <button id="hide-list">hide list</button>
-        <button id="pen" title="draw on the board">pen</button>
-        <!-- instead of the rest while the pen is out -->
-        <button id="pen-draw">pen</button>
-        <button id="pen-erase" title="touch a line and it goes">eraser</button>
-        <button id="pen-undo">undo</button>
-        <button class="main" id="pen-done">done</button>
-        <button class="main" id="sum-up" disabled title="sort what you wrote on the board into your list">sum up</button>
-      </div>
+      <!-- Today: what you selected goes to the idea board without dragging (js/day-pointers.js). Shows with the pointer buttons -->
+      <button id="add-picked" hidden>add selected</button>
     </div>
 
-    <!-- Today: a free board (js/board.js), and the day's list beside it, one row per line (js/planner.js fills it in) -->
+    <!-- A day: one row per line (js/planner.js fills it in). The pointers and the idea board: js/day-pointers.js, js/idea-board.js -->
     <section id="day-view">
-      <p class="sum-note" id="sum-offer" role="status" hidden><span id="sum-why"></span>
-        <button id="sum-notes">add as notes</button> <button id="sum-close">leave it</button></p>
-      <div class="today-page" id="today-page" data-show="both">
-        <div class="board" id="board" role="group" tabindex="0" aria-label="the board: write anywhere">
-          <div class="board-plane" id="board-plane"></div>
-          <p class="board-hint" id="board-hint">start writing…  or click anywhere</p>
-        </div>
-        <div class="day-list">
-          <p class="sum-note" id="left-line" hidden><button></button></p>
-          <div class="today-box" id="today-box" hidden></div>   <!-- the Today station: what to do today (js/today.js) -->
-          <div class="doc" id="doc"></div>
-          <p class="sum-note" id="sum-undo" role="status" hidden><span id="sum-count"></span>
-            <button id="sum-undo-button">undo</button> <button id="sum-done">ok</button></p>
-        </div>
-      </div>
+      <p class="sum-note" id="left-line" hidden><button></button></p>
+      <div class="today-box" id="today-box" hidden></div>   <!-- the Today station: what to do today (js/today.js) -->
+      <div class="tools" id="day-tools" role="group" aria-label="pointers"></div>
+      <div class="day-lines"><div class="doc" id="doc"></div><div id="floats"></div></div>   <!-- floats: circled words on an empty place -->
     </section>
 
     <!-- Week: plan it (js/week.js). The tray: what you want to get done, and what was left undone; then Monday to Sunday. -->
@@ -213,6 +192,12 @@
       </p>
     </section>
 
+    <section>
+      <h2>pointers</h2>
+      <p class="note-muted">hold ⌥⌘ for the black pointer, and ↑ ↓ for the others</p>
+      <label class="settings-tick"><input type="checkbox" id="pointer-buttons"> show the pointer buttons</label>
+    </section>
+
     <section id="autosave-section">
       <h2>autosave</h2>
       <p class="note-muted" id="autosave-about">every change is also saved into a file on this computer (Chrome and Edge).
@@ -303,6 +288,7 @@
 
   <script src="js/backup.js"></script>
   <script src="js/sync.js"></script>
+  <script src="js/board.js"></script>   <!-- circled words, and what an idea board is when it's saved -->
   <script src="js/planner.js"></script>
   <script src="js/links.js"></script>
   <script src="js/graph.js"></script>
@@ -313,8 +299,9 @@
   <script src="js/today.js"></script>   <!-- the Today station on today's page: suggestions from your Goals note -->
   <script src="js/habits.js"></script>   <!-- the habit tracker's logic for the month: auto ticks, streaks -->
   <script src="js/week.js"></script>   <!-- the week: its tray, planning, hours -->
-  <script src="js/board.js"></script>   <!-- today's free board, and sum up -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
+  <script src="js/idea-board.js"></script>   <!-- the idea board and the pointers, also on box.html -->
+  <script src="js/day-pointers.js"></script>   <!-- the pointers on a day's lines -->
   <script src="js/note.js"></script>
   <script src="js/month.js"></script>   <!-- the month: a line a day and the habits -->
   <script src="js/settings.js"></script>   <!-- the settings box: theme, autosave, sync, backup, AI -->

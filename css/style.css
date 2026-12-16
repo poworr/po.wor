@@ -556,86 +556,12 @@ footer > span {
 @media (hover: hover) { .planner .tabs button:hover, .tabs a:hover { color: var(--text); background: none; } }
 .study-page > .planner-bar { margin: 0; padding: 28px 20px 0; font-size: 14px; }
 .planner-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 16px; }
-.planner-head:has(> #title[hidden]):has(> #today-acts[hidden]), .month-full .planner-head { display: none; }
+.planner-head:has(> #title[hidden]), .month-full .planner-head { display: none; }
 .planner-title { margin: 0; font-size: 16px; font-weight: 700; }
 
-/* Today (js/board.js): the free board, and the day's list beside it */
-.today-acts { display: flex; align-items: center; gap: 8px; }
-.today-acts[hidden] { display: none; }
-.planner .today-acts button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 8px; white-space: nowrap; transition: transform 0.14s, opacity 0.14s; }
-.planner .today-acts button:active { transform: scale(0.97); }
-.planner .today-acts .main { color: var(--bg); background: var(--text); border-color: var(--text); }
-.planner .today-acts .main:disabled { opacity: 0.35; cursor: default; }
-#show-board, #show-list { display: none; }
-.planner .today-acts button:disabled { opacity: 0.35; cursor: default; }
-.today-acts > #pen[hidden], .today-acts:not(.drawing) > [id^="pen-"], .today-acts.drawing > :not([id^="pen-"]) { display: none !important; }
-.ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.board:is([data-pen="draw"], [data-pen="erase"]), .board:is([data-pen="draw"], [data-pen="erase"]) .piece { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
-.today-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%); align-items: start; margin-bottom: -24px; }
-.today-page[data-show="board"] { grid-template-columns: minmax(0, 1fr); }
-.today-page[data-show="board"] .day-list { display: none; }
-.day-list { align-self: stretch; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); }
-.board {
-  position: sticky;   /* it stays while a long list scrolls */
-  top: 16px;
-  height: calc(100dvh - 154px);
-  min-height: 280px;
-  overflow: auto;   /* only when a piece is further out than the window */
-  overscroll-behavior: contain;
-  cursor: text;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.board:focus-visible { box-shadow: inset 0 0 0 2px var(--line-strong); }
-.board-plane { position: relative; min-width: 100%; min-height: 100%; }
-.board-hint { position: absolute; left: 24px; top: 18px; margin: 0; line-height: 1.6; color: var(--faint); pointer-events: none; }
-.board-hint[hidden] { display: none; }
-.piece {
-  position: absolute;
-  display: grid;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(560px, 86vw);
-  min-width: 24px;
-  padding: 2px 8px;   /* close together: lines under each other read like a page */
-  line-height: 1.6;
-  cursor: grab;
-  border-radius: 8px;
-  outline: none;
-  touch-action: pan-x pan-y;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: scale 0.2s var(--ease), opacity 0.2s;
-}
-.piece-text, .piece-box {   /* the words give the piece its size; the box you type in lies right over them */
-  grid-area: 1 / 1;
-  min-width: 2ch;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.piece-box { width: 0; min-width: 100%; height: 0; min-height: 100%; color: inherit; background: none; border: 0; border-radius: 0; outline: none; overflow: hidden; resize: none; user-select: text; -webkit-user-select: text; }
-.piece.typing { cursor: text; z-index: 2; background: none !important; }
-.piece .idea-mark { inset: -5px -6px; }
-.piece.typing .piece-text { visibility: hidden; }
-.piece.chosen { background: var(--hover); }
-.piece:focus-visible:not(:has(.idea-mark)) { box-shadow: 0 0 0 2px var(--line-hover); }
-.piece:focus-visible .idea-mark { border-color: var(--text); }
-.piece.moving { z-index: 3; cursor: grabbing; scale: 1.04; opacity: 0.9; }
-.piece .idea-mark { animation: fade-in 0.25s var(--ease); }
-@keyframes fade-in { from { opacity: 0; } }
-@media (hover: hover) { .piece:hover { background: var(--hover); } }
-@media (prefers-reduced-motion: reduce) { .piece, .piece .idea-mark { transition: none; animation: none; } }
 .sum-note { margin: 0 0 12px; color: var(--muted); }
 .sum-note[hidden] { display: none; }
-.doc + .sum-note { margin: 12px 0 0; }
 .planner .sum-note button { text-decoration: underline; text-underline-offset: 4px; }
-.planner .row > .kind { flex: none; width: 6ch; padding: 0; font-size: 12px; text-align: right; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
 
 /* Day and week: one row per line.
    The line you're on shows what you typed; the others show the result. */
@@ -735,8 +661,6 @@ footer > span {
 }
 .bullet { cursor: pointer; }   /* click a • or ○ to mark it done */
 
-.day-list .doc { flex: 1 0 auto; min-height: 8em; }   /* as tall as the board: click under the last line to write on */
-
 /* Priority: * ** or *** at the end of a line */
 .row > [class^="priority"] {
   flex: 0 1 auto;
@@ -831,6 +755,7 @@ footer > span {
 .plan-days { display: flex; flex-wrap: wrap; gap: 6px; }
 .planner .plan-box button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 8px; }
 .planner .plan-box button:disabled { opacity: 0.35; cursor: default; }
+@keyframes fade-in { from { opacity: 0; } }
 #moved { left: 50%; bottom: 20px; translate: -50% 0; animation: fade-in 0.25s var(--ease); }
 /* hours: the same three rows for every day: the date, what has no time, the hours */
 #week.hours { grid-template: auto auto auto / 3.6em repeat(7, minmax(0, 1fr)); align-content: start; overflow-y: auto; border-left: 0; overscroll-behavior: contain; }
@@ -1198,18 +1123,7 @@ footer > span {
   .tabs { width: 100%; justify-content: space-between; gap: 8px; }
   .planner .tabs button, .tabs a { height: 44px; padding: 2px 0 0; }
   .study-page > .planner-bar { padding: 0 20px; }
-  .planner .today-acts button { min-height: 44px; }
-  .today-acts { width: 100%; }
-  #sum-up, #pen-done { margin-left: auto; }
-  #hide-list { display: none; }
-  .piece { padding: 5px 8px; }   /* easier to hold */
   .planner .sum-note button { min-height: 44px; }
-  .planner .row > .kind { min-height: 44px; margin: -10px 0; width: 8ch; }
-  #show-board, #show-list { display: block; }
-  .today-page, .today-page[data-show="board"] { grid-template-columns: minmax(0, 1fr); }
-  .today-page:not([data-show="list"]) .day-list, .today-page[data-show="list"] .board { display: none; }
-  .day-list { padding: 0; border: 0; min-height: 50dvh; }
-  .board { position: relative; top: 0; height: calc(100dvh - 290px); overscroll-behavior: auto; }
   #days button {   /* finger-sized: at least 40 × 40 */
     min-width: 40px;
     min-height: 40px;
@@ -1857,8 +1771,6 @@ footer > span {
 @media (max-width: 359px) {   /* the smallest phones: the five parts still fit in one row */
   .study-page .study { padding-left: 14px; padding-right: 14px; }
   .st-tabs button { font-size: 12px; }
-  .today-acts { gap: 6px; }
-  .planner .today-acts button { padding: 6px 9px; }
 }
 
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
@@ -2148,9 +2060,6 @@ footer > span {
 .idea-bar-shape:focus-visible {
   background: var(--hover);
 }
-/* a piece of the board (js/board.js): only the shapes; the one it has is marked */
-.idea-bar.shapes-only .sum-button:not(.board-delete), .idea-bar:not(.shapes-only) .board-delete { display: none; }
-.idea-bar-shape[aria-pressed="true"] { background: var(--hover); border-radius: 8px; }
 .idea-bar-shape .idea-mark {
   inset: 7px;
   border-color: currentColor;
@@ -2399,6 +2308,8 @@ footer > span {
   margin: 0 0 4px;
   font-size: 20px;
 }
+.settings-tick { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.settings-tick input { width: 18px; height: 18px; accent-color: var(--text); }
 .settings-close {
   position: absolute;
   top: 14px;

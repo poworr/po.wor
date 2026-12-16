@@ -40,6 +40,10 @@ for (const b of boards) b.addEventListener('click', () => { setBoard(b.dataset.b
 addEventListener('storage', showPick);   // picked in another tab
 showPick();
 
+// ===== The pointers (js/idea-board.js): hidden on a computer until you tick this =====
+$('pointer-buttons').checked = ideaBoard.buttonsOn();
+$('pointer-buttons').addEventListener('change', (event) => ideaBoard.showButtons(event.target.checked));
+
 // ===== Autosave (Chrome and Edge on a computer, and the Mac app) =====
 // on: 'app', true (saving), false (Chrome paused it after a restart: one click goes on). No file yet: not called.
 // Paused also puts a dot on the gear, so you see it without opening the box.
