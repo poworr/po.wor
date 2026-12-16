@@ -1,8 +1,10 @@
 # The notebook, rebuilt
 
-Status: approved on 15 Dec 2026. Part 1 is live. Part 2 is planned; parts 3 to 5 are not started.
+Status: approved on 15 Dec 2026. Parts 1 and 2 are live. Part 3 is planned; parts 4 and 5 are not started.
 Plans: Part 1, Today: docs/superpowers/plans/2026-12-15-notebook-part1-today.md
 Part 2, Week: docs/superpowers/plans/2026-12-15-notebook-part2-week.md
+Part 3, Goals: docs/superpowers/plans/2026-12-16-notebook-part3-goals.md
+Idea boards, 16 Dec 2026 (waiting for a yes): docs/superpowers/specs/2026-12-16-idea-boards-design.md. They replace the free board on Today, and come before Part 3.
 Lines marked **(my call)** were not said by the user. They are proposals to correct.
 
 ## Why

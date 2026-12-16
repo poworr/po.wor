@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<!-- MOCKUP, throw away. It answers one question: do the pointers, drag, the three looks and the toss into the box feel right?
+     Nothing is saved and no real notes are read. Design: docs/superpowers/specs/2026-12-16-idea-boards-design.md -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mockup: idea boards</title>
+<style>
+:root { color-scheme: light dark; --bg:#fff; --text:#1f1f1f; --line:#e2e2e2; --strong:#cfcfcf; --muted:#666; --faint:#767676; --hover:#f5f5f5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --text:#f5f5f7; --line:#2c2c2e; --strong:#48484a; --muted:#98989d; --faint:#8e8e93; --hover:#1c1c1e; } }
+* { box-sizing: border-box; }
+body { margin:0; height:100dvh; overflow:hidden; background:var(--bg); color:var(--text); font:14px/1.6 Menlo, monospace; }
+button, input { font:inherit; color:inherit; background:none; border:0; padding:0; }
+button { cursor:pointer; }
+:focus-visible { outline:2px solid var(--strong); outline-offset:2px; border-radius:6px; }
+header { display:flex; justify-content:space-between; align-items:center; height:72px; padding:0 24px; }
+header .mock { color:var(--faint); font-size:12px; }
+#box { position:relative; z-index:30; width:44px; height:44px; display:grid; place-items:center; will-change:transform; }
+#box svg { overflow:visible; } .lid { transform-origin:4px 7.5px; transition:transform .22s cubic-bezier(.34,1.56,.64,1); }
+#box:hover .lid, #box.open .lid { transform:rotate(-28deg); }
+main { position:absolute; inset:72px 0 0; padding:0 24px 24px; }
+.head { display:flex; align-items:center; justify-content:space-between; gap:16px; height:56px; }
+h1 { margin:0; font-size:16px; }
+.head h1 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .head span { white-space:nowrap; }
+.btn { min-height:36px; padding:0 14px; border:1px solid var(--strong); border-radius:8px; white-space:nowrap; }
+.btn:active { scale:.97; }
+.btn.dark { color:var(--bg); background:var(--text); border-color:var(--text); }
+.btn:disabled { opacity:.35; }
+#lines { height:calc(100dvh - 152px); overflow:auto; padding:8px 14px 80px; cursor:text; }
+.line { width:fit-content; max-width:100%; min-width:40%; }
+body.gathering .line { max-width:calc(42vw - 40px); }
+.line .words { position:relative; display:block; width:fit-content; min-width:3em; max-width:calc(100% + 24px); min-height:34px; padding:3.5px 10.5px; margin:0 -12px; border:1.5px solid transparent; border-radius:17px; line-height:24px; outline:none; white-space:pre-wrap; overflow-wrap:anywhere; }
+.line .sum { display:block; padding-top:6px; user-select:none; -webkit-user-select:none; }
+.line .sum + .words { color:var(--muted); }
+.words.marked { border-color:var(--text); } .words.square { border-radius:4px; } .words.dashed { border-style:dashed; } .words.dotted { border:2px dotted var(--text); }
+.line.busy { animation:think .7s ease-in-out infinite alternate; }
+#gear { position:fixed; right:14px; bottom:12px; z-index:30; display:grid; place-items:center; width:44px; height:44px; opacity:0; transition:opacity .15s; }
+#gear:hover, #gear:focus-visible { opacity:1; } @media (hover:none) { #gear { opacity:.4; } }
+#settings { margin:auto; min-width:300px; padding:20px 24px 24px; border:1px solid var(--strong); border-radius:14px; color:var(--text); background:var(--bg); } #settings::backdrop { background:rgb(0 0 0 / .12); }
+#settings label { display:flex; align-items:center; gap:12px; min-height:44px; margin-top:8px; cursor:pointer; } #settings input { width:18px; height:18px; accent-color:var(--text); }
+body:not(.buttons) .tools, body:not(.buttons) #add, #board:not(.full) .tools { display:none; }   /* plain: nothing to see, the keys do it. On the day one row serves the board too */
+#day .tools { padding:0 0 8px; flex-wrap:wrap; }
+#lines ::selection, .idea ::selection, .idea::selection { background:var(--text); color:var(--bg); }
+/* the idea board */
+.pane { position:absolute; display:flex; flex-direction:column; background:var(--bg); border:1px solid var(--strong); border-radius:14px; overflow:hidden; transform-origin:0 0; }
+#board { z-index:10; top:60px; right:24px; bottom:24px; width:56vw; display:none; will-change:transform; }
+.glide { transition:left .24s cubic-bezier(.2,1,.3,1), top .24s cubic-bezier(.2,1,.3,1), width .24s cubic-bezier(.2,1,.3,1), height .24s cubic-bezier(.2,1,.3,1); }
+.pane > div:first-child { display:flex; align-items:center; gap:12px; padding:10px 12px 10px 18px; }
+.pane > div:first-child { cursor:grab; touch-action:none; } #board.towed, #board.towed * { cursor:grabbing !important; }
+#name:not(:focus) { cursor:inherit; } #name, .nm { flex:1; min-width:60px; font-weight:700; outline:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.looks { display:flex; gap:16px; }
+.looks button { min-height:36px; color:var(--muted); border-bottom:2px solid transparent; }
+.looks [aria-pressed=true] { color:var(--text); border-color:var(--text); }
+#plane, .plane { position:relative; flex:1; overflow:hidden auto; scrollbar-width:thin; margin:0 10px 10px; }
+#plane .hint, .plane .hint { pointer-events:none; position:absolute; left:8px; top:8px; margin:0; color:var(--faint); }
+.idea { position:absolute; left:0; top:0; font-size:calc(14px * var(--size, 1)); max-width:12.9em; padding:.43em .93em; border:1.5px solid transparent; border-radius:1.36em; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; overflow-wrap:anywhere; line-height:1.5; white-space:pre-line; will-change:transform; }
+.idea.long { max-width:19.3em; }
+.idea .sum { display:block; } .idea .sum + .body { color:var(--muted); font-size:.857em; }
+.idea.square { border-radius:4px; } .idea.dashed { border-style:dashed; } .idea.dotted { border:2px dotted var(--muted); } .idea.marked { border-color:var(--text); }
+.idea.busy { animation:think .7s ease-in-out infinite alternate; } @keyframes think { to { color:var(--faint); } }
+.grip { z-index:1; position:absolute; right:-8px; bottom:-8px; width:14px; height:14px; border:1.5px solid var(--text); border-radius:50%; background:var(--bg); opacity:0; scale:.4; cursor:nwse-resize; touch-action:none; transition:opacity .15s, scale .25s cubic-bezier(.34,1.56,.64,1); }
+.grip::before { content:''; position:absolute; inset:-5px -14px -14px -5px; }
+.marked:hover > .grip, .marked:focus > .grip, .mk:hover > .grip, .sizing > .grip { opacity:1; scale:1; }
+@media (hover:none) { .grip { opacity:1; scale:1; } }
+[data-look=list] .grip, .card .grip { display:none; }
+[data-look=list] .idea, [data-look=list] .mk { --size:1 !important; }   /* even rows there: a size belongs to free */
+.mk, .words.marked { cursor:grab; touch-action:none; } .mk { position:relative; font-size:calc(1em * var(--size, 1)); padding:0 .36em; margin:0 1px; border:1.5px solid var(--text); border-radius:.86em; -webkit-box-decoration-break:clone; box-decoration-break:clone; } .mk.square { border-radius:3px; } .mk.dashed { border-style:dashed; } .mk.dotted { border:2px dotted var(--text); }
+.tools { display:flex; gap:4px; padding:0 12px 8px; } .tools button { display:grid; place-items:center; min-width:44px; height:36px; padding:0 8px; border:1px solid transparent; border-radius:8px; } .tools [aria-pressed=true] { border-color:var(--text); } .tools svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
+#plane:not([data-tool=move]) .idea { user-select:text; -webkit-user-select:text; touch-action:auto; }
+.idea.held { cursor:grabbing; z-index:20; }
+@media (hover:hover) { #plane .idea:hover { background:var(--hover); } }
+.idea.writing { cursor:text; user-select:text; -webkit-user-select:text; touch-action:auto; background:var(--hover); z-index:5; max-height:none !important; }
+.idea .body { display:block; min-width:.6em; min-height:1.5em; outline:none; } .writing .body { white-space:pre-wrap; }
+.side { position:absolute; right:-9px; top:0; bottom:0; width:16px; cursor:ew-resize; touch-action:none; opacity:0; transition:opacity .15s; }
+.side::after { content:''; position:absolute; left:6px; top:50%; width:4px; height:18px; translate:0 -50%; border-radius:2px; background:var(--text); }
+.idea:hover > .side, .writing > .side, .sizing > .side { opacity:1; }
+@media (hover:none) { .marked > .side { opacity:1; } }
+[data-look=list] .side, .card .side { display:none; }
+[data-look=list] .body, [data-look=list] .sum + .body { display:inline; }
+[data-look=list] .idea { width:auto !important; max-width:calc(100% - 16px) !important; }
+[data-look=list] .sum { display:inline; } [data-look=list] .sum + .body { margin-left:12px; }
+.ghost { position:fixed; z-index:60; }
+#floats { position:absolute; inset:0; overflow:hidden; pointer-events:none; } #floats > div { position:absolute; inset:0; } #floats .mk { position:absolute; left:0; top:0; margin:0; pointer-events:auto; white-space:pre; user-select:none; -webkit-user-select:none; }
+#day { position:relative; } .in-hand { position:fixed; z-index:60; left:0; top:0; margin:0 !important; white-space:pre-wrap; max-width:60vw; background:var(--bg); cursor:grabbing; pointer-events:none; }
+#nib { position:fixed; z-index:61; width:2px; border-radius:1px; background:var(--text); pointer-events:none; transition:left .07s, top .07s; }
+#slot { position:absolute; left:0; top:0; width:60%; height:2px; background:var(--text); border-radius:2px; opacity:0; transition:opacity .15s, transform .12s cubic-bezier(.22,1,.36,1); }
+#spot { position:absolute; left:0; top:0; border:1.5px dashed var(--strong); opacity:0; pointer-events:none; transition:opacity .15s, border-color .12s, transform .12s cubic-bezier(.22,1,.36,1); } #spot.on { opacity:1; } #spot.take { border-color:var(--text); }
+/* the box */
+.shelf { display:none; }
+.in-box .shelf { display:flex; } .in-box #day { display:none; }
+#board.full .btn.dark, .still .btn.dark { color:var(--text); background:none; border-color:transparent; }
+#tabs { display:flex; align-items:center; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:none; }
+#tabs button { flex:0 0 auto; min-height:36px; padding:0 12px; white-space:nowrap; color:var(--muted); border-radius:8px; touch-action:none; user-select:none; -webkit-user-select:none; }
+#tabs button:hover { color:var(--text); } #tabs .on button, #tabs button.on { color:var(--text); font-weight:700; }
+#tabs .g { display:flex; flex:0 0 auto; border-radius:9px; } #tabs .g.many { box-shadow:inset 0 0 0 1px var(--line); }   /* boards that share the screen share a frame */
+#strip { display:none; position:absolute; inset:56px 0 0; overflow:auto hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; } .in-box #strip { display:flex; }
+#strip::-webkit-scrollbar, #tabs::-webkit-scrollbar { display:none; }
+.page { position:relative; flex:0 0 100%; height:100%; scroll-snap-align:start; scroll-snap-stop:always; } #home { padding:0 24px; }
+.new-page { display:grid; place-items:center; color:var(--faint); font-size:16px; }
+#zone { position:fixed; z-index:50; border-radius:14px; background:var(--text); opacity:.08; pointer-events:none; transition:left .12s, top .12s, width .12s, height .12s; }
+.chip { position:fixed; z-index:60; left:0; top:0; padding:8px 14px; white-space:nowrap; color:var(--bg); background:var(--text); border-radius:10px; pointer-events:none; }
+.picks { flex:1; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:16px; align-content:start; padding:6px 18px 18px; } .picks .pic { height:110px; } .picks .new .pic { display:grid; place-items:center; font-size:22px; color:var(--muted); }
+#cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:24px; max-height:calc(100dvh - 152px); overflow:auto; padding:10px; margin:0 -10px; }
+.card { text-align:left; transform-origin:50% 50%; }
+.card .pic { position:relative; display:block; height:150px; overflow:hidden; border:1px solid var(--strong); border-radius:14px; background:var(--bg); transition:translate .3s cubic-bezier(.34,1.56,.64,1), border-color .15s; }
+@media (hover:hover) { .card:hover .pic { translate:0 -4px; border-color:var(--text); } }
+.card .idea { will-change:auto; cursor:pointer; }
+.card .mini { position:absolute; left:8px; top:8px; width:560px; height:400px; transform:scale(.36); transform-origin:0 0; }
+.card { align-self:start; } .card b, .card small { display:block; overflow-wrap:anywhere; }
+.card b { margin-top:8px; } .card small { color:var(--muted); }
+[hidden] { display:none !important; }
+@media (max-width:700px) {
+  header { height:60px; padding:0 14px; } main { inset:60px 0 0; padding:0 14px; }
+  .btn, .looks button { min-height:44px; }
+  #board:not(.full) { position:fixed; left:8px; right:8px; bottom:8px; top:auto; width:auto; height:56dvh; }
+  .pane > div:first-child { flex-wrap:wrap; gap:4px 12px; } #name, .nm { flex-basis:100%; min-height:30px; font-size:16px; } .looks { flex:1; } .still b.nm { flex-basis:auto; }
+  .line .words { font-size:16px; } body.gathering .line { max-width:100%; } body.gathering #lines { height:30dvh; padding-bottom:14px; }
+  #cards { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+  .head { gap:8px; } #home { padding:0 14px; } .head .btn { padding:0 10px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <b>po.wor</b><span class="mock">mockup · nothing here is saved</span>
+  <button id="box" aria-label="the box of ideas" title="the box of ideas">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/><path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/></svg>
+  </button>
+</header>
+<main>
+  <section id="day">
+    <div class="head"><h1>wednesday, 16 december</h1><span><button class="btn" id="add" hidden>add</button></span></div>
+    <div class="tools" role="group" aria-label="pointers"></div>
+    <div id="lines"></div>
+    <div id="floats"><div></div></div>
+  </section>
+  <div class="head shelf"><nav id="tabs" aria-label="open boards"></nav><button class="btn" id="back-day" aria-label="back to today">today</button></div>
+  <div id="strip"><section class="page" id="home"><div id="cards"></div></section><section class="page new-page">new board</section></div>
+  <section id="board" class="pane" aria-label="idea board">
+    <div><input id="name" aria-label="the board's name" placeholder="new idea board" spellcheck="false">
+      <span class="looks"><button data-look-pick="list">list</button></span>
+      <button class="btn dark" id="close">into the box</button></div>
+    <div class="tools" role="group" aria-label="pointers"></div>
+    <div id="plane" data-tool="move"><div id="slot"></div><p class="hint">drag an idea here, or click and write</p></div>
+  </section>
+</main>
+<button id="gear" aria-label="settings" title="settings ⌥,"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+<dialog id="settings" aria-label="settings"><h1>settings</h1><label><input type="checkbox" id="show-buttons"> show the pointer buttons</label></dialog>
+<script>
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 700px)');
+
+// ===== Springs: one per thing that moves. Sent somewhere else halfway, it keeps its speed, so everything can be caught =====
+const bodies = new Map();
+const REST = { x: 0, y: 0, r: 0, s: 1, o: 1 };
+function bodyOf(el) {
+  if (!bodies.has(el)) bodies.set(el, { on: false, p: Object.fromEntries(Object.entries(REST).map(([k, v]) => [k, { v, to: v, vel: 0, k: 300, c: 28 }])) });
+  return bodies.get(el);
+}
+function paint(el, p) {
+  el.style.transform = `translate(${p.x.v}px,${p.y.v}px) rotate(${p.r.v}deg) scale(${Math.max(0, p.s.v)})`;
+  el.style.opacity = Math.min(1, Math.max(0, p.o.v));
+}
+function put(el, at) { const b = bodyOf(el); for (const k in at) Object.assign(b.p[k], { v: at[k], to: at[k], vel: 0 }); paint(el, b.p); }
+function go(el, to, { k = 300, c = 28, vel = {}, done } = {}) {
+  if (calm.matches) { put(el, to); done?.(); return; }
+  const b = bodyOf(el);
+  for (const n in to) Object.assign(b.p[n], { to: to[n], k, c }, n in vel ? { vel: vel[n] } : {});
+  b.done = done; b.on = true; wake();
+}
+let running = false, last = 0;
+function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(0.04, (now - last) / 1000); last = now;
+  let any = false;
+  for (const [el, b] of bodies) {
+    if (!b.on) continue;
+    let moving = false;
+    for (const n in b.p) {
+      const q = b.p[n];
+      for (let t = dt; t > 0; t -= 0.004) { const h = Math.min(t, 0.004); q.vel += (-q.k * (q.v - q.to) - q.c * q.vel) * h; q.v += q.vel * h; }
+      const small = n === 's' || n === 'o' ? 0.002 : 0.1;
+      if (Math.abs(q.v - q.to) < small && Math.abs(q.vel) < small * 20) { q.v = q.to; q.vel = 0; } else moving = true;
+    }
+    paint(el, b.p);
+    if (moving) any = true; else { b.on = false; const d = b.done; b.done = null; d?.(); }
+  }
+  for (const el of bodies.keys()) if (!el.isConnected) bodies.delete(el);
+  if (any || [...bodies.values()].some((b) => b.on)) requestAnimationFrame(tick); else running = false;
+}
+// Three ways to move. Firm: things answer at once and stop where they belong
+const SNAP = { k: 620, c: 44 };   // going to a place: no wobble
+const DROP = { k: 560, c: 34 };   // let go by hand: one small give
+const HOP = { k: 620, c: 26 };    // "done": a short hop on the spot
+const home = (el) => { const t = el.style.transform; el.style.transform = 'none'; const r = el.getBoundingClientRect(); el.style.transform = t; return r; };   // where it sits without its movement
+
+// ===== The day: write line by line =====
+const DAY = ['• call mum', '• pay rent', 'kyoto in spring, before the crowds. take the slow train along the coast,', 'stay in one small town for a week instead of five cities,', 'and only bring the film camera so i look more than i shoot', 'song idea: sad but summery', '○ dentist 16:00', 'a chair made from one sheet of wood', 'what if the notebook had sound?', ''];
+const lines = $('lines');
+const bare = (t) => t.replace(/^\s*[•×○⊗–=›]\s+/, '').trim();
+function addLine(text, after) {
+  const el = Object.assign(document.createElement('div'), { className: 'line' });
+  const words = Object.assign(document.createElement('span'), { className: 'words', textContent: text, contentEditable: 'plaintext-only', spellcheck: false });
+  words.setAttribute('role', 'textbox'); words.setAttribute('aria-label', 'line');
+  el.append(words);
+  after ? after.after(el) : lines.append(el);
+  words.addEventListener('input', () => {   // a bullet writes itself, as in the notebook
+    const n = words.firstChild, to = n?.nodeType === 3 && { '. ': '• ', 'o ': '○ ', '- ': '– ' }[n.data.replace(/\u00a0/g, ' ').slice(0, 2)];
+    if (to) { n.replaceData(0, 2, to); getSelection().collapse(n, 2); }
+  });
+  words.addEventListener('keydown', (e) => {
+    const go2 = (l) => { if (l) { e.preventDefault(); caretAtEnd(l); } };
+    const text = words.textContent;
+    if (e.key === 'Enter' && !e.isComposing) go2(addLine(/^• ./.test(text) ? '• ' : '', el));
+    else if (e.key === 'Backspace' && !text && lines.children.length > 1) { go2(el.previousElementSibling || el.nextElementSibling); el.remove(); }
+    else if (e.key === 'ArrowUp') go2(el.previousElementSibling);
+    else if (e.key === 'ArrowDown') go2(el.nextElementSibling);
+  });
+  words.addEventListener('focus', () => { lastLine = el; });
+  return el;
+}
+let lastLine = null;
+function caretAtEnd(line) { const w = line.querySelector('.words'); w.focus(); getSelection().selectAllChildren(w); getSelection().collapseToEnd(); }
+DAY.forEach((t) => addLine(t));
+lines.addEventListener('click', (e) => { if (e.target === lines && tool === 'move') caretAtEnd(lines.lastElementChild); });
+
+// ===== Select: a black pointer that takes any text, from one word to the whole page =====
+let mouseDown = false, restTimer;
+function picked() {   // the selected words, without their bullets
+  const sel = getSelection();
+  if (tool !== 'select' || sel.isCollapsed || !lines.contains(sel.anchorNode)) return '';
+  return sel.toString().split('\n').map(bare).filter(Boolean).join('\n');
+}
+function counts() { $('add').hidden = !picked(); $('add').textContent = phone.matches ? 'add' : 'add selected'; }
+document.addEventListener('selectionchange', () => { counts(); clearTimeout(restTimer); restTimer = setTimeout(rested, 250); });
+function rested() { if (!mouseDown && !drag && before === null && picked()) openBoard(); }   // the board comes once the selecting is done
+const inSelection = (x, y) => picked() && [...getSelection().getRangeAt(0).getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top - 4 && y <= r.bottom + 4);
+
+// ===== The idea board =====
+const ROW = 44, SHAPES = ['circle', 'square', 'dashed', 'dotted'];
+let boards = [
+  { name: 'summer trip', look: 'free', when: '9 dec', ideas: ['we could take the night train to aomori, sleep on the way and wake up by the sea, then spend the money we saved on one very good dinner', 'swim somewhere new', 'one bag only', 'ask ken about his tent', 'film camera'] },
+  { name: 'room', look: 'free', when: '2 dec', ideas: ['lamp made of paper', 'move the desk to the window', 'a plant that is hard to kill'] }
+].map((b) => ({ ...b, ideas: b.ideas.map((text, n) => ({ text, order: n, x: [20, 330, 330, 20, 250][n], y: [20, 20, 100, 200, 200][n] })) }));
+let board = null;
+const inBox = () => document.body.classList.contains('in-box');
+const boxIcon = $('box'), plane = $('plane'), panel = $('board'), slot = $('slot');
+const ruler = Object.assign(document.createElement('div'), { style: 'position:fixed;left:-9999px;top:0;visibility:hidden' });
+document.body.append(ruler);
+function measure(i, look, w) {   // how big an idea's whole text is in this look. Measured aside, so it's right before anything moves
+  const key = [look, w, i.text, i.html, i.sum, i.shape, i.size, i.wide, i.room].join('|');
+  if (i.sizeKey !== key) {
+    const el = Object.assign(document.createElement('div'), { className: 'idea' });
+    fill(el, i);
+    ruler.dataset.look = look; ruler.style.width = w + 'px';
+    ruler.replaceChildren(el);
+    i.box = { w: el.offsetWidth, h: el.offsetHeight }; i.sizeKey = key;
+  }
+  return i.box;
+}
+const meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+function freePlaces(all, w) {   // everyone's own place. On a board too narrow for that they move in, and under each other where they'd overlap
+  const boxes = all.filter((i) => i.x !== undefined).map((i) => ({ i, x: i.x, y: i.y, ...measure(i, 'free', w) }));
+  if (w < 120 || boxes.every((b) => b.x + b.w + 4 <= w)) return boxes;
+  const done = [];
+  for (const b of boxes.sort((m, n) => m.y - n.y || m.x - n.x)) {
+    b.x = Math.max(4, Math.min(b.x, w - b.w - 4));
+    for (let hit; (hit = done.find((d) => meet(b, d)));) b.y = hit.y + hit.h + 6;
+    done.push(b);
+  }
+  return done;
+}
+const listTop = (n, all, w) => [...all].sort((a, b) => a.order - b.order).slice(0, n).reduce((y, i) => y + Math.max(ROW, measure(i, 'list', w).h + 8), 2);
+function listRow(y, rest) {   // which place in the list is at this height
+  let n = 0;
+  while (n < rest.length && y > (listTop(n, rest, plane.clientWidth) + listTop(n + 1, rest, plane.clientWidth)) / 2 - 10) n++;
+  return n;
+}
+function place(i, look = board.look, w = plane.clientWidth, all = board.ideas) {   // where an idea sits in each look
+  if (look === 'list') return { x: 4, y: listTop(i.order, all, w) };
+  const { x, y } = freePlaces(all, w).find((b) => b.i === i);
+  return { x, y };
+}
+function fill(el, i) {   // the AI's short words on top when there are some, your own words always underneath
+  const body = Object.assign(document.createElement('span'), { className: 'body' });
+  if (i.html) body.innerHTML = i.html; else body.textContent = i.text;
+  el.replaceChildren(...(i.sum ? [Object.assign(document.createElement('b'), { className: 'sum', textContent: i.sum })] : []), body);
+  el.classList.remove(...SHAPES, 'marked');
+  if (i.shape) el.classList.add(i.shape, 'marked');
+  el.append(Object.assign(document.createElement('i'), { className: 'side' }));
+  el.style.width = i.wide ? i.wide + 'em' : '';   // dragged to a length
+  el.style.maxWidth = i.wide ? 'none' : i.room ? i.room + 'em' : '';
+  if (i.shape) el.append(Object.assign(document.createElement('i'), { className: 'grip' }));
+  el.style.setProperty('--size', i.shape ? i.size || 1 : 1);
+  el.classList.toggle('long', i.text.length > 60);
+}
+function ideaEl(i) {
+  const el = Object.assign(document.createElement('div'), { className: 'idea', tabIndex: 0 });
+  el.idea = i; i.el = el;
+  fill(el, i);
+  el.addEventListener('keydown', (e) => {
+    if (el.classList.contains('writing')) return;
+    if (e.key === 'Enter') { e.preventDefault(); write(el); }
+    else if (i.shape && board.look === 'free' && '+=-'.includes(e.key)) setSize(el, (i.size || 1) * (e.key === '-' ? 1 / 1.1 : 1.1));
+  });
+  return el;
+}
+// ===== Writing on the board: click an empty place, or click an idea to go on with it =====
+function wordsOf(body) {   // not innerText: it adds a line break for every grip
+  const copy = body.cloneNode(true);
+  copy.querySelectorAll('.grip').forEach((g) => g.remove());
+  copy.querySelectorAll('br').forEach((b) => b.replaceWith('\n'));
+  return copy.textContent;
+}
+function write(el, x, y) {
+  const i = el.idea, body = el.querySelector('.body');
+  el.classList.add('writing');
+  body.contentEditable = 'plaintext-only';
+  body.spellcheck = false;
+  body.focus();
+  const spot = x === undefined ? null : document.caretRangeFromPoint?.(x, y);
+  const sel = getSelection();
+  if (spot && body.contains(spot.startContainer)) { sel.removeAllRanges(); sel.addRange(spot); }
+  else { sel.selectAllChildren(body); sel.collapseToEnd(); }
+  body.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.isComposing) return;
+    if (e.key === 'Escape') body.blur();
+    else if (e.key === 'Enter' && board.look === 'list') {   // a list: Enter starts the next line
+      e.preventDefault();
+      const next = i.order + 1, more = wordsOf(body).trim();
+      body.blur();
+      if (more) startAt(4, listTop(next, board.ideas, plane.clientWidth));
+    }
+  };
+  body.onblur = () => {
+    body.onblur = null;
+    const text = wordsOf(body).replace(/\s+$/, '');
+    if (text !== i.text) i.sum = '';   // the AI's short words were about the old text
+    i.text = text;
+    i.html = body.querySelector('.mk') ? body.innerHTML : null;
+    el.classList.remove('writing');
+    if (!text.trim()) { el.remove(); board.ideas = board.ideas.filter((o) => o !== i); board.ideas.sort((a, b) => a.order - b.order).forEach((o, n) => { o.order = n; }); settle(); }
+    else fill(el, i);
+    drawLook();
+  };
+}
+function startAt(x, y) {   // a new idea where you clicked, ready to type in
+  const i = newIdea('');
+  i.room = Math.max(10, Math.min(32, (plane.clientWidth - x - 16) / 14));
+  landAt(i, x, y);
+  if (i.order === undefined) reorder(i, 1e9);
+  put(i.el, { ...place(i), r: 0, s: 1, o: 1 });
+  settle(i);
+  fill(i.el, i);
+  write(i.el);
+}
+let wasWriting = false, moved = false;
+addEventListener('pointerdown', () => { wasWriting = Boolean(document.querySelector('.writing')); moved = false; }, true);
+plane.addEventListener('click', (e) => {
+  if (onBoard() !== 'move' || moved || e.target.closest('.grip, .side')) return;
+  const el = e.target.closest('.idea'), p = plane.getBoundingClientRect();
+  if (el) { if (!el.classList.contains('writing')) write(el, e.clientX, e.clientY); }
+  else if (!wasWriting) startAt(e.clientX - p.left - 14, e.clientY - p.top - 17 + plane.scrollTop);   // a click away from an idea you're writing only ends it
+});
+function showBoard(b) {   // put a board's ideas in the panel, with no movement
+  board = b;
+  plane.querySelectorAll('.idea').forEach((e) => e.remove());
+  panel.style.display = 'flex';
+  $('name').value = b.name || '';
+  drawLook();
+  for (const i of b.ideas) { plane.append(ideaEl(i)); put(i.el, { ...place(i), r: 0, s: 1, o: 1 }); }
+}
+function drawLook() {
+  plane.dataset.look = board.look;
+  setTool(tool);
+  for (const b of panel.querySelectorAll('[data-look-pick]')) b.setAttribute('aria-pressed', b.dataset.lookPick === board.look);
+  plane.querySelector('.hint').hidden = board.ideas.length > 0;
+  $('name').placeholder = (board.ideas[0] && short(board.ideas[0].text)) || 'new idea board';
+  drawTabs();
+}
+function settle(but) { for (const i of board.ideas) if (i !== but) go(i.el, { ...place(i), r: 0, s: 1 }, SNAP); }
+function openBoard() {
+  if (board) return;
+  document.body.classList.add('gathering');
+  panel.classList.remove('full');
+  $('close').textContent = 'into the box';
+  showBoard({ name: '', look: 'free', when: 'today', ideas: [], fresh: true });
+  put(panel, phone.matches ? { x: 0, y: 80, s: 1, o: 0, r: 0 } : { x: 60, y: 0, s: 1, o: 0, r: 0 });
+  go(panel, { x: 0, y: 0, o: 1 }, SNAP);
+}
+for (const b of document.querySelectorAll('[data-look-pick]')) b.addEventListener('click', () => { board.look = board.look === 'list' ? 'free' : 'list'; drawLook(); settle(); });
+$('name').addEventListener('input', () => { board.name = $('name').value; drawTabs(); });
+$('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+// ===== The dashed box: a tidy place beside, under or over what's near, in the size of what you hold =====
+// Let go close to it (it turns dark) and it clicks in. Anywhere else, thrown, or with ⌥ held: it stays where you put it
+const SHOW = 90, TAKE = 28, SPACE = 6;
+const spotEl = Object.assign(document.createElement('div'), { id: 'spot' });
+const seen = (el) => {   // where something is. The room around a day's line can't be seen, so it doesn't count
+  const b = el.getBoundingClientRect(), c = el.matches('.words') && getComputedStyle(el), px = c ? parseFloat(c.paddingLeft) : 0, py = c ? parseFloat(c.paddingTop) : 0;
+  return { x: b.left + px, y: b.top + py, w: b.width - px * 2, h: b.height - py * 2 };
+};
+function tidySpot(me, others, host) {   // the nearest free one, on the screen
+  const room = host.getBoundingClientRect(), far = (s) => Math.hypot(s.x - me.x, s.y - me.y);
+  return others.flatMap((o) => {
+    const y = Math.abs(o.h - me.h) < 10 ? o.y + (o.h - me.h) / 2 : o.y;   // one line beside one line: on the same line
+    return [{ x: o.x, y: o.y + o.h + SPACE }, { x: o.x, y: o.y - me.h - SPACE }, { x: o.x + o.w + SPACE, y }, { x: o.x - me.w - SPACE, y }];
+  }).filter((s) => far(s) <= SHOW && s.x >= room.left && s.y >= room.top && s.x + me.w <= room.right && s.y + me.h <= room.bottom && !others.some((o) => meet({ ...s, w: me.w, h: me.h }, o)))
+    .sort((a, b) => far(a) - far(b)).map((s) => ({ ...s, take: far(s) <= TAKE }))[0] || null;
+}
+function showSpot(s, el, host) {
+  spotEl.classList.toggle('on', Boolean(s));
+  spotEl.classList.toggle('take', Boolean(s?.take));
+  if (!s) return;
+  if (spotEl.parentElement !== host) host.prepend(spotEl);
+  const r = host.getBoundingClientRect();
+  Object.assign(spotEl.style, { width: el.offsetWidth + 'px', height: el.offsetHeight + 'px', borderRadius: getComputedStyle(el).borderRadius, transform: `translate(${s.x - r.left}px,${s.y - r.top + host.scrollTop}px)` });
+}
+const otherIdeas = (but) => [...plane.querySelectorAll('.idea')].filter((el) => el !== but).map(seen);
+function landAt(i, x, y) {   // an idea let go at x, y, in the look on screen. The other look keeps its own place for it
+  if (board.look === 'free' || i.x === undefined) {
+    if (board.look === 'free') for (const b of freePlaces(board.ideas, plane.clientWidth)) { b.i.x = b.x; b.i.y = b.y; }   // moved in for a narrow board: now that you arrange it here, this is their place
+    const w = i.el.offsetWidth, h = i.el.offsetHeight;
+    i.x = Math.max(4, Math.min(x, plane.clientWidth - w - 4)); i.y = Math.max(4, Math.min(y, plane.clientHeight + plane.scrollTop - h - 4));
+  }
+  if (board.look === 'list' || i.order === undefined) reorder(i, y);
+}
+function openPlace(i) {   // the first place with nothing on it
+  const all = board.ideas.filter((o) => o !== i && o.x !== undefined), taken = freePlaces(all, plane.clientWidth), me = measure(i, 'free', plane.clientWidth);
+  for (let y = 8; ; y += 20) for (let x = 8; x === 8 || x + me.w + 4 <= plane.clientWidth; x += 150) if (!taken.some((b) => meet({ x, y, ...me }, b))) return { x, y };
+}
+function reorder(i, y) {
+  const rest = board.ideas.filter((o) => o !== i).sort((a, b) => a.order - b.order);
+  rest.splice(listRow(y, rest), 0, i);
+  rest.forEach((o, n) => { o.order = n; });
+}
+function newIdea(text) { const i = { text }; plane.append(ideaEl(i)); board.ideas.push(i); drawLook(); return i; }
+
+// Without dragging: the selected words fly over
+$('add').addEventListener('click', () => {
+  const text = picked();
+  if (!text) return;
+  const from = getSelection().getRangeAt(0).getBoundingClientRect();
+  openBoard();
+  const p = home(plane), i = newIdea(text);
+  i.order = board.ideas.length - 1; Object.assign(i, openPlace(i));
+  plane.style.overflow = panel.style.overflow = 'visible';
+  put(i.el, { x: from.left - p.left, y: from.top - p.top, r: -6, s: 1, o: 1 });
+  go(i.el, { ...place(i), r: 0 }, { k: 170, c: 19, vel: { y: -500 }, done: () => { plane.style.overflow = panel.style.overflow = ''; } });
+  getSelection().removeAllRanges();
+});
+
+// ===== The board's pointers: a hand, the AI, and a pencil for each shape =====
+const svgOf = (inner) => `<svg viewBox="0 0 24 24">${inner}</svg>`;
+const TOOLS = [   // name, its key, what it says, its picture
+  ['select', 's', 'drag to the board: select any text', svgOf('<path d="M6 3v16l4-3.6 2.6 5.6 2.8-1.3-2.6-5.5H18z" fill="currentColor"/>')],
+  ['sum', 'a', 'AI: sum up the text', svgOf('<circle cx="12" cy="12" r="10" fill="currentColor"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" stroke="none" style="fill:var(--bg)">AI</text>')],
+  ['circle', 'c', 'circle', svgOf('<rect x="2" y="6" width="20" height="12" rx="6"/>')],
+  ['square', 'r', 'rectangle', svgOf('<rect x="2" y="6" width="20" height="12" rx="1"/>')],
+  ['dashed', 'd', 'dashed circle', svgOf('<rect x="2" y="6" width="20" height="12" rx="6" stroke-dasharray="4 3"/>')],
+  ['dotted', 'o', 'dotted circle', svgOf('<rect x="2" y="6" width="20" height="12" rx="6" stroke-dasharray=".1 3.4" stroke-width="2.2" stroke-linecap="round"/>')],
+  ['move', 'h', 'write and move: the hand', svgOf('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')]
+];
+const [dayTools, boardTools] = document.querySelectorAll('.tools');
+for (const [name, key, says, pic] of TOOLS) {
+  const button = `<button data-tool-pick="${name}" aria-label="${says}" title="${says} (${key.toUpperCase()})">${pic}</button>`;
+  dayTools.insertAdjacentHTML('beforeend', button);
+  if (name !== 'select') boardTools.insertAdjacentHTML(name === 'move' ? 'afterbegin' : 'beforeend', button);   // select is for the day
+}
+const showButtons = (on) => { $('show-buttons').checked = on; document.body.classList.toggle('buttons', on); };
+showButtons(matchMedia('(pointer:coarse)').matches);   // a phone has no ⌥⌘, so there the buttons start on
+$('show-buttons').addEventListener('change', (e) => showButtons(e.target.checked));
+$('gear').addEventListener('click', () => $('settings').showModal());
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').close(); });
+let tool = 'move';
+const onBoard = () => plane.dataset.tool;   // with select on, the board keeps the hand, so you can drag over and move in one go
+function setTool(t) {
+  tool = t;
+  plane.dataset.tool = t === 'select' ? 'move' : t;
+  for (const b of document.querySelectorAll('[data-tool-pick]')) b.setAttribute('aria-pressed', b.dataset.toolPick === (dayTools.contains(b) ? t : onBoard()));
+  plane.style.cursor = t === 'select' ? 'text' : CURSORS[t] || 'text';
+  document.body.style.cursor = lines.style.cursor = CURSORS[t] || '';   // everywhere: the pointer is the only sign of what's on
+  for (const w of lines.querySelectorAll('.words')) w.contentEditable = t === 'move' ? 'plaintext-only' : 'false';
+  counts();
+}
+function swap(t) {   // another pointer, with the selected text kept
+  const sel = getSelection(), range = !sel.isCollapsed && lines.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+  setTool(t);
+  if (range && t !== 'move') { sel.removeAllRanges(); sel.addRange(range); }
+  return range;
+}
+function take(t) {   // a pointer picked by click or key. Text that is already selected gets it at once
+  const range = swap(t);
+  if (!range || t === 'move') return;
+  if (t === 'select') rested(); else useOnDay(range.startContainer.parentElement.closest('.line'));
+}
+document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-tool-pick]')) e.preventDefault(); });   // keeps the selection
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-tool-pick]'); if (b) take(b.dataset.toolPick); });
+
+// ===== Hold ⌥⌘ and you have the main pointer: select, and drag to the board. ↑ ↓ change it. Nothing else shows =====
+// It always counts from the main one, so the same number of presses is always the same pointer. Not ← →: Chrome keeps ⌥⌘← → for switching tabs
+let before = null;   // while ⌥⌘ is held: the pointer from before it, in case it was the start of another shortcut
+let chose = false;   // an arrow was used
+const undoHold = () => { if (before !== null) swap(before); before = null; };
+addEventListener('blur', () => { undoHold(); chose = false; });
+addEventListener('pointerdown', () => { before = null; chose = false; }, true);   // already using it
+addEventListener('keyup', (e) => {
+  if (e.key !== 'Alt' && e.key !== 'Meta') return;
+  const held = before !== null, apply = chose;
+  before = null; chose = false;
+  if (apply) take(tool); else if (held) rested();
+}, true);
+addEventListener('keydown', (e) => {
+  if (e.isComposing || $('settings').open) return;
+  const eat = () => { e.preventDefault(); e.stopPropagation(); };
+  if (e.key === 'Alt' || e.key === 'Meta') { if (e.altKey && e.metaKey && !e.repeat && !e.ctrlKey && !e.shiftKey) { before = tool; swap('select'); } return; }
+  const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (step && e.altKey && e.metaKey) {
+    eat(); before = null; chose = true;
+    return swap(TOOLS[(TOOLS.findIndex(([t]) => t === tool) + step + TOOLS.length) % TOOLS.length][0]);
+  }
+  undoHold();   // ⌥⌘ was the start of another shortcut
+  if (e.altKey && !e.metaKey && e.code === 'Comma') { eat(); return $('settings').showModal(); }
+  const a = document.activeElement, typing = a.isContentEditable || a.matches('input');
+  const t = !e.metaKey && !e.ctrlKey && !e.altKey && !typing && TOOLS.find(([, key]) => e.key.toLowerCase() === key);
+  if (t) { eat(); take(t[0]); }
+}, true);
+const svgCursor = (body, x, y) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">${body}</svg>`)}") ${x} ${y}, auto`;
+const pencil = (shape) => svgCursor(`<path d="M2 2 L5 11 L15 21 L21 15 L11 5 Z" fill="white" stroke="black" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 2 L3.4 6.4 L6.4 3.4 Z"/><g fill="none" stroke="white" stroke-width="4">${shape.replace(/stroke-dasharray="[^"]*"/, '')}</g><g fill="none" stroke="black" stroke-width="1.7">${shape}</g>`, 2, 2);
+const CURSORS = {
+  select: svgCursor('<path d="M3 2 L3 23 L8.5 18 L12 26 L16 24.2 L12.5 16.5 L20 16.5 Z" fill="black" stroke="white" stroke-width="1.5"/>', 3, 2),
+  sum: svgCursor('<path d="M2 2 L13 6 L6 13 Z" stroke="white" stroke-width="1.2"/><circle cx="18" cy="18" r="11" stroke="white" stroke-width="1.2"/><text x="18" y="22.2" fill="white" font-family="Menlo,monospace" font-weight="700" font-size="12" text-anchor="middle">AI</text>', 2, 2),
+  circle: pencil('<rect x="15" y="21" width="15" height="9" rx="4.5"/>'),
+  square: pencil('<rect x="15" y="21" width="15" height="9"/>'),
+  dashed: pencil('<rect x="15" y="21" width="15" height="9" rx="4.5" stroke-dasharray="3.5 2.5"/>'),
+  dotted: pencil('<rect x="15" y="21" width="15" height="9" rx="4.5" stroke-dasharray="1.6 2"/>')
+};
+document.head.append(Object.assign(document.createElement('style'), { textContent: '#plane:not([data-tool=move]) .idea { cursor:inherit; }' }));
+const hop = (el) => go(el, { s: 1 }, { ...HOP, vel: { s: 1.6 } });
+// MOCKUP ONLY: a stand-in for the AI. The real one is summarizeToIdea in js/ai.js
+const LITTLE = new Set('the a an and or but to of in on at by we i so for with then could would take only one very instead more than is it my his her along up before'.split(' '));
+const pretendSum = (text) => [...new Set(text.toLowerCase().match(/[\p{L}\d]+/gu) || [])].filter((w) => !LITTLE.has(w)).slice(0, 4).join(' ');
+let usedOn = null;
+plane.addEventListener('pointerdown', (e) => { usedOn = onBoard() === 'move' || e.target.closest('.grip, .side') ? null : e.target.closest('.idea'); });
+addEventListener('pointerup', () => { if (usedOn) setTimeout(useTool, 0, usedOn); usedOn = null; });
+let usedLine = null;
+lines.addEventListener('pointerdown', (e) => { usedLine = tool === 'move' || tool === 'select' ? null : { on: e.target.closest('.words, .sum')?.parentElement }; });
+addEventListener('pointerup', () => {
+  const used = usedLine;
+  usedLine = null;
+  if (used) setTimeout(() => {   // started beside the words: then it counts when some got selected
+    const sel = getSelection(), line = used.on || (!sel.isCollapsed && [...lines.children].find((l) => sel.getRangeAt(0).intersectsNode(l)));
+    if (line) useOnDay(line);
+  });
+});
+function roundWords(range, shape, grip) {
+  const m = Object.assign(document.createElement('span'), { className: 'mk ' + shape });
+  m.append(range.extractContents());
+  if (grip) m.append(Object.assign(document.createElement('i'), { className: 'grip' }));
+  range.insertNode(m);
+}
+function useOnDay(line) {   // the same pointers on the day's own lines
+  const sel = getSelection(), range = !sel.isCollapsed && lines.contains(sel.anchorNode) ? sel.getRangeAt(0) : null;
+  const words = line.querySelector('.words');
+  if (!bare(words.textContent)) return;
+  if (tool === 'sum') {
+    const text = range ? sel.toString() : words.textContent;
+    line.classList.add('busy');
+    setTimeout(() => {
+      line.classList.remove('busy');
+      line.querySelector('.sum')?.remove();
+      line.prepend(Object.assign(document.createElement('b'), { className: 'sum', textContent: pretendSum(text) }));
+      go(line, { y: 0 }, { ...HOP, vel: { y: -150 } });
+    }, 800);
+  } else if (range) {   // each line's part of the selection gets its own shape
+    const parts = [...lines.querySelectorAll('.words')].filter((w) => range.intersectsNode(w)).map((w) => {
+      const part = document.createRange();
+      part.selectNodeContents(w);
+      if (w.contains(range.startContainer)) part.setStart(range.startContainer, range.startOffset);
+      if (w.contains(range.endContainer)) part.setEnd(range.endContainer, range.endOffset);
+      return part;
+    });
+    for (const part of parts) if (part.toString().trim()) roundWords(part, tool);
+  } else {
+    const on = !words.classList.contains(tool);
+    words.classList.remove(...SHAPES, 'marked');
+    if (on) words.classList.add(tool, 'marked');
+    go(line, { y: 0 }, { ...HOP, vel: { y: -150 } });
+  }
+  sel.removeAllRanges();
+}
+function useTool(el) {
+  const i = el.idea, body = el.querySelector('.body'), sel = getSelection();
+  const range = !sel.isCollapsed && body.contains(sel.anchorNode) && body.contains(sel.focusNode) ? sel.getRangeAt(0) : null;
+  if (tool === 'sum') {
+    const text = range ? sel.toString() : i.text;
+    el.classList.add('busy');
+    setTimeout(() => { el.classList.remove('busy'); i.sum = pretendSum(text); fill(el, i); hop(el); }, 800);
+  } else if (range) {   // some words: the shape goes round just those
+    roundWords(range, tool, true);
+    i.html = body.innerHTML; hop(el);
+  } else {   // a click: round the whole idea. The same shape again takes it off
+    i.shape = i.shape === tool ? '' : tool;
+    fill(el, i); hop(el);
+  }
+  sel.removeAllRanges();
+}
+
+// ===== Dragging: a line from the day, or an idea on the board. Under the finger it is the finger; let go, the spring takes over =====
+// What's circled can be picked up and put somewhere else. By words it clicks in between them, with a space on both sides.
+// On an empty place it stays right there. With ⌥ held it goes exactly where you let go, words or not
+let hand = null;
+const floats = $('floats').firstElementChild;
+lines.addEventListener('scroll', () => { floats.style.transform = `translateY(${-lines.scrollTop}px)`; });
+const nib = Object.assign(document.createElement('div'), { id: 'nib', hidden: true });
+document.body.append(nib);
+const BULLET = /^[•×○⊗–=›]$/;
+function gapsIn(host) {   // every place between two words, with where it is on the screen
+  const out = [], range = document.createRange();
+  const add = (x, b, node, at) => out.push({ x, y: (b.top + b.bottom) / 2, h: b.height, node, at, host });
+  const walk = document.createTreeWalker(host, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => n.parentElement.closest('.mk') && host.contains(n.parentElement.closest('.mk')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.nodeType === 3) for (const w of n.data.matchAll(/\S+/g)) {
+      range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
+      const all = range.getClientRects();
+      if (!all.length) continue;
+      if (!BULLET.test(w[0])) add(all[0].left, all[0], n, w.index);
+      add(all[all.length - 1].right, all[all.length - 1], n, w.index + w[0].length);
+    } else if (n.classList.contains('mk')) {
+      const all = n.getClientRects(), k = [...n.parentNode.childNodes].indexOf(n);
+      if (all.length) { add(all[0].left, all[0], n.parentNode, k); add(all[all.length - 1].right, all[all.length - 1], n.parentNode, k + 1); }
+    }
+  }
+  return out;
+}
+function storeIdea(el) {   // the idea's words changed by hand
+  const i = el.idea, body = el.querySelector('.body');
+  body.normalize();
+  i.text = wordsOf(body).replace(/ {2,}/g, ' ').trim(); i.sum = '';
+  i.html = body.querySelector('.mk') ? body.innerHTML : null;
+  if (!i.text) { el.remove(); board.ideas = board.ideas.filter((o) => o !== i); board.ideas.sort((a, b) => a.order - b.order).forEach((o, n) => { o.order = n; }); } else fill(el, i);
+  drawLook(); settle();
+}
+function pickUp(e) {
+  const { el, whole } = hand, box = el.getBoundingClientRect(), style = getComputedStyle(el);
+  hand.mk = whole ? Object.assign(document.createElement('span'), { className: 'mk ' + SHAPES.find((c) => el.classList.contains(c)) }) : el;
+  hand.idea = el.closest('.idea');
+  hand.show = hand.mk.cloneNode(true);
+  if (whole) hand.show.textContent = bare(el.textContent);
+  hand.show.classList.add('in-hand');
+  hand.show.style.left = hand.show.style.top = '';   // one from an empty place carries its old place along
+  hand.show.style.fontSize = style.fontSize; hand.show.style.lineHeight = style.lineHeight;
+  document.body.append(hand.show);
+  hand.ox = hand.sx - box.left; hand.oy = hand.sy - box.top + (hand.show.offsetHeight - box.height) / 2;   // in the hand it's a little higher than in its line
+  getSelection().removeAllRanges();
+  document.body.style.userSelect = document.body.style.webkitUserSelect = 'none';
+  if (whole) { hand.mk.textContent = bare(el.textContent); hand.line = el.parentElement; hand.line.style.opacity = 0.25; }
+  else { hand.mark = document.createComment(''); el.replaceWith(hand.mark); }   // the words close up at once
+  hand.hosts = hand.idea ? [...plane.querySelectorAll('.idea .body')] : [...lines.querySelectorAll('.words')].filter((w) => w !== el);
+  hand.gaps = hand.hosts.flatMap(gapsIn);
+  hand.on = moved = true;
+}
+function aimHand(e) {
+  put(hand.show, { x: e.clientX - hand.ox, y: e.clientY - hand.oy });
+  const r = hand.show.getBoundingClientRect(), x = r.left, y = (r.top + r.bottom) / 2, p = board && panel.getBoundingClientRect();
+  hand.overBoard = Boolean(p && e.clientX > p.left && e.clientX < p.right && e.clientY > p.top && e.clientY < p.bottom);
+  const reach = (g) => Math.abs(g.y - e.clientY) < g.h * 0.8 ? Math.min(Math.abs(g.x - x), Math.abs(g.x - e.clientX)) : Infinity;
+  const near = !e.altKey && hand.overBoard === Boolean(hand.idea) ? hand.gaps.reduce((m, g) => reach(g) < (m ? reach(m) : 46) ? g : m, null) : null;
+  hand.gap = near;
+  nib.hidden = !near;
+  if (near) Object.assign(nib.style, { left: near.x + 2 + 'px', top: near.y - 10 + 'px', height: '20px' });
+  hand.spot = null;
+  const host = hand.overBoard ? plane : floats;
+  if (!near && !e.altKey && !(hand.overBoard && board.look === 'list'))
+    hand.spot = tidySpot(seen(hand.show), hand.overBoard ? otherIdeas() : [...lines.querySelectorAll('.words'), ...floats.querySelectorAll('.mk')].filter((o) => o !== hand.el && o.textContent.trim()).map(seen), host);
+  showSpot(hand.spot, hand.show, host);
+}
+addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.('#lines .mk, #floats .mk, #plane .mk, #lines .words.marked');
+  if (e.button || hand || !el || e.target.closest('.grip')) return;
+  const onIdea = el.closest('.idea');
+  if (onIdea ? onBoard() !== 'move' || onIdea.classList.contains('writing') || wordsOf(onIdea.querySelector('.body')).trim() === wordsOf(el).trim() : tool !== 'move') return;   // an idea that is all circle moves as an idea
+  hand = { el, whole: el.matches('.words'), id: e.pointerId, sx: e.clientX, sy: e.clientY };
+}, true);
+addEventListener('mousedown', (e) => { if (hand && !hand.el.closest('.idea')) e.preventDefault(); });   // press and drag moves it; a click still writes there, below
+lines.addEventListener('click', (e) => {
+  const w = e.target.closest('.words');
+  if (tool !== 'move' || moved || !w || !e.target.closest('.mk, .marked')) return;
+  const at = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+  w.focus();
+  if (at && w.contains(at.startContainer)) { getSelection().removeAllRanges(); getSelection().addRange(at); }
+});
+addEventListener('pointermove', (e) => {
+  if (!hand || e.pointerId !== hand.id) return;
+  if (!hand.on) { if (Math.hypot(e.clientX - hand.sx, e.clientY - hand.sy) < 5) return; pickUp(e); }
+  aimHand(e);
+});
+function letGo(e, cancel) {
+  if (!hand || e.pointerId !== hand.id) return;
+  const h = hand;
+  if (h.on && !cancel) aimHand(e);
+  hand = null; nib.hidden = true; showSpot(null);
+  if (!h.on) return;
+  document.body.style.userSelect = document.body.style.webkitUserSelect = '';
+  if (h.spot?.take && !cancel) put(h.show, { x: h.spot.x, y: h.spot.y });
+  const from = h.show.getBoundingClientRect(), back = () => { if (h.whole) h.line.style.opacity = ''; else h.mark.replaceWith(h.mk); };
+  const closeUp = () => {   // what it leaves behind: one space, not two
+    if (h.whole) { if (lines.children.length > 1) h.line.remove(); else h.line.replaceWith(addLine('')); return; }
+    const a = h.mark.previousSibling, b = h.mark.nextSibling;
+    if (a?.nodeType === 3 && b?.nodeType === 3 && /\s$/.test(a.data) && /^\s/.test(b.data)) b.data = b.data.replace(/^\s/, '');
+    h.mark.remove();
+  };
+  let end = h.mk;
+  if (cancel) { back(); end = h.whole ? h.el : h.mk; }
+  else if (h.gap) {
+    const { node, at, host } = h.gap, range = document.createRange();
+    range.setStart(node, at); range.insertNode(h.mk);
+    const a = h.mk.previousSibling, b = h.mk.nextSibling;
+    if (a && (a.nodeType !== 3 || (a.data && !/\s$/.test(a.data)))) h.mk.before(' ');
+    if (b && b.nodeType !== 8 && (b.nodeType !== 3 || (b.data && !/^\s/.test(b.data)))) h.mk.after(' ');
+    closeUp();
+    if (h.idea) { const to = host.closest('.idea'); if (to !== h.idea) storeIdea(h.idea); const n = [...to.querySelectorAll('.mk')].indexOf(h.mk); storeIdea(to); end = to.querySelectorAll('.mk')[n]; } else host.normalize();
+  } else if (h.overBoard && !h.idea) {   // from the day to the board: the words stay on the day, and the board gets them plain
+    back();
+    const i = newIdea(wordsOf(h.mk).trim()), p = plane.getBoundingClientRect();
+    landAt(i, from.left - p.left - 8, from.top - p.top - 6 + plane.scrollTop);
+    if (i.order === undefined) reorder(i, 1e9);
+    settle(); put(i.el, { ...place(i), s: 1, o: 1, r: 0 }); end = i.el;
+  } else if (h.idea && h.overBoard) {   // an empty place on the board: an idea of its own, still circled
+    closeUp();
+    const i = newIdea(wordsOf(h.mk).trim()), p = plane.getBoundingClientRect();
+    i.shape = SHAPES.find((c) => h.mk.classList.contains(c)); i.size = parseFloat(h.mk.style.getPropertyValue('--size')) || 1;
+    fill(i.el, i);
+    const x = from.left - p.left - 8, y = from.top - p.top - 6 + plane.scrollTop;
+    landAt(i, x, y);
+    if (i.order === undefined) reorder(i, 1e9);
+    storeIdea(h.idea); settle(); put(i.el, { ...place(i), s: 1, o: 1, r: 0 }); end = i.el;
+  } else if (h.idea) back();
+  else {   // an empty place on the day
+    closeUp();
+    floats.append(h.mk);
+    const r = floats.getBoundingClientRect();
+    Object.assign(h.mk.style, { left: from.left - r.left + 'px', top: from.top - r.top + 'px' });
+  }
+  if (end.parentElement !== floats) { h.mk.style.left = h.mk.style.top = ''; }
+  const to = end.getBoundingClientRect();   // the one in your hand clicks onto its new place
+  end.style.visibility = 'hidden';
+  go(h.show, { x: to.left, y: to.top }, { ...SNAP, done: () => { h.show.remove(); end.style.visibility = ''; } });
+}
+addEventListener('pointerup', (e) => letGo(e));
+addEventListener('pointercancel', (e) => letGo(e, true));
+let drag = null, sizing = null;
+const reach = (e) => Math.max(1, Math.hypot(e.clientX - sizing.left, e.clientY - sizing.top));   // how far the grip is from the top left corner, which stays put
+function setSize(el, size) {
+  size = Math.max(0.6, Math.min(4, size));
+  el.style.setProperty('--size', size);
+  const idea = el.closest('.idea');
+  if (el === idea) idea.idea.size = size; else idea.idea.html = idea.querySelector('.body').innerHTML;
+}
+addEventListener('pointermove', (e) => { if (!sizing || e.pointerId !== sizing.id) return;
+  if (!sizing.side) return setSize(sizing.el, sizing.was * reach(e) / sizing.far);
+  const i = sizing.el.idea;   // the side: longer or shorter lines, the letters keep their size
+  i.wide = Math.max(4, (e.clientX + sizing.off - sizing.left) / sizing.em);
+  Object.assign(sizing.el.style, { width: i.wide + 'em', maxWidth: 'none' });
+});
+function endSize(e) {
+  if (!sizing || e.pointerId !== sizing.id) return;
+  const { el, side } = sizing;
+  sizing = null; moved = true;
+  el.classList.remove('sizing');
+  if (!side) setSize(el, parseFloat(el.style.getPropertyValue('--size')) || 1);
+  go(el.closest('.idea'), { s: 1 }, { ...HOP, vel: { s: 0.6 } });
+}
+addEventListener('pointerup', endSize);
+addEventListener('pointercancel', endSize);
+addEventListener('pointerdown', (e) => {
+  if (e.button || drag || sizing || hand) return;
+  const grip = e.target.closest('#plane .grip, #plane .side');
+  if (grip) {
+    const el = grip.parentElement, box = el.getBoundingClientRect();
+    sizing = { el, id: e.pointerId, left: box.left, top: box.top, was: parseFloat(el.style.getPropertyValue('--size')) || 1 };
+    if (grip.className === 'side') Object.assign(sizing, { side: true, off: box.right - e.clientX, em: parseFloat(getComputedStyle(el).fontSize) });
+    sizing.far = reach(e);
+    el.classList.add('sizing');
+    return;
+  }
+  mouseDown = e.pointerType === 'mouse';
+  const idea = onBoard() === 'move' && e.target.closest('#plane .idea');
+  if (mouseDown && inSelection(e.clientX, e.clientY)) drag = { line: picked(), src: getSelection().getRangeAt(0) };
+  else if (idea && !idea.classList.contains('writing')) drag = { el: idea, idea: idea.idea, src: idea };
+  else return;
+  Object.assign(drag, { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: e.clientX, py: e.clientY, t: e.timeStamp, vx: 0, vy: 0 });
+});
+addEventListener('mousedown', (e) => { if (drag?.line || sizing) e.preventDefault(); });   // or the browser drops the selection
+addEventListener('dragstart', (e) => e.preventDefault());
+addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    lift();
+  }
+  const dt = Math.max(1, e.timeStamp - drag.t) / 1000;
+  drag.vx = drag.vx * 0.7 + (e.clientX - drag.px) / dt * 0.3; drag.vy = drag.vy * 0.7 + (e.clientY - drag.py) / dt * 0.3;
+  drag.px = e.clientX; drag.py = e.clientY; drag.t = e.timeStamp;
+  const x = e.clientX - drag.ox, y = e.clientY - drag.oy;
+  drag.spot = null;
+  if (over() && board.look === 'free' && !e.altKey) {
+    const r = plane.getBoundingClientRect(), [ox, oy] = drag.line ? [0, 0] : [r.left, r.top - plane.scrollTop];   // an idea counts from its board, a picked text from the screen
+    const s = tidySpot({ x: ox + x, y: oy + y, w: drag.el.offsetWidth, h: drag.el.offsetHeight }, otherIdeas(drag.el), plane);
+    if (s) drag.spot = { ...s, px: s.x - r.left, py: s.y - r.top + plane.scrollTop };
+  }
+  showSpot(drag.spot, drag.el, plane);
+  put(drag.el, { x, y });
+  go(drag.el, { r: Math.max(-5, Math.min(5, drag.vx * 0.005)), s: 1.03 }, SNAP);
+  aim();
+});
+function lift() {
+  if (drag.line) {   // a copy; the words stay on the day
+    openBoard();
+    const r = drag.src.getBoundingClientRect();
+    drag.el = Object.assign(document.createElement('div'), { className: 'idea ghost held' + (drag.line.length > 60 ? ' long' : ''), textContent: drag.line });
+    document.body.append(drag.el);
+    drag.ox = Math.min(drag.sx - r.left, drag.el.offsetWidth - 16); drag.oy = Math.min(drag.sy - r.top, drag.el.offsetHeight - 8);
+  } else {
+    const p = bodyOf(drag.el).p;
+    drag.ox = drag.sx - p.x.v; drag.oy = drag.sy - p.y.v;   // caught wherever it is, also halfway
+    for (const n of ['x', 'y']) { p[n].vel = 0; p[n].to = p[n].v; }
+    drag.el.classList.add('held');
+  }
+  drag.on = true;
+}
+const over = () => { if (!board) return false; const r = plane.getBoundingClientRect(); return drag.px > r.left && drag.px < r.right && drag.py > r.top && drag.py < r.bottom; };
+function spot() { const p = bodyOf(drag.el).p; if (!drag.line) return { x: p.x.v, y: p.y.v }; const r = plane.getBoundingClientRect(); return { x: p.x.v - r.left, y: p.y.v - r.top + plane.scrollTop }; }
+function aim() {   // a list shows where it will land
+  if (!over() || board.look === 'free') { slot.style.opacity = 0; return; }
+  const at = spot();
+  if (drag.idea) { reorder(drag.idea, at.y); settle(drag.idea); return; }   // the others make room
+  slot.style.transform = `translate(4px,${listTop(listRow(at.y, [...board.ideas].sort((a, b) => a.order - b.order)), board.ideas, plane.clientWidth) - 2}px)`;
+  slot.style.opacity = 1;
+}
+function drop(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  slot.style.opacity = 0; showSpot(null);
+  if (!d.on) { drag = null; if (d.line) getSelection().removeAllRanges(); return; }
+  const at = spot(), inside = over() && !cancel;
+  const most = (v) => e.timeStamp - d.t > 80 ? 0 : Math.max(-2500, Math.min(2500, v)), vel = { x: most(d.vx), y: most(d.vy) };
+  const thrown = Math.hypot(vel.x, vel.y) > 700, to = d.spot?.take && !e.altKey && !thrown ? { x: d.spot.px, y: d.spot.py } : { x: at.x + vel.x * 0.1, y: at.y + vel.y * 0.1 };   // into the dashed box, or on a little the way the hand sent it
+  drag = null;
+  moved = true;
+  if (d.line) {
+    if (!inside) { const r = d.src.getBoundingClientRect(); go(d.el, { x: r.left, y: r.top, r: 0, s: 1, o: 0 }, { ...SNAP, vel, done: () => d.el.remove() }); return; }
+    const i = newIdea(d.line), tilt = bodyOf(d.el).p.r.v;
+    put(i.el, { ...at, r: tilt, s: 1.03, o: 1 });
+    d.el.remove();
+    landAt(i, to.x, to.y);
+    if (i.order === undefined) reorder(i, 1e9);
+    settle(i);
+    go(i.el, { ...place(i), r: 0, s: 1 }, { ...DROP, vel });   // clicks into place
+    getSelection().removeAllRanges();
+  } else {
+    d.el.classList.remove('held');
+    if (inside || board.look === 'free') landAt(d.idea, to.x, to.y);
+    settle(d.idea);
+    go(d.el, { ...place(d.idea), r: 0, s: 1 }, { ...DROP, vel });
+  }
+}
+addEventListener('pointerup', (e) => { mouseDown = false; drop(e); setTimeout(rested, 0); });
+addEventListener('pointercancel', (e) => { mouseDown = false; drop(e, true); });
+
+// ===== Done with a pointer: click anywhere there's nothing for it to do, and you're writing again =====
+let downX = 0, downY = 0;
+addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; }, true);
+document.addEventListener('click', (e) => {
+  if (tool === 'move' || moved || Math.hypot(e.clientX - downX, e.clientY - downY) > 5 || e.target.closest('button, input, label, dialog, .grip, .side')) return;
+  const words = e.target.closest('#lines .words');
+  if (tool !== 'select' && (words || e.target.closest('#lines .sum, #plane .idea'))) return;   // the pencil or the AI works on this
+  setTool('move');
+  if (words) {   // the black arrow: a click on text writes right there
+    const spot = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    words.focus();
+    if (spot && words.contains(spot.startContainer)) { getSelection().removeAllRanges(); getSelection().addRange(spot); }
+  } else if (!inBox() && !e.target.closest('#board')) caretAtEnd(lastLine?.isConnected ? lastLine : lines.lastElementChild);
+});
+
+// ===== Drag the board away: by its top, or any empty place on it. Far enough or fast enough and it goes, else it comes back =====
+let tow = null;
+panel.addEventListener('pointerdown', (e) => {
+  if (e.button || tow || !board || e.target.closest('button, .idea') || (e.target === $('name') && document.activeElement === e.target)) return;
+  if (plane.contains(e.target) && (inBox() || onBoard() !== 'move')) return;   // a pencil there may be starting a selection
+  const p = bodyOf(panel).p;
+  tow = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - p.x.v, oy: e.clientY - p.y.v, px: e.clientX, py: e.clientY, t: e.timeStamp, vx: 0, vy: 0 };
+});
+$('name').addEventListener('mousedown', (e) => { if (document.activeElement !== e.target) e.preventDefault(); });   // press and drag moves the board,
+$('name').addEventListener('click', (e) => { if (!moved) e.target.focus(); });                                      // a click writes the name
+const gone = () => { const p = bodyOf(panel).p; return Math.hypot(p.x.v, p.y.v); };   // how far from its place
+const farEnough = () => gone() > 140;
+addEventListener('pointermove', (e) => {
+  if (!tow || e.pointerId !== tow.id) return;
+  if (!tow.on) {
+    if (Math.hypot(e.clientX - tow.sx, e.clientY - tow.sy) < 6) return;
+    tow.on = true;
+    const p = bodyOf(panel).p;   // from where it is now, so it doesn't jump, also when caught halfway
+    tow.ox = e.clientX - p.x.v; tow.oy = e.clientY - p.y.v;
+    document.activeElement?.blur();
+    document.body.style.userSelect = document.body.style.webkitUserSelect = 'none';
+    panel.classList.add('towed');
+  }
+  const dt = Math.max(1, e.timeStamp - tow.t) / 1000;
+  tow.vx = tow.vx * 0.7 + (e.clientX - tow.px) / dt * 0.3; tow.vy = tow.vy * 0.7 + (e.clientY - tow.py) / dt * 0.3;
+  tow.px = e.clientX; tow.py = e.clientY; tow.t = e.timeStamp;
+  put(panel, { x: e.clientX - tow.ox, y: e.clientY - tow.oy });
+  if (inBox()) {   // among the tabs: a side to snap to, or up to the box to put it away
+    tow.away = e.clientY < strip.parentElement.getBoundingClientRect().top;
+    tow.zone = !tow.away && gone() > 60 ? towZone(e) : null;
+    showZone(tow.zone);
+    boxIcon.classList.toggle('open', tow.away);
+    return;
+  }
+  boxIcon.classList.toggle('open', farEnough() && board.ideas.length > 0);   // the box opens: let go and it goes in
+});
+function untow(e, cancel) {
+  if (!tow || e.pointerId !== tow.id) return;
+  const t = tow, still = e.timeStamp - t.t > 80, most = (v) => still ? 0 : Math.max(-2500, Math.min(2500, v)), vel = { x: most(t.vx), y: most(t.vy) };
+  tow = null;
+  if (!t.on) return;
+  moved = true;
+  document.body.style.userSelect = document.body.style.webkitUserSelect = '';
+  panel.classList.remove('towed');
+  boxIcon.classList.remove('open');
+  showZone(null);
+  if (inBox()) {
+    if (!cancel && t.away) closeBoard(vel);
+    else if (!cancel && t.zone) dropInto(board, t.zone, vel);
+    else go(panel, { x: 0, y: 0 }, { ...DROP, vel });
+    return;
+  }
+  if (!cancel && (farEnough() || (gone() > 60 && Math.hypot(vel.x, vel.y) > 700))) closeBoard(vel);
+  else go(panel, { x: 0, y: 0 }, { ...DROP, vel });
+}
+addEventListener('pointerup', (e) => untow(e));
+addEventListener('pointercancel', (e) => untow(e, true));
+
+// ===== Into the box =====
+let lidTimer;
+function lid(ms) { boxIcon.classList.add('open'); clearTimeout(lidTimer); lidTimer = setTimeout(() => boxIcon.classList.remove('open'), ms); }
+function closeBoard(vel) {   // vel: it was dragged away, and goes on at that speed
+  const b = board;
+  if (!b) return;
+  if (inBox()) {
+    document.activeElement?.blur();
+    keep();
+    if (b.ideas.length) toss(vel);
+    return dropTab(b);
+  }
+  board = null;
+  document.body.classList.remove('gathering');
+  setTool('move');
+  if (b.fresh && b.ideas.length) { delete b.fresh; b.name ||= short(b.ideas[0].text); boards.unshift(b); }
+  else if (b.fresh) { const p = bodyOf(panel).p; go(panel, { x: p.x.v + (vel ? vel.x * 0.2 : 40), y: p.y.v + (vel ? vel.y * 0.2 : 0), o: 0 }, { vel, done: () => { if (!board) panel.style.display = 'none'; } }); return; }
+  b.name ||= short(b.ideas[0].text);
+  toss(vel);
+}
+function toss(vel) {
+  // a copy is tossed, so the real page is free again at once
+  const r = panel.getBoundingClientRect(), to = boxIcon.getBoundingClientRect();
+  const copy = panel.cloneNode(true);
+  copy.removeAttribute('id'); copy.inert = true;
+  copy.querySelectorAll('[id]').forEach((e) => { if (e.id === 'plane') { e.style.cssText = 'position:relative;flex:1;overflow:hidden;margin:0 10px 10px'; } e.removeAttribute('id'); });
+  Object.assign(copy.style, { position: 'fixed', zIndex: 40, left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', display: 'flex', flexDirection: 'column', background: 'var(--bg)', border: '1px solid var(--strong)', borderRadius: '14px', overflow: 'hidden', transformOrigin: '50% 50%', pointerEvents: 'none', transform: '' });
+  copy.firstElementChild.style.cssText = 'display:flex;gap:12px;padding:10px 18px';
+  document.body.append(copy);
+  panel.style.display = 'none';
+  put(copy, REST);
+  lid(650);
+  go(copy, { s: 0.22 }, { k: 260, c: 26 });
+  const end = { x: to.left + to.width / 2 - (r.left + r.width / 2), y: to.top + to.height / 2 - (r.top + r.height / 2) };
+  go(copy, { x: end.x, r: 200 }, { k: 130, c: 19, vel: { r: -120, x: vel?.x || 0 } });   // wind up a little, then over
+  go(copy, { y: end.y - 46 }, { k: 170, c: 21, vel: { y: vel ? vel.y : -300 } });
+  go(copy, { s: 0.22 }, { k: 300, c: 32 });
+  const land = () => { copy.remove(); go(boxIcon, { y: 0 }, { ...HOP, vel: { y: 200 } }); };
+  if (calm.matches) return land();
+  setTimeout(() => { go(copy, { y: end.y, s: 0.02 }, { k: 260, c: 26 }); }, 320);
+  setTimeout(land, 470);
+}
+$('close').addEventListener('click', () => closeBoard());
+
+// ===== The box: every board, and one opened big =====
+const fits = new ResizeObserver((all) => { for (const { target, contentRect } of all) { const mini = target.firstChild, [w, h] = mini.dataset.fit.split(' '); mini.style.transform = `scale(${Math.min(0.36, (contentRect.width - 16) / w, (contentRect.height - 12) / h)})`; } });
+function cardFor(b, pick = openTab) {
+  const el = Object.assign(document.createElement('button'), { className: 'card' });
+  const pic = Object.assign(document.createElement('span'), { className: 'pic' }), mini = Object.assign(document.createElement('span'), { className: 'mini' });
+  mini.dataset.look = b.look;
+  let wide = 520, high = 380;
+  for (const i of b.ideas) { const at = place(i, b.look, 570, b.ideas), size = measure(i, b.look, 570); wide = Math.max(wide, at.x + size.w); high = Math.max(high, at.y + size.h + 10); const el = Object.assign(document.createElement('span'), { className: 'idea', style: `transform:translate(${at.x}px,${at.y}px)` }); fill(el, i); mini.append(el); }
+  mini.dataset.fit = wide + ' ' + high;
+  pic.append(mini);
+  fits.observe(pic);
+  el.append(pic, Object.assign(document.createElement('b'), { textContent: title(b) }), Object.assign(document.createElement('small'), { textContent: b.when + ' · ' + b.ideas.length + (b.ideas.length === 1 ? ' idea' : ' ideas') }));
+  el.addEventListener('click', () => { if (!moved) pick(b, el.querySelector('.pic').getBoundingClientRect()); });
+  el.board = b;
+  return el;
+}
+function openBox() {
+  if (inBox()) return goTo(0);
+  if (board) closeBoard();
+  setTool('move');
+  document.body.classList.add('in-box');
+  panel.classList.add('full');
+  panel.style.display = 'none';
+  strip.append(panel);
+  cur = 0;
+  draw(); jump(0);
+  $('cards').replaceChildren(...boards.map((b) => cardFor(b)));
+  lid(700);
+  go(boxIcon, { y: 0 }, { ...HOP, vel: { y: -180 } });
+  const from = boxIcon.getBoundingClientRect();
+  [...$('cards').children].forEach((c, n) => {   // they pop up out of it
+    const r = home(c);
+    put(c, { x: from.left + 22 - (r.left + r.width / 2), y: from.top + 22 - (r.top + r.height / 2), s: 0.05, r: 30, o: 0 });
+    setTimeout(() => go(c, REST, { k: 420, c: 33 }), calm.matches ? 0 : Math.min(n, 6) * 25);
+  });
+}
+boxIcon.addEventListener('click', openBox);
+function leaveBox() {   // the tabs stay open for next time
+  activate(null);
+  cur = 0; tidy();
+  document.body.classList.remove('in-box');
+  panel.classList.remove('full', 'glide');
+  for (const k of ['left', 'top', 'width', 'height']) panel.style[k] = '';
+  strip.parentElement.append(panel);
+  lid(350);
+}
+$('back-day').addEventListener('click', leaveBox);
+
+// ===== Tabs: every open board. Side by side in a strip you swipe; past the last one is a new board =====
+// A tab is one board, or several sharing the screen: columns, each with boards under each other.
+// Only the board under the pointer is the real one (#board). The others are pictures of themselves until you get there
+const strip = $('strip'), [homePage] = strip.children;
+let newPage = strip.children[1];
+let groups = [], cur = 0;   // cur: 0 the box, then the tabs
+const short = (text) => { const words = text.split('\n')[0].split(' '); let out = words.shift(); while (words.length && (out + ' ' + words[0]).length <= 28) out += ' ' + words.shift(); return out; };
+const title = (b) => b.name || (b.ideas[0] ? short(b.ideas[0].text) : '') || 'new board';
+const empty = (b) => b.pick || (!b.name && !b.ideas.length);
+const has = (g, b) => g.cols.some((c) => c.includes(b));
+const without = (cols, drop) => cols.map((c) => c.filter((b) => !drop(b))).filter((c) => c.length);
+function cells(cols) {   // where each board of a tab goes
+  const pad = phone.matches ? 8 : 24, gap = 10, w = (strip.clientWidth - pad * 2 - gap * (cols.length - 1)) / cols.length;
+  return cols.flatMap((c, col) => c.map((b, row) => { const h = (strip.clientHeight - 2 - pad - gap * (c.length - 1)) / c.length; return { b, col, row, left: pad + col * (w + gap), top: 2 + row * (h + gap), width: w, height: h }; }));
+}
+const sit = (el, c, x = 0) => Object.assign(el.style, { left: c.left + x + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px' });
+function picture(c, g) {
+  const { b } = c, el = b.still ||= Object.assign(document.createElement('div'), { className: 'pane still' });
+  el.board = b;
+  if (b.pick) {   // the free side: choose what goes there
+    if (el.firstChild) return el;
+    const bar = document.createElement('div'), picks = Object.assign(document.createElement('div'), { className: 'picks' }), no = Object.assign(document.createElement('button'), { className: 'btn', textContent: '×', ariaLabel: 'no board here' });
+    const choose = (o) => {
+      groups.forEach((x) => { if (x !== g) x.cols = without(x.cols, (n) => n === o); });
+      g.cols = g.cols.map((col) => col.map((n) => n === b ? o : n));
+      groups = groups.filter((x) => x.cols.length); cur = groups.indexOf(g) + 1;
+      activate(o); jump(cur);
+    };
+    no.addEventListener('click', () => { g.cols = without(g.cols, (n) => n === b); draw(true); });
+    bar.append(Object.assign(document.createElement('b'), { className: 'nm', textContent: 'what goes here?' }), no);
+    const fresh = Object.assign(document.createElement('button'), { className: 'card new', innerHTML: '<span class="pic">+</span><b>new board</b>' });
+    fresh.addEventListener('click', () => choose(newBoard()));
+    picks.append(fresh, ...boards.filter((o) => !has(g, o)).map((o) => cardFor(o, choose)));
+    el.append(bar, picks);
+    return el;
+  }
+  const bar = panel.firstElementChild.cloneNode(true), tools = boardTools.cloneNode(true), page = Object.assign(document.createElement('div'), { className: 'plane' });
+  bar.querySelector('input').replaceWith(Object.assign(document.createElement('span'), { className: 'nm', textContent: title(b) }));
+  bar.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  bar.querySelectorAll('[data-look-pick]').forEach((n) => n.setAttribute('aria-pressed', n.dataset.lookPick === b.look));
+  page.dataset.look = b.look;
+  for (const i of b.ideas) { const at = place(i, b.look, c.width - 22, b.ideas), d = Object.assign(document.createElement('div'), { className: 'idea', style: `transform:translate(${at.x}px,${at.y}px)` }); fill(d, i); page.append(d); }
+  if (!b.ideas.length) page.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: 'drag an idea here, or click and write' }));
+  el.replaceChildren(bar, tools, page);
+  return el;
+}
+function draw(glide, held) {   // glide: boards slide to their new size. held: the real one comes from under your hand
+  $('close').textContent = '×'; $('close').ariaLabel = 'close this board';
+  for (const g of groups) g.page ||= Object.assign(document.createElement('section'), { className: 'page' });
+  const pages = [homePage, ...groups.map((g) => g.page), newPage];
+  for (const el of [...strip.children]) if (el !== panel && !pages.includes(el)) el.remove();
+  pages.forEach((el, n) => { if (strip.children[n] !== el) strip.insertBefore(el, strip.children[n] || null); });
+  groups.forEach((g, n) => {
+    const all = cells(g.cols);
+    for (const el of [...g.page.children]) if (!all.some((c) => c.b.still === el)) el.remove();
+    for (const c of all) {
+      const el = picture(c, g), was = el.parentElement === g.page;
+      el.classList.toggle('glide', Boolean(glide && was));
+      sit(el, c);
+      if (!was) g.page.append(el);
+      el.style.visibility = c.b === board ? 'hidden' : '';
+      if (c.b === board) { panel.classList.toggle('glide', Boolean(glide && !held)); sit(panel, c, (n + 1) * strip.clientWidth); }
+    }
+  });
+  drawTabs();
+  if (glide && board) { settle(); setTimeout(() => { if (board && !drag) settle(); }, 260); }   // the ideas find their place in the new size
+}
+let tabsKey = '';
+function drawTabs() {
+  if (!inBox()) return;
+  const nav = $('tabs'), open = groups.map((g) => g.cols.flat().filter((b) => !b.pick));
+  const id = (b) => b.id ||= ++ids, key = open.map((g) => g.map(id).join('-')).join('|');
+  if (key !== tabsKey || !nav.firstChild) {   // only names changed: keep the buttons, one may be under a click
+    tabsKey = key;
+    const btn = (text, click, b) => { const el = Object.assign(document.createElement('button'), { textContent: text }); el.board = b; el.addEventListener('click', () => { if (!moved) click(); }); return el; };
+    nav.replaceChildren(btn('the box', () => goTo(0)), ...open.map((g) => { const el = Object.assign(document.createElement('span'), { className: 'g' + (g.length > 1 ? ' many' : '') }); el.append(...g.map((b) => btn(title(b), () => openTab(b), b))); return el; }), Object.assign(btn('+', () => goTo(groups.length + 1)), { ariaLabel: 'new board' }));
+  }
+  nav.querySelectorAll('.g button').forEach((el) => { el.textContent = title(el.board); });
+  [...nav.children].forEach((el, n) => { const on = n === cur && n <= groups.length; if (on && !el.classList.contains('on')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); el.classList.toggle('on', on); });
+}
+let ids = 0;
+const jump = (n) => strip.scrollTo({ left: n * strip.clientWidth, behavior: 'instant' });
+let gliding = 0;
+function goTo(n) {   // a click on a tab: there in a quarter of a second (the browser's own smooth scroll takes four times that)
+  const from = strip.scrollLeft, to = n * strip.clientWidth, t0 = performance.now(), me = ++gliding;
+  if (calm.matches) return jump(n);
+  strip.style.scrollSnapType = 'none';
+  (function step(now) {
+    if (me !== gliding) return;   // a swipe or another click took over
+    const t = Math.min(1, Math.max(0, now - t0) / 260);
+    strip.scrollLeft = from + (to - from) * (1 - (1 - t) ** 4);
+    if (t < 1) requestAnimationFrame(step); else { strip.style.scrollSnapType = ''; arrive(); }
+  })(t0);
+}
+for (const type of ['wheel', 'touchstart']) strip.addEventListener(type, () => { gliding++; strip.style.scrollSnapType = ''; }, { passive: true });
+const newBoard = () => ({ name: '', look: 'free', when: 'today', ideas: [] });
+function keep() {   // a board with something on it belongs in the box
+  for (const b of groups.flatMap((g) => g.cols.flat())) if (!empty(b) && !boards.includes(b)) boards.unshift(b);
+}
+function tidy() {   // what you swiped away from: empty boards and unused sides go
+  const here = groups[cur - 1];
+  keep();
+  for (const g of groups) if (g !== here) g.cols = without(g.cols, empty);
+  groups = groups.filter((g) => g.cols.length);
+  cur = here ? groups.indexOf(here) + 1 : 0;
+}
+function activate(b, glide) {   // this one becomes the real board
+  if (board === b && b) return draw(glide);
+  if (panel.contains(document.activeElement)) document.activeElement.blur();
+  board = b;
+  put(panel, REST);
+  panel.style.display = b ? 'flex' : 'none';
+  draw(glide);
+  if (!b) return;
+  groups.find((g) => has(g, b)).last = b;
+  showBoard(b);
+}
+function openTab(b, from) {
+  const at = groups.findIndex((g) => has(g, b));
+  if (at >= 0) return goTo(at + 1);
+  groups.push({ cols: [[b]] });
+  cur = groups.length;
+  activate(b); jump(cur);
+  if (from) { const p = home(panel); put(panel, { x: from.left - p.left, y: from.top - p.top, s: from.width / p.width, o: 0.4 }); go(panel, REST, { k: 480, c: 40 }); }
+}
+function dropTab(b) {   // closed: the others take its room
+  board = null;
+  panel.style.display = 'none';
+  put(panel, REST);
+  const g = groups.find((o) => has(o, b));
+  g.cols = without(g.cols, (o) => o === b);
+  if (g.cols.flat().every((o) => o.pick)) groups = groups.filter((o) => o !== g);
+  cur = Math.min(cur, groups.length);
+  draw(true); jump(cur); arrive();
+}
+let stopTimer;
+strip.addEventListener('scroll', () => { clearTimeout(stopTimer); stopTimer = setTimeout(arrive, 90); });
+function arrive() {   // the swiping is done: this is the tab you're on
+  if (!inBox()) return;
+  const w = strip.clientWidth, n = Math.round(strip.scrollLeft / w);
+  if (drag || tow || carry || Math.abs(strip.scrollLeft - n * w) > 2) { clearTimeout(stopTimer); stopTimer = setTimeout(arrive, 90); return; }
+  if (n > groups.length) {   // past the last one: that page becomes a new board, with a fresh page after it. (A page put in before it would make the browser follow the old one, for ever)
+    groups.push({ cols: [[newBoard()]], page: newPage });
+    newPage.className = 'page'; newPage.textContent = '';
+    newPage = Object.assign(document.createElement('section'), { className: 'page new-page', textContent: 'new board' });
+  }
+  cur = n;
+  tidy();
+  const g = groups[cur - 1], all = g ? g.cols.flat().filter((b) => !b.pick) : [];
+  activate(all.includes(board) ? board : all.includes(g?.last) ? g.last : all[0] || null);
+  jump(cur);
+  if (!cur) $('cards').replaceChildren(...boards.map((b) => cardFor(b)));
+}
+const busyWriting = () => document.querySelector('.writing') || document.activeElement === $('name');
+strip.addEventListener('pointerover', (e) => {   // the board under the mouse is the one you work on
+  const el = e.target.closest('.still');
+  if (el && !el.board.pick && e.pointerType === 'mouse' && !e.buttons && !drag && !tow && !carry && !busyWriting()) activate(el.board);
+});
+strip.addEventListener('pointerdown', (e) => { const el = e.target.closest('.still'); if (el && !el.board.pick) activate(el.board); });
+
+// ===== Snap: drag a tab, a card or a board by its top to the left, right, top or bottom =====
+function where(b, x, y, reach = 0.3) {   // what the screen would become. x, y inside the strip
+  const W = strip.clientWidth, H = strip.clientHeight, g = groups[cur - 1], others = g ? without(g.cols, (o) => o === b || o.pick) : [];
+  const side = (r) => Object.entries({ left: (x - r.left) / r.width, right: (r.left + r.width - x) / r.width, top: (y - r.top) / r.height, bottom: (r.top + r.height - y) / r.height }).sort((m, n) => m[1] - n[1])[0];
+  let out;
+  if (!others.length) {   // alone: it takes half, the other half asks what goes there
+    const [to, far] = side({ left: 0, top: 0, width: W, height: H }), free = { pick: true };
+    if (far > reach) return null;
+    out = { left: [[b], [free]], right: [[free], [b]], top: [[b, free]], bottom: [[free, b]] }[to];
+  } else {
+    const off = (c) => Math.hypot(Math.max(c.left - x, 0, x - c.left - c.width), Math.max(c.top - y, 0, y - c.top - c.height));
+    const c = cells(others).sort((m, n) => off(m) - off(n))[0], [to] = side(c);
+    out = others.map((col) => [...col]);
+    if (to === 'left' || to === 'right') out.splice(c.col + (to === 'right'), 0, [b]); else out[c.col].splice(c.row + (to === 'bottom'), 0, b);
+  }
+  const all = cells(out);
+  return all.some((c) => c.width < 280 || c.height < 170) ? null : { cols: out, cell: all.find((c) => c.b === b) };
+}
+const same = (m, n) => JSON.stringify(m.map((c) => c.map((b) => b.pick ? 0 : b.id))) === JSON.stringify(n.map((c) => c.map((b) => b.pick ? 0 : b.id)));
+function towZone(e) {   // you hold it by its top, so count from its middle
+  const g = groups[cur - 1], c = cells(g.cols).find((o) => o.b === board), dx = e.clientX - tow.sx, dy = e.clientY - tow.sy;
+  const alone = g.cols.flat().filter((b) => !b.pick).length < 2, r = strip.getBoundingClientRect();
+  const z = where(board, alone ? strip.clientWidth / 2 + dx * 1.6 : e.clientX - r.left, (alone ? strip.clientHeight / 2 : c.top + c.height / 2) + dy * 1.6);
+  return z && !same(z.cols, g.cols) ? z : null;
+}
+const zone = Object.assign(document.createElement('div'), { id: 'zone', hidden: true });
+document.body.append(zone);
+function showZone(z) { zone.hidden = !z; if (z) { const r = strip.getBoundingClientRect(); sit(zone, { ...z.cell, left: z.cell.left + r.left, top: z.cell.top + r.top }); } }
+function dropInto(b, z, vel) {   // vel: it was the board itself, let go at that speed
+  const from = vel && panel.getBoundingClientRect();
+  let g = groups[cur - 1];
+  for (const o of groups) if (o !== g) o.cols = without(o.cols, (n) => n === b);
+  if (g) g.cols = z.cols; else groups.push(g = { cols: z.cols });
+  groups = groups.filter((o) => o.cols.length);
+  cur = groups.indexOf(g) + 1;
+  if (vel) draw(true, true); else activate(b, true);
+  jump(cur);
+  if (vel) { const p = home(panel); put(panel, { x: from.left - p.left, y: from.top - p.top }); go(panel, { x: 0, y: 0 }, { ...DROP, vel }); }
+  else { put(panel, { s: 0.97, o: 0.5 }); go(panel, REST, SNAP); }
+}
+let carry = null;   // a tab or a card under the hand
+addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('#tabs .g button, #cards .card');
+  if (e.button || !el || (el.matches('.card') && e.pointerType !== 'mouse')) return;   // a finger on the cards scrolls them
+  carry = { b: el.board, id: e.pointerId, sx: e.clientX, sy: e.clientY };
+});
+addEventListener('pointermove', (e) => {
+  if (!carry || e.pointerId !== carry.id) return;
+  if (!carry.chip) {
+    if (Math.hypot(e.clientX - carry.sx, e.clientY - carry.sy) < 6) return;
+    moved = true;
+    document.body.style.userSelect = document.body.style.webkitUserSelect = 'none';
+    carry.chip = Object.assign(document.createElement('div'), { className: 'chip', textContent: title(carry.b) });
+    document.body.append(carry.chip);
+  }
+  put(carry.chip, { x: e.clientX - 24, y: e.clientY - 18 });
+  const r = strip.getBoundingClientRect(), g = groups[cur - 1];
+  const z = e.clientY > r.top && Math.hypot(e.clientX - carry.sx, e.clientY - carry.sy) > 40 ? where(carry.b, e.clientX - r.left, e.clientY - r.top, cur ? 0.3 : 0.16) : null;
+  carry.zone = z && !(g && same(z.cols, g.cols)) ? z : null;
+  showZone(carry.zone);
+});
+function setDown(e, cancel) {
+  if (!carry || e.pointerId !== carry.id) return;
+  const c = carry;
+  carry = null;
+  if (!c.chip) return;
+  document.body.style.userSelect = document.body.style.webkitUserSelect = '';
+  showZone(null);
+  if (c.zone && !cancel) { c.chip.remove(); c.b.id ||= ++ids; dropInto(c.b, c.zone); }
+  else go(c.chip, { x: c.sx - 24, y: c.sy - 18, o: 0 }, { ...SNAP, done: () => c.chip.remove() });
+}
+addEventListener('pointerup', (e) => setDown(e));
+addEventListener('pointercancel', (e) => setDown(e, true));
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('settings').open) return;
+  if (document.activeElement?.isContentEditable) return;
+  if (tool !== 'move') { setTool('move'); if (lastLine?.isConnected && !document.body.classList.contains('in-box')) caretAtEnd(lastLine); return; }
+  if (inBox()) { if (cur) goTo(0); else leaveBox(); }
+});
+addEventListener('resize', () => { if (inBox()) { draw(); jump(cur); } if (board) settle(); });
+</script>
+</body>
+</html>

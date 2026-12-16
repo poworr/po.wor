@@ -219,20 +219,28 @@ async function setUpAutosave(done) {
 function autosave() {
   window.syncSoon?.();   // js/sync.js (auto sync, if you set it up): send it to your other devices too
   if (!autosaveFile && !inApp) return;
+  localStorage.setItem('po.wor:unsaved', Date.now() + '-' + Math.random());   // until the file has it
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(writeAutosave, 500);
 }
 // It reads the file first and brings in what's newer, so it never writes over
 // what the app (or another computer) saved in the meantime.
 async function writeAutosave() {
+  const unsaved = localStorage.getItem('po.wor:unsaved');
+  const saved = () => { if (localStorage.getItem('po.wor:unsaved') === unsaved) localStorage.removeItem('po.wor:unsaved'); };   // not when you wrote on meanwhile
   try {
     await readAutosave();
-    if (inApp) return await window.pywebview.api.save(backupData());
+    if (inApp) { await window.pywebview.api.save(backupData()); return saved(); }
     if (await autosaveFile.queryPermission({ mode: 'readwrite' }) !== 'granted') return;
     const out = await autosaveFile.createWritable();
     await out.write(backupData());
     await out.close();
+    saved();
   } catch (e) {}
+}
+// You changed something and left that page within the half second: the next page writes it
+function finishSaving() {
+  if ((autosaveFile || inApp) && localStorage.getItem('po.wor:unsaved')) return writeAutosave();
 }
 
 // Bring in what's newer in the autosave file: the Mac app or another computer may have changed it.

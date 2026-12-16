@@ -6,9 +6,10 @@
   <title>Inside the box — po.wor</title>
   <link rel="icon" href="images/logo.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/boards.css">
   <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
 </head>
-<body>
+<body class="box-page">
 
   <!-- Same header as the homepage -->
   <header>
@@ -23,9 +24,14 @@
     </a>
   </header>
 
-  <main>
-    <!-- Merch and products will go here one day. -->
-    <p class="muted">see you soon...</p>
+  <!-- Your idea boards (js/box-page.js): every board as a picture, and the ones you open as tabs to swipe through and snap side by side -->
+  <main class="planner">
+    <div class="shelf"><nav id="tabs" aria-label="open boards"></nav><a href="notebook.html" id="back-day" aria-label="back to today">today</a></div>
+    <div id="strip">
+      <section class="sheet" id="home"><div id="cards"></div></section>
+      <section class="sheet new-sheet">new board</section>
+    </div>
+    <p id="note" role="status" hidden></p>
   </main>
 
   <footer>
@@ -33,6 +39,14 @@
     <span>&copy; 2026 po.wor</span>
   </footer>
   <script src="js/footer.js"></script>   <!-- fills the footer with the icons -->
+  <script src="js/fresh.js"></script>   <!-- reloads once when the site has a newer version -->
+  <script src="js/backup.js"></script>   <!-- the same saving as the notebook: autosave file, auto sync -->
+  <script src="js/sync.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/cloud-ai.js"></script>
+  <script src="js/board.js"></script>   <!-- what a board is when it's saved -->
+  <script src="js/idea-board.js"></script>   <!-- the board itself and the pointers -->
+  <script src="js/box-page.js"></script>
 
 </body>
 </html>

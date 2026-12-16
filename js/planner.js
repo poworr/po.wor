@@ -95,7 +95,6 @@ function render() {
   $('title').hidden = own;
   $('week-hours').hidden = view !== 'week';
   window.closeWeekPlan?.();
-  $('today-acts').hidden = view !== 'day';   // sum up, hide list (js/board.js)
   if (view === 'day') renderDay();
   if (view === 'week') window.drawWeek?.();     // js/week.js
   if (view === 'month') renderMonth();
@@ -103,6 +102,7 @@ function render() {
   // the blueprint's title block (notebook.html): which page, and today
   $('tb-name').textContent = 'notebook · ' + view;
   $('tb-date').textContent = format(new Date(), { day: 'numeric', month: 'short', year: 'numeric' });
+  window.drawPointers?.();   // circled words on an empty place, and the board beside the day (js/day-pointers.js)
   window.placeIdeaBar?.();   // another screen: the bar over what you picked goes (js/ideas.js)
   remember();
 }
@@ -114,7 +114,6 @@ function renderDay() {
   at = -1;
   makeDoc($('doc'), day, '• start writing…');
   window.drawToday?.();   // the Today station on top of today (js/today.js)
-  window.drawBoard?.(day);   // the free board beside the list (js/board.js)
   window.drawLeftLine?.();   // what was left undone (js/week.js)
 }
 
@@ -356,7 +355,7 @@ function draw(doc) {
     row.dataset.i = i;   // which line it is
     row.append(typing() ? page : look(doc, i));
     row.addEventListener('click', (event) => {
-      if (typing()) return;
+      if (typing() || window.handsOff?.()) return;   // another pointer is on (js/day-pointers.js)
       if (String(getSelection())) return;   // you selected text (to copy it): don't start typing
       if (event.target.classList.contains('bullet')) {   // click a • or ○: done
         doc.lines[i] = markDone(doc.lines[i]);
@@ -369,7 +368,6 @@ function draw(doc) {
     (home ? home.box(i) : doc.el).appendChild(row);
   });
   if (home) home.done();
-  window.boardMarkNew?.();   // the lines sum up just added (js/board.js)
   window.markTray?.(doc);    // → on the week's tray (js/week.js)
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
@@ -378,7 +376,7 @@ function draw(doc) {
   // Click under the last line: keep writing at the end
   doc.el.onmousedown = (event) => { if (event.target === doc.el) event.preventDefault(); };
   doc.el.onclick = (event) => {
-    if (event.target === doc.el && !String(getSelection())) writeAtEnd(doc);
+    if (event.target === doc.el && !window.handsOff?.() && !String(getSelection())) writeAtEnd(doc);
   };
 }
 
@@ -462,16 +460,23 @@ function show(line) {
 
 // An element with ***bold italic***, **bold**, *italic*, ~~crossed~~, ==highlight== and `code` inside,
 // and [[links]], #tags and https:// web links you can tap (js/links.js)
+// A circle round some words, ◯⟦words⟧ (js/board.js), is one too.
 const INLINE = { '***': 'strong', '**': 'strong', '*': 'em', '~~': 's', '==': 'mark', '`': 'code' };
 function element(tag, text) {
   const el = document.createElement(tag);
   // split keeps what the ( ) found at the odd places: only those are marks, links or tags
   // (so "**b**#x" doesn't make #x a tag: no space before it). A tag has a letter: #12 isn't one.
   // A web link goes first, so the # in https://x.com/#y stays part of it; a full stop after it isn't.
-  const parts = text.split(/(https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#(?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/u);
+  const parts = text.split(/([◯◎◌□][\d.]*⟦[^⟦⟧\n]+⟧|https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|~~[^~]+~~|==[^=]+==|`[^`]+`|\[\[[^[\]\n]+?\]\]|(?<=^|\s)#(?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/u);
   parts.forEach((part, i) => {
     if (!part) return;
     if (i % 2 === 0) { el.append(part); return; }   // plain text
+    if (part.endsWith('⟧')) {   // circled words
+      const mark = element('span', part.slice(part.indexOf('⟦') + 1, -1));
+      mark.className = 'mk ' + SHAPE_OF[part[0]];
+      el.appendChild(mark);
+      return;
+    }
     if (/^https?:\/\//.test(part)) {   // opens in a new tab (js/links.js keeps the line from starting to edit)
       el.appendChild(Object.assign(document.createElement('a'), { href: part, textContent: part, className: 'weblink', target: '_blank', rel: 'noopener' }));
       return;
@@ -488,8 +493,10 @@ function element(tag, text) {
     const mark = Object.keys(INLINE).find((k) => part.length > 2 * k.length && part.startsWith(k) && part.endsWith(k));
     if (mark) {
       const inner = document.createElement(INLINE[mark]);
-      inner.textContent = part.slice(mark.length, -mark.length);
-      if (mark === '***') inner.replaceChildren(Object.assign(document.createElement('em'), { textContent: inner.textContent }));
+      const words = part.slice(mark.length, -mark.length);
+      if (mark === '***') inner.append(element('em', words));
+      else if (mark === '`') inner.textContent = words;   // code stays as it's written
+      else inner.append(...element('span', words).childNodes);   // a circle inside bold
       el.appendChild(inner);
     } else {
       el.append(part);
@@ -1069,7 +1076,7 @@ function useFormat(f) {
 // when that fails, it takes the line from its start (or to its end).
 function blockFromSelection() {
   const sel = getSelection();
-  if (sel.isCollapsed || !sel.rangeCount) return false;
+  if (sel.isCollapsed || !sel.rangeCount || window.handsOff?.()) return false;   // another pointer is on: the words stay selected for it
   const range = sel.getRangeAt(0);
   const rowOf = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('.row');
   const rowA = rowOf(range.startContainer), rowB = rowOf(range.endContainer);
@@ -1148,6 +1155,7 @@ const busyHands = () => Boolean(window.boardBusy?.()) || Boolean(window.weekBusy
 async function syncFromFile() {
   if (document.activeElement === page || busyHands()) return;
   if (await readAutosave() && document.activeElement !== page && !busyHands()) render();
+  finishSaving();   // js/backup.js
 }
 window.addEventListener('focus', syncFromFile);
 // Another tab or the Chrome extension's popup changed what's saved: show it (not while you're typing a line)
@@ -1166,6 +1174,8 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\ntab  sub-task   shift+tab  back out' +
   '\nshift+↑ ↓  select across lines   cmd+a  the whole page   option+↑ ↓  move lines' +
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
+  '\n\npointers (on a day)\nhold ⌥⌘  the black one: select any text, drag it to an idea board   ⌥⌘+↑ ↓  the others\nor when not typing   s  select   a  AI, short words   c  circle   r  rectangle   d  dashed   o  dotted   p  pen   e  eraser   h  write' +
+  '\na click on nothing puts it away   enter  adds what you selected' +
   '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  notes   ⌥s  study   ⌥,  settings' +
   '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
 
