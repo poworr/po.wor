@@ -1364,6 +1364,33 @@
     "mastered": false
   },
   {
+    "id": "python-86",
+    "what": "a function without ( ): hand it over for someone else to run",
+    "syntax": "def shout(text):\n    print(text.upper())\n\ndef twice(job, value):     # job is a function\n    job(value)             # here it runs\n    job(value)\n\ntwice(shout, \"hi\")         # shout, not shout(\"hi\")",
+    "result": "HI\nHI",
+    "parts": [
+      [
+        "shout",
+        "the function itself, like a tool you hand over"
+      ],
+      [
+        "shout(\"hi\")",
+        "runs it now and gives what it returns"
+      ],
+      [
+        "twice(shout, \"hi\")",
+        "the function first, its value separately"
+      ]
+    ],
+    "use": "run this later, run this when it is done, sort by this",
+    "explain": "With twice(shout(\"hi\"), \"hi\") shout runs once, too early, and returns None. Then job(value) stops with \"'NoneType' object is not callable\". If the function needs values, pass them separately, or wrap the call: lambda: shout(\"hi\").",
+    "example": "po.wor Mac app (app/powor.py): AppHelper.callAfter(NSCursor.setHiddenUntilMouseMoves_, False) gets the function and its False separately.",
+    "remember": "No brackets = here is the tool. Brackets = use it now.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Functions"
+  },
+  {
     "id": "python-25",
     "category": "Functions",
     "what": "map and filter: apply and keep",
@@ -2465,6 +2492,37 @@
     "builtFrom": "Class.name_part_part_(value, value, value), then .fill() on the result",
     "remember": "One _ per value.",
     "mastered": false
+  },
+  {
+    "id": "python-87",
+    "what": "AppHelper.callAfter(function, value): run it on the window's own thread",
+    "syntax": "from AppKit import NSCursor\nfrom PyObjCTools import AppHelper\n\nclass Notebook:\n    def show_pointer(self):        # the page calls this, on another thread\n        AppHelper.callAfter(NSCursor.setHiddenUntilMouseMoves_, False)",
+    "result": "the mouse pointer shows again at once, without moving the mouse",
+    "parts": [
+      [
+        "callAfter(function, value)",
+        "put it in line for the main thread and go on"
+      ],
+      [
+        "NSCursor.setHiddenUntilMouseMoves_",
+        "the function, without ( )"
+      ],
+      [
+        "False",
+        "its value: do not hide the pointer"
+      ],
+      [
+        "callLater(2, function, value)",
+        "the same, but after 2 seconds"
+      ]
+    ],
+    "use": "changing windows, pointers and buttons from code the page called",
+    "explain": "A Mac app draws its windows on one thread, the main thread. pywebview runs the methods the page calls on other threads, and touching the window from there can go wrong or crash. callAfter does not wait, so you get no answer back from the function.",
+    "example": "picking a pointer with a key in the po.wor Mac app (app/powor.py show_pointer)",
+    "remember": "Windows have one boss thread: leave the job on its desk.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Mac apps and pictures"
   },
   {
     "id": "python-58",
