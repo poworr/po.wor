@@ -308,8 +308,7 @@ function write(el, x, y) {
   if (stale) fill(el, i);                         // or changed: write in the new words
   const body = el.querySelector('.body'), was = i.text;
   el.classList.add('writing');
-  body.contentEditable = 'plaintext-only';
-  if (body.contentEditable !== 'plaintext-only') body.contentEditable = 'true';   // an older browser
+  try { body.contentEditable = 'plaintext-only'; } catch { body.contentEditable = 'true'; }   // an older browser doesn't know it
   body.spellcheck = false;
   body.setAttribute('role', 'textbox'); body.setAttribute('aria-multiline', 'true'); body.setAttribute('aria-label', 'idea');
   body.focus({ preventScroll: true });

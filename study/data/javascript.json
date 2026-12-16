@@ -2892,6 +2892,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-340",
+    "what": "get and set in an object: a property that runs a function",
+    "syntax": "const boards = (() => {\n  let board = 'today', moves = 0;                  // private: only this function sees them\n  return {\n    get board() { return board; },                 // reading boards.board runs this\n    set board(b) { board = b.trim(); moves++; },   // boards.board = … runs this\n    get moves() { return moves; }                  // no set: you can read it, not change it\n  };\n})();\nboards.board = '  trip ideas ';\nboards.moves = 99;\nconsole.log(boards.board, boards.moves);",
+    "result": "trip ideas 1",
+    "parts": [
+      [
+        "get board()",
+        "runs when you read boards.board, with no ()"
+      ],
+      [
+        "set board(b)",
+        "runs when you write boards.board = …; b is the new value"
+      ],
+      [
+        "only a get",
+        "read-only from outside"
+      ],
+      [
+        "let board inside (() => { … })()",
+        "nothing outside can reach it directly"
+      ]
+    ],
+    "use": "letting other files read or change one variable, with a check in between",
+    "explain": "Writing to a property that has only a get does nothing, without a word. In a module or with 'use strict' it throws a TypeError instead.",
+    "example": "the idea boards let the other files read and set the open board (js/idea-board.js)",
+    "remember": "Looks like a property, works like a function.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Functions, classes and errors"
+  },
+  {
     "id": "javascript-215",
     "category": "Functions, classes and errors",
     "what": "instanceof: was it made by this class?",
@@ -5596,6 +5627,37 @@
     "mastered": false
   },
   {
+    "id": "javascript-345",
+    "what": "the keyboard's height: what visualViewport has lost",
+    "syntax": "const aboveKeys = () => {\n  const v = visualViewport;\n  const keys = innerHeight - v.height - v.offsetTop;   // hidden at the bottom\n  panel.style.setProperty('--keys', (keys > 80 ? keys : 0) + 'px');\n};\nfor (const type of ['resize', 'scroll']) visualViewport.addEventListener(type, aboveKeys);\n/* css: bottom: calc(8px + var(--keys, 0px)); */",
+    "result": "a panel at the bottom of a phone moves up when the keyboard opens, and back down after",
+    "parts": [
+      [
+        "innerHeight",
+        "the whole window"
+      ],
+      [
+        "v.height",
+        "the part you can see"
+      ],
+      [
+        "v.offsetTop",
+        "how far that part has moved down"
+      ],
+      [
+        "keys > 80",
+        "smaller is a browser bar, not a keyboard"
+      ]
+    ],
+    "use": "toolbars and panels fixed to the bottom of a phone screen",
+    "explain": "Listen on visualViewport itself: on an iPhone the window gets no resize event when the keyboard opens. The scroll event matters too, because the seen part can slide.",
+    "example": "the idea board on a phone (js/idea-board.js aboveKeys, css/boards.css)",
+    "remember": "Whole window minus what you see = keyboard.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-150",
     "category": "DOM",
     "what": "scrollY: keep the scroll spot",
@@ -5640,6 +5702,37 @@
     "builtFrom": "a method call on window with two numbers",
     "remember": "0, 0 = home.",
     "mastered": false
+  },
+  {
+    "id": "javascript-346",
+    "what": "scrollBy({ top, behavior }): scroll a bit further from here",
+    "syntax": "const calm = matchMedia('(prefers-reduced-motion: reduce)');\nscrollBy({ top: range.getBoundingClientRect().top - 72, behavior: calm.matches ? 'instant' : 'smooth' });",
+    "result": "the selected words glide to 72px below the top of the window",
+    "parts": [
+      [
+        "scrollBy",
+        "from where you are now; scrollTo goes to a fixed place"
+      ],
+      [
+        "getBoundingClientRect().top",
+        "how far it is from the top of the window"
+      ],
+      [
+        "- 72",
+        "leave 72px of room above it"
+      ],
+      [
+        "'instant'",
+        "no movement, for people who asked for less"
+      ]
+    ],
+    "use": "bringing something to a chosen height on the screen",
+    "explain": "getBoundingClientRect counts from the window, and so does scrollBy, so the two fit together without adding scrollY. A negative top scrolls up.",
+    "example": "a phone shows your selected words above the idea board (js/day-pointers.js)",
+    "remember": "By = by this much. To = to that place.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
   },
   {
     "id": "javascript-329",
@@ -7602,6 +7695,122 @@
     "builtFrom": "createRange, then methods on the range, then toString()",
     "remember": "Range = a selection nobody sees.",
     "mastered": false
+  },
+  {
+    "id": "javascript-341",
+    "what": "createTreeWalker: find the nth letter in a row with bold and links",
+    "syntax": "function letterAt(el, n) {\n  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);\n  let node = walk.nextNode();\n  while (node && n > node.length) {   // not in this piece: count it off\n    n -= node.length;\n    node = walk.nextNode();\n  }\n  return node ? [node, n] : [el, 0];\n}",
+    "result": "for <p>buy <b>green</b> tea</p>, letter 9 is the end of \"green\", inside the <b>",
+    "parts": [
+      [
+        "createTreeWalker(el, …)",
+        "goes through everything inside el, in reading order"
+      ],
+      [
+        "NodeFilter.SHOW_TEXT",
+        "stop only at pieces of text, not at tags"
+      ],
+      [
+        "nextNode()",
+        "the next piece, or null at the end"
+      ],
+      [
+        "node.length",
+        "how many characters this piece has"
+      ]
+    ],
+    "use": "turning \"character 9\" into a real place on the page, highlighting search words",
+    "explain": "The page keeps \"buy \", \"green\" and \" tea\" as three separate texts. Selections need a text and a place in it, so you walk along and count. It is the other way round from javascript-158.",
+    "example": "keeping your selection when a line stops being a text box (js/day-pointers.js)",
+    "remember": "Walk the texts, count off the letters.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
+    "id": "javascript-342",
+    "what": "getSelection().setBaseAndExtent: select text from code",
+    "syntax": "const sel = getSelection();\nsel.setBaseAndExtent(...letterAt(rowA, 4), ...letterAt(rowB, 4));   // from here to there\n\nsel.selectAllChildren(row);   // everything in the row\nsel.collapseToEnd();          // only a cursor, at its end",
+    "result": "the words are highlighted as if you had dragged over them",
+    "parts": [
+      [
+        "setBaseAndExtent(node, n, node2, n2)",
+        "where the drag starts, then where it ends"
+      ],
+      [
+        "...letterAt(…)",
+        "opens [node, n] into two values (javascript-341)"
+      ],
+      [
+        "selectAllChildren(el)",
+        "select all of it"
+      ],
+      [
+        "collapseToEnd()",
+        "no selection left, the cursor at the end"
+      ]
+    ],
+    "use": "putting a selection back after a redraw, starting to type at the end",
+    "explain": "It can also go backwards: start after the end, and the moving side is on the left, as when you drag to the left. A Range cannot do that. For an input or textarea use setSelectionRange instead.",
+    "example": "the notebook's select pointer and the idea boards (js/day-pointers.js, js/idea-board.js)",
+    "remember": "Base = where you pressed. Extent = where you let go.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
+    "id": "javascript-343",
+    "what": "range.intersectsNode: which rows does the selection touch?",
+    "syntax": "const sel = getSelection();\nif (!sel.isCollapsed) {\n  const range = sel.getRangeAt(0);\n  const hit = rows.filter((row) => range.intersectsNode(row));\n}",
+    "result": "selecting from the middle of line 1 into line 2 gives those two rows",
+    "parts": [
+      [
+        "sel.isCollapsed",
+        "only a cursor, nothing selected"
+      ],
+      [
+        "getRangeAt(0)",
+        "the selected stretch of the page"
+      ],
+      [
+        "intersectsNode(row)",
+        "true if any part of the row is in it"
+      ]
+    ],
+    "use": "working on every line or cell that is selected",
+    "explain": "Careful at the edge: a selection that stops right before the first letter of a row still counts that row. A triple click often ends like that, so check that some of its text is really selected.",
+    "example": "the lines you select on the notebook's day (js/day-pointers.js chosen)",
+    "remember": "Intersects = touches, even just the edge.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text boxes and selection"
+  },
+  {
+    "id": "javascript-344",
+    "what": "contentEditable 'plaintext-only': typing on the page without pasted styles",
+    "syntax": "try { body.contentEditable = 'plaintext-only'; }\ncatch (e) { body.contentEditable = 'true'; }   // an older browser\nbody.focus();",
+    "result": "you can type right on the page, and pasted text loses its fonts, colours and pictures",
+    "parts": [
+      [
+        "'plaintext-only'",
+        "only plain text goes in"
+      ],
+      [
+        "'true'",
+        "anything goes in, also bold and pasted styles"
+      ],
+      [
+        "try … catch",
+        "a browser that does not know the value throws a SyntaxError"
+      ]
+    ],
+    "use": "notes, titles and labels you edit in place",
+    "explain": "Checking afterwards whether the value was taken is too late: the line before has already thrown. With 'true' as the fallback, clean the text yourself when you save it.",
+    "example": "writing an idea on a board (js/idea-board.js write)",
+    "remember": "Plain text only, and catch the old browser.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text boxes and selection"
   },
   {
     "id": "javascript-159",

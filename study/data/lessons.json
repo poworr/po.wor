@@ -5694,5 +5694,32 @@
         "Save the length first (end - start). The latest start is 1440 - length: Math.min(1440 - length, Math.max(0, minutes))."
       ]
     }
+  },
+  {
+    "id": "javascript-53",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "A size that looks after itself",
+    "task": "Write makeIdea(): it returns an object with a size you can read and set like a normal property. Setting it keeps the size between 0.5 and 3, and ignores anything that is not a number. percent is read-only and gives text like \"150%\". Set 1.5, then 9, then \"big\", and print size and percent each time.",
+    "solution": "function makeIdea() {\n  let size = 1;                       // private: only the functions below can reach it\n  return {\n    get size() { return size; },\n    set size(n) {\n      if (!Number.isFinite(n)) return;            // not a number: keep the old size\n      size = Math.min(3, Math.max(0.5, n));       // never too small or too big\n    },\n    get percent() { return Math.round(size * 100) + '%'; }   // no set: read-only\n  };\n}\n\nconst idea = makeIdea();\nfor (const n of [1.5, 9, 'big']) {\n  idea.size = n;                      // runs set size(n)\n  console.log(idea.size, idea.percent);   // runs both gets\n}\n",
+    "expected": "1.5 150%\n3 300%\n3 300%",
+    "remember": "get to read, set to check. No set means look, but do not touch.",
+    "walkthrough": "On the notebook's idea boards you can make an idea bigger or smaller. Something has to stop it from getting far too big.\nlet size = 1 is inside makeIdea, so no code outside can change it directly.\nget size() runs when you read idea.size. You write no ( ).\nset size(n) runs when you write idea.size = 9. Here n is 9, and Math.min makes it 3.\nNumber.isFinite(\"big\") is false, so the set returns and the old size stays.\npercent is worked out each time you read it, so it can never be out of date.\nCommon mistake: writing this.size = n inside set size(n). That runs the set again, and again, until the program stops with an error. Keep the value in another place, like let size.",
+    "learn": [
+      "javascript-340",
+      "javascript-214",
+      "javascript-180"
+    ],
+    "useIt": "Volume, zoom, settings with limits, and sharing one variable between files.",
+    "challenge": {
+      "task": "Finish makeTimer(). minutes can be read and set (a negative number becomes 0), but inside you only keep seconds. text is read-only and looks like 2:30.",
+      "setup": "// The timer keeps seconds inside. Outside, people use minutes and read the text.\nfunction makeTimer() {\n  let seconds = 0;\n  return {\n    // get minutes, set minutes, get text\n  };\n}\n\nconst timer = makeTimer();\ntimer.minutes = 2.5;\nconsole.log(timer.text, timer.minutes);\ntimer.minutes = -4;\nconsole.log(timer.text);\ntimer.minutes = 10;\nconsole.log(timer.text);\n",
+      "solution": "// The timer keeps seconds inside. Outside, people use minutes and read the text.\nfunction makeTimer() {\n  let seconds = 0;\n  return {\n    get minutes() { return seconds / 60; },\n    set minutes(n) { seconds = Math.max(0, Math.round(n * 60)); },\n    get text() { return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); }\n  };\n}\n\nconst timer = makeTimer();\ntimer.minutes = 2.5;\nconsole.log(timer.text, timer.minutes);\ntimer.minutes = -4;\nconsole.log(timer.text);\ntimer.minutes = 10;\nconsole.log(timer.text);\n",
+      "expected": "2:30 2.5\n0:00\n10:00",
+      "hints": [
+        "set minutes(n) changes seconds: n * 60. Math.max(0, …) keeps it from going below 0.",
+        "text: Math.floor(seconds / 60), then ':', then seconds % 60 with padStart(2, '0')."
+      ]
+    }
   }
 ]

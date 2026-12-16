@@ -22,6 +22,9 @@ function chosen() {
   const sel = getSelection(), d = doc();
   if (!d || sel.isCollapsed || !sel.rangeCount) return null;
   const range = sel.getRangeAt(0), hit = rows().filter((r) => range.intersectsNode(r) && lineOf(r));
+  // a triple click ends right before the next line: that line isn't selected
+  const end = hit[hit.length - 1];
+  if (hit.length > 1 && end.contains(range.endContainer) && !ideaBoard.offsetIn(end, range.endContainer, range.endOffset)) hit.pop();
   if (!hit.length) return null;
   const first = hit[0], last = hit[hit.length - 1];
   const from = first.contains(range.startContainer) ? ideaBoard.offsetIn(first, range.startContainer, range.startOffset) : 0;

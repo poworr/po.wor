@@ -1847,6 +1847,33 @@
     "category": "Box model and sizing"
   },
   {
+    "id": "css-171",
+    "what": "box-decoration-break: a border that stays whole when words wrap",
+    "syntax": ".mk {\n  padding: 0 .36em;\n  border: 1.5px solid var(--text);\n  border-radius: .86em;\n  -webkit-box-decoration-break: clone;   /* Safari */\n  box-decoration-break: clone;\n}",
+    "result": "circled words that run over two lines get a full round outline on each line",
+    "parts": [
+      [
+        "clone",
+        "every line gets its own border, padding and corners"
+      ],
+      [
+        "slice",
+        "the default: one long box, cut where the line ends"
+      ],
+      [
+        "-webkit-",
+        "the older name, written first"
+      ]
+    ],
+    "use": "highlights, tags and circled words inside a text",
+    "explain": "It matters for inline elements (span, a, mark) that can wrap. A block never needs it on a page, only when it is split over printed pages or columns.",
+    "example": "circled words in the notebook (css/boards.css .mk)",
+    "remember": "Clone the frame, do not slice it.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Box model and sizing"
+  },
+  {
     "id": "css-13",
     "category": "Box model and sizing",
     "what": "display: how a box sits",
@@ -2046,6 +2073,37 @@
     "builtFrom": "two rules: the box and its children",
     "remember": "snap = click into place.",
     "mastered": false
+  },
+  {
+    "id": "css-172",
+    "what": "scroll-snap-stop: one swipe, one page",
+    "syntax": "#strip {\n  display: flex;\n  overflow: auto hidden;          /* sideways yes, up and down no */\n  scroll-snap-type: x mandatory;\n  overscroll-behavior-x: contain;\n}\n.sheet {\n  flex: 0 0 100%;                 /* each page as wide as the strip */\n  scroll-snap-align: start;\n  scroll-snap-stop: always;       /* never skip one */\n}",
+    "result": "even a fast swipe stops at the next board instead of flying past three",
+    "parts": [
+      [
+        "always",
+        "stop at this one, however fast the swipe"
+      ],
+      [
+        "normal",
+        "the default: a fast swipe may pass several"
+      ],
+      [
+        "flex: 0 0 100%",
+        "do not grow, do not shrink, full width"
+      ],
+      [
+        "overflow: auto hidden",
+        "first sideways (x), then up and down (y)"
+      ]
+    ],
+    "use": "swipe tabs, photo viewers, step-by-step screens",
+    "explain": "It goes on the pages, not on the strip. It is about swipes: scrollTo from code still goes straight to any page.",
+    "example": "the open boards in the box (css/boards.css #strip, .sheet)",
+    "remember": "Align says where, stop says do not skip.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Box model and sizing"
   },
   {
     "id": "css-128",
@@ -3634,6 +3692,33 @@
     "builtFrom": "rule + custom property",
     "remember": "Inside wins: the nearest jar is used.",
     "mastered": false
+  },
+  {
+    "id": "css-173",
+    "what": "calc(1em * var(--size, 1)): one number that resizes a thing",
+    "syntax": ".thought {\n  font-size: calc(14px * var(--size, 1));\n  padding: .43em .93em;      /* em: grows with the words */\n  border-radius: 1.36em;\n}\n/* js: el.style.setProperty('--size', 1.5) */",
+    "result": "14px without --size, 21px with --size 1.5, and the padding and corners grow along",
+    "parts": [
+      [
+        "var(--size, 1)",
+        "use --size, or 1 if nobody set it"
+      ],
+      [
+        "14px * …",
+        "calc can multiply a length by a plain number"
+      ],
+      [
+        ".43em",
+        "part of this element's own font size"
+      ]
+    ],
+    "use": "pieces you can make bigger or smaller, text size settings",
+    "explain": "Save only the number, not px: the base size can differ on a phone and the same 1.5 still works. One side of the * must be a plain number. Children get --size too, so set it back to 1 where it should stop.",
+    "example": "the circled ideas you can resize (css/boards.css .thought)",
+    "remember": "Store the times, not the size.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Themes and variables"
   },
   {
     "id": "css-37",

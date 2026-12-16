@@ -2203,6 +2203,33 @@
     "category": "Accessibility"
   },
   {
+    "id": "html-86",
+    "what": "role=\"status\": a short message that screen readers say",
+    "syntax": "<p id=\"note\" role=\"status\"></p>\n<script>\n  document.getElementById(\"note\").textContent = \"moved to friday\";\n</script>",
+    "result": "the message shows on the page, and a screen reader says it when it is done talking",
+    "parts": [
+      [
+        "role=\"status\"",
+        "a polite announcement: it waits its turn"
+      ],
+      [
+        "role=\"alert\"",
+        "interrupts at once: only for real problems"
+      ],
+      [
+        "textContent = …",
+        "changing the words is what sets it off"
+      ]
+    ],
+    "use": "saved, moved, copied, 3 results",
+    "explain": "Have the element on the page first and change its text later. If it is hidden until the moment it has something to say, some screen readers may miss it: an empty one is safer than a hidden one. Do not move the focus to it.",
+    "example": "the notes in the box and \"moved\" in the week (box.html, notebook.html)",
+    "remember": "Status waits, alert shouts.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Accessibility"
+  },
+  {
     "id": "html-50",
     "category": "Accessibility",
     "what": "lang on one tag: words in another language",
