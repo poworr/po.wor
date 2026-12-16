@@ -16,9 +16,9 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-// The view with its own top line and keys, in its own file (js/note.js).
-// The address says when it's open (#note/id), so a reload and a bookmark open on it.
-const OWN = ['note'];
+// The views with their own top line, in their own files (js/note.js, js/goals.js).
+// The address says when one is open (#goals, #note/id), so a reload and a bookmark open on it.
+const OWN = ['note', 'goals'];
 if (location.hash === '#ideas') history.replaceState(null, '', '#note');   // an old address: the ideas board is gone, its ideas are in your pages
 
 // day, week, month, or one of OWN
@@ -51,13 +51,13 @@ function nameOf(date) {
 function load(date) {
   try { return localStorage.getItem(nameOf(date)) || ''; } catch (e) { return ''; }
 }
-function save(date, text) {
+function save(date, text, time) {   // time: only for a tick that follows another page's (js/goals.js)
   try {
     const before = localStorage.getItem(nameOf(date)) || '';
     if (text.trim()) localStorage.setItem(nameOf(date), text);
     else localStorage.removeItem(nameOf(date));
     const after = localStorage.getItem(nameOf(date)) || '';
-    if (after !== before) { stamp(nameOf(date)); window.madeHere?.(nameOf(date).slice(8)); }   // when it changed, so the newest wins when syncing (js/backup.js, js/apple.js)
+    if (after !== before) { stamp(nameOf(date), time); window.madeHere?.(nameOf(date).slice(8)); window.sameTick?.(nameOf(date).slice(8), before, after); }   // when it changed, so the newest wins when syncing (js/backup.js, js/apple.js); a step done here is done on its path (js/goals.js)
     autosave();   // and into the autosave file, if you picked one (js/backup.js)
   } catch (e) {
     showNote('not saved: this browser blocked saving');   // like a private window
@@ -88,6 +88,7 @@ function render() {
   $('day-view').hidden = view !== 'day';
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
+  $('goals-view').hidden = view !== 'goals';
   $('note-view').hidden = view !== 'note';
   document.body.classList.toggle('month-full', view === 'month');   // a computer: no po.wor header on the month (js/month.js)
   const own = OWN.includes(view);
@@ -98,6 +99,7 @@ function render() {
   if (view === 'day') renderDay();
   if (view === 'week') window.drawWeek?.();     // js/week.js
   if (view === 'month') renderMonth();
+  if (view === 'goals') window.drawGoals?.();   // js/goals.js
   if (view === 'note') window.showNotes?.();     // js/note.js
   // the blueprint's title block (notebook.html): which page, and today
   $('tb-name').textContent = 'notebook · ' + view;
@@ -113,7 +115,7 @@ function renderDay() {
   current = null;
   at = -1;
   makeDoc($('doc'), day, '• start writing…');
-  window.drawToday?.();   // the Today station on top of today (js/today.js)
+  window.drawToday?.();   // next steps from your goals, over today's list (js/goals.js)
   window.drawLeftLine?.();   // what was left undone (js/week.js)
 }
 
@@ -147,8 +149,8 @@ function step(n) {
   render();
 }
 
-// ===== The row of pages: today, week, month, notes (study is its own page, study.html) =====
-// Click one, or use the keys: option + d w m n s, and option + ← → to go through them in order.
+// ===== The row of pages: today, week, month, goals, notes (study is its own page, study.html) =====
+// Click one, or use the keys: option + d w m g n s, and option + ← → to go through them in order.
 
 // A soft change from one screen to the next. Only for clicks: keys change at once.
 function smooth(change) {
@@ -175,7 +177,7 @@ addEventListener('popstate', (event) => {
   restoring = false;
 });
 
-const VIEWS = ['day', 'week', 'month', 'note'];   // ⌥← ⌥→ go round these
+const VIEWS = ['day', 'week', 'month', 'goals', 'note'];   // ⌥← ⌥→ go round these
 function goTo(name, date) {   // date: a certain day
   page.blur();   // stop writing first
   view = name;
@@ -186,7 +188,7 @@ function goTo(name, date) {   // date: a certain day
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyN: 'note' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyG: 'goals', KeyN: 'note' };
   let name = keys[event.code];
   if (event.code === 'KeyS') { event.preventDefault(); location.href = 'study.html'; return; }
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
@@ -199,12 +201,12 @@ document.addEventListener('keydown', (event) => {
   goTo(name);
 });
 // ===== Keys (when you're not typing) =====
-//   t  today    ← →  back / forward   (day, week, month, note: option keys, above)
+//   t  today    ← →  back / forward   (day, week, month, goals, note: option keys, above)
 //   enter  start writing (today's page)    (esc stops writing: the text box's own keys)
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.matches('input, textarea, select')) return;
-  if (OWN.includes(view)) return;   // they have their own keys
+  if (OWN.includes(view) && !(view === 'goals' && event.key === 'Enter')) return;   // they have their own keys
   if (event.key === 'Enter' && event.target.closest('button, a')) return;   // Enter on a button presses it
   const keys = {
     t: () => $('today').click(),
@@ -369,6 +371,7 @@ function draw(doc) {
   });
   if (home) home.done();
   window.markTray?.(doc);    // → on the week's tray (js/week.js)
+  window.markGoals?.(doc);   // build the path, beside each goal (js/goals.js)
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
     doc.el.firstChild.firstChild.replaceWith(Object.assign(document.createElement('p'), { className: 'placeholder', textContent: doc.placeholder }));
   }
@@ -409,7 +412,13 @@ function typeOn(doc, i, caret) {
 function saveDoc(doc) {
   const now = load(doc.date);
   if (now !== doc.saved && typeof mergeLines === 'function') {   // a sync, another tab or the week changed it while you typed: both stay (js/week.js)
-    const merged = mergeLines(doc.lines, doc.saved.split('\n'), now.split('\n'), doc === current ? at : -1);
+    const writing = doc === current ? at : -1, goals = doc.date === 'goals';   // goals: a line's place says whose step it is, so it keeps it
+    let mine = doc.lines, base = doc.saved;
+    if (goals) {   // ticked meanwhile: the same line, not a new one
+      mine = tickSame(mine.join('\n'), base, now).split('\n').map((l, i) => (i === writing ? doc.lines[i] : l));
+      base = tickSame(base, base, now);
+    }
+    const merged = mergeLines(mine, base.split('\n'), now.split('\n'), writing, goals);
     doc.lines.splice(0, doc.lines.length, ...merged.lines);
     if (doc === current) {
       at = merged.at;
@@ -595,7 +604,7 @@ page.addEventListener('blur', () => {
       span = 1;
       // Only the line you left changes, so a click or a text selection on another line still works
       if (doc.lines.join('') === '' || several || note) draw(doc);   // empty page: show the placeholder
-      else if (row) row.replaceChildren(look(doc, left));
+      else if (row) { row.replaceChildren(look(doc, left)); window.markGoals?.(doc); }
     }
   });
 });
@@ -1176,8 +1185,8 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
   '\n\npointers (on a day)\nhold ⌥⌘  the black one: select any text, drag it to an idea board   ⌥⌘+↑ ↓  the others\nor when not typing   s  select   a  AI, short words   c  circle   r  rectangle   d  dashed   o  dotted   p  pen   e  eraser   h  write' +
   '\na click on nothing puts it away   enter  adds what you selected' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥n  notes   ⌥s  study   ⌥,  settings' +
-  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥g  goals   ⌥n  notes   ⌥s  study   ⌥,  settings' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month goals note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {

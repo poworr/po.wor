@@ -3,7 +3,7 @@
 // Each lecture: watch it in 3 parts, its finger exercises, a 1-minute check question. Each problem set sits
 // right before the lecture it's due at: read it, then work on it in 25-minute sessions until it's finished.
 // Your progress: localStorage 'planner:course:intro-cs' = { done: [step ids], sessions: { P1: 2 } }.
-// A planner: name, so backups and sync carry it (js/backup.js). The Today station suggests the next step (js/today.js).
+// A planner: name, so backups and sync carry it (js/backup.js). nextStep is for the course page.
 // Design: docs/superpowers/specs/2026-12-15-intro-cs-course-design.md. Self-check: node js/course.test.js
 
 const WATCH = ['0:00–25:00', '25:00–50:00', '50:00–end'];

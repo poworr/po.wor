@@ -48,6 +48,7 @@
         <button data-view="day">today</button>
         <button data-view="week">week</button>
         <button data-view="month">month</button>
+        <button data-view="goals">goals</button>
         <button data-view="note">notes</button>
         <a href="study.html">study</a>
       </nav>
@@ -70,7 +71,7 @@
     <!-- A day: one row per line (js/planner.js fills it in). The pointers and the idea board: js/day-pointers.js, js/idea-board.js -->
     <section id="day-view">
       <p class="sum-note" id="left-line" hidden><button></button></p>
-      <div class="today-box" id="today-box" hidden></div>   <!-- the Today station: what to do today (js/today.js) -->
+      <div class="today-box" id="today-box" hidden></div>   <!-- next steps from your goals (js/goals.js) -->
       <div class="tools" id="day-tools" role="group" aria-label="pointers"></div>
       <div class="day-lines"><div class="doc" id="doc"></div><div id="floats"></div></div>   <!-- floats: circled words on an empty place -->
     </section>
@@ -102,6 +103,14 @@
       <div class="journal-scroll">
         <div class="journal" id="month"></div>
       </div>
+    </section>
+
+    <!-- Goals: a heading is a goal, the • lines under it are its path (js/goals.js). "build the path" asks the AI for small steps -->
+    <section id="goals-view" hidden>
+      <div class="doc" id="goals-doc"></div>
+      <button id="goals-new">+ new goal</button>
+      <p class="sum-note" id="goals-no-ai" hidden>no AI on this device: write the steps yourself, one a line, starting with •</p>
+      <p class="unseen" id="goals-said" role="status"></p>
     </section>
 
     <!-- Notes: pages to take notes and remember things (js/note.js), linked with [[name]] and #tags (js/links.js).
@@ -312,10 +321,9 @@
   <script src="js/blocks.js"></script>
   <script src="js/ai.js"></script>      <!-- summarizeToIdea: text → keywords -->
   <script src="js/cloud-ai.js"></script>   <!-- a cloud AI with your own key, when there's no local AI -->
-  <script src="js/course.js"></script>   <!-- the course steps, for the Today station's next step -->
-  <script src="js/today.js"></script>   <!-- the Today station on today's page: suggestions from your Goals note -->
   <script src="js/habits.js"></script>   <!-- the habit tracker's logic for the month: auto ticks, streaks -->
   <script src="js/week.js"></script>   <!-- the week: its tray, planning, hours -->
+  <script src="js/goals.js"></script>   <!-- the goals page, and today's next steps -->
   <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
   <script src="js/idea-board.js"></script>   <!-- the idea board and the pointers, also on box.html -->
   <script src="js/day-pointers.js"></script>   <!-- the pointers on a day's lines -->

@@ -68,6 +68,7 @@ Today they hide behind one dot. **(my call)** The keys ⌥d ⌥w ⌥m ⌥n stay;
 - Done on the list means done on the path, and the matching habit ticks itself, as now.
 - The path is saved and synced, so the phone shows it without needing AI.
 - Deleted with this part: the Today station box (js/today.js), replaced by these suggestions.
+- Built 2026-12-16 ([plan](../plans/2026-12-16-notebook-part3-goals.md)). The suggestions are one line over the list, so they take no space from it.
 
 ### Part 4: Month
 
