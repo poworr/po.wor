@@ -211,6 +211,15 @@
       <button type="button" id="cloud-sync">auto sync: set up</button>
     </section>
 
+    <!-- only in the Mac app (js/apple.js) -->
+    <section id="apple-section" hidden>
+      <h2>Apple Calendar and Reminders</h2>
+      <p class="note-muted">events (○) and tasks (•) are the same here and in Apple's apps, while this app is open.
+         Your new ones from today on go into a calendar and a list named po.wor.</p>
+      <button type="button" id="apple-sync">turn on</button>
+      <p class="note-muted" id="apple-status" role="status"></p>
+    </section>
+
     <section id="sync-file-section" hidden>
       <h2>sync file</h2>
       <p class="note-muted">pick iCloud Drive/po.wor/po.wor-autosave.json: the Mac's changes come in, and the phone's go back</p>
@@ -236,6 +245,14 @@
     </section>
     </div>
   </dialog>
+
+  <!-- something Apple also has is gone from a page (js/apple.js, only in the Mac app) -->
+  <div class="apple-ask" id="apple-ask" role="region" aria-label="Apple Calendar and Reminders" hidden>
+    <p aria-live="polite"></p>
+    <button type="button" data-answer="delete">delete in Apple</button>
+    <button type="button" data-answer="keep">keep it there</button>
+    <button type="button" data-answer="back">put it back</button>
+  </div>
 
   <!-- auto sync: set it up, or see it's on (js/sync.js) -->
   <dialog class="sync-box" id="sync-box">
@@ -304,6 +321,7 @@
   <script src="js/day-pointers.js"></script>   <!-- the pointers on a day's lines -->
   <script src="js/note.js"></script>
   <script src="js/month.js"></script>   <!-- the month: a line a day and the habits -->
+  <script src="js/apple.js"></script>   <!-- Apple Calendar and Reminders, only in the Mac app -->
   <script src="js/settings.js"></script>   <!-- the settings box: theme, autosave, sync, backup, AI -->
 </body>
 </html>

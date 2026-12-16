@@ -12,6 +12,8 @@ import threading            # a lock, so two saves never write the file at the s
 from pathlib import Path    # paths that join with /, like folders
 import webview              # pywebview: a Mac window that shows web pages
 
+import apple                # apple.py, next to this file: Apple Calendar and Reminders
+
 
 # ===== Where things are =====
 
@@ -28,7 +30,7 @@ STORAGE = Path.home() / "Library" / "Application Support" / "po.wor"
 
 # ===== What the page can ask Python to do =====
 # In the page's JavaScript these are  window.pywebview.api.load()  and  .save(text)
-# (js/backup.js uses them when it runs inside the app).
+# (js/backup.js uses them when it runs inside the app), and apple_allow, apple_read and apple_write (js/apple.js).
 
 class Notebook:
     """Reads and writes the notebook file for the page."""
@@ -51,6 +53,18 @@ class Notebook:
             temp = SAVE_FILE.with_name(".po.wor-autosave.tmp")
             temp.write_text(text, encoding="utf-8")
             temp.replace(SAVE_FILE)
+
+    def apple_allow(self):
+        """Ask macOS for Calendar and Reminders (it shows its own questions, once)."""
+        return apple.answer(apple.allow)
+
+    def apple_read(self, first, last, ids):
+        """Events and reminders from day first to day last, and the ones with these ids."""
+        return apple.answer(apple.read, first, last, ids)
+
+    def apple_write(self, change):
+        """Add, change or remove one event or reminder."""
+        return apple.answer(apple.write, change)
 
 
 # ===== The window =====

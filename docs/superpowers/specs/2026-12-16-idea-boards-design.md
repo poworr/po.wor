@@ -34,7 +34,7 @@ if an animation ever makes the user wait, or if anything already written is lost
 - **Text is never cut** (the user: "I want to see full text"). In the list a row is as high as its idea, and the board scrolls. The small pictures in the box show the whole board.
 - **What's circled can be moved,** on the day and on a board. Near words a small line shows the gap it will click into, with a space on both sides. On an empty place it stays there, or clicks into the dashed box when one is near. With ⌥ held it goes exactly where you let go. From the day to a board it's a copy; inside the day or a board it moves. **(copy: my call, as with Select)**
 - To save for the real one: a circled text on an empty place of the day needs its own place in the day's data. Decide in the plan.
-- **Apple Calendar and Reminders sync both ways** (the user: "I want it to sync seamlessly"). Its own step after the boards, through the Mac app. Proposed, not yet approved:
+- **Apple Calendar and Reminders sync both ways** (the user: "I want it to sync seamlessly"). Its own step after the boards, through the Mac app (js/apple.js, app/apple.py). Approved 16 Dec 2026, off until you turn it on in settings. Apple shows from 7 days back to 60 ahead; reminders without a day stay in Apple; repeating events are changed in Apple:
   - A task (•) is a reminder, an event (○) is a calendar event. Notes (–) and ideas stay in po.wor.
   - New, changed, ticked off or moved to another day on one side: the same on the other, by itself, while the Mac app is open. On opening it catches up.
   - Changed on both sides: the newest wins. Deleted in po.wor: asks before it deletes in Apple.

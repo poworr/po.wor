@@ -119,7 +119,7 @@ function withTime(line, minutes, end) {
   return start + timeText(minutes) + (until ? '-' + timeText(Math.min(1439, until)) : '') + (text ? ' ' + text : '');
 }
 
-if (typeof module !== 'undefined') module.exports = { taskLines, leftovers, takeOut, putIn, letGo, letGoAll, mergeLines, timeOf, withTime, findTime };   // node js/week.test.js
+if (typeof module !== 'undefined') module.exports = { taskLines, leftovers, takeOut, putIn, letGo, letGoAll, mergeLines, timeOf, withTime, findTime, timeText };   // node js/week.test.js
 
 // ===== The week on the page =====
 if (typeof document !== 'undefined') (() => {
