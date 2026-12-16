@@ -349,6 +349,37 @@
     "mastered": false
   },
   {
+    "id": "python-83",
+    "what": "f\"{n:02d}\": always two digits",
+    "syntax": "hour, minute = divmod(545, 60)\nprint(f\"{hour:02d}:{minute:02d}\")\nyear, month, day = 2026, 1, 7\nprint(f\"{year:04d}-{month:02d}-{day:02d}\")",
+    "result": "09:05\n2026-01-07",
+    "parts": [
+      [
+        "0",
+        "fill up with zeros"
+      ],
+      [
+        "2",
+        "at least 2 wide; longer numbers stay whole"
+      ],
+      [
+        "d",
+        "a whole number"
+      ],
+      [
+        "divmod(545, 60)",
+        "545 // 60 and 545 % 60 in one go: 9 and 5"
+      ]
+    ],
+    "use": "times, dates, file names that sort in the right order",
+    "explain": "Without the zeros, \"2026-1-7\" would sort after \"2026-1-10\" and not match the same day written elsewhere. d only takes whole numbers: 5.0 gives a ValueError. In JavaScript it is padStart.",
+    "example": "a reminder's day as text (app/apple.py)",
+    "remember": "Zero, two, digits.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Strings"
+  },
+  {
     "id": "python-79",
     "category": "Strings",
     "what": "f-string widths: line up text and numbers",
@@ -995,6 +1026,33 @@
     "example": "Removing duplicates, finding shared friends.",
     "remember": "set = no twins allowed.",
     "mastered": false
+  },
+  {
+    "id": "python-84",
+    "what": "{x.id for x in items}: a set made in one line",
+    "syntax": "items = [{\"id\": \"a1\", \"list\": \"home\"}, {\"id\": \"b2\", \"list\": \"work\"}, {\"id\": \"c3\", \"list\": \"home\"}]\nlists = {i[\"list\"] for i in items}\nprint(sorted(lists), \"work\" in lists)",
+    "result": "['home', 'work'] True",
+    "parts": [
+      [
+        "{ … for … in … }",
+        "one value for each item; double ones are dropped"
+      ],
+      [
+        "\"work\" in lists",
+        "a quick yes or no"
+      ],
+      [
+        "sorted(lists)",
+        "a list in order: a set has no order of its own"
+      ]
+    ],
+    "use": "which ones do I know already, all the different values",
+    "explain": "Round { } with one value makes a set, with key: value a dict (python-19), and square [ ] a list. An empty {} is a dict; write set() for an empty set.",
+    "example": "the calendars po.wor knows (app/apple.py read)",
+    "remember": "Curly without a colon = set.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Lists, tuples and sets"
   },
   {
     "id": "python-71",
@@ -1719,6 +1777,37 @@
     "mastered": false
   },
   {
+    "id": "python-85",
+    "what": "raise on its own: clean up, then pass the error on",
+    "syntax": "def save(title, locked):\n    draft = [title]\n    try:\n        if locked:\n            raise PermissionError(\"someone else made it\")\n        return \"saved\"\n    except Exception:\n        draft.clear()      # undo what was half done\n        raise              # the same error goes on\n\ntry:\n    save(\"dentist\", True)\nexcept PermissionError as problem:\n    print(type(problem).__name__, \"-\", problem)",
+    "result": "PermissionError - someone else made it",
+    "parts": [
+      [
+        "raise",
+        "nothing after it: the same error again, with its history"
+      ],
+      [
+        "PermissionError, TimeoutError, LookupError",
+        "built-in names that say what went wrong"
+      ],
+      [
+        "as problem",
+        "str(problem) is the message"
+      ],
+      [
+        "type(problem).__name__",
+        "the name of the error as text"
+      ]
+    ],
+    "use": "undoing a half-finished change without hiding that it failed",
+    "explain": "If you leave out raise, the caller thinks it worked. Pick an error name that fits, so the caller can catch just that one. To run something whether it worked or not, use finally.",
+    "example": "a change Apple didn't save (app/apple.py: rollback, then raise)",
+    "remember": "Tidy up, then hand it on.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Errors and files"
+  },
+  {
     "id": "python-core-8",
     "category": "Errors and files",
     "what": "with: open, use, close for you",
@@ -2068,6 +2157,33 @@
     "mastered": false
   },
   {
+    "id": "python-82",
+    "what": "datetime.fromisoformat: text like 2026-12-16 into a date",
+    "syntax": "from datetime import datetime, timedelta\n\nbegin = datetime.fromisoformat(\"2026-12-30\")\nend = datetime.fromisoformat(\"2026-12-31\") + timedelta(days=1)   # the last day counts too\nprint(begin, \"|\", end)\nprint((end - begin).days, begin + timedelta(minutes=545))",
+    "result": "2026-12-30 00:00:00 | 2027-01-01 00:00:00\n2 2026-12-30 09:05:00",
+    "parts": [
+      [
+        "fromisoformat(text)",
+        "year-month-day, with a time after it if you like"
+      ],
+      [
+        "timedelta(days=1)",
+        "a length of time you can add"
+      ],
+      [
+        "end - begin",
+        "gives a timedelta; .days is its whole days"
+      ]
+    ],
+    "use": "dates that come from a page, a file or JSON",
+    "explain": "A date without a time means midnight at its start. So \"until the 31st\" has to end at midnight after it, or the whole last day is missing. Text that is no real date raises a ValueError. To go back to text: strftime (python-73) or isoformat().",
+    "example": "reading a stretch of days from Apple Calendar (app/apple.py read)",
+    "remember": "From ISO text in, plus one day for the end.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Modules and scripts"
+  },
+  {
     "id": "python-75",
     "category": "Modules and scripts",
     "what": "time.sleep: wait a moment",
@@ -2210,6 +2326,37 @@
     "builtFrom": "with something: then an indented block",
     "remember": "with lock = one person in the room.",
     "mastered": false
+  },
+  {
+    "id": "python-81",
+    "what": "threading.Event: wait until another part says done",
+    "syntax": "import threading\n\ngot, done = [], threading.Event()\n\ndef take(answer):          # called later, by another thread\n    got.append(answer)\n    done.set()             # ring the bell\n\nthreading.Timer(0.1, take, [\"3 reminders\"]).start()\nif not done.wait(5):       # at most 5 seconds\n    raise TimeoutError(\"no answer\")\nprint(got[0])",
+    "result": "3 reminders",
+    "parts": [
+      [
+        "threading.Event()",
+        "a bell that has not rung yet"
+      ],
+      [
+        "done.set()",
+        "ring it"
+      ],
+      [
+        "done.wait(5)",
+        "wait here; True if it rang, False after 5 seconds"
+      ],
+      [
+        "got",
+        "a list, so take can put the answer somewhere you can reach"
+      ]
+    ],
+    "use": "turning \"I will call you back\" into a normal answer",
+    "explain": "Always give wait a number of seconds and check the result. Without one, an answer that never comes freezes the program. The code that calls set() must run in another thread, or the one that waits blocks it.",
+    "example": "asking Apple for your reminders (app/apple.py _fetch)",
+    "remember": "set rings the bell, wait listens for it.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Modules and scripts"
   },
   {
     "id": "python-53",

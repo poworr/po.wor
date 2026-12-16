@@ -2775,6 +2775,33 @@
     }
   },
   {
+    "id": "python-13",
+    "lang": "python",
+    "level": "Intermediate",
+    "title": "What comes next in the calendar",
+    "task": "items holds a day as text, minutes since midnight (or None for no time) and a title. Print them in order, things without a time first on their day. Each line: how many days from today, the time with two digits, and the title, like \"2d 09:05 dentist\". No time prints \"any time\".",
+    "solution": "from datetime import datetime\n\ntoday = datetime.fromisoformat(\"2026-12-16\")\nitems = [\n    (\"2027-01-02\", 1110, \"dinner\"),\n    (\"2026-12-18\", 545, \"dentist\"),\n    (\"2026-12-18\", None, \"buy tea\"),\n]\n\ndef clock(minutes):\n    if minutes is None:\n        return \"any time\"\n    return f\"{minutes // 60:02d}:{minutes % 60:02d}\"\n\ndef order(item):                       # sort by day, then by time\n    day, minutes, title = item\n    return (day, -1 if minutes is None else minutes)\n\nfor day, minutes, title in sorted(items, key=order):\n    away = (datetime.fromisoformat(day) - today).days\n    print(f\"{away}d {clock(minutes)} {title}\")\n",
+    "expected": "2d any time buy tea\n2d 09:05 dentist\n17d 18:30 dinner",
+    "remember": "Text to date to count, number to two digits to show.",
+    "walkthrough": "po.wor gets calendar items as plain text and numbers. Python can only count days once the text is a real date.\ndatetime.fromisoformat(\"2026-12-18\") makes that date, at midnight.\nTaking one date from another gives a timedelta, and .days is the number of days. It knows how long each month is.\nminutes // 60 is the hours and minutes % 60 is what is left. :02d adds the 0 in front, so 5 becomes 05.\norder gives a pair (day, time). Python compares the day first, and the time only when the days are the same.\nNone cannot be compared with a number, so it becomes -1, which comes before every real time.\nDays as 2026-12-18 sort right even as text, because the biggest part comes first.\nCommon mistake: \"if not minutes\" instead of \"minutes is None\". Then midnight (0) would count as no time.",
+    "learn": [
+      "python-82",
+      "python-83",
+      "python-73"
+    ],
+    "useIt": "Countdowns, reminders, reading a calendar file, or sorting anything with a date.",
+    "challenge": {
+      "task": "Finish days_between(first, last): a list of every day as text, with the last day in it. Then make months a set of the different months (\"2026-12\") in one line.",
+      "setup": "from datetime import datetime, timedelta\n\n# Every day from first to last as text, the last one too.\ndef days_between(first, last):\n    pass\n\ndays = days_between(\"2026-12-30\", \"2027-01-01\")\nprint(days)\nmonths = set()   # the different months: \"2026-12\" and so on\nprint(sorted(months))\n",
+      "solution": "from datetime import datetime, timedelta\n\n# Every day from first to last as text, the last one too.\ndef days_between(first, last):\n    day, end = datetime.fromisoformat(first), datetime.fromisoformat(last)\n    found = []\n    while day <= end:\n        found.append(day.strftime(\"%Y-%m-%d\"))\n        day += timedelta(days=1)\n    return found\n\ndays = days_between(\"2026-12-30\", \"2027-01-01\")\nprint(days)\nmonths = {day[:7] for day in days}\nprint(sorted(months))\n",
+      "expected": "['2026-12-30', '2026-12-31', '2027-01-01']\n['2026-12', '2027-01']",
+      "hints": [
+        "Start at fromisoformat(first) and add timedelta(days=1) while day <= end. strftime(\"%Y-%m-%d\") makes the text.",
+        "A set comprehension: {day[:7] for day in days}. The first 7 letters are the year and month."
+      ]
+    }
+  },
+  {
     "id": "c-core-1",
     "lang": "c",
     "level": "Core",

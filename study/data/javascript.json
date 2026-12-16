@@ -732,6 +732,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-349",
+    "what": "match(…)?.[1]: the part in brackets, or undefined",
+    "syntax": "const dayOf = (name) => name.match(/^planner:(\\d{4}-\\d\\d-\\d\\d|tray)$/)?.[1];\nconsole.log(dayOf('planner:2026-12-16'), dayOf('planner:tray'), dayOf('gym:log'));",
+    "result": "2026-12-16 tray undefined",
+    "parts": [
+      [
+        "match(…)",
+        "a list if it fits, null if not"
+      ],
+      [
+        "?.",
+        "null: stop here and give undefined"
+      ],
+      [
+        "[1]",
+        "the first ( ) in the pattern; [0] is the whole match"
+      ]
+    ],
+    "use": "taking a date, id or number out of a name in one line",
+    "explain": "Without ?. a name that does not fit throws \"Cannot read properties of null\". With the g flag match gives a list of whole matches instead, so [1] means something else there.",
+    "example": "which day a saved page belongs to (js/apple.js)",
+    "remember": "Fits? Part 1. Does not fit? undefined, no crash.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Strings and regex"
+  },
+  {
     "id": "javascript-52",
     "category": "Strings and regex",
     "what": "regex test and replace: check and change text",
@@ -2972,6 +2999,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-347",
+    "what": "catch without a name: when you only need to know it failed",
+    "syntax": "function readList(text) {\n  try { return JSON.parse(text); }\n  catch { return []; }          // no (error): we don't look at it\n}\nconsole.log(readList('[1, 2]').length, readList('oops').length);",
+    "result": "2 0",
+    "parts": [
+      [
+        "catch { … }",
+        "runs on any error, without giving it a name"
+      ],
+      [
+        "catch (error) { … }",
+        "the long way, for when you want error.message"
+      ]
+    ],
+    "use": "a fallback: an older browser, broken saved data",
+    "explain": "It catches every error, also your own typing mistakes inside the try. So keep the try short: only the one thing that may fail.",
+    "example": "writing on an idea board in an older browser (js/idea-board.js)",
+    "remember": "No name, no questions asked.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Functions, classes and errors"
+  },
+  {
     "id": "javascript-288",
     "category": "Functions, classes and errors",
     "what": "finally after return: it still runs",
@@ -3593,6 +3643,37 @@
     "example": "Sorting scores.",
     "remember": "a - b = small first. b - a = big first.",
     "mastered": false
+  },
+  {
+    "id": "javascript-348",
+    "what": "sort((a, b) => (a.start ?? -1) - (b.start ?? -1)): missing numbers first",
+    "syntax": "const items = [{ title: 'dentist', start: 545 }, { title: 'buy tea', start: null }, { title: 'midnight snack', start: 0 }];\nconst sorted = [...items].sort((a, b) => (a.start ?? -1) - (b.start ?? -1));\nconsole.log(sorted.map((i) => i.title).join(', '));\nconsole.log(items[0].title);   // the first list is as it was",
+    "result": "buy tea, midnight snack, dentist\ndentist",
+    "parts": [
+      [
+        "a.start ?? -1",
+        "no start (null or undefined): use -1, before every real time"
+      ],
+      [
+        "?? Infinity",
+        "would put them last instead"
+      ],
+      [
+        "[...items]",
+        "a copy, because sort changes the list itself"
+      ],
+      [
+        "(…) - (…)",
+        "the brackets are needed: - is worked out before ??"
+      ]
+    ],
+    "use": "a day list where some things have no time, prices or dates that may be missing",
+    "explain": "Without ??, undefined gives NaN and the order is a mess, and null counts as 0, the same as midnight. || -1 would be wrong too: it also replaces a real 0.",
+    "example": "what comes in from Apple Calendar and Reminders (js/apple.js)",
+    "remember": "Give the missing ones a number on purpose.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Arrays"
   },
   {
     "id": "javascript-105",
@@ -6474,6 +6555,33 @@
     "example": "po.wor planner: leaving a line shows its result; the phone bullet bar shows while you type.",
     "remember": "focus = you're in. blur = you left (it goes blurry).",
     "mastered": false
+  },
+  {
+    "id": "javascript-350",
+    "what": "document.hasFocus(): are you in this window right now?",
+    "syntax": "let away = document.hasFocus() ? 0 : Date.now();   // how it starts\naddEventListener('blur', () => { away = Date.now(); });\naddEventListener('focus', () => { away = 0; setTimeout(sync, 300); });",
+    "result": "coming back to the window looks for news at once",
+    "parts": [
+      [
+        "document.hasFocus()",
+        "true if the keyboard goes to this page"
+      ],
+      [
+        "'blur' and 'focus' on window",
+        "you leave the window, you come back"
+      ],
+      [
+        "Date.now()",
+        "remember since when you are away"
+      ]
+    ],
+    "use": "syncing when someone comes back, not closing a text box when they only switch windows",
+    "explain": "The events only tell you about changes, so ask hasFocus() once for how it starts. A page can be visible without having focus, next to another window. To know if it can be seen at all, use document.hidden.",
+    "example": "the Apple sync and writing on an idea board (js/apple.js, js/idea-board.js)",
+    "remember": "Focus = the keys come here.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-314",
