@@ -7,7 +7,7 @@
 // A line break in your full text is kept as \u2028 (a line separator), so the idea stays one line of the note.
 // The id is the time it was made (base 36, like note ids), so it is also createdAt.
 // Ideas work on every page: notes, days (and the week and month show them small).
-// Select some text: a small bar by it (on a phone: above the keyboard) circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
+// On a computer the day has pointers for all of this (js/day-pointers.js). Elsewhere, select some text: a small bar by it (on a phone: above the keyboard) circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
 // with your words underneath. ⌘1–5 do the same as the shapes in the bar, on the selection or the line you're on.
 // js/planner.js look() and js/note.js noteLook draw each idea line with ideaLook; show() draws the small one (ideaSmall).
 
@@ -331,6 +331,7 @@ tasksButton.hidden = true;
 window.aiHere?.().then((yes) => { tasksButton.hidden = !yes; });   // only when an AI can run here (js/today.js)
 bar.append(tasksButton);
 document.body.append(bar);
+const pointers = () => view === 'day' && !phone;   // the day on a computer: pointers instead of this bar
 let lastUp = null;   // where the mouse let go, to put the bar there
 // Phones: the bar takes the bullet row's place above the keyboard while text is selected, so it never covers your words
 // or iOS's own Cut / Copy menu, and it stays put. Computers: by the text, and it scrolls with it.
@@ -352,7 +353,7 @@ if (phone) {   // js/planner.js, like its placeBar
 
 function placeButton() {
   if (sumButton.disabled) return;   // busy: it stays where it is
-  const sel = selected();
+  const sel = !pointers() && selected();
   if (!sel) { bar.hidden = true; return; }
   if (phone) {
     const appears = bar.hidden;
@@ -389,6 +390,7 @@ const tick = () => new Promise((r) => setTimeout(r));
 
 // The selected text → an idea block in its place (a bullet, to circle later). Your text is only changed when the AI answered.
 window.sumToIdea = async () => {
+  if (pointers()) { ideaBoard.take('sum'); ideaBoard.setTool('move'); return; }   // the AI pointer, used once
   const sel = selected();
   if (sel) await makeIdea(sel, 'bullet', false);
 };
@@ -455,8 +457,11 @@ const taskBox = Object.assign(document.createElement('div'), { className: 'tasks
 taskBox.setAttribute('role', 'dialog');
 taskBox.setAttribute('aria-label', 'tasks from your text');
 document.body.append(taskBox);
+window.tasksFrom = makeTasks;   // js/day-pointers.js
 async function makeTasks(sel) {
   if (tasksButton.disabled) return;
+  const rows = [...(docOf(sel.name)?.el.querySelectorAll('.row') || [])].filter((r) => r.dataset.i >= sel.a && r.dataset.i <= sel.b);
+  for (const r of rows) r.classList.add('busy');   // css/boards.css
   tasksButton.disabled = true;
   tasksButton.textContent = 'thinking…';
   const goalsId = findNote('Goals');
@@ -470,6 +475,7 @@ async function makeTasks(sel) {
     showNote('make tasks: ' + e.message);
     return;
   } finally {
+    for (const r of rows) r.classList.remove('busy');
     tasksButton.disabled = false;
     tasksButton.textContent = 'Make tasks';
   }

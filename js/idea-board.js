@@ -1,7 +1,7 @@
 // idea-board.js: a live idea board and the pointers that work on it. The same on Today (a board beside the page, js/day-pointers.js)
 // and in the box (tabs of boards, js/box-page.js). What's saved: js/board.js. How it looks: css/boards.css.
 // The pointers: hold ⌥⌘ for the black one that takes text to the board, ⌥⌘ and ↑ ↓ for the others, or a letter:
-//   S select  A the AI's short words  C circle  R rectangle  D dashed  O dotted  P pen  E eraser  H write and move
+//   S select  A the AI's short words  C circle  R rectangle  D dashed  O dotted  T make tasks  P pen  E eraser  H write and move
 // A click where a pointer has nothing to do puts it away. settings (⌥,) can show them as buttons.
 // Design: docs/superpowers/specs/2026-12-16-idea-boards-design.md
 
@@ -478,13 +478,15 @@ const TOOLS = [   // name, its key, what it says, its picture. The pen and the e
   ['square', 'r', 'rectangle', svgOf('<rect x="2" y="6" width="20" height="12" rx="1"/>')],
   ['dashed', 'd', 'dashed circle', svgOf('<rect x="2" y="6" width="20" height="12" rx="6" stroke-dasharray="4 3"/>')],
   ['dotted', 'o', 'dotted circle', svgOf('<rect x="2" y="6" width="20" height="12" rx="6" stroke-dasharray=".1 3.4" stroke-width="2.2" stroke-linecap="round"/>')],
+  ['tasks', 't', 'AI: make tasks from the text', svgOf('<path d="M3 6.5l2 2 3.500-4M3 16.500l2 2 3.500-4M12 7h9M12 17h9"/>')],
   ['draw', 'p', 'pen: draw on the board', svgOf('<path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/>')],
   ['erase', 'e', 'eraser: touch a line and it goes', svgOf('<path d="M8 19l-4.5-4.500 9.500-9.500 7 7-7 7zM8.500 9.500l7 7M8 19h12"/>')],
   ['move', 'h', 'write and move: the hand', svgOf('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')]
 ];
-const PEN = ['draw', 'erase'];
-const toolsIn = (row, but) => { row.innerHTML = TOOLS.filter(([name]) => name !== but).map(([name, key, says, pic]) => `<button type="button" data-tool-pick="${name}" aria-label="${says}" title="${says} (${key.toUpperCase()})">${pic}</button>`).join(''); };
-toolsIn(panel.querySelector('.tools'), 'select');   // select is for the day
+const PEN = ['draw', 'erase'], DAY = ['select', 'tasks'];   // DAY: only for the day's lines, the board keeps the hand
+const usable = (name) => (board || !PEN.includes(name)) && (name !== 'tasks' || window.tasksFrom);   // js/ideas.js, not in the box
+const toolsIn = (row, forBoard) => { row.innerHTML = TOOLS.filter(([name]) => !forBoard || !DAY.includes(name)).map(([name, key, says, pic]) => `<button type="button" data-tool-pick="${name}" aria-label="${says}" title="${says} (${key.toUpperCase()})">${pic}</button>`).join(''); };
+toolsIn(panel.querySelector('.tools'), true);
 // The buttons: off on a computer (the keys do it), on where there's no mouse. Settings (js/settings.js) or the box page
 const buttonsOn = () => { const set = localStorage.getItem('po.wor:pointer-buttons'); return set ? set === 'on' : matchMedia('(hover: none)').matches; };
 const showButtons = (set) => { if (set !== undefined) localStorage.setItem('po.wor:pointer-buttons', set ? 'on' : 'off'); document.body.classList.toggle('show-tools', buttonsOn()); };
@@ -494,10 +496,11 @@ addEventListener('storage', () => showButtons());
 let tool = 'move';
 const onBoard = () => plane.dataset.tool;   // with select on, the board keeps the hand, so you can drag over and move in one go
 function showTool() {
-  plane.dataset.tool = tool === 'select' ? 'move' : tool;
+  plane.dataset.tool = DAY.includes(tool) ? 'move' : tool;
   for (const b of document.querySelectorAll('[data-tool-pick]')) b.setAttribute('aria-pressed', b.dataset.toolPick === (panel.contains(b) ? onBoard() : tool));
   document.body.classList.toggle('pointing', tool !== 'move');   // the pointer is the only sign of what's on
   document.body.style.setProperty('--pointer', CURSORS[tool] || 'auto');
+  window.pywebview?.api?.show_pointer?.();   // the Mac app hides the mouse at every key, until it moves (app/powor.py)
 }
 function setTool(t) {
   tool = t;
@@ -532,21 +535,21 @@ addEventListener('keydown', (e) => {
   if (e.isComposing || !on.live() || document.querySelector('dialog[open]')) return;
   const eat = () => { e.preventDefault(); e.stopPropagation(); };
   if (e.key === 'Alt' || e.key === 'Meta') {
-    if (e.altKey && e.metaKey && !e.repeat && !e.ctrlKey && !e.shiftKey && !before) { before = { tool, back: on.hold() }; setTool('select'); }
+    if (e.altKey && e.metaKey && !e.repeat && !e.ctrlKey && !e.shiftKey && !before) { e.stopPropagation(); before = { tool, back: on.hold() }; setTool('select'); }   // stop: the line you typed on is gone now
     return;
   }
   const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
   if (step && e.altKey && e.metaKey) {
     eat();
     before = null; chose = true;
-    const all = TOOLS.map(([name]) => name).filter((name) => board || !PEN.includes(name));
+    const all = TOOLS.map(([name]) => name).filter(usable);
     return setTool(all[(all.indexOf(tool) + step + all.length) % all.length]);
   }
   undoHold();   // ⌥⌘ was the start of another shortcut
   const typing = typingIn(document.activeElement);
   if (typing) typedAt = e.key === 'Escape' ? 0 : Date.now();
   const plain = !e.metaKey && !e.ctrlKey && !e.altKey && !typing && Date.now() - typedAt > 1000;   // on a phone the new line takes a moment after enter: those letters are words, not pointers
-  const t = plain && TOOLS.find(([name, key]) => e.key.toLowerCase() === key && (board || !PEN.includes(name)));
+  const t = plain && TOOLS.find(([name, key]) => e.key.toLowerCase() === key && usable(name));
   if (t) { eat(); take(t[0]); }
   else if (plain && e.key === 'Enter' && on.picked()) { eat(); addPicked(); }
   else if (e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey && !typing && e.key.toLowerCase() === 'z' && undos.length) { if (undo()) eat(); }
@@ -562,6 +565,7 @@ const CURSORS = {
   square: pencil('<rect x="15" y="21" width="15" height="9"/>'),
   dashed: pencil('<rect x="15" y="21" width="15" height="9" rx="4.5" stroke-dasharray="3.5 2.5"/>'),
   dotted: pencil('<rect x="15" y="21" width="15" height="9" rx="4.5" stroke-dasharray="1.6 2"/>'),
+  tasks: svgCursor('<path d="M2 2 L13 6 L6 13 Z" stroke="white" stroke-width="1.2"/><rect x="8" y="8" width="22" height="20" rx="4" stroke="white" stroke-width="1.2"/><path d="M11.5 14l1.8 1.8 3-3.600M11.5 22l1.8 1.800 3-3.600M19 14.500h7.500M19 22.500h7.500" fill="none" stroke="white" stroke-width="1.7"/>', 2, 2),
   draw: pencil(''),
   erase: svgCursor('<circle cx="12" cy="12" r="9" fill="white" fill-opacity=".5" stroke="white" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="black" stroke-width="1.5"/>', 12, 12)
 };
@@ -909,7 +913,7 @@ let downX = 0, downY = 0, finger = false;
 addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; finger = e.pointerType === 'touch'; }, true);
 document.addEventListener('click', (e) => {
   if (tool === 'move' || moved || !on.live() || Math.hypot(e.clientX - downX, e.clientY - downY) > 5 || e.target.closest('button, input, label, dialog, a, .sizer, .side')) return;
-  if (PEN.includes(tool) ? e.target.closest('#plane') : tool !== 'select' && (e.target.closest('#plane .thought') || on.worksOn(e.target))) return;
+  if (PEN.includes(tool) ? e.target.closest('#plane') : tool !== 'select' && (e.target.closest('#plane .thought') && onBoard() === tool || on.worksOn(e.target))) return;
   if (tool === 'select' && finger && on.tapped(e.target)) return;   // a finger can't drag over words: a tap takes the whole line
   setTool('move');
   on.putAway(e);
