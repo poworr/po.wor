@@ -14,6 +14,9 @@ setup(
                 "CFBundleDisplayName": "po.wor",
                 "CFBundleIconName": "po.wor",          # use the glass icon in Assets.car
                 "NSHumanReadableCopyright": "© 2026 po.wor",
+                # what macOS shows when it asks you to allow them (app/apple.py)
+                "NSCalendarsFullAccessUsageDescription": "po.wor keeps your events (○) and Apple Calendar the same.",
+                "NSRemindersFullAccessUsageDescription": "po.wor keeps your tasks (•) and Apple Reminders the same.",
             },
         }
     },

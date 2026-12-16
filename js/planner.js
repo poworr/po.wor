@@ -57,7 +57,7 @@ function save(date, text) {
     if (text.trim()) localStorage.setItem(nameOf(date), text);
     else localStorage.removeItem(nameOf(date));
     const after = localStorage.getItem(nameOf(date)) || '';
-    if (after !== before) stamp(nameOf(date));   // when it changed, so the newest wins when syncing (js/backup.js)
+    if (after !== before) { stamp(nameOf(date)); window.madeHere?.(nameOf(date).slice(8)); }   // when it changed, so the newest wins when syncing (js/backup.js, js/apple.js)
     autosave();   // and into the autosave file, if you picked one (js/backup.js)
   } catch (e) {
     showNote('not saved: this browser blocked saving');   // like a private window

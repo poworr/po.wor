@@ -2461,3 +2461,11 @@ footer > span {
 .app .planner-bar {
   padding-top: 10px;
 }
+
+/* Gone from a page, but Apple has it too: what to do there (js/apple.js, only in the Mac app) */
+.apple-ask { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--box); }
+.apple-ask[hidden] { display: none; }
+.apple-ask p { margin: 0 8px 0 0; }
+.apple-ask, .apple-ask button { font: 14px/1.5 Menlo, Monaco, "DejaVu Sans Mono", monospace; color: var(--text); }
+.apple-ask button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.apple-ask button:hover { border-color: currentColor; }
