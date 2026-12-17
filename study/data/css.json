@@ -725,6 +725,33 @@
     "mastered": false
   },
   {
+    "id": "css-174",
+    "what": ":has(+ select): style something by what comes right after it",
+    "syntax": ".today-name:has(+ select) { display: none; }\n\n/* <span class=\"today-name\">next steps</span><select>…</select>    hidden\n   <span class=\"today-name\">already on your lists</span><button>   stays */",
+    "result": "the label goes away only when a drop-down follows it",
+    "parts": [
+      [
+        "+ select",
+        "a select right after, with the same parent"
+      ],
+      [
+        ":has(+ …)",
+        "look at the next one, but style this one"
+      ],
+      [
+        ":has(~ select)",
+        "any later one, not only the next"
+      ]
+    ],
+    "use": "labels, gaps and lines that depend on their neighbour",
+    "explain": "a + b styles b, the second one. With :has you can style a, the first one. Text between the two does not count, but any other element in between breaks the +.",
+    "example": "today's next steps on a phone (css/style.css, css/boards.css)",
+    "remember": "has + = peek at the neighbour on the right.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Selectors"
+  },
+  {
     "id": "seed-14",
     "category": "Colours and backgrounds",
     "what": "color and :hover: colours that react",
@@ -2252,6 +2279,33 @@
     "example": "gym/index.html: swipe a list row left for Delete"
   },
   {
+    "id": "css-176",
+    "what": "clip-path and 1px: text only a screen reader gets",
+    "syntax": ".unseen {\n  position: absolute;      /* takes no room */\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  overflow: hidden;\n  clip-path: inset(50%);   /* cut from all sides: nothing left */\n}\n/* <p class=\"unseen\" role=\"status\"></p> */",
+    "result": "nothing to see on the page, but a screen reader can read it",
+    "parts": [
+      [
+        "inset(50%)",
+        "cut half from every side"
+      ],
+      [
+        "1px, not 0",
+        "some screen readers skip things with no size"
+      ],
+      [
+        "position: absolute",
+        "the rest of the page does not move"
+      ]
+    ],
+    "use": "messages for changes you can see but not hear, names for icon buttons",
+    "explain": "display: none and visibility: hidden hide it from screen readers too, so they do not work here. Never put a link or button in it: people who use Tab would land on something they cannot see.",
+    "example": "what the goals page says after building a path (css/style.css .unseen, notebook.html #goals-said)",
+    "remember": "Cut to nothing for eyes, kept for ears.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Box model and sizing"
+  },
+  {
     "id": "seed-11",
     "category": "Flexbox",
     "what": "flex: put things in a row",
@@ -2493,6 +2547,37 @@
     "builtFrom": "a flex container, a ::after pseudo-element with three declarations, and order on some items",
     "remember": "A full-width empty piece = Enter.",
     "mastered": false
+  },
+  {
+    "id": "css-175",
+    "what": "flex-wrap and a fixed height: show only the items that fit",
+    "syntax": ".next-list {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 28px;        /* no gap between rows */\n  height: 26px;       /* exactly one row */\n  overflow: hidden;\n}\n.next-step { height: 26px; max-width: 100%; }",
+    "result": "two steps on a narrow screen, three on a wide one, never half a step",
+    "parts": [
+      [
+        "flex-wrap: wrap",
+        "what does not fit goes to a second row"
+      ],
+      [
+        "height: 26px",
+        "as high as one row, so the second is outside"
+      ],
+      [
+        "overflow: hidden",
+        "what is outside is not shown"
+      ],
+      [
+        "max-width: 100%",
+        "one very long item stays inside the row"
+      ]
+    ],
+    "use": "tags, suggestions and menus that must stay on one line",
+    "explain": "No JavaScript and no measuring. The hidden items are still there: Tab can reach them and the row then scrolls to show the one you are on, and a screen reader reads them. So put the most important first, and give the row and the items the same height.",
+    "example": "today's next steps (css/style.css .next-list)",
+    "remember": "Wrap it down, then cut the floor.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Flexbox"
   },
   {
     "id": "css-78",
