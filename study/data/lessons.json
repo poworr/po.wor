@@ -5748,5 +5748,31 @@
         "text: Math.floor(seconds / 60), then ':', then seconds % 60 with padStart(2, '0')."
       ]
     }
+  },
+  {
+    "id": "javascript-54",
+    "lang": "javascript",
+    "level": "Intermediate",
+    "title": "Keep lines together while you sort",
+    "task": "A day has lines. A line that starts with two spaces belongs to the line above it. Put the events (○) first and everything else after, without losing what belongs to a line. Print the new list, one line each.",
+    "solution": "const lines = ['• pack', '  • socks', '○ 18:00 dinner', '• call mum', '○ 9:00 dentist', '  bring the card'];\n\n// the line at i and the lines under it\nfunction blockAt(i) {\n  let end = i + 1;\n  while (end < lines.length && lines[end].startsWith('  ')) end++;\n  return lines.slice(i, end);\n}\n\nconst blocks = [];\nfor (let i = 0; i < lines.length; i += blocks.at(-1).length) {   // jump over the block you just added\n  blocks.push(blockAt(i));\n}\n\nconst isEvent = (block) => block[0].startsWith('○');\nconst sorted = [...blocks.filter(isEvent), ...blocks.filter((b) => !isEvent(b))];\nconsole.log(sorted.flat().join('\\n'));\n",
+    "expected": "○ 18:00 dinner\n○ 9:00 dentist\n  bring the card\n• pack\n  • socks\n• call mum",
+    "remember": "Pack into blocks, move the blocks, flat() to unpack.",
+    "walkthrough": "In the month, tapping a day shows its events first. If you moved single lines, \"bring the card\" would lose its dentist.\nblockAt(i) starts at one line and goes on while the next line starts with two spaces.\nblocks becomes a list of lists: [pack, socks], [dinner], [call mum], [dentist, bring the card].\ni += blocks.at(-1).length is the loop step. at(-1) is the last block, the one you just added, so i jumps to the first line after it.\nThe step runs after the body, so there is always a last block when at(-1) is read.\nfilter keeps the order, so events stay in the order they were written. Sorting them by time would be one more step.\nflat() makes one list of lines again.\nCommon mistake: i++ as the step. Then \"  • socks\" also starts a block of its own, and shows up twice.",
+    "learn": [
+      "javascript-212",
+      "javascript-188"
+    ],
+    "useIt": "Moving a task with its subtasks, a heading with its text, or a message with its replies.",
+    "challenge": {
+      "task": "Fill rows with lists of 3 photos. Use rows.at(-1).length as the loop step, so it also works for the short last row.",
+      "setup": "// Photos go in rows of 3. The last row may be shorter.\nconst photos = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];\nconst rows = [];\n// for ( … ) rows.push( … );\nrows.push([]);\nconsole.log(rows.length, rows.at(-1).join(' '));\nconsole.log(rows.reverse().flat().join(' '));   // the rows upside down, as one list again\n",
+      "solution": "// Photos go in rows of 3. The last row may be shorter.\nconst photos = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];\nconst rows = [];\nfor (let i = 0; i < photos.length; i += rows.at(-1).length) rows.push(photos.slice(i, i + 3));\nconsole.log(rows.length, rows.at(-1).join(' '));\nconsole.log(rows.reverse().flat().join(' '));   // the rows upside down, as one list again\n",
+      "expected": "3 g\ng d e f a b c",
+      "hints": [
+        "photos.slice(i, i + 3) gives at most 3, starting at i.",
+        "for (let i = 0; i < photos.length; i += rows.at(-1).length)"
+      ]
+    }
   }
 ]
