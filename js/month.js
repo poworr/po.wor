@@ -1,6 +1,10 @@
 // month.js: the month view of the notebook (• menu → month, ⌥m), like a bullet journal's month page.
-//   left:  one line a day, 'TUE 27', then what you wrote that day:
+//   left:  a list or a calendar; the button beside the month's name changes it (kept on this device).
+//          The list: one line a day, 'TUE 27', then what you wrote that day:
 //          '3 tasks · 1 event · text(the words you wrote without a bullet…)'. Tap a day to open it.
+//          The calendar: Monday to Sunday, each day's events and tasks left; the dates move beside the habits.
+//          Tap a day: a small box to read it, add to it and open it.
+// Self-check: node js/month.test.js
 // Two halves like an open book: the days on the left page, the habits and the sleep on the right.
 //   right: one column per habit, its name running up and its icon under it, then + to add one.
 //          Tap a square: empty (not done) → × (done) → – (skipped) → empty.
@@ -17,7 +21,29 @@
 // On a phone each half fills the screen: swipe and it snaps to the other page; nothing is squeezed to fit.
 // On a computer the whole month fits in the window, and the po.wor header is hidden (css/style.css .month-full).
 
-(() => {
+// What a day shows in the calendar: its events by time (no time: on top), how many tasks, how many still to do
+function monthDay(text) {
+  const here = typeof findTime === 'function';   // js/week.js and js/board.js: globals on the page, required in node
+  const { findTime: find, timeText: clock } = here ? { findTime, timeText } : require('./week.js');
+  const plain = here ? plainMarks : require('./board.js').plainMarks;
+  const events = [];
+  let tasks = 0, left = 0;
+  for (const raw of text.split('\n')) {
+    const line = plain(raw).trim();
+    if (/~~.+~~|\u0336/.test(line)) continue;   // let go, or cancelled
+    if (/^[•×] \S/.test(line)) { tasks++; if (line[0] === '•') left++; }
+    if (!/^[○⊗] /.test(line)) continue;
+    const t = find(line);
+    const words = (t ? line.slice(0, t.at) + line.slice(t.at + t.length) : line).slice(2)
+      .replace(/\s\*{1,3}\s*$/, '').replace(/\*{1,3}|==|`|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
+    if (words || t) events.push({ words, time: t ? clock(t.start) : '', done: line[0] === '⊗' });
+  }
+  return { events: events.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)), tasks, left };
+}
+
+if (typeof module !== 'undefined') module.exports = { monthDay };   // node js/month.test.js
+
+if (typeof document !== 'undefined') (() => {
 
 const $ = (id) => document.getElementById(id);
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];   // getDay(): 0 is Sunday
@@ -93,14 +119,18 @@ const LEAST = 4, MOST = 10;   // the sleep scale, in hours: more or less sits at
 const across = (h) => (Math.min(MOST, Math.max(LEAST, h)) - LEAST + 0.5) / (MOST - LEAST + 1) * 100;
 const hoursText = (h) => (h === undefined ? '' : String(h));   // 7.5, 8
 let shown = null;    // { ym, data } of the month on screen
+const calOn = () => Boolean(localStorage.getItem('po.wor:month-calendar'));   // this device only
 
 function drawMonth(date) {
   const ym = monthOf(date);
+  if (opened && (opened.ym !== ym || !calOn())) closeDay();   // first: what you wrote belongs to the day you opened
   const data = habitsOf(ym);
   data.sleep ||= {};   // months saved before sleep
   shown = { ym, data };
   const grid = $('month');
   grid.replaceChildren();
+  const cal = calOn();
+  grid.classList.toggle('with-cal', cal);
   // the habit columns: repeat(0, …) isn't allowed in CSS (it breaks the whole grid), so no habits: no columns at all
   const n = data.habits.length;
   grid.style.setProperty('--habits', n);   // the phone's right page fills the screen (css/style.css)
@@ -126,6 +156,14 @@ function drawMonth(date) {
 
   // the top row: the month on the left page, the spine, each habit (name up, icon under), +, the sleep scale, h
   const title = make('div', 'j-head j-title j-page-left', format(date, { month: 'long', year: 'numeric' }).toUpperCase());   // js/planner.js
+  const swap = make('button', 'cal-switch', cal ? 'list' : 'calendar');   // it names the other one
+  swap.type = 'button';
+  swap.addEventListener('click', () => {
+    if (cal) localStorage.removeItem('po.wor:month-calendar'); else localStorage.setItem('po.wor:month-calendar', '1');
+    render();
+    grid.querySelector('.cal-switch').focus();
+  });
+  title.append(swap);
   grid.append(title, make('div', 'j-head j-gutter j-page-right'));
   data.habits.forEach((habit) => {
     const head = make('button', 'j-head j-habit');
@@ -152,6 +190,7 @@ function drawMonth(date) {
   // one row a day
   const today = keyOf(new Date());   // js/planner.js
   const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  if (cal) grid.append(calendar(date, days, today));
   for (let n = 1; n <= days; n++) {
     const d = new Date(date.getFullYear(), date.getMonth(), n);
     const open = () => { day = d; view = 'day'; render(); };   // js/planner.js: open that day
@@ -164,6 +203,8 @@ function drawMonth(date) {
     when.dataset.n = n;   // the keys below find a day's cells by it
 
     const text = load(d);
+    if (cal) grid.append(when);   // beside the habits (css/style.css)
+    else {
     const { parts, plain } = summary(text);
     const line = make('button', 'j-sum');
     line.dataset.n = n;
@@ -173,6 +214,7 @@ function drawMonth(date) {
     line.title = plain || parts.join(' · ');
     line.addEventListener('click', open);
     grid.append(when, line, make('div', 'j-gutter'));
+    }
 
     for (const habit of data.habits) {
       const key = n + ' ' + habit.id;
@@ -219,7 +261,131 @@ function drawMonth(date) {
     grid.append(make('div', 'j-foot j-foot-end'));
   }
   fit();
+  if (opened) fillDay();
 }
+
+// ===== The calendar =====
+const dayOf = (n) => { const [y, m] = opened.ym.split('-'); return new Date(y, m - 1, n); };
+const longDay = (d) => format(d, { weekday: 'long', day: 'numeric', month: 'long' });   // js/planner.js
+function calendar(date, days, today) {
+  const el = make('div', 'cal');
+  const before = (new Date(date.getFullYear(), date.getMonth(), 1).getDay() + 6) % 7;   // the week starts on Monday
+  el.style.gridRow = '2 / span ' + days;
+  el.style.setProperty('--weeks', Math.ceil((before + days) / 7));
+  for (let w = 1; w <= 7; w++) el.append(make('span', 'cal-wd', WEEKDAYS[w % 7].toLowerCase()));
+  for (let n = 1; n <= days; n++) {
+    const d = new Date(date.getFullYear(), date.getMonth(), n);
+    const { events, tasks, left } = monthDay(load(d));
+    const cell = make('button', 'cal-day');
+    cell.type = 'button';
+    cell.dataset.day = n;
+    if (n === 1) cell.style.gridColumnStart = before + 1;
+    cell.classList.toggle('today', keyOf(d) === today);
+    cell.classList.toggle('weekend', (before + n) % 7 === 6 || (before + n) % 7 === 0);
+    const top = make('span', 'cal-top');
+    top.append(make('span', 'cal-n', n));
+    if (events.length) top.append(make('span', 'cal-count', '○ ' + events.length));   // a phone: words don't fit
+    if (tasks) top.append(make('span', 'cal-tasks', left ? '• ' + left : '• ✓'));
+    const list = make('span', 'cal-events');
+    for (const e of events.length > 3 ? events.slice(0, 2) : events) list.append(make('span', 'cal-event' + (e.done ? ' done' : ''), (e.time + ' ' + e.words).trim()));
+    if (events.length > 3) list.append(make('span', 'cal-more', '+' + (events.length - 2) + ' more'));
+    cell.append(top, list);
+    cell.title = events.map((e) => (e.time + ' ' + e.words).trim()).join('\n');
+    cell.setAttribute('aria-label', [longDay(d), events.length && events.length + (events.length === 1 ? ' event' : ' events'),
+      tasks && (left ? left + (left === 1 ? ' task' : ' tasks') : 'all tasks done')].filter(Boolean).join(', '));
+    cell.addEventListener('click', (event) => openDay(n, event.detail === 0));
+    el.append(cell);
+  }
+  return el;
+}
+
+// ===== A day's box: read it, add to it, open it =====
+const sheet = $('month-day'), entry = $('month-day-new');
+let opened = null;   // { ym, n }
+const cellOf = (n) => $('month').querySelector('.cal-day[data-day="' + n + '"]');
+function openDay(n, byKey) {
+  closeDay();
+  opened = { ym: shown.ym, n };
+  entry.value = '';
+  sheet.hidden = false;
+  $('month-day-list').scrollTop = 0;
+  fillDay();
+  (byKey || matchMedia('(hover: hover)').matches ? entry : sheet).focus({ preventScroll: true });   // a finger: the phone's keyboard would cover the list
+}
+function fillDay() {
+  const { n } = opened, d = dayOf(n);
+  $('month-day-name').textContent = longDay(d);
+  const isEvent = (l) => /^ *[○⊗] /.test(l);
+  const lines = load(d).split('\n').filter((l) => l.trim() && !/^(---|<hr\s*\/?>)\s*$/i.test(l));
+  const blocks = [];   // a line and the lines under it stay together
+  for (let i = 0; i < lines.length; i += blocks.at(-1).length) blocks.push(taskLines(lines, i));   // js/week.js
+  const events = blocks.filter((b) => isEvent(b[0])).sort((a, b) => (timeOf(a[0]) ?? -1) - (timeOf(b[0]) ?? -1));
+  const rows = [...events, ...blocks.filter((b) => !isEvent(b[0]))].flat().map((l) => { const row = make('div', 'row'); row.append(show(l)); return row; });   // js/planner.js
+  $('month-day-list').replaceChildren(...(rows.length ? rows : [make('p', 'note-muted', 'nothing written yet')]));
+  for (const c of $('month').querySelectorAll('.cal-day')) c.classList.toggle('picked', Number(c.dataset.day) === n);
+  const r = cellOf(n).getBoundingClientRect();   // a phone: css puts it at the bottom
+  sheet.style.left = Math.max(8, Math.min(r.left, innerWidth - sheet.offsetWidth - 8)) + 'px';
+  sheet.style.top = (r.bottom + 6 + sheet.offsetHeight < innerHeight ? r.bottom + 6 : Math.max(8, r.top - sheet.offsetHeight - 6)) + 'px';
+  overKeyboard();
+}
+// A phone's keyboard shrinks the "visual viewport": the box moves up over it (like the bullet bar, js/planner.js)
+function overKeyboard() {
+  if (!opened) return;
+  const see = visualViewport;
+  sheet.style.maxHeight = see.height - 16 + 'px';
+  sheet.style.translate = '';
+  sheet.style.translate = '0 ' + Math.min(0, see.offsetTop + see.height - 8 - sheet.getBoundingClientRect().bottom) + 'px';
+}
+visualViewport.addEventListener('resize', overKeyboard);
+visualViewport.addEventListener('scroll', overKeyboard);
+function add() {   // what you wrote goes to the end of that day. The page is read again: it may have changed meanwhile
+  const line = bulletLine(entry.value);   // js/planner.js
+  entry.value = '';
+  if (!line) return false;
+  const d = dayOf(opened.n);
+  save(d, putIn(load(d), [line]));   // js/week.js
+  return true;
+}
+function closeDay() {
+  if (!opened) return;
+  add();
+  opened = null;
+  sheet.hidden = true;
+  $('month').querySelector('.cal-day.picked')?.classList.remove('picked');
+}
+window.closeMonthDay = closeDay;   // js/planner.js render: you left the month
+entry.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;   // 229: Safari's Enter that picks a Japanese word
+  event.preventDefault();
+  if (add()) { render(); $('month-day-list').scrollTop = $('month-day-list').scrollHeight; }
+});
+entry.addEventListener('blur', () => { if (opened && document.hasFocus() && add()) render(); });
+// The page is going away: your words are kept. A computer's other tab isn't leaving, you may be half way
+const keepWords = () => { if (opened && add()) render(); };
+addEventListener('pagehide', keepWords);
+document.addEventListener('visibilitychange', () => { if (document.hidden && matchMedia('(hover: none)').matches) keepWords(); });
+sheet.addEventListener('mousedown', (event) => { if (event.target.closest('button, .wikilink, .hashtag, .weblink')) event.preventDefault(); });   // the words stay until the click: adding them first would move what you click
+$('month-day-open').addEventListener('click', () => { const d = dayOf(opened.n); closeDay(); day = d; view = 'day'; render(); });
+document.addEventListener('pointerdown', (event) => {
+  if (!opened || sheet.contains(event.target)) return;
+  const wrote = entry.value.trim();
+  closeDay();
+  if (!wrote) return;
+  const ends = ['pointerup', 'pointercancel'];   // cancel: it became a swipe
+  const after = () => {   // after the click: a redraw now would lose it
+    for (const e of ends) removeEventListener(e, after);
+    setTimeout(() => { if (view === 'month' && !document.activeElement.matches('#month input')) render(); });
+  };
+  for (const e of ends) addEventListener(e, after);
+}, true);
+sheet.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.isComposing) return;
+  event.stopPropagation();
+  entry.value = '';   // thrown away
+  const { n } = opened;
+  closeDay();
+  cellOf(n)?.focus();
+});
 
 // ===== Sleep =====
 function setSleep(n, hours) {
@@ -292,12 +458,21 @@ function typeHours(cell, n) {
 }
 
 // ===== Keys: a cursor on the month =====
+// On the calendar: ← → a day, ↑ ↓ a week, Enter opens the day's box. Beside it, and in the list:
 // ↑ ↓ go to the day above or below, ← → across the row (date, what you wrote, each habit, the hours).
 // Enter or Space presses what the cursor is on: a date opens the day, a habit goes × → – → empty, the hours open to type.
 // To change the hours: Enter, type them, then Enter (or ↑ ↓ to save and go to the day above or below).
 // With no cursor yet, ↓ or ↑ starts on today; ← → still change the month.
 const cellsOf = (n) => [...$('month').querySelectorAll('button[data-n="' + n + '"]')];
 $('month').addEventListener('keydown', (event) => {
+  const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  const on = event.target.closest('.cal-day');
+  if (on && steps[event.key] && !event.altKey && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    cellOf(Number(on.dataset.day) + steps[event.key])?.focus();
+    return;
+  }
   const cell = event.target.closest('button[data-n]');
   if (!cell || event.altKey || event.metaKey || event.ctrlKey || !/^Arrow/.test(event.key)) return;
   event.preventDefault();
@@ -314,10 +489,10 @@ $('month').addEventListener('keydown', (event) => {
 });
 document.addEventListener('keydown', (event) => {   // no cursor yet: ↓ or ↑ puts it on today (or the 1st)
   if (view !== 'month' || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
-  if (event.altKey || event.metaKey || event.ctrlKey || event.target.closest?.('#month, input, textarea, select, dialog')) return;
+  if (event.altKey || event.metaKey || event.ctrlKey || event.target.closest?.('#month, #month-day, input, textarea, select, dialog')) return;
   const today = new Date();
   const n = monthOf(today) === shown.ym ? today.getDate() : 1;
-  const start = cellsOf(n)[0];
+  const start = cellOf(n) || cellsOf(n)[0];
   if (!start) return;
   event.preventDefault();
   start.focus();
@@ -377,7 +552,8 @@ function snap(grid) {
   grid.style.marginLeft = up(left) - left + 'px';
   grid.style.width = width + 'px';
   const habits = shown.data.habits.length;
-  const gutter = 2 * SQ, date = 3 * SQ, hours = 2 * SQ;
+  const cal = grid.querySelector('.cal');
+  const gutter = (cal ? 3 : 2) * SQ, date = 3 * SQ, hours = 2 * SQ;   // the calendar: the dates are in the spine
   const pad = SQ / 2;   // an hour is one square: shift half a square so each hour's middle is on a line
   const sleep = (MOST - LEAST + 1) * SQ;
   const writing = down((width - gutter) / 2) - date;   // half and half: the left page, the spine, then the right page
@@ -391,6 +567,10 @@ function snap(grid) {
   const row = Math.max(SQ, down((space - head - foot) / days));
   grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)' + (foot ? ' ' + foot + 'px' : '');
   grid.style.height = head + days * row + foot + 'px';
+  if (!cal) return;   // its days are whole squares too
+  const weeks = cal.style.getPropertyValue('--weeks');
+  cal.style.gridTemplateColumns = 'repeat(7, ' + down((date + writing) / 7) + 'px)';
+  cal.style.gridTemplateRows = SQ + 'px repeat(' + weeks + ', ' + down((days * row - SQ) / weeks) + 'px)';
 }
 addEventListener('resize', fit);
 PHONE.addEventListener('change', () => { if (view === 'month') render(); });

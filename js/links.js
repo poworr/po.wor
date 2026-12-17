@@ -52,7 +52,6 @@ function openLink(name) {
   page.blur();
   view = 'note';
   remember('#note/' + id);   // js/planner.js
-  openViews(false);
   render();
 }
 // A #tag: the notes home with every note that has it (js/note.js)
@@ -60,7 +59,6 @@ function openTag(tag) {
   page.blur();
   view = 'note';
   remember('#note');
-  openViews(false);
   render();
   window.showHome?.('#' + tag);
 }

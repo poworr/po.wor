@@ -428,14 +428,13 @@ if (typeof document !== 'undefined') (() => {
     const done = (keep) => {
       if (writing !== box) return;
       writing = null;
-      const bullet = BULLETS.find((b) => box.value.startsWith(b.type + ' ') || box.value.startsWith(b.symbol + ' '));   // js/planner.js
-      const text = (bullet ? box.value.slice(2) : box.value).trim();
+      const line = keep && bulletLine(box.value);   // js/planner.js
       el.remove();
-      if (keep && text) {
-        const before = load(date), line = (bullet?.symbol || '○') + ' ' + text;
+      if (line) {
+        const before = load(date);
         commit([[date, before, putIn(before, [findTime(line) ? line : withTime(line, start, end)])]], 'added');   // a time you typed yourself wins
       }
-      if (redraw || (keep && text)) { redraw = false; render(); }
+      if (redraw || line) { redraw = false; render(); }
     };
     box.addEventListener('keydown', (event) => {
       event.stopPropagation();

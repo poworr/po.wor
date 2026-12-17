@@ -96,6 +96,7 @@ function render() {
   $('title').hidden = own;
   $('week-hours').hidden = view !== 'week';
   window.closeWeekPlan?.();
+  if (view !== 'month') window.closeMonthDay?.();   // js/month.js
   if (view === 'day') renderDay();
   if (view === 'week') window.drawWeek?.();     // js/week.js
   if (view === 'month') renderMonth();
@@ -227,6 +228,13 @@ function startWriting() {
 }
 
 // ===== Writing =====
+
+// What you write in a small box (the week's hours, the month's day): an event, unless it starts with another bullet (". " is a task). '' for nothing
+function bulletLine(typed) {
+  const bullet = BULLETS.find((b) => typed.startsWith(b.type + ' ') || typed.startsWith(b.symbol + ' '));
+  const text = (bullet ? typed.slice(2) : typed).trim();
+  return text && (bullet?.symbol || '○') + ' ' + text;
+}
 
 // Put a bullet at the start of the line the cursor is on (replacing any bullet already there)
 function setBullet(symbol) {

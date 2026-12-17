@@ -175,6 +175,7 @@ if (typeof document !== 'undefined') (() => {
   }
   page.addEventListener('blur', lineLeft);
   addEventListener('pagehide', lineLeft);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) lineLeft(); });   // a phone can close a page in the background without pagehide
 
   // For the habits (js/month.js): what kind of goal a done line is a step of
   let kinds = new Map(), kindsOf = null;

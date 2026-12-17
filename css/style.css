@@ -1039,9 +1039,52 @@ footer > span {
   outline: 1px solid var(--text);
 }
 .j-head.j-hours { align-items: flex-end; color: var(--faint); }
+/* The calendar on the left page (js/month.js calendar): the dates move into the spine, beside the habits */
+.planner .journal .cal-switch { margin-left: auto; padding: 0 12px 0 8px; font-size: 13px; letter-spacing: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.journal.with-cal { --gutter: 4.6em; }
+.with-cal .j-date { grid-column: 3; padding-left: 8px !important; }
+.cal {
+  grid-column: 1 / span 2;
+  display: grid;
+  grid-template: auto repeat(var(--weeks), minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
+  min-width: 0;
+}
+.cal-wd { padding: 2px 6px; font-size: 12px; color: var(--muted); }
+.planner .journal .cal-day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 3px 6px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: inset 0 1px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+}
+.planner .journal .cal-day.picked { background: var(--hover); }
+@media (hover: hover) { .planner .journal .cal-day:hover { background: var(--hover); } }
+.cal-top { display: flex; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
+.cal-tasks, .cal-count, .cal-more, .cal-event.done, .weekend .cal-n { color: var(--muted); }
+.today .cal-n { font-weight: bold; text-decoration: underline; color: var(--text); }
+.cal-events { display: block; }
+.cal-event, .cal-more { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-event:only-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; }   /* one event alone: its words in full, up to 3 lines */
+.cal-count { display: none; }   /* a phone's */
+.month-day { display: flex; flex-direction: column; width: 360px; font-size: 14px; }
+.month-day:focus { outline: none; }
+#month-day-list { min-height: 0; max-height: 40vh; margin-bottom: 10px; overflow-y: auto; line-height: 1.7; }
+#month-day-list .row { min-height: 0; }
+#month-day-list .row > :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; }
+#month-day-list .bullet { cursor: default; }   /* only to read: open the day to change it */
+#month-day-list p { margin: 0; }
+.month-day-add { display: flex; gap: 8px; }
+.month-day-add input { flex: 1; min-width: 0; min-height: 32px; box-sizing: border-box; padding: 4px 10px; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; }
+.month-day-add button { flex: none; }
 /* a computer: the month is the whole page, without the po.wor header */
 @media (min-width: 701px) {
   .month-full > header { display: none; }
+  .cal { contain: size; }   /* a full day never stretches the habits' rows */
   .month-full .planner { padding-bottom: 12px !important; }   /* js/month.js fit leaves 12px: nothing to scroll */
 }
 /* phones: the line a day keeps its room; swipe sideways for the habits */
@@ -1062,6 +1105,13 @@ footer > span {
   .j-gutter::after { display: none; }   /* a page a screen: no spine */
   .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
   .journal { --sq: 34px; }   /* a square as tall as a phone row */
+  .cal { align-self: start; grid-template-rows: auto repeat(var(--weeks), 64px); }
+  .planner .journal .cal-switch { min-height: 44px; margin-bottom: -6px; }
+  .cal-top { flex-direction: column; gap: 0; }
+  .cal-count { display: block; }
+  .cal-events { display: none; }
+  .month-day { width: auto; }
+  .month-day-add input { min-height: 44px; font-size: 16px; }   /* 16px: the iPhone doesn't zoom in */
 }
 /* Add or change a habit (js/month.js) */
 .habit-box form { display: grid; gap: 12px; }
@@ -2217,6 +2267,7 @@ footer > span {
   :root[data-theme="blueprint"] .journal :is(.j-date, .j-sum, .j-mark, .j-end, .j-sleep, .j-hours) {
     box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent);
   }
+  :root[data-theme="blueprint"] .journal .cal-day { box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); clip-path: inset(0 -1px -1px 0); }   /* right and under it, on the paper's lines */
   :root[data-theme="blueprint"] .journal .j-head:not(.j-gutter) { box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 60%, transparent); }
   :root[data-theme="blueprint"] .journal :is(.j-sleep, .j-sleep-head) { border-left: 0; }   /* lines from its own edge, so the hour lines meet the grid */
   :root[data-theme="blueprint"] .journal .j-sleep {   /* a crisp 1px hour line exactly in the middle of each hour */
