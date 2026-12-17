@@ -5126,6 +5126,33 @@
     "mastered": false
   },
   {
+    "id": "javascript-353",
+    "what": "style.gridRow = '2 / span ' + days: as many rows as there are days",
+    "syntax": "const el = document.createElement('div');\nel.style.gridRow = '2 / span ' + days;   // start at row 2, be 30 or 31 rows high\ngrid.append(el);",
+    "result": "the calendar runs along the whole month, under the row with the names",
+    "parts": [
+      [
+        "2",
+        "the line where it starts"
+      ],
+      [
+        "/",
+        "start / end"
+      ],
+      [
+        "span 31",
+        "the end: 31 rows further"
+      ]
+    ],
+    "use": "a block beside a list, when only the code knows how long the list is",
+    "explain": "gridRow is grid-row in css. Keep the space after span: span31 is read as the name of a line, so you get no error and a block in the wrong place.",
+    "example": "the month's calendar beside the habits (js/month.js calendar)",
+    "remember": "Start / how far.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "DOM"
+  },
+  {
     "id": "javascript-310",
     "what": "fill the window's height: 1fr rows with a floor",
     "syntax": "function fit() {\n  const days = grid.querySelectorAll('.j-date').length;\n  const head = grid.querySelector('.j-head').offsetHeight;\n  const room = innerHeight - grid.getBoundingClientRect().top - 12;   // from the grid's top to the window's bottom\n  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr)';    // the head, then days that share the rest\n  grid.style.height = Math.max(room + scrollY, head + days * 16) + 'px';   // at least 16px a day\n}\naddEventListener('resize', fit);",
@@ -6562,6 +6589,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-355",
+    "what": "keyCode === 229: Safari's Enter that only picks a Japanese word",
+    "syntax": "entry.addEventListener('keydown', (event) => {\n  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;\n  add();   // a real Enter\n});",
+    "result": "Enter to choose the kanji does not add the line yet, the next Enter does",
+    "parts": [
+      [
+        "event.isComposing",
+        "true while a word is being made (javascript-138)"
+      ],
+      [
+        "event.keyCode === 229",
+        "the old sign for: this key belongs to the Japanese keyboard"
+      ]
+    ],
+    "use": "every box where Enter sends, adds or closes",
+    "explain": "Safari says the word is finished just before it reports that Enter, so isComposing is already false. The old keyCode is still 229 then. keyCode is outdated for everything else: use event.key.",
+    "example": "adding to a day in the month (js/month.js), also for the Mac app, which uses Safari's engine",
+    "remember": "229 = the keyboard is busy with a word.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
+  },
+  {
     "id": "javascript-69",
     "category": "Events",
     "what": "focus and blur: enter and leave a box",
@@ -6582,6 +6632,29 @@
     "example": "po.wor planner: leaving a line shows its result; the phone bullet bar shows while you type.",
     "remember": "focus = you're in. blur = you left (it goes blurry).",
     "mastered": false
+  },
+  {
+    "id": "javascript-354",
+    "what": "focus with preventScroll: put the cursor there without a jump",
+    "syntax": "sheet.hidden = false;\nentry.focus({ preventScroll: true });",
+    "result": "you can type in the box, and the page stays where it was",
+    "parts": [
+      [
+        "focus()",
+        "puts the cursor there and scrolls until you can see it"
+      ],
+      [
+        "{ preventScroll: true }",
+        "only the first half"
+      ]
+    ],
+    "use": "pop-up boxes you place yourself, redrawing the thing you are in",
+    "explain": "Use it only for something that is already on the screen, or that you move there yourself. Otherwise people type in a box they cannot see.",
+    "example": "opening a day of the month (js/month.js openDay)",
+    "remember": "Focus yes, jump no.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-350",

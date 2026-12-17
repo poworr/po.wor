@@ -1746,6 +1746,33 @@
     "mastered": false
   },
   {
+    "id": "html-87",
+    "what": "enterkeyhint: what the Enter key says on a phone",
+    "syntax": "<input placeholder=\"like dentist 18:00\" enterkeyhint=\"done\">",
+    "result": "the phone's keyboard shows done instead of return",
+    "parts": [
+      [
+        "done",
+        "finished here"
+      ],
+      [
+        "send, search, go",
+        "for a message, a search, an address"
+      ],
+      [
+        "next, previous, enter",
+        "to another box, or a new line"
+      ]
+    ],
+    "use": "boxes where Enter does something special",
+    "explain": "It only changes the word or picture on the key. What Enter does is still up to your form or your keydown listener. For another keyboard, like numbers, use inputmode.",
+    "example": "adding to a day of the month (notebook.html #month-day-new)",
+    "remember": "A hint on the key, not a new key.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Forms"
+  },
+  {
     "id": "seed-2",
     "category": "Page structure",
     "what": "landmarks: tags that name the parts of a page",
@@ -2170,6 +2197,33 @@
     "example": "Making a site usable with a screen reader.",
     "remember": "aria-label = a name tag for buttons that only have an icon.",
     "mastered": false
+  },
+  {
+    "id": "html-88",
+    "what": "aria-labelledby: the name is already on the page",
+    "syntax": "<div role=\"dialog\" tabindex=\"-1\" aria-labelledby=\"day-name\">\n  <p id=\"day-name\">Thursday 17 December</p>\n</div>",
+    "result": "a screen reader says the box is called Thursday 17 December",
+    "parts": [
+      [
+        "aria-labelledby=\"day-name\"",
+        "the id of the element with the words"
+      ],
+      [
+        "\"a b\"",
+        "two ids: both texts, in that order"
+      ],
+      [
+        "aria-label=\"…\"",
+        "write the name yourself (html-42)"
+      ]
+    ],
+    "use": "boxes, tables and sections that have a visible title",
+    "explain": "The words stay in one place, so when JavaScript changes the title, the name changes too. It wins over aria-label. An id with a typing mistake gives no name and no error.",
+    "example": "a day's box in the month (notebook.html #month-day)",
+    "remember": "Labelled by = look over there.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Accessibility"
   },
   {
     "id": "html-83",

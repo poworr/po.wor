@@ -492,6 +492,29 @@
     "mastered": false
   },
   {
+    "id": "css-177",
+    "what": ":only-child: when it is the only one",
+    "syntax": ".cal-event { white-space: nowrap; }\n.cal-event:only-child { white-space: normal; }   /* alone: room for more lines */",
+    "result": "one event shows its words in full, two or more get one line each",
+    "parts": [
+      [
+        ":only-child",
+        "the first and the last child at once"
+      ],
+      [
+        ":only-of-type",
+        "the only one of its tag, other tags may be there"
+      ]
+    ],
+    "use": "a list with one item, a single picture, one button in a bar",
+    "explain": "It counts elements, not text: words next to it do not matter, but any other element does, also a hidden one. No JavaScript has to count.",
+    "example": "a day with one event in the month (css/style.css .cal-event)",
+    "remember": "Only child: gets all the room.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Selectors"
+  },
+  {
     "id": "css-46",
     "category": "Selectors",
     "what": ":first-of-type: the first of its kind",
@@ -650,6 +673,33 @@
     "builtFrom": "",
     "remember": "Two colons = a part of an element, not the whole thing.",
     "mastered": false
+  },
+  {
+    "id": "css-181",
+    "what": ":placeholder-shown: the box is still empty",
+    "syntax": "input:placeholder-shown + button { opacity: .4; }   /* nothing typed yet */\n\n/* in JavaScript: */\nconst writing = document.activeElement.matches('input:not(:placeholder-shown)');",
+    "result": "the button is pale until you type the first letter",
+    "parts": [
+      [
+        ":placeholder-shown",
+        "the hint is showing, so nothing is typed"
+      ],
+      [
+        "::placeholder",
+        "the hint text itself (css-99)"
+      ],
+      [
+        "matches(…)",
+        "the same test from JavaScript"
+      ]
+    ],
+    "use": "a clear button only when there is text, not disturbing someone who is typing",
+    "explain": "It needs a placeholder: an empty box without one never matches. No hint wanted? placeholder=\" \" (one space) works. Pale is not off: the button can still be pressed.",
+    "example": "the Apple sync waits while you write in a day's box, but not while it is empty (js/apple.js handsOn)",
+    "remember": "Hint showing = nothing typed.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Selectors"
   },
   {
     "id": "css-62",
@@ -1572,6 +1622,33 @@
     "mastered": false
   },
   {
+    "id": "css-178",
+    "what": "-webkit-line-clamp: cut text after 3 lines with …",
+    "syntax": ".words {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  overflow: hidden;\n  overflow-wrap: anywhere;   /* a long word may break */\n}",
+    "result": "up to three lines, and … at the end of the third if there is more",
+    "parts": [
+      [
+        "-webkit-line-clamp: 3",
+        "how many lines"
+      ],
+      [
+        "display: -webkit-box and box-orient",
+        "old names it still needs, also in Chrome and Firefox"
+      ],
+      [
+        "overflow: hidden",
+        "without it the other lines still show"
+      ]
+    ],
+    "use": "cards, previews, calendar events",
+    "explain": "text-overflow (css-25) works for one line, this for several. Turn white-space: nowrap off, or there is only one line. Padding at the bottom can show a piece of line four: put the padding on the parent.",
+    "example": "one event alone in a day of the month (css/style.css .cal-event:only-child)",
+    "remember": "Clamp = hold it at 3 lines.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Text"
+  },
+  {
     "id": "css-57",
     "category": "Text",
     "what": "white-space:pre-wrap: keep spaces, still wrap",
@@ -2277,6 +2354,29 @@
     ],
     "builtFrom": "overflow: clip",
     "example": "gym/index.html: swipe a list row left for Delete"
+  },
+  {
+    "id": "css-179",
+    "what": "contain:size: what's inside doesn't count for the height",
+    "syntax": ".cal {\n  grid-row: 2 / span 31;   /* its size comes from the grid */\n  contain: size;           /* not from what is in it */\n}",
+    "result": "a day full of events no longer stretches the rows beside it",
+    "parts": [
+      [
+        "size",
+        "worked out as if the box were empty"
+      ],
+      [
+        "grid-row",
+        "something else has to give it a size"
+      ]
+    ],
+    "use": "a big block beside a list that should decide the height",
+    "explain": "On its own such a box is 0 high, because it counts as empty. So use it only where the grid, a height or flex gives the size, and decide what happens to content that does not fit (overflow).",
+    "example": "the calendar beside the habits on a computer (css/style.css .cal)",
+    "remember": "The box is measured empty.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Box model and sizing"
   },
   {
     "id": "css-176",
@@ -3559,6 +3659,29 @@
     "builtFrom": "two at-rules with opposite values, each wrapping rules",
     "remember": "Ask \"can it hover?\", not \"how wide is it?\"",
     "mastered": false
+  },
+  {
+    "id": "css-180",
+    "what": "-webkit-tap-highlight-color: no grey flash when you tap",
+    "syntax": ".cal-day { -webkit-tap-highlight-color: transparent; }\n.cal-day.picked { background: var(--hover); }   /* your own sign instead */",
+    "result": "tapping a day on a phone shows only your own colour, not a grey box on top",
+    "parts": [
+      [
+        "transparent",
+        "no flash"
+      ],
+      [
+        "a colour",
+        "a flash in that colour"
+      ]
+    ],
+    "use": "buttons and cells that already show they were tapped",
+    "explain": "Phones flash links and buttons so you know the tap worked. If you take that away, show it yourself, for example with :active or a class. Computers with a mouse do not show it at all.",
+    "example": "the days of the month (css/style.css .cal-day)",
+    "remember": "Take their flash, give your own.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Responsive"
   },
   {
     "id": "css-125",
