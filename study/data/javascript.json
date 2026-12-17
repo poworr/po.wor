@@ -2490,6 +2490,29 @@
     "mastered": false
   },
   {
+    "id": "javascript-352",
+    "what": "kindOf = () => 'other': a default that is a function",
+    "syntax": "function label(line, kindOf = () => 'other') {\n  return line + ': ' + kindOf(line);   // always safe to call\n}\nconsole.log(label('play C'));\nconsole.log(label('play C', (l) => l.startsWith('play') ? 'music' : 'other'));",
+    "result": "play C: other\nplay C: music",
+    "parts": [
+      [
+        "() => 'other'",
+        "a tiny function that always gives the same answer"
+      ],
+      [
+        "kindOf(line)",
+        "runs yours if you passed one, else the tiny one"
+      ]
+    ],
+    "use": "an extra rule that only some callers have",
+    "explain": "Inside you just call it, with no \"if there is a function\". The default is used for undefined only: pass null and kindOf(line) throws.",
+    "example": "the habits ask which goal a step belongs to, the tests leave it out (js/habits.js autoDone)",
+    "remember": "No rule given? Use the boring one.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Functions, classes and errors"
+  },
+  {
     "id": "javascript-21",
     "category": "Functions, classes and errors",
     "what": "rest parameter: any number of inputs",
@@ -2706,8 +2729,8 @@
   {
     "id": "javascript-321",
     "what": "a function declared in a block leaks: wrap it in an IIFE",
-    "syntax": "// js/planner.js (a classic <script>, not a module)\nfunction draw() { /* draws the planner */ }\n\n// js/today.js, loaded after it: the bug\nif (typeof document !== 'undefined') {\n  function draw() { /* draws the Today box */ }   // becomes the global draw: planner.js now calls this one\n}\n\n// the fix: its own function scope\nif (typeof document !== 'undefined') (() => {\n  function draw() { /* Today box */ }   // stays inside\n})();",
-    "result": "without the wrapper, planner.js's draw() ran the Today box's draw; with (() => { … })() each file keeps its own",
+    "syntax": "// js/planner.js (a classic <script>, not a module)\nfunction draw(doc) { /* draws the planner */ }\n\n// another file, loaded after it: the bug\nif (typeof document !== 'undefined') {\n  function draw() { /* draws its own box */ }   // becomes the global draw: planner.js now calls this one\n}\n\n// the fix: its own function scope\nif (typeof document !== 'undefined') (() => {\n  function draw() { /* its own box */ }   // stays inside\n})();",
+    "result": "without the wrapper, planner.js's draw() ran the other file's draw; with (() => { … })() each file keeps its own",
     "parts": [
       [
         "function f() {} inside if { }",
@@ -2724,7 +2747,7 @@
     ],
     "use": "any classic script that shares the page with other scripts",
     "explain": "Old browsers let you declare functions in blocks, so the spec keeps that working in sloppy mode by also hoisting the name outward. Tested here: a plain block replaced an earlier global function, the IIFE did not.",
-    "example": "the Today box (js/today.js) next to js/planner.js on the notebook page",
+    "example": "js/goals.js, js/week.js and js/apple.js wrap their page part like this, next to js/planner.js",
     "builtFrom": "",
     "remember": "A function in a block leaks in sloppy scripts: wrap it.",
     "mastered": false,
@@ -2733,8 +2756,8 @@
   {
     "id": "javascript-322",
     "what": "one file for Node and the browser: test the logic with assert",
-    "syntax": "// js/today.js\nfunction suggest(goals, n) { /* pure: no page needed */ }\nif (typeof module !== 'undefined') module.exports = { suggest, goalsFrom };   // only Node has module\nif (typeof document !== 'undefined') (() => { /* the box: only the browser has document */ })();\n\n// js/today.test.js  (run: node js/today.test.js, no output = all pass)\nconst assert = require('assert');\nconst { goalsFrom } = require('./today.js');\nassert.deepStrictEqual(goalsFrom('# Goals\\n• learn C'), ['learn C']);\nassert.match(text, /learn C/);",
-    "result": "the page loads today.js with a <script> tag, and Node tests the same functions with no browser",
+    "syntax": "// js/goals.js\nfunction goalsOf(text) { /* pure: no page needed */ }\nif (typeof module !== 'undefined') module.exports = { goalsOf, tickSame };   // only Node has module\nif (typeof document !== 'undefined') (() => { /* the goals page: only the browser has document */ })();\n\n// js/goals.test.js  (run: node js/goals.test.js, no output = all pass)\nconst assert = require('assert');\nconst { goalsOf, tickSame } = require('./goals.js');\nassert.deepStrictEqual(goalsOf('learn C\\nmake music').map((g) => g.words), ['learn C', 'make music']);\nassert.match(tickSame('# learn C\\n• use a loop', '• use a loop', '× use a loop'), /× use a loop/);",
+    "result": "the page loads goals.js with a <script> tag, and Node tests the same functions with no browser",
     "parts": [
       [
         "typeof module !== 'undefined'",
@@ -2742,7 +2765,7 @@
       ],
       [
         "module.exports = { … }",
-        "what require('./today.js') hands back"
+        "what require('./goals.js') hands back"
       ],
       [
         "assert.deepStrictEqual(a, b)",
@@ -2755,7 +2778,7 @@
     ],
     "use": "small sites with no build step that still want tests",
     "explain": "Keep the logic pure and the DOM part separate. typeof is safe on names that don't exist, so the same file runs in both places; a failed assert throws and the test stops with a non-zero exit.",
-    "example": "the Today station (js/today.js and js/today.test.js)",
+    "example": "the goals page (js/goals.js and js/goals.test.js)",
     "builtFrom": "",
     "remember": "Pure on top, page below, export for Node.",
     "mastered": false,
@@ -2764,25 +2787,25 @@
   {
     "id": "javascript-323",
     "what": "a page global or require: one call that works in both",
-    "syntax": "// js/today.js uses nextStep from js/course.js\nconst courseNext = (...args) =>\n  (typeof nextStep === 'function' ? nextStep : require('./course.js').nextStep)(...args);",
-    "result": "on the page it calls the nextStep that course.js's <script> made global; under node js/today.test.js it requires the file",
+    "syntax": "// js/goals.js uses withTime from js/week.js\nconst timeOff = (line) =>\n  (typeof withTime === 'function' ? withTime : require('./week.js').withTime)(line, null);\n\ntimeOff('• 9:00 gym');   // '• gym'",
+    "result": "on the page it calls the withTime that week.js's <script> made global; under node js/goals.test.js it requires the file",
     "parts": [
       [
-        "typeof nextStep === 'function'",
+        "typeof withTime === 'function'",
         "is the other script's function on the page? (no error if it isn't)"
       ],
       [
-        "require('./course.js').nextStep",
+        "require('./week.js').withTime",
         "Node: load it from the file"
       ],
       [
-        "(...args) => (...)(...args)",
-        "pass every argument straight through"
+        "( … )(line, null)",
+        "call whichever one it was"
       ]
     ],
     "use": "one script calling another's function, tested in Node with no browser",
-    "explain": "The choice runs at call time, not at load time, so the order of the <script> tags doesn't matter as long as both are loaded before the first call. course.js must export nextStep for Node (javascript-322).",
-    "example": "the Today box asks the course for the next step (js/today.js courseNext)",
+    "explain": "The choice runs at call time, not at load time, so the order of the <script> tags doesn't matter as long as both are loaded before the first call. week.js must export withTime for Node (javascript-322).",
+    "example": "a step's words without its time (js/goals.js timeOff)",
     "builtFrom": "",
     "remember": "On the page it's a global; in Node, require it.",
     "mastered": false,
@@ -4084,25 +4107,25 @@
   {
     "id": "javascript-320",
     "what": "??= on a promise: load once, every caller waits for the same one",
-    "syntax": "let study, loads = 0;\nconst load = () => study ??= new Promise((done) => { loads++; done(['c-1', 'py-1']); });\nload(); load();\nload().then((list) => console.log(loads + ' load, ' + list.join(' ')));",
-    "result": "1 load, c-1 py-1",
+    "syntax": "let check = null, asked = 0;\nconst aiHere = () => check ??= (async () => {   // runs once\n  asked++;\n  await null;               // here: ask each AI if it answers\n  return true;\n})();\naiHere(); aiHere();\naiHere().then((yes) => console.log(yes, 'asked ' + asked + ' time'));",
+    "result": "true asked 1 time",
     "parts": [
       [
         "a ??= b",
         "set a to b only if a is null or undefined"
       ],
       [
-        "study ??= Promise.all([...])",
-        "the first call starts the fetch and keeps the promise"
+        "(async () => { … })()",
+        "an async function that starts at once and gives a promise"
       ],
       [
         "later calls",
-        "get the same promise: no second fetch, even while the first is still loading"
+        "get the same promise: no second check, even while the first is still running"
       ]
     ],
     "use": "loading a JSON file, a font or an AI check once, on first need",
     "explain": "Keep the promise, not the result: a second call made before the first finishes still shares the one request. ??= keeps 0 and '' (||= would replace them); here it only matters that undefined means 'not started'.",
-    "example": "the Today box loads the lessons and the OSSU list once (js/today.js: study ??= Promise.all([...]))",
+    "example": "is there an AI that can answer? (js/ai.js aiHere, used by js/goals.js and js/ideas.js)",
     "builtFrom": "",
     "remember": "Cache the promise, not the answer.",
     "mastered": false,
@@ -6334,11 +6357,15 @@
       [
         ".value = lang",
         "picks the option with that value"
+      ],
+      [
+        "new Option(text, value, false, true)",
+        "the 4th: chosen now. The 3rd: the choice a form reset goes back to"
       ]
     ],
     "use": "filling a select from a list",
     "explain": "Shorter than createElement('option') and two properties (javascript-293). The text is put in as plain text, so a < in a name is safe.",
-    "example": "the language and topic pickers on the study page (js/study.js)",
+    "example": "the language and topic pickers on the study page (js/study.js), the minutes on today's next steps (js/goals.js: new Option(m + ' min', m, false, m === minutes))",
     "remember": "What you read, then what the code reads.",
     "builtFrom": "",
     "mastered": false,
@@ -7171,6 +7198,33 @@
     "builtFrom": "addEventListener on document, then an if on !document.hidden",
     "remember": "hidden = in your pocket.",
     "mastered": false
+  },
+  {
+    "id": "javascript-351",
+    "what": "pagehide: the last moment to save",
+    "syntax": "let typed = null;   // what you're still writing\nfunction keepIt() {\n  if (!typed) return;\n  localStorage.setItem('draft', typed);\n  typed = null;\n}\nfield.addEventListener('input', () => { typed = field.value; });\nfield.addEventListener('blur', keepIt);   // you leave the field\naddEventListener('pagehide', keepIt);     // you leave the page",
+    "result": "closing the tab or reloading in the middle of a word still saves it",
+    "parts": [
+      [
+        "'pagehide'",
+        "on window: reload, close, or going to another page"
+      ],
+      [
+        "'blur'",
+        "the usual moment; pagehide is the safety net"
+      ],
+      [
+        "localStorage.setItem",
+        "saves at once, so it is done in time"
+      ]
+    ],
+    "use": "saving drafts, finishing what waits for you to leave a field",
+    "explain": "Only do quick things here: the page does not wait for a fetch or anything with await. A phone can close a page in the background without pagehide, so for text you cannot lose also save on visibilitychange when document.hidden is true (javascript-147).",
+    "example": "a step you are typing on the goals page (js/goals.js), a renamed note (js/note.js)",
+    "remember": "Page hides, pockets close: save now.",
+    "builtFrom": "",
+    "mastered": false,
+    "category": "Events"
   },
   {
     "id": "javascript-72",
