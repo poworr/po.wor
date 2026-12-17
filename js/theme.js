@@ -25,3 +25,11 @@
     if (event.key === 'po.wor:board') board(event.newValue);
   });
 })();
+
+// Also here, because every page loads this first: the keys that pick a word in the Japanese keyboard never reach the page's own keys.
+// Safari's last Enter comes after the word is done, so isComposing is false: only keyCode 229 tells it apart.
+// Not with option, control or command: option + n is an accent key on a Mac, and also 229.
+addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.isComposing || event.keyCode === 229) event.stopImmediatePropagation();
+}, true);

@@ -355,7 +355,7 @@ function closeDay() {
 }
 window.closeMonthDay = closeDay;   // js/planner.js render: you left the month
 entry.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;   // 229: Safari's Enter that picks a Japanese word
+  if (event.key !== 'Enter') return;
   event.preventDefault();
   if (add()) { render(); $('month-day-list').scrollTop = $('month-day-list').scrollHeight; }
 });
@@ -379,7 +379,7 @@ document.addEventListener('pointerdown', (event) => {
   for (const e of ends) addEventListener(e, after);
 }, true);
 sheet.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || event.isComposing) return;
+  if (event.key !== 'Escape') return;
   event.stopPropagation();
   entry.value = '';   // thrown away
   const { n } = opened;
