@@ -241,12 +241,12 @@ if (typeof document !== 'undefined') (() => {
     return answer;
   };
   // Not while you're writing, or dragging something (js/planner.js)
-  const handsOn = () => document.activeElement?.matches('textarea, input:not([type=checkbox])') || busyHands();
+  const handsOn = () => document.activeElement?.matches('textarea, input:not([type=checkbox], #month-day-new:placeholder-shown)') || busyHands();   // the month's day box, still empty: you're only reading
   let busy = false, told = '';
 
   async function sync() {
     if (busy || !state().on) return;
-    if (away && Date.now() - away > 60000 && document.activeElement === page) { page.blur(); await new Promise((r) => setTimeout(r, 50)); }   // another app in front for a minute: you're not writing
+    if (away && Date.now() - away > 60000 && [page, document.getElementById('month-day-new')].includes(document.activeElement)) { document.activeElement.blur(); await new Promise((r) => setTimeout(r, 50)); }   // another app in front for a minute: you're not writing
     if (handsOn()) return;
     busy = true;
     try {

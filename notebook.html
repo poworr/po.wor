@@ -98,10 +98,19 @@
       <p class="plan-box" id="moved" role="status" hidden><span id="moved-text"></span> <button id="moved-undo">undo</button></p>
     </section>
 
-    <!-- Month: a line a day with what you wrote, and the habits (js/month.js). Scrolls sideways on a phone. -->
+    <!-- Month: a line a day with what you wrote, or a calendar, and the habits (js/month.js). Scrolls sideways on a phone. -->
     <section id="month-view" hidden>
       <div class="journal-scroll">
         <div class="journal" id="month"></div>
+      </div>
+      <!-- A day of the calendar -->
+      <div class="plan-box month-day" id="month-day" role="dialog" tabindex="-1" aria-labelledby="month-day-name" hidden>
+        <p class="plan-name" id="month-day-name"></p>
+        <div id="month-day-list"></div>
+        <div class="month-day-add">
+          <input id="month-day-new" type="text" placeholder="like dentist 18:00" autocomplete="off" enterkeyhint="done" aria-label="add to this day">
+          <button type="button" id="month-day-open">open day</button>
+        </div>
       </div>
     </section>
 
