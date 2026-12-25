@@ -1,24 +1,7 @@
-// links.js: [[links]] and #tags in notebook (notebook.html), on any line: day, week, month and notes.
-// [[trip]] opens the note called "trip" (its first line), and makes it when there isn't one yet.
-// #travel is a tag: tap it to see every note with it (js/note.js).
-// js/planner.js draws them (element) and suggests names after [[ (suggest).
-
-const LINK = /\[\[([^[\]\n]+?)\]\]/g;
-const TAG = /(^|\s)#((?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/gu;   // a tag has a letter: #12 isn't one
-
-function linksIn(text) {
-  return [...text.matchAll(LINK)].map((m) => m[1].trim()).filter(Boolean);
-}
-// Tags in code don't count: not in a /code block, not in `code`
-function tagsIn(text) {
-  let code = false;
-  const kept = text.split('\n').filter((line) => {
-    const block = line.match(/^\/([a-z]+)(?:\s+\d+){0,4}\s*$/);
-    if (block && BLOCKS.some((b) => b.name === block[1])) { code = block[1] === 'code'; return false; }
-    return !code;
-  }).join('\n').replace(/`[^`\n]*`/g, ' ');
-  return [...new Set([...kept.matchAll(TAG)].map((m) => m[2].toLowerCase()))];
-}
+// links.js: [[links]] on any line of the notebook (notebook.html): day, week, month.
+// [[trip]] opens the board called "trip" in the idea box (ideas.html), and makes it when there isn't one yet.
+// #travel still shows as a tag, but it's plain text now (the notes page is gone).
+// js/planner.js draws them (element) and suggests board names after [[ (suggest). The old notes become boards here once.
 
 // A note's name: its first line that isn't a /block line, without # > or a bullet
 function noteName(text) {
@@ -35,41 +18,37 @@ function allNotes() {
       return { id: n.slice('planner:note:'.length), name: noteName(text), text };
     });
 }
-// The note with this name (any case); two with the same name: the newest
-function findNote(name, but) {   // but: leave this note out
-  const want = name.trim().toLowerCase();
-  const note = allNotes().find((n) => n.name.toLowerCase() === want && n.id !== but);
-  return note ? note.id : '';
-}
-
-// Open a note by name, and make it first when it isn't there yet (a blank page with only its name)
+// [[name]]: the board with that name in the idea box (ideas.html makes it when there isn't one yet)
 function openLink(name) {
-  let id = findNote(name);
-  if (!id) {
-    id = Date.now().toString(36);
-    save('note:' + id, '# ' + name.trim());
-  }
   page.blur();
-  view = 'note';
-  remember('#note/' + id);   // js/planner.js
-  render();
-}
-// A #tag: the notes home with every note that has it (js/note.js)
-function openTag(tag) {
-  page.blur();
-  view = 'note';
-  remember('#note');
-  render();
-  window.showHome?.('#' + tag);
+  location.href = 'ideas.html#' + encodeURIComponent(name.trim());
 }
 
-// One tap on a link or a tag, anywhere: open it (capture: before the line starts typing or the day opens)
+// The notes page is gone (25 Dec 2026): each note becomes a list board in the idea box, once, with the note's time.
+// The note itself stays saved, unseen. A board that has a time already (js/backup.js stamps) was made before, here or on
+// another device: kept, or deleted on purpose (a deleted one keeps its time), so it's never made again
+function notesToBoards() {
+  const times = stamps();   // js/backup.js
+  let made = 0;
+  for (const note of allNotes()) {
+    const key = 'planner:ideas:' + note.id;
+    if (!note.text.trim() || times[key] || localStorage.getItem(key) !== null) continue;
+    const board = noteToBoard(note.text, note.id, note.name);   // js/board.js
+    if (!board) continue;
+    localStorage.setItem(key, board);
+    stamp(key, times['planner:note:' + note.id] || 1);   // no time: older than anything, so a deletion elsewhere wins
+    made++;
+  }
+  if (made) autosave();
+}
+try { notesToBoards(); } catch (e) { console.warn('notes to boards:', e); }
+
+// One tap on a link: open it (capture: before the line starts typing or the day opens). A #tag is plain text now
 document.addEventListener('click', (event) => {
-  const a = event.target.closest?.('.wikilink, .hashtag, .weblink');
+  const a = event.target.closest?.('.wikilink, .weblink');
   if (!a) return;
   if (a.classList.contains('weblink')) { event.stopPropagation(); return; }   // the browser opens it; the line stays shut
   event.preventDefault();
   event.stopPropagation();
-  if (a.dataset.link) openLink(a.dataset.link);
-  else openTag(a.dataset.tag);
+  openLink(a.dataset.link);
 }, true);

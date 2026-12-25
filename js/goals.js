@@ -108,6 +108,17 @@ function cleanSteps(answer, have) {
   return out;
 }
 
+// sum up with AI: the goals you wrote as a sentence (a plain line, no heading, more than 6 words) get a short heading above,
+// and the sentence stays under it as the goal's detail
+const untitled = (text) => goalsOf(text).filter((g) => !g.head && g.words.split(/\s+/).length > 6);
+function withHeadings(text, titles) {   // titles: [{ i: the sentence's line, title }]
+  const lines = text.split('\n'), named = new Set(titles.filter((t) => t.title.trim()).map((t) => t.i));
+  // once there's a heading, a plain line is only detail: the other one-line goals become headings themselves
+  if (named.size) for (const g of goalsOf(text)) if (!g.head && !named.has(g.i)) lines[g.i] = '# ' + lines[g.i].trim();
+  for (const t of [...titles].sort((a, b) => b.i - a.i)) if (t.title.trim()) lines.splice(t.i, 0, '# ' + t.title.trim());
+  return lines.join('\n');
+}
+
 // The old notes named Goals, one goal a line → this page
 function goalsFromNotes(texts) {
   const all = texts.flatMap((t) => t.split('\n').slice(1)).map((l) => l.replace(/^\s*(#{1,6}|[•×○⊗–=›*-])\s*/, '').trim()).filter(Boolean);
@@ -131,7 +142,7 @@ function cleanPicks(answer, cap, max = 5) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { goalsOf, stepWords, nextSteps, tickSame, addSteps, dropSteps, cleanSteps, goalsFromNotes, cleanPicks };   // node js/goals.test.js
+if (typeof module !== 'undefined') module.exports = { goalsOf, stepWords, nextSteps, tickSame, addSteps, dropSteps, cleanSteps, goalsFromNotes, cleanPicks, untitled, withHeadings };   // node js/goals.test.js
 
 // ===== On the page =====
 if (typeof document !== 'undefined') (() => {
@@ -197,6 +208,7 @@ if (typeof document !== 'undefined') (() => {
     aiHere().then((yes) => {   // js/ai.js
       canAsk = yes;
       $('goals-no-ai').hidden = yes;
+      $('goals-sum').hidden = !yes;
       if (goalsDoc()) markGoals(goalsDoc());
     });
   };
@@ -205,6 +217,32 @@ if (typeof document !== 'undefined') (() => {
     while (doc.lines.length && /^#?\s*$/.test(doc.lines[doc.lines.length - 1])) doc.lines.pop();   // also a heading you left empty
     doc.lines.push(...(doc.lines.length ? [''] : []), '# ');
     edit(doc, doc.lines.length - 1, 2);   // saved at the first letter
+  });
+
+  // sum up with AI: a short heading over each goal you wrote as a sentence (js/ai.js summarizeToIdea)
+  $('goals-sum').addEventListener('click', async () => {
+    const button = $('goals-sum');
+    if (button.disabled) return;
+    page.blur();   // what you're typing is saved first (js/planner.js)
+    const before = load('goals'), todo = untitled(before);
+    if (!todo.length) { tell('every goal already has a short name'); showNote('every goal already has a short name'); return; }
+    button.disabled = true;
+    try {
+      const titles = [];
+      for (const g of todo) {
+        button.textContent = 'summing ' + (titles.length + 1) + ' of ' + todo.length + '…';
+        titles.push({ i: g.i, title: await summarizeToIdea(g.words) });
+      }
+      if (load('goals') !== before) throw new Error('the goals changed meanwhile, try again');
+      save('goals', withHeadings(before, titles));
+      render();
+      tell(titles.length + ' goals summed up');
+    } catch (e) {
+      showNote('sum up: ' + e.message + ' (your goals are unchanged)');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'sum up with AI';
+    }
   });
 
   // The buttons beside each goal. js/planner.js draw calls this, also after you leave a line. A button that's still right stays: it may be under a click

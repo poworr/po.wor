@@ -1,4 +1,4 @@
-// box-page.js: the box of idea boards (box.html). Every board is a picture with its name and date; open ones are tabs.
+// box-page.js: the idea box (ideas.html), every idea board. Every board is a picture with its name and date; open ones are tabs.
 // Swipe from one to the next (past the last one is a new board), or drag a tab, a picture or a board by its top to a side
 // of the screen: it snaps there, beside or under what's open. Up and out of the screen: back into the box.
 // The board itself and its pointers are js/idea-board.js, what's saved is js/board.js. The open tabs are remembered on this device.
@@ -281,7 +281,7 @@ on.towed = (e, t) => {   // a side to snap to, or up to the box to put it away
   t.away = e.clientY < strip.getBoundingClientRect().top - 20;
   t.zone = !t.away && idea.gone() > 60 ? towZone(e, t) : null;
   showZone(t.zone);
-  boxIcon.classList.toggle('open', t.away);
+  boxIcon?.classList.toggle('open', t.away);   // the idea box page has no header: nothing to open
   return true;
 };
 on.untowed = (t, vel, cancel) => {
@@ -375,12 +375,21 @@ shut.setAttribute('aria-label', 'close this board');
 draw(); jump(0);
 drawCards();
 idea.lid(700);
-const from = boxIcon.getBoundingClientRect();
+const from = (boxIcon || $('tabs')).getBoundingClientRect();   // they pop up from the top left
 if (!calm.matches) [...$('cards').querySelectorAll('.card')].slice(0, 12).forEach((c, n) => {
   const r = home(c);
   put(c, { x: from.left + 18 - r.left, y: from.top + 18 - r.top, s: 0.05, r: 30, o: 0 });
   c.style.transformOrigin = '0 0';
   setTimeout(() => go(c, REST, { k: 420, c: 33, done: () => { c.style.transform = c.style.transformOrigin = ''; } }), Math.min(n, 6) * 25);
 });
+// ideas.html#trip ([[trip]] on a day, js/links.js): the board called "trip", made when there isn't one yet
+const asked = (() => { try { return decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { return ''; } })();
+if (asked) {
+  const key = idea.allKeys().find((k) => idea.title(idea.loadBoard(k)).trim().toLowerCase() === asked.toLowerCase());
+  let b = key && boardOf(key);
+  if (!b) { b = idea.newBoard(); save(b.key, writeBoard({ name: asked })); }   // a new one is saved at once, with its name (js/board.js)
+  openTab(b);
+  history.replaceState(null, '', location.pathname);
+}
 loadAutosave(fromFile);
 })();

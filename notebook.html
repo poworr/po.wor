@@ -6,7 +6,7 @@
   <title>notebook — po.wor</title>
   <link rel="icon" href="images/logo.png">
   <!-- On the iPhone: Share → Add to Home Screen opens the notebook as an app, with no Safari bars
-       and no po.wor header or footer (html.app, css/style.css) -->
+       and no Safari bars (html.app, css/style.css) -->
   <link rel="apple-touch-icon" href="images/notebook-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="css/boards.css">   <!-- circled words and idea boards -->
   <script src="js/theme.js"></script>   <!-- the colours, before the page is drawn -->
   <script>
-    // Opened from the home screen icon: html.app hides the header and footer, and the clock's bar takes the page colour
+    // Opened from the home screen icon: the clock's bar takes the page colour
     if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
       document.documentElement.classList.add('app');
       addEventListener('DOMContentLoaded', () => {
@@ -27,36 +27,25 @@
 </head>
 <body class="planner-page">
 
-  <!-- Same header as the homepage -->
-  <header>
-    <a class="home" href="index.html" data-tip="Home?"><img class="logo" src="images/logo.png" alt="po.wor"></a>
-    <a class="plan" href="notebook.html" aria-label="notebook" data-tip="notebook"><span>•</span></a>
-    <a class="box" href="box.html" aria-label="box" data-tip="Inside the box">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M4 7.5 L4 16.5 L12 21 L20 16.5 L20 7.5"/>
-        <path d="M4 7.5 L12 12 L20 7.5 M12 12 L12 21"/>
-        <path class="lid" d="M4 7.5 L12 3 L20 7.5 L12 12 Z"/>
-      </svg>
-    </a>
-  </header>
-
   <!-- A plain-text bullet journal. Everything is saved in this browser only. -->
   <main class="planner">
 
     <div class="planner-bar">
-      <nav class="tabs" aria-label="pages">
-        <button data-view="day">today</button>
-        <button data-view="week">week</button>
-        <button data-view="month">month</button>
-        <button data-view="goals">goals</button>
-        <button data-view="note">notes</button>
-        <a href="study.html">study</a>
-      </nav>
       <span id="days">
         <button id="prev" aria-label="Back">&lt;</button>
         <button id="today">today</button>
         <button id="next" aria-label="Forward">&gt;</button>
       </span>
+      <!-- today, week, month and the idea box: shown when you point at ⋯ (option + ← → go round the first three) -->
+      <div class="views">
+        <button class="views-dots" aria-label="pages" aria-haspopup="true">⋯</button>
+        <nav class="tabs" aria-label="pages">
+          <button data-view="day">today</button>
+          <button data-view="week">week</button>
+          <button data-view="month">month</button>
+          <a href="ideas.html">ideas</a>
+        </nav>
+      </div>
       <!-- A short message: saved, imported … -->
       <span class="planner-note" id="note" hidden></span>
     </div>
@@ -70,7 +59,8 @@
 
     <!-- A day: one row per line (js/planner.js fills it in). The pointers and the idea board: js/day-pointers.js, js/idea-board.js -->
     <section id="day-view">
-      <p class="sum-note" id="left-line" hidden><button></button></p>
+      <p class="sum-note" id="left-line" hidden><button aria-expanded="false" aria-controls="left-today"></button></p>
+      <div id="left-today" hidden></div>   <!-- left from before: drag one onto today, or tap it (js/week.js) -->
       <div class="today-box" id="today-box" hidden></div>   <!-- next steps from your goals (js/goals.js) -->
       <div class="tools" id="day-tools" role="group" aria-label="pointers"></div>
       <div class="day-lines"><div class="doc" id="doc"></div><div id="floats"></div></div>   <!-- floats: circled words on an empty place -->
@@ -95,8 +85,9 @@
         <p class="plan-name"></p>
         <div class="plan-days"></div>
       </div>
-      <p class="plan-box" id="moved" role="status" hidden><span id="moved-text"></span> <button id="moved-undo">undo</button></p>
     </section>
+    <!-- moved · undo: after a task moves, on the week or onto today (js/week.js) -->
+    <p class="plan-box" id="moved" role="status" hidden><span id="moved-text"></span> <button id="moved-undo">undo</button></p>
 
     <!-- Month: a line a day with what you wrote, or a calendar, and the habits (js/month.js). Scrolls sideways on a phone. -->
     <section id="month-view" hidden>
@@ -114,56 +105,18 @@
       </div>
     </section>
 
-    <!-- Goals: a heading is a goal, the • lines under it are its path (js/goals.js). "build the path" asks the AI for small steps -->
+    <!-- Goals (from settings, or ⌥G): a heading is a goal, the • lines under it are its path (js/goals.js).
+         "build the path" asks the AI for small steps; "sum up with AI" puts a short name over a goal written as a sentence -->
     <section id="goals-view" hidden>
       <div class="doc" id="goals-doc"></div>
       <button id="goals-new">+ new goal</button>
+      <button id="goals-sum" hidden title="a short name over each goal you wrote as a sentence">sum up with AI</button>
       <p class="sum-note" id="goals-no-ai" hidden>no AI on this device: write the steps yourself, one a line, starting with •</p>
       <p class="unseen" id="goals-said" role="status"></p>
     </section>
 
-    <!-- Notes: pages to take notes and remember things (js/note.js), linked with [[name]] and #tags (js/links.js).
-         #note is the home: the dot graph (js/graph.js), search, tags and every page. #note/id is one page:
-         one line per row, like the day. Type / at the start of a line to start a block: cornell, cards, mind map, code, vocab, quote ...
-         Japanese practice, programming and flashcards are on the study page (study.html). -->
-    <section id="note-view" hidden>
-      <div class="note-home" id="note-home" hidden>
-        <div class="note-graph" id="note-graph"></div>
-        <div class="note-find">
-          <input id="note-search" type="search" placeholder="search notes, or #tag" autocomplete="off" aria-label="search notes">
-          <button id="note-new" title="new page (n)">+ new page</button>
-        </div>
-        <div class="note-tags" id="note-tags"></div>
-        <ul class="note-pages" id="note-pages"></ul>
-      </div>
-      <div class="note-one" id="note-one" hidden>
-        <div class="note-top">
-          <button id="note-back" title="all notes">‹ notes</button>
-          <div class="note-more">
-            <button id="note-more" aria-label="more" aria-expanded="false">⋯</button>
-            <div class="note-more-menu" id="note-more-menu" hidden>
-              <button id="note-delete">delete page</button>
-              <!-- asked here, not with a pop-up: the Mac app and some phone apps cancel pop-ups on their own -->
-              <span id="note-delete-ask" hidden><span id="note-delete-q"></span> <button id="note-delete-yes">yes</button> · <button id="note-delete-no">no</button></span>
-            </div>
-          </div>
-        </div>
-        <div class="doc" id="note-doc"></div>
-        <!-- Under the page: who links here, and tags you may want to add (js/note.js drawUnder) -->
-        <div class="note-under" id="note-under"></div>
-        <!-- How to use each block in this note (js/note.js drawHow) -->
-        <div class="note-how" id="note-how"></div>
-        <p class="habit-help" id="note-help">[[name]] links a page · #word tags it · / at the start of a line: a block · hold ctrl to see the keys</p>
-      </div>
-    </section>
-
-
-
     <!-- The list that pops up while you type (day and week) -->
     <ul class="suggest" id="suggest" hidden></ul>
-
-    <!-- Note: the blocks you can start, when a line starts with / -->
-    <ul class="suggest" id="note-menu" hidden></ul>
 
     <!-- Right-click on selected text: what to do with it -->
     <ul class="suggest format-menu" id="format-menu" hidden></ul>
@@ -216,6 +169,12 @@
       <label class="settings-tick"><input type="checkbox" id="pointer-buttons"> show the pointer buttons</label>
     </section>
 
+    <section>
+      <h2>goals</h2>
+      <p class="note-muted">write what you want to reach, in your own words. Today's next steps come from here</p>
+      <button type="button" id="goals-go">goals (⌥G)</button>
+    </section>
+
     <section id="autosave-section">
       <h2>autosave</h2>
       <p class="note-muted" id="autosave-about">every change is also saved into a file on this computer (Chrome and Edge).
@@ -246,7 +205,7 @@
 
     <section>
       <h2>backup</h2>
-      <p class="note-muted">one file with everything: planner, notes and study cards</p>
+      <p class="note-muted">one file with everything: planner, boards and goals</p>
       <button type="button" id="export">export</button>
       <button type="button" id="import">import</button>
     </section>
@@ -298,12 +257,6 @@
     <button class="sync-close" id="sync-close" aria-label="close">close</button>
   </dialog>
 
-  <!-- Same footer on every page: icons to move around (bottom left, js/footer.js fills them in),
-       hidden until you point at the bottom -->
-  <footer>
-    <nav class="footer-nav" id="footer-nav"></nav>
-    <span>&copy; 2026 po.wor</span>
-  </footer>
   <!-- Add or change a habit (js/month.js) -->
   <dialog class="sync-box habit-box" id="habit-box">
     <form id="habit-form">
@@ -318,7 +271,6 @@
       </p>
     </form>
   </dialog>
-  <script src="js/footer.js"></script>
   <script src="js/fresh.js"></script>   <!-- reloads once when the site has a newer version -->
 
   <script src="js/backup.js"></script>
@@ -326,17 +278,14 @@
   <script src="js/board.js"></script>   <!-- circled words, and what an idea board is when it's saved -->
   <script src="js/planner.js"></script>
   <script src="js/links.js"></script>
-  <script src="js/graph.js"></script>
-  <script src="js/blocks.js"></script>
   <script src="js/ai.js"></script>      <!-- summarizeToIdea: text → keywords -->
   <script src="js/cloud-ai.js"></script>   <!-- a cloud AI with your own key, when there's no local AI -->
   <script src="js/habits.js"></script>   <!-- the habit tracker's logic for the month: auto ticks, streaks -->
   <script src="js/week.js"></script>   <!-- the week: its tray, planning, hours -->
   <script src="js/goals.js"></script>   <!-- the goals page, and today's next steps -->
-  <script src="js/ideas.js"></script>   <!-- idea blocks in notes: ◯ □ ◌ · -->
-  <script src="js/idea-board.js"></script>   <!-- the idea board and the pointers, also on box.html -->
+  <script src="js/ideas.js"></script>   <!-- idea lines on a day: ◯ □ ◌ · -->
+  <script src="js/idea-board.js"></script>   <!-- the idea board and the pointers, also on ideas.html -->
   <script src="js/day-pointers.js"></script>   <!-- the pointers on a day's lines -->
-  <script src="js/note.js"></script>
   <script src="js/month.js"></script>   <!-- the month: a line a day and the habits -->
   <script src="js/apple.js"></script>   <!-- Apple Calendar and Reminders, only in the Mac app -->
   <script src="js/settings.js"></script>   <!-- the settings box: theme, autosave, sync, backup, AI -->

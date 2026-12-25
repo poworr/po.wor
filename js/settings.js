@@ -26,6 +26,9 @@ document.addEventListener('keydown', (event) => {
   openSettings(!box.open);
 });
 
+// ===== Goals: their own page, reached from here (js/goals.js) =====
+$('goals-go').addEventListener('click', () => { openSettings(false); goTo('goals'); });   // js/planner.js
+
 // ===== Theme =====
 const picks = document.querySelectorAll('[data-theme-pick]');
 const boards = document.querySelectorAll('[data-board-pick]');

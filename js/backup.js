@@ -42,8 +42,8 @@ function backupData() {
     if (name.startsWith('planner:')) planner[name] = localStorage.getItem(name);
   }
   const writings = JSON.parse(localStorage.getItem('write')) || [];
-  const cards = JSON.parse(localStorage.getItem('cards')) || null;   // js/study.js: how well you know each card
-  const answers = JSON.parse(localStorage.getItem('japanese-answers')) || null;   // js/study.js: your japanese answers
+  const cards = JSON.parse(localStorage.getItem('cards')) || null;   // the old study page (removed 25 Dec 2026): still carried, so nothing is lost
+  const answers = JSON.parse(localStorage.getItem('japanese-answers')) || null;   // the old study page, the same
   return JSON.stringify({ kind: 'po.wor', planner, writings, cards, answers, changed: stamps() }, null, 2);
 }
 
@@ -133,7 +133,7 @@ function merge(data) {
     }
     localStorage.setItem('write', JSON.stringify(writings));
 
-    // the cards and the japanese answers (js/study.js): one piece each, the newest wins
+    // the cards and the japanese answers (the old study page): one piece each, the newest wins
     let cards = false;
     for (const [part, name] of [['cards', 'cards'], ['answers', 'japanese-answers']]) {
       if (data[part] && (newer(name) || (!theirTimes[name] && !localStorage.getItem(name)))) {

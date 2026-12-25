@@ -1,6 +1,6 @@
 // node js/board.test.js: the board's saved form, and circled words in a line (js/board.js)
 const assert = require('assert');
-const { readBoard, writeBoard, mergePieces, mergeBoard, readInk, mergeInk, thin, inkPath, plainMarks, sourceAt, shownAt, wholeMarks, wrapMark, wrapLines, markAll, cutMark, putMark } = require('./board.js');
+const { noteToBoard, readBoard, writeBoard, mergePieces, mergeBoard, readInk, mergeInk, thin, inkPath, plainMarks, sourceAt, shownAt, wholeMarks, wrapMark, wrapLines, markAll, cutMark, putMark } = require('./board.js');
 
 const blank = { shape: '', size: undefined, wide: undefined, room: undefined, sum: '' };
 const p = { id: 'a1', x: 40, y: 80, text: 'pay rent', ...blank, order: 0 };
@@ -95,3 +95,10 @@ assert.strictEqual(cutMark('• ◯⟦mum⟧', 0).line, '• ');
 assert.strictEqual(cutMark('call ◯⟦mum⟧', 0).line, 'call');
 assert.strictEqual(cutMark('no circle', 0), null);
 console.log('board: ok');
+
+// a note from the old notes page becomes a list board
+const nb = readBoard(noteToBoard('# trip\n/cornell\n• pack\n\n---\nbook the train #travel', 'mxa', 'trip'));
+assert.deepStrictEqual([nb.name, nb.look, nb.pieces.map((p) => [p.id, p.text, p.order])], ['trip', 'list', [['mxa-0', '• pack', 0], ['mxa-1', 'book the train #travel', 1]]]);
+assert.strictEqual(readBoard(noteToBoard('# only a name', 'mxb', 'only a name')).name, 'only a name');   // a name alone is still kept
+assert.deepStrictEqual(readBoard(noteToBoard('# py\n/code\ndef f():\n    return 1\n/tmp is full', 'mxc', 'py')).pieces.map((p) => p.text), ['def f():', '    return 1', '/tmp is full']);   // indent kept, only real block lines go
+console.log('note to board: ok');

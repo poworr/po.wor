@@ -342,9 +342,16 @@ if (typeof document !== 'undefined') (() => {
     return plannable(line || '') ? { page: 'tray', i: Number(el.dataset.i), line } : null;
   };
   const plannable = (line) => /^ *(?:[•○] \S|[^•×○⊗–=›#>\s])/.test(line) && !/~~.+~~/.test(line);
-  const rowAt = (event) => { const row = event.target.closest?.('#week-view .row'); return row && !row.contains(page) && (row.dataset.line || row.closest('#tray')) ? row : null; };
-  const view_ = $('week-view');
-  view_.addEventListener('pointerdown', (event) => {
+  const rowAt = (event) => { const row = event.target.closest?.('#week-view .row, #left-today .row'); return row && !row.contains(page) && (row.dataset.line || row.closest('#tray')) ? row : null; };
+  const view_ = $('week-view'), leftToday = $('left-today');
+  const startDrag = (event) => {
+    const pull = event.target.closest?.('.row.new .grip');   // the new block you're writing in: its bottom edge, longer or shorter
+    if (pull && !drag && !event.button) {
+      event.preventDefault();
+      const el = pull.parentElement;
+      drag = { resize: el, id: event.pointerId, start: Number(el.dataset.start), end: Number(el.dataset.end) };
+      return;
+    }
     if (event.button || event.ctrlKey || drag || writing || event.target.closest('.bullet, button.plan, a')) return;
     const row = rowAt(event), from = row && whereFrom(row);
     const grip = event.target.closest('.grip');
@@ -362,8 +369,11 @@ if (typeof document !== 'undefined') (() => {
       return;
     }
     if (from) drag = { from, el: row, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, over: null, hold: row.closest('.slots') ? event.clientY - row.getBoundingClientRect().top : 8 };
-  });
-  view_.addEventListener('mousedown', (event) => { if (drag) event.preventDefault(); });   // no text selection on the way
+  };
+  for (const el of [view_, leftToday]) {
+    el.addEventListener('pointerdown', startDrag);
+    el.addEventListener('mousedown', (event) => { if (drag) event.preventDefault(); });   // no text selection on the way
+  }
   const quarter = (y, round = Math.round) => Math.max(0, Math.min(1440 - STEP, round(y / tall * 60 / STEP) * STEP));
   const shape = (el, start, end) => Object.assign(el.style, { top: start / 60 * tall + 'px', height: (end - start) / 60 * tall - 2 + 'px' });
   function atEdge(y) {   // near the top or bottom of the hours: they scroll along
@@ -383,6 +393,15 @@ if (typeof document !== 'undefined') (() => {
       atEdge(event.clientY);
       return;
     }
+    if (drag.resize) {
+      const el = drag.resize;
+      drag.end = Math.max(drag.start + STEP, quarter(event.clientY - el.parentElement.getBoundingClientRect().top));
+      el.dataset.end = drag.end;
+      shape(el, drag.start, drag.end);
+      el.querySelector('.new-box').placeholder = timeText(drag.start) + '-' + timeText(Math.min(1439, drag.end));
+      atEdge(event.clientY);
+      return;
+    }
     if (drag.fresh) {
       if (Math.abs(event.clientY - drag.y0) < 6 && !drag.el) return;
       drag.el ||= block(drag.slots, drag.start, drag.end);
@@ -399,14 +418,14 @@ if (typeof document !== 'undefined') (() => {
       drag.ghost = Object.assign(drag.el.cloneNode(true), { className: 'row ghost' });
       for (const extra of drag.ghost.querySelectorAll('.plan, .from, .grip')) extra.remove();
       Object.assign(drag.ghost.style, { left: r.left + 'px', top: r.top + 'px', width: Math.min(r.width, 280) + 'px', height: '' });
-      $('week-view').append(drag.ghost);
+      document.querySelector('main').append(drag.ghost);
       drag.el.classList.add('lifted');
       document.body.classList.add('dragging');
     }
     drag.ghost.style.translate = dx + 'px ' + dy + 'px';
     atEdge(event.clientY);
     const spot = document.elementFromPoint(event.clientX, event.clientY);
-    const over = spot?.closest('.week-day:not(.past), #tray-part');
+    const over = spot?.closest('.week-day:not(.past), #tray-part, #day-view .day-lines');   // the day's lines: only Today shows what's left
     if (over !== drag.over) { drag.over?.classList.remove('over'); over?.classList.add('over'); drag.over = over; }
     const slots = spot?.closest('.week-day:not(.past) .slots');
     drag.minutes = slots ? quarter(event.clientY - drag.hold - slots.getBoundingClientRect().top) : hoursOn() && over?.matches('.week-day') ? null : undefined;   // on top: no time
@@ -423,7 +442,8 @@ if (typeof document !== 'undefined') (() => {
     const date = slots.closest('.week-day').dataset.date;
     const box = Object.assign(document.createElement('input'), { className: 'new-box', placeholder: timeText(start) + '-' + timeText(Math.min(1439, end)) });
     box.setAttribute('aria-label', 'new, from ' + timeText(start));
-    el.append(box);
+    Object.assign(el.dataset, { start, end });   // its bottom edge can still be pulled (startDrag)
+    el.append(box, Object.assign(document.createElement('span'), { className: 'grip end' }));
     writing = box;
     const done = (keep) => {
       if (writing !== box) return;
@@ -432,7 +452,7 @@ if (typeof document !== 'undefined') (() => {
       el.remove();
       if (line) {
         const before = load(date);
-        commit([[date, before, putIn(before, [findTime(line) ? line : withTime(line, start, end)])]], 'added');   // a time you typed yourself wins
+        commit([[date, before, putIn(before, [findTime(line) ? line : withTime(line, start, Number(el.dataset.end))])]], 'added');   // a time you typed yourself wins
       }
       if (redraw || line) { redraw = false; render(); }
     };
@@ -452,6 +472,7 @@ if (typeof document !== 'undefined') (() => {
       if (land && was.pulled) { redraw = false; move(from, from.page, was.start, was.end); } else render();
       return true;
     }
+    if (was.resize) { writing?.focus({ preventScroll: true }); return true; }   // still writing in it
     if (was.fresh) {
       if (land) writeAt(was.slots, was.start, was.el ? was.end : Math.min(1440, was.start + 60), was.el); else was.el?.remove();
       return true;
@@ -462,7 +483,7 @@ if (typeof document !== 'undefined') (() => {
     if (land && over) {
       ghost.remove();
       redraw = false;
-      move(from, over.dataset.date || 'tray', minutes);
+      move(from, over.dataset.date || (over.matches('.day-lines') ? keyOf(day) : 'tray'), minutes);
     } else {   // not on a day: back to where it was
       const back = () => { ghost.remove(); el.classList.remove('lifted'); if (redraw) { redraw = false; render(); } };
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) back();
@@ -474,7 +495,7 @@ if (typeof document !== 'undefined') (() => {
   addEventListener('pointerup', (event) => { if (drag && event.pointerId === drag.id) { dropped = drop(true); setTimeout(() => { dropped = false; }); } });
   addEventListener('pointercancel', (event) => { if (drag && event.pointerId === drag.id) drop(false); });
   addEventListener('blur', () => { if (drag) drop(false); });
-  view_.addEventListener('click', (event) => { if (dropped) { event.stopPropagation(); event.preventDefault(); } }, true);
+  for (const el of [view_, leftToday]) el.addEventListener('click', (event) => { if (dropped) { event.stopPropagation(); event.preventDefault(); } }, true);
 
   // ===== Click: a task opens the row of days, a bullet marks it done, the rest opens the day =====
   view_.addEventListener('click', (event) => {
@@ -566,12 +587,37 @@ if (typeof document !== 'undefined') (() => {
   };
 
   // Today: one quiet line when something was left
+  // Today: one quiet line when something was left. A click shows the list: drag one onto today, or tap it (Enter too)
+  let leftOpen = false;
   window.drawLeftLine = () => {
-    const n = view === 'day' && keyOf(day) === todayKey() ? leftNow().length : 0;
-    $('left-line').hidden = !n;
-    $('left-line').firstElementChild.textContent = n + ' left from before · plan';
+    const left = view === 'day' && keyOf(day) === todayKey() ? leftNow() : [];
+    const button = $('left-line').firstElementChild;
+    $('left-line').hidden = !left.length;
+    button.textContent = left.length + ' left from before' + (leftOpen ? ' · drag one into today' : '');
+    button.setAttribute('aria-expanded', leftOpen && left.length > 0);
+    leftToday.hidden = !leftOpen || !left.length;
+    if (leftToday.hidden || drag) return;
+    leftToday.replaceChildren(...left.map(({ page, i, line, lines }) => {
+      const row = taskRow(page, i, line, lines[0]);
+      row.append(Object.assign(document.createElement('span'), { className: 'from', textContent: format(dateOf(page), { weekday: 'short', day: 'numeric', month: 'short' }) }));
+      return row;
+    }));
   };
-  $('left-line').firstElementChild.addEventListener('click', () => smooth(() => goTo('week')));
+  $('left-line').firstElementChild.addEventListener('click', () => { leftOpen = !leftOpen; drawLeftLine(); });
+  const toToday = (row) => { const from = whereFrom(row); if (from) move(from, todayKey()); };
+  leftToday.addEventListener('click', (event) => {
+    const row = event.target.closest('.row[data-line]');
+    if (!row) return;
+    if (event.target.classList.contains('bullet')) tick(row); else toToday(row);
+  });
+  leftToday.addEventListener('keydown', (event) => {
+    const row = event.target.closest?.('.row[data-line]');
+    if (!row || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    event.stopPropagation();   // not also js/planner.js's Enter (start writing)
+    toToday(row);
+    $('moved-undo').focus();
+  });
 
   // Midnight with the notebook open: yesterday's undone tasks are left from before
   let date = todayKey();

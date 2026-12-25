@@ -356,7 +356,7 @@ footer > span {
 }
 
 /* =====================================================
-   Other pages (box, Japanese, planner).
+   Other pages (box, planner).
    They use the same header, footer and colors as the
    homepage. Everything below is shared by them.
    ===================================================== */
@@ -416,92 +416,6 @@ footer > span {
   margin-top: 16px;
 }
 
-/* ===== Japanese page ===== */
-.question {
-  margin: 10px 0 0;
-  font-size: 18px;
-  line-height: 1.8;
-}
-.points {
-  margin: 0;
-  padding-left: 1.6em;
-  line-height: 1.8;
-}
-.sample-title {
-  margin: 10px 0 0;
-  font-size: 18px;
-  font-weight: normal;
-}
-.sample-text {
-  margin: 16px 0 0;
-  line-height: 1.8;
-  white-space: pre-line;   /* keep the paragraph breaks from the data file */
-}
-
-/* 原稿用紙: 20 squares per row. Sizes use cqi (1% of the paper's width) so it fits any screen. */
-.genko {
-  container-type: inline-size;
-  box-sizing: border-box;
-  /* 25 rows of squares (with the gaps between rows) are about 1.65 times as tall
-     as the paper is wide, so 55% of the screen height as the width keeps the
-     whole sheet on screen */
-  width: min(100%, calc(55svh + 30px));
-  margin: 16px 0 0;
-  padding-right: 30px;   /* room for the 100, 200 ... numbers */
-}
-.genko-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(20, 1fr);
-  margin-bottom: 1.2cqi;   /* the thin gap between rows, like real paper */
-  background: var(--box);
-  border: 1px solid #A8B8A8;
-}
-.genko-row span {
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3cqi;
-  line-height: 1;
-}
-.genko-row span + span {
-  border-left: 1px solid #C8D4C8;
-}
-.genko-row .two {
-  font-size: 2.2cqi;
-  letter-spacing: -0.1em;
-}
-/* 。and 、sit in the bottom-left of their square */
-.genko-row .mark {
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 0 0 0.6cqi 0.8cqi;
-}
-.genko-row[data-count]::after {
-  content: attr(data-count);
-  position: absolute;
-  right: -30px;
-  bottom: 0;
-  font-size: 9px;
-  color: var(--muted);
-}
-.why {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-.source {
-  margin: 16px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-.source a {
-  text-decoration: underline;
-}
-
 /* ===== Planner: plain text, black and white, like a terminal ===== */
 .planner {
   position: relative;   /* for the list that pops up while you type */
@@ -526,7 +440,7 @@ footer > span {
 }
 .planner-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 8px 22px;
   margin: 0 0 20px;
@@ -534,8 +448,14 @@ footer > span {
 #days {
   white-space: nowrap;   /* < today > always on one line (the Mac app could break it) */
 }
-/* The row of pages, the same on every page of the notebook */
+/* today · week · month: hidden behind ⋯ beside the date, shown while you point at it (or tap it) */
+.views { position: relative; display: flex; align-items: center; }
+.planner .views-dots { min-width: 36px; height: 36px; color: var(--muted); font-size: 16px; }
 .tabs { display: flex; gap: 22px; }
+.views .tabs { position: absolute; left: 100%; top: 0; z-index: 4; padding: 0 8px; background: var(--bg); white-space: nowrap; visibility: hidden; opacity: 0; transition: opacity 0.15s ease-out, visibility 0.15s; }   /* beside ⋯, taking no room */
+@media (hover: hover) { .views:hover .tabs { visibility: visible; opacity: 1; } }   /* a phone's tap sticks as hover: it taps ⋯ instead */
+.views:has(:focus-visible) .tabs, .views.open .tabs { visibility: visible; opacity: 1; }
+.views.shut .tabs { visibility: hidden; opacity: 0; }   /* esc: closed, the cursor stays on ⋯ */
 .planner .tabs button,
 .tabs a {
   display: flex;   /* a link and a button center their word the same way */
@@ -554,7 +474,6 @@ footer > span {
 .planner .tabs [aria-current],
 .tabs [aria-current] { color: var(--text); border-color: var(--text); }
 @media (hover: hover) { .planner .tabs button:hover, .tabs a:hover { color: var(--text); background: none; } }
-.study-page > .planner-bar { margin: 0; padding: 28px 20px 0; font-size: 14px; }
 .planner-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 16px; }
 .planner-head:has(> #title[hidden]), .month-full .planner-head { display: none; }
 .planner-title { margin: 0; font-size: 16px; font-weight: 700; }
@@ -586,7 +505,7 @@ footer > span {
 #goals-doc .goal > .goal-do { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 0 12px; color: var(--muted); cursor: default; }
 .planner .goal-do button { padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
 @media (hover: hover) { .planner .goal-do button:hover { color: var(--text); background: none; } }
-.planner #goals-new { padding: 8px 0; color: var(--muted); }
+.planner :is(#goals-new, #goals-sum) { padding: 8px 0; margin-right: 24px; color: var(--muted); }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 .doc {
@@ -737,8 +656,14 @@ footer > span {
 @media (hover: hover) { #week-view .task:hover, #tray .row:hover { background: var(--hover); } }
 :is(.week-list, .slots, #left-list, .ghost) .row > *, .ghost > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line each: long text ends in … */
 .week-list .row > :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; }
-#week-view .over { background: var(--hover); }
-#week-view .lifted { opacity: 0.3; }
+#week-view .over, #day-view .over { background: var(--hover); }
+#week-view .lifted, #left-today .lifted { opacity: 0.3; }
+/* Today: left from before, under its line (js/week.js). Drag one onto the day's lines, or tap it */
+#left-today { max-width: 560px; max-height: 11em; margin: -4px 0 16px; overflow-y: auto; line-height: 1.8; }
+#left-today .row { display: flex; gap: 12px; cursor: grab; }
+#left-today .row > :first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#left-today .from { flex: none; font-size: 12px; color: var(--muted); }
+@media (hover: hover) { #left-today .row:hover { background: var(--hover); } }
 .dragging, .dragging * { cursor: grabbing !important; }
 .ghost { position: fixed; z-index: 20; box-sizing: border-box; padding: 0 8px; font-size: 13px; line-height: 1.8; background: var(--box); border: 1px solid var(--line-strong); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); pointer-events: none; }
 .ghost[data-time]:not([data-time=""])::before { content: attr(data-time); color: var(--muted); }
@@ -768,6 +693,10 @@ footer > span {
 .grip { position: absolute; left: 0; right: 0; height: 7px; cursor: ns-resize; }
 .grip.start { top: 0; }
 .grip.end { bottom: 0; }
+/* the bottom edge shows a small handle when you point at a block, and on the new one you're writing in: pull it */
+.grip.end::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 24px; height: 3px; translate: -50% 0; border-radius: 2px; background: var(--muted); opacity: 0; transition: opacity 0.15s ease-out; }
+.slots .new .grip.end::after { opacity: 1; }
+@media (hover: hover) { .slots .row:hover .grip.end::after { opacity: 1; } }
 .slots .new { z-index: 3; border-color: var(--text); }
 .new-box { width: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; outline: none; }
 .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--text); pointer-events: none; }
@@ -797,52 +726,32 @@ footer > span {
   .hours .week-list { position: static; }
   .new-box { font-size: 16px; }   /* no zoom when you tap it */
   .grip { display: none; }
-  .picked .grip { display: block; height: 16px; touch-action: none; }   /* tap a block, then pull its edge */
+  .picked .grip, .slots .new .grip { display: block; height: 16px; touch-action: none; }   /* tap a block, then pull its edge */
   .picked .grip::after { content: ""; position: absolute; left: 50%; top: 5px; width: 28px; height: 5px; translate: -50% 0; border-radius: 3px; background: var(--text); }
 }
 
-/* Month (js/month.js): like a bullet journal's month page, two halves like an open book.
-   Left page: the date, what you wrote. The spine. Right page: one column per habit, +, the sleep graph, the hours.
-   A phone shows one page at a time: swipe and it snaps to the other. */
+/* Month (js/month.js): the days on the left, the habits and the sleep on the right. No boxes and no line down the middle:
+   one thin line above each Monday, and the row you point at is tinted.
+   A phone shows one side at a time: swipe and it snaps to the other. */
 .journal-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-.month-full #title { display: none; }   /* the month is written on the left page (js/month.js) */
+.month-full #title { display: none; }   /* the month's name is in the grid (js/month.js) */
 .journal {
-  --sq: 22px;       /* a habit's square (js/month.js fit sets it to the row's height) */
-  --gutter: 32px;   /* the spine, just before the habits */
+  --date: 4.6em;
+  --gap: 56px;      /* the space between the two sides; in the calendar the dates sit in it */
   position: relative;   /* for the sleep line (js/month.js drawLine) */
   display: grid;
-  /* half and half, like a book: the left page is the date + what you wrote. The right page starts at the spine with
-     a square per habit, +, sleep (a square an hour, 4 to 10) and the hours; the rest of it is room for more habits.
+  /* the right side is as wide as it needs, the writing gets the rest.
      --habit-cols: js/month.js (none when there are no habits) */
-  grid-template-columns: 4.6em calc(50% - 4.6em - var(--gutter) / 2) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
-  align-items: stretch;
-}
-.j-gutter {   /* the spine: the pages curve into a soft fold, with a thin line down the middle */
-  position: relative;
-  background: linear-gradient(90deg, transparent 15%, color-mix(in srgb, var(--text) 5%, transparent) 50%, transparent 85%);
-}
-.j-gutter::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1px solid var(--line-strong);
-}
-.j-title {   /* DECEMBER 2026, at the foot of the top row */
-  grid-column: span 2;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end;
-  padding-bottom: 6px;
-  font-size: 16px;
-  letter-spacing: 0.04em;
+  grid-template-columns: var(--date) minmax(calc(30% - var(--date)), 1fr) var(--gap) var(--habit-cols,) 40px minmax(140px, 196px) 3em;
+  grid-auto-rows: 22px;   /* the last rows: done, in a row */
+  font-size: 14px;
 }
 .planner .journal button {   /* .planner: also wins over the phone's bigger buttons */
   appearance: none;   /* Safari (the Mac app): no button look of its own */
+  margin: 0;   /* Safari puts 2px round every button: the lines broke there */
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -851,149 +760,103 @@ footer > span {
   font: inherit;
   cursor: pointer;
 }
-.j-head {   /* the top row */
-  box-shadow: inset 0 -1px 0 var(--line-strong);
+.planner .journal button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 4px; }   /* the keyboard's cursor (js/month.js) */
+/* the top row: everything stands on one line */
+.journal .j-head { align-self: end; padding-bottom: 10px; }
+.j-title {
+  grid-column: span 2;
+  display: flex;
+  align-items: baseline;
+  font-size: 16px;
+  font-weight: 700;
 }
-.j-head.j-gutter { box-shadow: none; }
-.j-habit {   /* the name running up, its icon under it */
+.planner .journal .cal-switch { margin-left: 24px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.planner .journal .j-habit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 6px 0 !important;
-  border-left: 1px solid var(--line) !important;
+  gap: 6px;
+  min-width: 44px;
+  max-width: 96px;
+  padding: 0 14px 10px;   /* room round each habit, so they don't sit in a tight block */
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
 }
-.j-habit-name {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);   /* read from the bottom up, like a notebook turned on its side */
-  max-height: 7em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.j-habit-icon {
-  font-size: 15px;
-  line-height: 1;
-}
-.j-add {
-  align-self: end;
-  height: 30px;
-  color: var(--faint) !important;
-  border-left: 1px solid var(--line) !important;
-}
-.j-add:hover { color: var(--text) !important; }
-.j-date,
-.j-sum,
-.j-mark,
-.j-end,
-.j-sleep,
-.j-hours {
-  min-height: 0;   /* a computer: the rows share the window's height (js/month.js fit) */
-  box-shadow: inset 0 -1px 0 var(--line);   /* the row's line (a shadow: Safari drops borders on empty buttons) */
-}
-.j-date {   /* TUE 27 */
+.j-habit-icon { font-size: 16px; line-height: 1.25; }
+.j-habit-name { max-width: 100%; overflow-wrap: break-word; }
+.planner .journal .j-add { padding: 0 0 10px; font-size: 16px; line-height: 1; color: var(--muted); }
+@media (hover: hover) { .planner .journal :is(.j-habit, .j-add, .cal-switch):hover { color: var(--text); } }
+/* the rows: on a computer they share the window's height (js/month.js fit) */
+.journal [data-row] { min-height: 0; }
+.journal .week-start { box-shadow: inset 0 1px 0 var(--line); }   /* a shadow: Safari drops borders on empty buttons */
+.planner .journal .pointed { background: var(--hover); }
+.planner .journal .j-date {   /* tue  1 */
   position: sticky;   /* stays while a phone scrolls sideways to the habits */
   left: 0;
   z-index: 1;
   text-align: left;
   white-space: nowrap;
-  background: var(--bg) !important;
+  color: var(--muted);
+  background: var(--bg);
 }
-.j-date.weekend { color: var(--muted); }
-.j-date.today { font-weight: bold; text-decoration: underline; }
-.planner .journal button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }   /* the keyboard's cursor (js/month.js) */
-.j-wd { display: inline-block; min-width: 3ch; margin-right: 0.5ch; }   /* TUE */
-.j-dn { display: inline-block; width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }   /*  1 … 31, lined up */
-.j-sum {   /* 3 tasks · 1 event · text(…) on one line */
+.planner .journal .j-date.pointed { background: var(--hover); }
+.j-wd { display: inline-block; min-width: 3ch; margin-right: 0.5ch; }   /* tue */
+.j-dn { display: inline-block; min-width: 2ch; padding: 0 3px; text-align: right; font-variant-numeric: tabular-nums; }   /*  1 … 31, lined up */
+.j-date:not(.weekend) .j-dn { color: var(--text); }
+/* today: a circle round its date (a shadow: Safari drops borders on buttons), the date stays where the others are */
+.journal .today :is(.j-dn, .cal-n) { position: relative; font-weight: 700; text-align: center; }
+.journal .today :is(.j-dn, .cal-n)::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1.6em; height: 1.6em; translate: -50% -50%; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text); pointer-events: none; }
+.planner .journal .j-sum {   /* what you wrote, on one line, then the tasks still to do */
   display: flex;
   align-items: center;
+  gap: 24px;
   min-width: 0;
-  padding: 0 12px 0 8px !important;
+  padding: 0 8px;
   text-align: left;
   white-space: nowrap;
-  overflow: hidden;
 }
-.j-counts,
-.j-text-start,
-.j-text-end { flex: none; }
-.j-counts { color: var(--muted); white-space: pre; }   /* pre: keeps the space before text( */
-.j-text {   /* as much as fits, then … before the ) */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.j-mark {
-  position: relative;
-  border-left: 1px solid var(--line) !important;
-}
-.j-mark:hover { background: var(--hover) !important; }
-.j-mark[data-mark="done"]::after,
-.j-mark[data-mark="skip"]::after {   /* drawn in a square 3px inside the cell, whatever the row's height */
+.j-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.j-left { color: var(--muted); font-variant-numeric: tabular-nums; }
+.j-mark { position: relative; }
+.j-mark::after {   /* not done: a small dot to tap */
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(var(--sq) - 6px);
-  aspect-ratio: 1;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-strong);
   translate: -50% -50%;
 }
 .j-mark[data-mark="done"]::after {   /* done: a pen X, corner to corner */
-  --pen: transparent calc(50% - 0.8px), currentColor calc(50% - 0.8px), currentColor calc(50% + 0.8px), transparent calc(50% + 0.8px);
+  --pen: transparent calc(50% - 0.8px), var(--text) calc(50% - 0.8px), var(--text) calc(50% + 0.8px), transparent calc(50% + 0.8px);
+  width: 11px;
+  height: 11px;
+  border-radius: 0;
   background: linear-gradient(45deg, var(--pen)), linear-gradient(-45deg, var(--pen));
 }
 .j-mark[data-mark="skip"]::after {   /* skipped: a short line across the middle */
-  width: calc((var(--sq) - 6px) / 2);
+  width: 9px;
   height: 1.6px;
-  aspect-ratio: auto;
-  background: currentColor;
+  border-radius: 0;
+  background: var(--muted);
 }
-.j-end { border-left: 1px solid var(--line); }
-.j-habit-streak {   /* 🔥 over 5: days in a row, stacked so it fits a narrow square (js/month.js) */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 9px;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.j-habit-streak:empty { display: none; }
-.j-foot { box-shadow: inset 0 1px 0 var(--line-strong); }   /* the done-this-month row */
-.j-foot-label { grid-column: span 2; align-self: center; text-align: right; padding-right: 8px; font-size: 11px; color: var(--faint); }
+.j-foot, .j-count { align-self: end; font-size: 12px; color: var(--muted); }
+.j-foot { grid-column: 1 / span 3; padding-right: 16px; text-align: right; }
 .j-foot-end { grid-column: span 3; }
-.j-count {
-  align-self: center;
-  text-align: center;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-/* Sleep: 4 to 10 hours across (js/month.js across), a faint line every hour, a dot a day, the dots joined by a line */
-.j-sleep-head {
-  position: relative;
-  min-height: 2.8em;
-  border-left: 1px solid var(--line);
-}
-.j-sleep-title {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  color: var(--muted);
-}
+.j-count { text-align: center; font-variant-numeric: tabular-nums; }
+/* Sleep: 4 to 10 hours across (js/month.js across), a dot a day, the dots joined by a line */
+.j-sleep-head { position: relative; height: 40px; font-size: 12px; line-height: 1.3; color: var(--muted); }
+.j-sleep-title { position: absolute; top: 0; left: calc(50% / 7); translate: -0.5ch 0; }
 .j-sleep-hour {
   position: absolute;
-  bottom: 3px;
-  transform: translateX(-50%);   /* each number centred on its hour's line */
-  font-size: 12px;
-  color: var(--muted);
+  bottom: 10px;
+  transform: translateX(-50%);   /* each number centred on its hour */
 }
 .j-sleep {
   position: relative;
-  border-left: 1px solid var(--line);
-  /* 7 slots (3½ to 10½), a line down the middle of each = 4 … 10 */
-  background-image: linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--line) 70%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--line) 70%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-  background-size: calc(100% / 7) 100%;
   cursor: crosshair;
   touch-action: none;   /* a drag here sets the hours, it doesn't scroll */
 }
@@ -1019,14 +882,7 @@ footer > span {
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
-.j-hours {   /* 7.5 */
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 2px !important;
-  font-variant-numeric: tabular-nums;
-}
-.j-hours:hover { color: var(--muted); }
+.planner .journal .j-hours { padding-right: 4px; text-align: right; font-variant-numeric: tabular-nums; }   /* 7.5 */
 .j-hours-input {   /* typing the hours (js/month.js typeHours) */
   width: 100%;
   min-width: 0;
@@ -1038,38 +894,44 @@ footer > span {
   border: 0;
   outline: 1px solid var(--text);
 }
-.j-head.j-hours { align-items: flex-end; color: var(--faint); }
-/* The calendar on the left page (js/month.js calendar): the dates move into the spine, beside the habits */
-.planner .journal .cal-switch { margin-left: auto; padding: 0 12px 0 8px; font-size: 13px; letter-spacing: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-.journal.with-cal { --gutter: 4.6em; }
-.with-cal .j-date { grid-column: 3; padding-left: 8px !important; }
+/* The calendar on the left side (js/month.js calendar): the dates move beside the habits */
+.journal.with-cal { --gap: calc(40px + var(--date)); }
+.planner .journal.with-cal .j-date { grid-column: 3; margin-left: 40px; padding-left: 6px; }
 .cal {
   grid-column: 1 / span 2;
   display: grid;
   grid-template: auto repeat(var(--weeks), minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
   min-width: 0;
 }
-.cal-wd { padding: 2px 6px; font-size: 12px; color: var(--muted); }
+.cal-wd { padding: 0 8px 6px; font-size: 12px; color: var(--muted); }
+.cal-blank, .planner .journal .cal-day { box-shadow: inset 0 1px 0 var(--line); }
 .planner .journal .cal-day {
   display: flex;
   flex-direction: column;
+  gap: 4px;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 6px 2px 4px 8px;
   overflow: hidden;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.4;
   text-align: left;
-  box-shadow: inset 0 1px 0 var(--line);
   -webkit-tap-highlight-color: transparent;
 }
 .planner .journal .cal-day.picked { background: var(--hover); }
+/* a day says it takes something new: '+ add' shows where you point (a click opens the day's box, js/month.js openDay) */
+.planner .journal .cal-day { position: relative; }
+.planner .journal .cal-day::after { content: "+ add"; position: absolute; right: 8px; bottom: 4px; padding-left: 6px; font-size: 12px; color: var(--muted); background: var(--hover); opacity: 0; transition: opacity 0.15s ease-out; pointer-events: none; }
+@media (hover: hover) { .planner .journal .cal-day:hover::after { opacity: 1; } }
+.planner .journal .cal-day:focus-visible::after { opacity: 1; }
 @media (hover: hover) { .planner .journal .cal-day:hover { background: var(--hover); } }
-.cal-top { display: flex; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
+.cal-top { flex: none; padding-right: 6px; display: flex; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
+.cal-n { margin-left: -3px; padding: 0 3px; font-size: 14px; }
 .cal-tasks, .cal-count, .cal-more, .cal-event.done, .weekend .cal-n { color: var(--muted); }
-.today .cal-n { font-weight: bold; text-decoration: underline; color: var(--text); }
-.cal-events { display: block; }
-.cal-event, .cal-more { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cal-event:only-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; }   /* one event alone: its words in full, up to 3 lines */
+.cal-events { flex: 1; min-height: 0; overflow: hidden; }
+.cal-event { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }   /* its words in full, as far as the day has room (js/month.js fitDays) */
+.cal-event[hidden], .cal-more[hidden] { display: none; }
+.cal-event + .cal-event { margin-top: 4px; }
+.cal-more { display: block; white-space: nowrap; }
 .cal-count { display: none; }   /* a phone's */
 .month-day { display: flex; flex-direction: column; width: 360px; font-size: 14px; }
 .month-day:focus { outline: none; }
@@ -1083,7 +945,6 @@ footer > span {
 .month-day-add button { flex: none; }
 /* a computer: the month is the whole page, without the po.wor header */
 @media (min-width: 701px) {
-  .month-full > header { display: none; }
   .cal { contain: size; }   /* a full day never stretches the habits' rows */
   .month-full .planner { padding-bottom: 12px !important; }   /* js/month.js fit leaves 12px: nothing to scroll */
 }
@@ -1093,21 +954,21 @@ footer > span {
     container-type: inline-size;
     scroll-snap-type: x proximity;
   }
-  .journal {   /* the left page is one screen; the right page starts on the next (more habits: it runs on).
-                  The spine is as wide as the date, which stays over it */
-    --gutter: 4.6em;
+  .journal, .journal.with-cal {   /* the left side is one screen; the right side starts on the next (more habits: it runs on).
+                  The gap is as wide as the date, which stays over it */
+    --gap: var(--date);
     width: max-content;
-    grid-template-columns: 4.6em calc(100cqw - 4.6em) var(--gutter) var(--habit-cols,) var(--sq) calc(var(--sq) * 7) 2.8em;
+    grid-template-columns: var(--date) calc(100cqw - var(--date)) var(--gap) var(--habit-cols,) 44px 196px 3em;
+    grid-auto-rows: auto;
   }
   .j-page-left,
   .j-page-right { scroll-snap-align: start; }
-  .j-gutter { background: none; }
-  .j-gutter::after { display: none; }   /* a page a screen: no spine */
-  .j-date, .j-sum, .j-mark, .j-end { height: 34px; }   /* finger-sized */
-  .journal { --sq: 34px; }   /* a square as tall as a phone row */
+  .journal [data-row] { height: 34px; }   /* finger-sized */
+  .planner .journal.with-cal .j-date { margin-left: 0; padding-left: 0; }
+  .j-foot { padding: 6px 8px 0 0; }
   .cal { align-self: start; grid-template-rows: auto repeat(var(--weeks), 64px); }
-  .planner .journal .cal-switch { min-height: 44px; margin-bottom: -6px; }
-  .cal-top { flex-direction: column; gap: 0; }
+  .planner .journal .cal-switch { min-height: 44px; margin: 0 0 -12px auto; padding: 0 8px; }
+  .cal-top { flex-direction: column; align-items: flex-start; gap: 0; }
   .cal-count { display: block; }
   .cal-events { display: none; }
   .month-day { width: auto; }
@@ -1163,11 +1024,11 @@ footer > span {
   .planner button {
     padding: 6px 8px;
   }
-  .tabs { width: 100%; justify-content: space-between; gap: 8px; }
   .planner .tabs button, .tabs a { height: 44px; padding: 2px 0 0; }
-  .study-page > .planner-bar { padding: 0 20px; }
+  .views .tabs { top: 100%; left: auto; right: 0; gap: 16px; border: 1px solid var(--line); border-radius: 8px; }   /* under ⋯: the phone has no room beside it */
+  .planner .views-dots { min-width: 44px; height: 44px; }
   .planner .sum-note button { min-height: 44px; }
-  .planner .goal-do button, .planner #goals-new, .planner .today-box button, .today-box select { min-height: 44px; }
+  .planner .goal-do button, .planner #goals-new, .planner #goals-sum, .planner .today-box button, .today-box select { min-height: 44px; }
   .today-box { overflow-x: auto; scrollbar-width: none; }   /* still one line: swipe it sideways, the × stays at the edge */
   .next-list { flex: none; flex-wrap: nowrap; height: 44px; }
   .planner .today-box .next-step { flex: none; height: 44px; }
@@ -1217,36 +1078,8 @@ footer > span {
   border-radius: 6px;
 }
 
-/* ===== The planner page: plain white (or plain black in dark mode),
-   and the header hides until you point at the very top ===== */
-@media (hover: hover) {   /* phones can't point, so they keep the header */
-  .planner-page header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 3;
-    background: var(--bg);
-    transform: translateY(-100%);
-    transition: transform 0.2s;
-  }
-  /* a thin strip under the hidden header: point at it and the header slides down */
-  .planner-page header::before {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    height: 12px;
-  }
-  .planner-page header:hover,
-  .planner-page header:focus-within {
-    transform: none;
-  }
-  .planner-page main {
-    padding-top: 28px;
-  }
-}
+/* ===== The notebook: plain white (or plain black in dark mode), no po.wor header or footer ===== */
+.planner-page main { padding-top: 28px; }
 
 /* Todo: a short message after a task moves to a day */
 .planner-note {
@@ -1327,164 +1160,11 @@ footer > span {
   font-size: 11px;
 }
 
-/* ===== Notes in notebook (js/note.js) ===== */
+/* a quiet grey line of explanation (settings, the month's day box) */
 .note-muted {
   color: var(--muted);
 }
-.note-label {   /* /cornell, /cards ...: the name of the block, small and grey */
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.note-cornell {   /* question | notes */
-  display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
-}
-.note-cornell > :first-child {
-  padding-right: 12px;
-  color: var(--muted);
-}
-.note-cornell > :last-child {
-  padding-left: 12px;
-  border-left: 1px solid var(--line-strong);
-}
-.note-summary {
-  display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
-  padding-top: 2px;
-  border-top: 1px solid var(--line-strong);
-}
-.note-pair {   /* front :: back, word: meaning, key: value */
-  display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
-}
-.note-pair > :first-child {
-  padding-right: 12px;
-}
-.note-pair > :last-child {
-  padding-left: 12px;
-  border-left: 1px solid var(--line-strong);
-}
-.note-term > :first-child {
-  font-weight: bold;
-}
-.note-details > :first-child,
-.note-book > :first-child {
-  color: var(--muted);
-}
-.note-table {   /* a | b | c */
-  display: grid;
-}
-.note-table > * {
-  padding-right: 12px;
-}
-.note-table.note-head {   /* compare: the first row */
-  font-weight: bold;
-  border-bottom: 1px solid var(--line-strong);
-}
-.note-tree {   /* mind map: ├ └ │ */
-  color: var(--muted);
-  white-space: pre;
-}
-.note-map > * {
-  display: inline;
-}
-.note-code {
-  white-space: pre;
-  background: var(--hover);
-  padding: 0 8px;
-}
-.note-quote {
-  padding-left: 12px;
-  font-style: italic;
-  border-left: 2px solid var(--text);
-}
-.note-chords {   /* song: C  G  Am  F over the words */
-  white-space: pre;
-  color: var(--muted);
-}
-.note-stuck {   /* explain: ? where you got stuck */
-  background: var(--hover);
-}
-#note-doc {   /* the note fills the page */
-  min-height: calc(100vh - 220px);
-}
-.note-board {   /* the free board: blocks are boxes you can move and resize */
-  position: relative;
-  min-height: 40px;
-}
-.note-box {
-  position: absolute;
-  box-sizing: border-box;
-  padding: 0 12px 8px;
-  overflow: auto;
-  border: 1px solid var(--line);
-  background: var(--bg);
-}
-.note-box:hover,
-.note-box:focus-within {
-  border-color: var(--line-strong);
-}
-.note-box-top {   /* the block's name: drag it to move the box */
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.note-box-top .note-label {
-  margin-top: 4px;
-}
-.note-resize {   /* ◢ drag it to resize the box */
-  position: sticky;
-  float: right;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  margin: -6px -10px -6px 0;
-  cursor: nwse-resize;
-  touch-action: none;
-  background: linear-gradient(135deg, transparent 50%, var(--muted) 50%);
-  opacity: 0;
-}
-.note-box:hover .note-resize {
-  opacity: 0.6;
-}
-@media (max-width: 700px) {   /* phones: the boxes go one under another */
-  .note-board {
-    height: auto !important;
-  }
-  .note-box {
-    position: static;
-    width: auto !important;
-    height: auto !important;
-    margin-bottom: 12px;
-  }
-  .note-resize {
-    display: none;
-  }
-}
-.note-how {   /* under the note: how to use each block in it */
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--muted);
-}
-.planner .note-how > button {
-  padding: 0;
-  color: var(--muted);
-}
-.note-how-line {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 6px;
-}
-.note-how-line .note-label {
-  margin: 0;
-}
-.note-how[hidden] {
-  display: none;
-}
+
 /* ===== gym.html: the gym app in a frame ===== */
 .text .icon svg { vertical-align: -3px; }   /* an icon drawn in lines sits on the text line */
 .demo-line { margin: 0 0 12px; text-align: center; }
@@ -1622,206 +1302,6 @@ footer > span {
   display: none;
 }
 
-/* ===== study.html (js/study.js): one thing at a time =====
-   Three text sizes only: 28px the title, 16px to read, 13px small labels.
-   Everything sits in one 1080px column; nothing floats over the text. */
-:root:has(.study-page) { scrollbar-gutter: stable; }
-.study-page {
-  min-height: 100dvh;
-  font-family: Menlo, Monaco, "DejaVu Sans Mono", monospace;   /* the notebook's */
-  font-size: 16px;
-  line-height: 1.7;
-}
-.study-page [hidden] { display: none !important; }
-.study-page *, .study-page *::before { box-sizing: border-box; }
-.study-page .study {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 1144px;   /* 1080 and the space at both sides */
-  margin: 0 auto;
-  padding: 24px 32px 40px;
-}
-.study button, .study select, .study input, .study textarea {
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-}
-.study button, .study select, .study summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.study :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.study h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-.study h2 { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 700; letter-spacing: 0; }
-.study p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
-.study pre {
-  margin: 0;
-  padding: 18px 20px;
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: var(--hover);
-  border-radius: 8px;
-}
-.st-small { font-size: 13px; color: var(--muted); }
-
-/* the top: the five parts, from the left edge of the text to its right edge */
-.st-tabs { flex: none; display: flex; justify-content: space-between; width: 100%; max-width: 680px; margin: 0 auto 32px; }
-.st-tabs button { height: 44px; padding: 2px 0 0; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; }
-.st-tabs button[aria-current] { color: var(--text); border-color: var(--text); }
-.st-picks { flex: none; display: flex; gap: 12px; margin-bottom: 28px; }
-.study select {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 44px;
-  padding: 0 34px 0 14px;
-  text-overflow: ellipsis;
-  appearance: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23666' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-}
-#st-topic { flex-grow: 2; }
-
-/* buttons: one dark one per screen */
-.study .btn { min-height: 44px; padding: 8px 18px; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; transition: background-color 0.14s, transform 0.14s; }
-.study .btn:active { transform: scale(0.98); }
-.study .btn:disabled { visibility: hidden; }
-.study .btn.st-main,
-.study .btn[aria-selected="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }
-@media (hover: hover) {
-  .study .btn:hover { background: var(--hover); border-color: var(--line-strong); }
-  .study .btn.st-main:hover,
-  .study .btn[aria-selected="true"]:hover { background: var(--text); opacity: 0.85; }
-  .st-tabs button:hover { color: var(--text); }
-}
-
-/* one column to read */
-.st-col { width: 100%; max-width: 680px; margin: 0 auto; }
-.study .st-entry > * + * { margin-top: 24px; }
-.study .st-entry > h1 + p { margin-top: 8px; }
-.st-entry img { display: block; max-width: 100%; max-height: 60vh; border-radius: 8px; }
-.st-code { display: grid; gap: 8px; }
-.st-pairs { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 10px 24px; margin-bottom: 0; }
-.st-pairs dt { font-weight: 700; overflow-wrap: anywhere; }
-.st-pairs dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.st-facts dt { font-weight: 400; color: var(--muted); }
-
-/* Focus and flashcards: the buttons stay in one place under a short card, and after a long one */
-.st-steps { display: flex; flex-direction: column; }
-.st-steps .st-entry { min-height: min(380px, calc(100dvh - 348px)); }   /* a low window: no scrolling for empty space */
-.st-count { display: flex; align-items: center; gap: 16px; min-height: 22px; margin-bottom: 32px; white-space: nowrap; }
-.st-count progress { flex: 1; min-width: 0; height: 4px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: var(--line); }
-.st-count progress::-webkit-progress-bar { background: var(--line); }
-.st-count progress::-webkit-progress-value { background: var(--text); border-radius: 2px; }
-.st-count progress::-moz-progress-bar { background: var(--text); }
-.st-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
-.st-nav > :only-child { margin-left: auto; }
-.st-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.st-four .btn { padding: 8px 0; text-align: center; }
-
-/* Dictionary */
-.st-dict { display: grid; grid-template-columns: 304px minmax(0, 1fr); gap: 56px; }
-.st-side, .st-page { min-width: 0; }
-.st-side .st-picks { margin-bottom: 12px; }
-.study .st-find { flex: none; width: 100%; height: 44px; padding: 0 14px; background: none; border: 1px solid var(--line-strong); border-radius: 8px; appearance: none; }
-.st-find::placeholder { color: var(--muted); opacity: 1; }
-.st-sort { flex: none; display: flex; gap: 20px; padding: 0 14px; }
-.st-sort button { height: 44px; padding: 0; font-size: 13px; color: var(--muted); background: none; border: 0; }
-.st-sort button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 5px; }
-.st-list h2 { padding: 24px 14px 6px; }
-.st-list .st-word { display: block; width: 100%; padding: 8px 14px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; border-radius: 8px; }
-.st-list .st-word[aria-current] { font-weight: 700; background: var(--hover); }
-.st-list .st-word:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .st-list .st-word:hover { background: var(--hover); } }
-.st-none { padding: 8px 14px; color: var(--muted); }
-.st-back { display: none; }
-.st-goals { border-top: 1px solid var(--line); }
-.st-goals details { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.st-goals details > * + * { margin: 16px 0 0 30px; }
-.study summary { display: grid; grid-template-columns: 30px minmax(0, 1fr); list-style: none; }   /* + opens, − closes */
-.study summary::-webkit-details-marker { display: none; }
-.study summary::before { content: "+"; color: var(--muted); }
-.study details[open] > summary::before { content: "−"; }
-.study .st-entry > h2 + .st-goals, .st-same h2 + .st-goals { margin-top: 8px; }
-.study .st-entry > .st-goals + h2 { margin-top: 40px; }
-.st-same { padding-top: 16px; }
-.st-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 12px; }
-.st-way { justify-self: start; max-width: 100%; padding: 4px 0; text-align: left; overflow-wrap: anywhere; background: none; border: 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
-@media (hover: hover) { .st-way:hover { text-decoration-color: var(--text); } }
-.st-langs { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (min-width: 801px) {   /* it fits the window: only the list and a long page scroll */
-  .st-fixed { height: 100dvh; min-height: 0; overflow: hidden; }
-  .st-fixed .study { min-height: 0; padding-bottom: 0; }
-  .st-dict { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .st-side { display: flex; flex-direction: column; min-height: 0; }
-  .st-list, .st-page { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 32px; }
-  .st-page .st-entry { max-width: 680px; padding: 4px; }
-}
-
-/* Japanese practice */
-.study #japanese-view { line-height: 1.9; }
-.study .buttons { gap: 8px; margin: 0 0 24px; }
-.study .panel { padding: 24px; border-radius: 8px; }
-.study .panel + .buttons { margin: 24px 0; }
-.study .tag, .study .label { font-size: 13px; font-weight: 400; color: var(--muted); }
-.study .question, .study .sample-title { margin: 8px 0 0; font-size: 16px; line-height: 1.9; font-weight: 700; }
-.study .label { margin: 24px 0 8px; }
-.study .points, .study .why { margin: 0; padding-left: 1.8em; }
-.study .jp-mine { display: block; width: 100%; margin: 0 0 24px; padding: 14px 16px; line-height: 1.9; background: none; border: 1px solid var(--line-strong); border-radius: 8px; resize: vertical; }
-
-/* Courses (js/course.js) */
-.study .course-title { font-size: 28px; line-height: 1.3; letter-spacing: -0.03em; }
-.course-count, .course-min, .course-next-label { font-size: 13px; color: var(--muted); }
-.course-count { display: block; margin-top: 8px; }
-.course-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 24px 0 32px; padding: 16px 20px; background: var(--hover); border-radius: 8px; }
-.course-next-text { flex: 1 1 14em; }
-.course-lecture { border-top: 1px solid var(--line); }
-.course-lecture:last-child { border-bottom: 1px solid var(--line); }
-.course-lecture summary { padding: 14px 0; }
-.course-lecture[open] { padding-bottom: 16px; }
-.course-lecture summary.done { color: var(--muted); }
-.course-step { display: grid; grid-template-columns: minmax(0, 1fr) 3em 4em; align-items: baseline; gap: 8px 12px; padding: 8px 0; }
-.course-step label { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: baseline; cursor: pointer; }
-.course-step input { width: 18px; height: 18px; accent-color: var(--text); transform: translateY(3px); }
-.course-step.done .course-step-text { color: var(--muted); text-decoration: line-through; }
-.course-min, .course-step .course-link { text-align: right; }
-.course-step > .btn { grid-column: 1; justify-self: start; margin-left: 30px; }
-.course-step > .course-step-text, .course-choices, .course-why { grid-column: 1 / -1; margin-left: 30px !important; }
-.course-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.course-choices .btn.picked { border-color: var(--text); }
-.course-why { color: var(--muted); }
-.course-link { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-
-@media (max-width: 1080px) and (min-width: 801px) {
-  .st-dict { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
-}
-@media (max-width: 800px) {   /* phones: one column; the dictionary is the list, then the word's own page */
-  .study-page header { padding: 16px 20px 8px; }
-  .study-page .study { padding: 8px 20px 40px; }
-  .st-tabs { margin-bottom: 20px; }
-  .st-tabs button { font-size: 13px; }
-  .study h1, .study .course-title { font-size: 24px; }
-  .study pre { padding: 14px 16px; }
-  .st-picks { margin-bottom: 20px; }
-  .st-steps .st-entry { min-height: min(380px, calc(100dvh - 480px)); }   /* the header and footer show on phones */
-  .st-count { margin-bottom: 24px; }
-  .st-pairs { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .st-pairs dd + dt { margin-top: 14px; }
-  .st-dict { display: block; }
-  .st-dict:not(.reading) .st-page, .st-dict.reading .st-side { display: none; }
-  .study .st-back { display: block; margin-bottom: 24px; }
-  .st-list .st-word { padding: 10px 14px; }
-}
-
-@media (max-width: 430px) {   /* phones: room between the five parts */
-  .st-tabs button { letter-spacing: -0.06em; }
-}
-@media (max-width: 359px) {   /* the smallest phones: the five parts still fit in one row */
-  .study-page .study { padding-left: 14px; padding-right: 14px; }
-  .st-tabs button { font-size: 12px; }
-}
-
 /* ===== [[links]] and #tags on any line of notebook (js/links.js) ===== */
 .planner a.wikilink,
 .planner a.weblink,
@@ -1839,125 +1319,8 @@ footer > span {
 .planner a.weblink:hover,
 .planner a.hashtag:hover { text-decoration: underline; }
 .planner a.weblink { overflow-wrap: anywhere; }   /* a long link wraps instead of widening the page */
-#note-doc.doc { min-height: 30vh; }   /* a page: what's under it (linked from) stays close */
 
-/* ===== Notes home and one page (js/note.js): graph, search, tags, pages; linked from and add a tag under a page ===== */
-.note-find {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin: 16px 0 10px;
-}
-.note-find input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  outline: none;
-}
-.note-find input:focus { border-bottom-color: var(--line-hover); }
-.planner .note-find button,
-.planner .note-top button,
-.planner .note-under button,
-.planner .note-tags button {
-  padding: 0;
-  color: var(--muted);
-}
-.planner .note-find button:hover,
-.planner .note-top button:hover,
-.planner .note-under button:hover,
-.planner .note-tags button:hover,
-.planner .note-tags button.on { color: var(--text); }
-.note-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-bottom: 14px;
-  font-size: 13px;
-}
-.note-pages {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.note-pages li {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-}
-.note-pages li:hover .note-page-name { text-decoration: underline; }
-.note-page-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.note-page-tags {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.note-top {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.note-more { position: relative; }
-.note-more-menu {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: 5;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  background: var(--box);
-  white-space: nowrap;
-}
-.note-under {
-  margin-top: 24px;
-  font-size: 13px;
-}
-.note-under-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 8px;
-}
-.note-under-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-}
-@media (max-width: 700px) {   /* phones: finger-sized rows */
-  .note-find input { font-size: 16px; }   /* no zoom when you tap it */
-  .note-pages li { padding: 10px 0; }
-  .planner .note-top button,
-  .planner .note-under button,
-  .planner .note-tags button { min-height: 36px; }
-}
-.note-graph {   /* the dot graph (js/graph.js) */
-  height: 420px;
-  border: 1px solid var(--line);
-}
-.note-graph canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;   /* a finger on it moves the graph, not the page */
-  cursor: grab;
-}
-@media (max-width: 700px) {
-  .note-graph { height: 300px; }
-}
-
-/* ===== Idea blocks in notes (js/ideas.js): keywords inside a hand-drawn shape ===== */
+/* ===== Idea lines on a day (js/ideas.js): keywords inside a hand-drawn shape ===== */
 .idea {
   padding: 6px 0 4px;
 }
@@ -2257,23 +1620,16 @@ footer > span {
   :root[data-theme="blueprint"] .planner { padding-bottom: 0; }
 }
 /* drafting lettering: headings in upright capitals (DIN Condensed is built into the Mac and the iPhone); your writing stays by hand */
-:root[data-theme="blueprint"] :is(.planner-title, .j-title, .j-date, .j-head, .j-sleep-hour, .j-hours, .title-block) {
+:root[data-theme="blueprint"] :is(.planner-title, .j-title, .j-date, .j-head, .j-hours, .title-block) {
   font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-/* the month on the grid (js/month.js snap): each row's line sits on a grid line, below the row */
+/* the month on the paper's grid (js/month.js snap): its lines lie on the paper's */
 @media (min-width: 701px) {
-  :root[data-theme="blueprint"] .journal :is(.j-date, .j-sum, .j-mark, .j-end, .j-sleep, .j-hours) {
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent);
-  }
-  :root[data-theme="blueprint"] .journal .cal-day { box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); clip-path: inset(0 -1px -1px 0); }   /* right and under it, on the paper's lines */
-  :root[data-theme="blueprint"] .journal .j-head:not(.j-gutter) { box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 60%, transparent); }
-  :root[data-theme="blueprint"] .journal :is(.j-sleep, .j-sleep-head) { border-left: 0; }   /* lines from its own edge, so the hour lines meet the grid */
-  :root[data-theme="blueprint"] .journal .j-sleep {   /* a crisp 1px hour line exactly in the middle of each hour */
-    background-image: linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--text) 30%, transparent) 50%, color-mix(in srgb, var(--text) 30%, transparent) calc(50% + 1px), transparent calc(50% + 1px));
-  }
-  :root[data-theme="blueprint"] .journal .j-sleep-hour { font-size: 14px; color: var(--text); }
+  :root[data-theme="blueprint"] .journal :is(.week-start, .cal-day, .cal-blank) { box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 45%, transparent); }
+  :root[data-theme="blueprint"] .cal-day { clip-path: inset(-1px 0 0); }
+  :root[data-theme="blueprint"] .journal .j-date:not(.pointed) { background: none; }   /* the paper shows through */
 }
 /* The black board (settings → board: black): a green-black chalkboard, chalk-white grid and writing */
 :root[data-theme="blueprint"][data-board="black"] {
@@ -2502,12 +1858,7 @@ footer > span {
   display: grid;
 }
 
-/* ===== The notebook opened from the iPhone home screen (notebook.html sets html.app) =====
-   Only the notebook: no po.wor header, no footer icons, just the • bar and your page. */
-.app body > header,
-.app body > footer {
-  display: none;
-}
+/* ===== The notebook opened from the iPhone home screen (notebook.html sets html.app) ===== */
 .app .planner-bar {
   padding-top: 10px;
 }

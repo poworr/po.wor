@@ -45,6 +45,16 @@ function writeBoard({ name = '', look = 'free', pieces = [], ink = [] }) {
   return kept.length || ink.length || name.trim() ? JSON.stringify({ v: 1, name, look, pieces: kept, ...(ink.length ? { ink } : {}) }) : '';
 }
 
+// A note from the old notes page -> a list board with the same name: one piece a line, in order.
+// Its name line, empty lines, /block lines and --- don't become pieces
+function noteToBoard(text, id, name) {
+  const block = (l) => /^\/(plain|cornell|outline|cards|map|code|vocab|term|quote|book|song|details|compare|explain)(\s+\d+){0,4}\s*$/.test(l);   // the old notes' blocks
+  const lines = text.split('\n'), first = lines.findIndex((l) => l.trim() && !block(l));
+  const pieces = lines.filter((l, n) => n !== first && l.trim() && !block(l) && !/^\s*(---|<hr\s*\/?>)\s*$/.test(l))
+    .map((l, n) => ({ id: id + '-' + n, text: l.trimEnd(), order: n }));   // the indent stays (code)
+  return writeBoard({ name, look: 'list', pieces });
+}
+
 // ===== The pen's lines =====
 // shortcut: a drawing is saved with its board like text, so thousands of lines would fill the browser's storage; IndexedDB then.
 function readInk(text) {
@@ -181,4 +191,4 @@ function putMark(line, at, mark) {
   return before + (before && !/\s$/.test(before) ? ' ' : '') + markText(mark) + (after && !/^\s/.test(after) ? ' ' : '') + after;
 }
 
-if (typeof module !== 'undefined') module.exports = { readBoard, writeBoard, inOrder, mergePieces, mergeBoard, readInk, mergeInk, thin, inkPath, plainMarks, sourceAt, shownAt, wholeMarks, wrapMark, wrapLines, markAll, cutMark, putMark };   // node js/board.test.js
+if (typeof module !== 'undefined') module.exports = { noteToBoard, readBoard, writeBoard, inOrder, mergePieces, mergeBoard, readInk, mergeInk, thin, inkPath, plainMarks, sourceAt, shownAt, wholeMarks, wrapMark, wrapLines, markAll, cutMark, putMark };   // node js/board.test.js

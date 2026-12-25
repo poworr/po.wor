@@ -9,7 +9,7 @@
 // Ideas work on every page: notes, days (and the week and month show them small).
 // On a computer the day has pointers for all of this (js/day-pointers.js). Elsewhere, select some text: a small bar by it (on a phone: above the keyboard) circles your exact words (◯ ◎ ◌ □, no AI), or Sum to idea makes short keywords (AI),
 // with your words underneath. ⌘1–5 do the same as the shapes in the bar, on the selection or the line you're on.
-// js/planner.js look() and js/note.js noteLook draw each idea line with ideaLook; show() draws the small one (ideaSmall).
+// js/planner.js look() draws each idea line with ideaLook; show() draws the small one (ideaSmall).
 
 (() => {
 
