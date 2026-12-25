@@ -1,6 +1,6 @@
 // The rules of the goals page and of Today's next steps (js/goals.js). Run: node js/goals.test.js
 const assert = require('assert');
-const { goalsOf, stepWords, nextSteps, tickSame, addSteps, dropSteps, cleanSteps, goalsFromNotes, cleanPicks } = require('./goals.js');
+const { goalsOf, stepWords, nextSteps, tickSame, addSteps, dropSteps, cleanSteps, goalsFromNotes, cleanPicks, untitled, withHeadings } = require('./goals.js');
 
 const text = '# make music\nin my style\n• play C and G (5m)\n• record it (20m)\n\n# learn C\n× say hello (5m)\n• ~~skip~~ (5m)\n• use a loop';
 const goals = goalsOf(text);
@@ -60,3 +60,12 @@ assert.strictEqual(cleanPicks({ picks: Array(9).fill({ text: 'x', minutes: 5, ki
 assert.deepStrictEqual(cleanPicks({}, 10), []);
 assert.deepStrictEqual(cleanPicks(null, 10), []);
 console.log('goals: ok');
+
+// sum up with AI: only sentences without a heading get one; the sentence stays as the detail
+const free = 'learn C\nI want to get fit enough to run five kilometres without stopping\n# music\nwrite songs that sound like the old records I love';
+assert.deepStrictEqual(untitled(free).map((g) => g.i), [1]);
+const named = withHeadings(free, [{ i: 1, title: 'run 5 km' }]);
+assert.deepStrictEqual(goalsOf(named).map((g) => [g.words, g.detail]), [['learn C', ''], ['run 5 km', 'I want to get fit enough to run five kilometres without stopping'], ['music', 'write songs that sound like the old records I love']]);
+const mixed = 'I want to get fit enough to run five kilometres without stopping\nlearn C\nmake music';
+assert.deepStrictEqual(goalsOf(withHeadings(mixed, [{ i: 0, title: 'run 5 km' }])).map((g) => [g.words, g.detail]), [['run 5 km', 'I want to get fit enough to run five kilometres without stopping'], ['learn C', ''], ['make music', '']]);   // the later goals stay goals
+console.log('goals sum: ok');

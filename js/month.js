@@ -1,44 +1,47 @@
 // month.js: the month view of the notebook (• menu → month, ⌥m), like a bullet journal's month page.
 //   left:  a list or a calendar; the button beside the month's name changes it (kept on this device).
-//          The list: one line a day, 'TUE 27', then what you wrote that day:
-//          '3 tasks · 1 event · text(the words you wrote without a bullet…)'. Tap a day to open it.
+//          The list: one line a day: the date, the words you wrote, the tasks still to do. Tap a day to open it.
 //          The calendar: Monday to Sunday, each day's events and tasks left; the dates move beside the habits.
 //          Tap a day: a small box to read it, add to it and open it.
 // Self-check: node js/month.test.js
-// Two halves like an open book: the days on the left page, the habits and the sleep on the right.
-//   right: one column per habit, its name running up and its icon under it, then + to add one.
-//          Tap a square: empty (not done) → × (done) → – (skipped) → empty.
+// Simple: no boxes and no line down the middle. One thin line above each Monday, and the row you point at is tinted.
+//   right: one column per habit, its icon and its name, then + to add one.
+//          Tap a day's dot: · (not done) → × (done) → – (skipped) → ·
 //          Tap a habit's name: rename it, change its icon or remove it (this month only).
 //          Then sleep: how long you slept, 1 to 24 hours, a dot a day joined by a line down the month.
 //          Press on a day's sleep row and drag: the dot follows (half hours).
 //          The hours are written at the end of the row: click them to type (7.5, Enter). Click a date to open the day.
 //          A habit named code, CS, music or reading is done by itself on a day with a done task (×) of its kind,
 //          and journal on a day with anything written on its page (js/habits.js).
-//          Under each icon: 🔥 days in a row; the last row: days done this month.
+//          The last rows: days done this month, and days in a row (this month only).
 // A month starts with the habits of the month before it; changing them changes only this month.
 // Saved like a day (js/planner.js save), so backup, autosave and auto sync carry it (js/backup.js, js/sync.js):
 //   'planner:habits:2026-12' = { habits: [{ id, icon, name }], marks: { '27 mx4a1b': 'done' or 'skip' }, sleep: { '27': 7.5 } }
-// On a phone each half fills the screen: swipe and it snaps to the other page; nothing is squeezed to fit.
+// On a phone the left side fills the screen: swipe and it snaps to the habits; nothing is squeezed to fit.
 // On a computer the whole month fits in the window, and the po.wor header is hidden (css/style.css .month-full).
 
-// What a day shows in the calendar: its events by time (no time: on top), how many tasks, how many still to do
+// What a day shows: its events by time (no time: on top), how many tasks, how many still to do,
+// and its words in the order you wrote them, without the bullets (the list)
 function monthDay(text) {
   const here = typeof findTime === 'function';   // js/week.js and js/board.js: globals on the page, required in node
   const { findTime: find, timeText: clock } = here ? { findTime, timeText } : require('./week.js');
   const plain = here ? plainMarks : require('./board.js').plainMarks;
-  const events = [];
+  const events = [], words = [];
   let tasks = 0, left = 0;
+  const bare = (l) => l.replace(/\s\*{1,3}\s*$/, '').replace(/\*{1,3}|==|`|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
   for (const raw of text.split('\n')) {
     const line = plain(raw).trim();
-    if (/~~.+~~|\u0336/.test(line)) continue;   // let go, or cancelled
+    if (/\u0336/.test(line)) continue;   // cancelled
+    const said = bare(line.replace(/<[^>]*>|~~.+?~~/g, '').replace(/^([•×○⊗–=›◯◎□◌·>]|#{1,6})(\s+|$)/, ''));
+    if (said && !/^(---|\/[a-z]+(\s+\d+)*)$/.test(said)) words.push(said);   // not a rule, not the name of a /block
+    if (/~~.+~~/.test(line)) continue;   // let go: not a task or an event
     if (/^[•×] \S/.test(line)) { tasks++; if (line[0] === '•') left++; }
     if (!/^[○⊗] /.test(line)) continue;
     const t = find(line);
-    const words = (t ? line.slice(0, t.at) + line.slice(t.at + t.length) : line).slice(2)
-      .replace(/\s\*{1,3}\s*$/, '').replace(/\*{1,3}|==|`|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
-    if (words || t) events.push({ words, time: t ? clock(t.start) : '', done: line[0] === '⊗' });
+    const name = bare((t ? line.slice(0, t.at) + line.slice(t.at + t.length) : line).slice(2));
+    if (name || t) events.push({ words: name, time: t ? clock(t.start) : '', done: line[0] === '⊗' });
   }
-  return { events: events.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)), tasks, left };
+  return { events: events.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)), tasks, left, words };
 }
 
 if (typeof module !== 'undefined') module.exports = { monthDay };   // node js/month.test.js
@@ -46,7 +49,7 @@ if (typeof module !== 'undefined') module.exports = { monthDay };   // node js/m
 if (typeof document !== 'undefined') (() => {
 
 const $ = (id) => document.getElementById(id);
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];   // getDay(): 0 is Sunday
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];   // getDay(): 0 is Sunday
 const ICONS = ['🚶', '🏃', '🚴', '🏊', '🧘', '🏋️', '⚽', '🛌',
                '💧', '☕', '🍎', '🥗', '🍳', '🍺', '🚭', '💊',
                '📖', '✏️', '💻', '🎸', '🎨', '🌐', '🧠', '📝',
@@ -79,33 +82,6 @@ function stateOn(habit, date, months) {
   return tapped || (autoDone(habit.name, load(date), stepKind) ? 'done' : '');   // js/planner.js load
 }
 
-// ===== One line a day: what you wrote, counted =====
-const KINDS = [   // [what the line starts with, one, many]
-  [/^[•×] /, 'task', 'tasks'],
-  [/^[○⊗] /, 'event', 'events'],
-  [/^– /, 'note', 'notes'],
-  [/^= /, 'mood', 'moods'],
-  [/^› /, 'moved', 'moved'],   // planned on another day (js/week.js)
-  [/^[◯◎□◌·] /, 'idea', 'ideas']   // js/ideas.js
-];
-function summary(text) {
-  const counts = KINDS.map(() => 0);
-  let done = 0, crossed = 0;   // tasks: clicked done (×), struck through (~~…~~)
-  const plain = [];
-  for (const raw of text.split('\n')) {
-    const line = plainMarks(raw).trim();   // js/board.js: without the circles
-    if (!line || /^(---|<hr\s*\/?>)$/i.test(line)) continue;
-    const k = KINDS.findIndex(([start]) => start.test(line));
-    if (k === 0 && /~~.+~~/.test(line)) crossed++;
-    else if (k === 0 && line[0] === '×') done++;
-    if (k >= 0) counts[k]++;
-    else if (line.replace(/<[^>]*>/g, '').trim()) plain.push(line.replace(/<[^>]*>/g, '').trim());   // <h2>…</h2>: only the words
-  }
-  const parts = KINDS.map(([, one, many], k) => counts[k] && counts[k] + ' ' + (counts[k] === 1 ? one : many)).filter(Boolean);
-  if (counts[0]) parts.splice(1, 0, ...[done && done + ' done', crossed && crossed + ' crossed out'].filter(Boolean));   // 3 tasks · 2 done · 1 crossed out
-  return { parts, plain: plain.join(' / ') };
-}
-
 // ===== Draw =====
 const make = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -129,15 +105,15 @@ function drawMonth(date) {
   shown = { ym, data };
   const grid = $('month');
   grid.replaceChildren();
+  pointed = '';
   const cal = calOn();
   grid.classList.toggle('with-cal', cal);
   // the habit columns: repeat(0, …) isn't allowed in CSS (it breaks the whole grid), so no habits: no columns at all
   const n = data.habits.length;
-  grid.style.setProperty('--habits', n);   // the phone's right page fills the screen (css/style.css)
-  if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', var(--sq))');   // a square each
+  if (n) grid.style.setProperty('--habit-cols', 'repeat(' + n + ', max-content)');   // as wide as its name
   else grid.style.removeProperty('--habit-cols');
 
-  // each habit's streak (under its icon, this month only) and done days (the last row), drawn again after a tap
+  // each habit's done days and, this month only, days in a row (the last rows), drawn again after a tap
   const months = {};
   const thisMonth = ym === monthOf(new Date());
   const tally = {};
@@ -149,13 +125,13 @@ function drawMonth(date) {
     t.count.textContent = done;
     t.count.title = habit.name + ': done ' + done + (done === 1 ? ' day' : ' days') + ' this month';
     const run = thisMonth ? streak((d) => stateOn(habit, d, months), new Date()) : 0;   // js/habits.js
-    t.streak.replaceChildren(...(run ? [make('span', '', '🔥'), make('span', '', run)] : []));
-    t.streak.title = run ? run + (run === 1 ? ' day' : ' days') + ' in a row' : '';
+    t.streak.textContent = run || '–';
+    t.streak.title = habit.name + ': ' + run + (run === 1 ? ' day' : ' days') + ' in a row';
   };
-  for (const habit of data.habits) tally[habit.id] = { streak: make('span', 'j-habit-streak'), count: make('div', 'j-count') };
+  for (const habit of data.habits) tally[habit.id] = { streak: make('div', 'j-count'), count: make('div', 'j-count') };
 
-  // the top row: the month on the left page, the spine, each habit (name up, icon under), +, the sleep scale, h
-  const title = make('div', 'j-head j-title j-page-left', format(date, { month: 'long', year: 'numeric' }).toUpperCase());   // js/planner.js
+  // the top row: the month, a gap, each habit (icon and name), +, the sleep scale
+  const title = make('div', 'j-head j-title j-page-left', format(date, { month: 'long', year: 'numeric' }));   // js/planner.js
   const swap = make('button', 'cal-switch', cal ? 'list' : 'calendar');   // it names the other one
   swap.type = 'button';
   swap.addEventListener('click', () => {
@@ -164,12 +140,12 @@ function drawMonth(date) {
     grid.querySelector('.cal-switch').focus();
   });
   title.append(swap);
-  grid.append(title, make('div', 'j-head j-gutter j-page-right'));
+  grid.append(title, make('div', 'j-head j-gap j-page-right'));
   data.habits.forEach((habit) => {
     const head = make('button', 'j-head j-habit');
     head.type = 'button';
     head.title = habit.name + ': rename, change the icon or remove';
-    head.append(make('span', 'j-habit-name', habit.name), make('span', 'j-habit-icon', habit.icon), tally[habit.id].streak);
+    head.append(make('span', 'j-habit-icon', habit.icon), make('span', 'j-habit-name', habit.name));
     head.addEventListener('click', () => editHabit(ym, habit.id));
     grid.append(head);
   });
@@ -185,7 +161,7 @@ function drawMonth(date) {
     label.style.left = across(h) + '%';
     scale.append(label);
   }
-  grid.append(add, scale, make('div', 'j-head j-hours', 'h'));
+  grid.append(add, scale, make('div', 'j-head'));
 
   // one row a day
   const today = keyOf(new Date());   // js/planner.js
@@ -199,21 +175,23 @@ function drawMonth(date) {
     when.type = 'button';
     when.classList.toggle('today', keyOf(d) === today);
     when.classList.toggle('weekend', d.getDay() === 0 || d.getDay() === 6);
+    const first = grid.children.length;
     when.addEventListener('click', open);
     when.dataset.n = n;   // the keys below find a day's cells by it
 
     const text = load(d);
     if (cal) grid.append(when);   // beside the habits (css/style.css)
     else {
-    const { parts, plain } = summary(text);
+    const { tasks, left, words } = monthDay(text);
     const line = make('button', 'j-sum');
     line.dataset.n = n;
     line.type = 'button';
-    if (parts.length) line.append(make('span', 'j-counts', parts.join(' · ') + (plain ? ' · ' : '')));
-    if (plain) line.append(make('span', 'j-text-start', 'text ('), make('span', 'j-text', plain), make('span', 'j-text-end', ')'));
-    line.title = plain || parts.join(' · ');
+    line.append(make('span', 'j-text', words.join(' · ')));
+    if (tasks) line.append(make('span', 'j-left', left ? '• ' + left : '✓'));
+    line.title = words.join('\n');
+    line.setAttribute('aria-label', [words.join(', '), tasksSaid(tasks, left)].filter(Boolean).join(', ') || 'nothing written');
     line.addEventListener('click', open);
-    grid.append(when, line, make('div', 'j-gutter'));
+    grid.append(when, line, make('div', 'j-gap'));
     }
 
     for (const habit of data.habits) {
@@ -253,18 +231,35 @@ function drawMonth(date) {
     hours.title = 'type the hours you slept';
     hours.addEventListener('click', () => typeHours(hours, n));
     grid.append(sleep, hours);
+    for (const el of [...grid.children].slice(first)) {
+      el.dataset.row = n;   // pointing at one tints the row
+      el.classList.toggle('week-start', d.getDay() === 1 && n > 1);
+    }
   }
-  // the last row: how many days each habit was done this month
+  // the last rows: how many days each habit was done this month, and how many in a row up to today
   if (data.habits.length) {
-    grid.append(make('div', 'j-foot j-foot-label', 'done this month'), make('div', 'j-foot j-gutter'));
-    for (const habit of data.habits) { grid.append(tally[habit.id].count); recount(habit); }
-    grid.append(make('div', 'j-foot j-foot-end'));
+    for (const [kind, label] of [['count', 'done'], ...(thisMonth ? [['streak', 'in a row']] : [])])
+      grid.append(make('div', 'j-foot', label), ...data.habits.map((h) => tally[h.id][kind]), make('div', 'j-foot-end'));
+    data.habits.forEach(recount);
   }
   fit();
   if (opened) fillDay();
 }
 
+// The row under the mouse is tinted, so a day's words, habits and sleep read as one line
+let pointed = '';
+function pointAt(n = '') {
+  if (n === pointed) return;
+  pointed = n;
+  for (const el of $('month').querySelectorAll('[data-row]')) el.classList.toggle('pointed', el.dataset.row === n);
+}
+if (matchMedia('(hover: hover)').matches) {
+  $('month').addEventListener('mouseover', (event) => pointAt(event.target.closest('[data-row]')?.dataset.row));
+  $('month').addEventListener('mouseleave', () => pointAt());
+}
+
 // ===== The calendar =====
+const tasksSaid = (tasks, left) => (!tasks ? '' : left ? left + (left === 1 ? ' task' : ' tasks') + ' to do' : 'all tasks done');
 const dayOf = (n) => { const [y, m] = opened.ym.split('-'); return new Date(y, m - 1, n); };
 const longDay = (d) => format(d, { weekday: 'long', day: 'numeric', month: 'long' });   // js/planner.js
 function calendar(date, days, today) {
@@ -272,31 +267,53 @@ function calendar(date, days, today) {
   const before = (new Date(date.getFullYear(), date.getMonth(), 1).getDay() + 6) % 7;   // the week starts on Monday
   el.style.gridRow = '2 / span ' + days;
   el.style.setProperty('--weeks', Math.ceil((before + days) / 7));
-  for (let w = 1; w <= 7; w++) el.append(make('span', 'cal-wd', WEEKDAYS[w % 7].toLowerCase()));
+  for (let w = 1; w <= 7; w++) el.append(make('span', 'cal-wd', WEEKDAYS[w % 7]));
+  for (let w = 0; w < before; w++) el.append(make('span', 'cal-blank'));
   for (let n = 1; n <= days; n++) {
     const d = new Date(date.getFullYear(), date.getMonth(), n);
     const { events, tasks, left } = monthDay(load(d));
     const cell = make('button', 'cal-day');
     cell.type = 'button';
     cell.dataset.day = n;
-    if (n === 1) cell.style.gridColumnStart = before + 1;
     cell.classList.toggle('today', keyOf(d) === today);
     cell.classList.toggle('weekend', (before + n) % 7 === 6 || (before + n) % 7 === 0);
     const top = make('span', 'cal-top');
     top.append(make('span', 'cal-n', n));
     if (events.length) top.append(make('span', 'cal-count', '○ ' + events.length));   // a phone: words don't fit
-    if (tasks) top.append(make('span', 'cal-tasks', left ? '• ' + left : '• ✓'));
+    if (tasks) top.append(make('span', 'cal-tasks', left ? '• ' + left : '✓'));
     const list = make('span', 'cal-events');
-    for (const e of events.length > 3 ? events.slice(0, 2) : events) list.append(make('span', 'cal-event' + (e.done ? ' done' : ''), (e.time + ' ' + e.words).trim()));
-    if (events.length > 3) list.append(make('span', 'cal-more', '+' + (events.length - 2) + ' more'));
+    for (const e of events) list.append(make('span', 'cal-event' + (e.done ? ' done' : ''), (e.time + ' ' + e.words).trim()));
+    list.append(make('span', 'cal-more'));
     cell.append(top, list);
     cell.title = events.map((e) => (e.time + ' ' + e.words).trim()).join('\n');
     cell.setAttribute('aria-label', [longDay(d), events.length && events.length + (events.length === 1 ? ' event' : ' events'),
-      tasks && (left ? left + (left === 1 ? ' task' : ' tasks') : 'all tasks done')].filter(Boolean).join(', '));
+      tasksSaid(tasks, left)].filter(Boolean).join(', '));
     cell.addEventListener('click', (event) => openDay(n, event.detail === 0));
     el.append(cell);
   }
+  for (let w = before + days; w % 7; w++) el.append(make('span', 'cal-blank'));
   return el;
+}
+
+// A day shows as many of its events as fit in full, then '+2 more'. One that's too long on its own ends with …
+function fitDays() {
+  for (const list of $('month').querySelectorAll('.cal-events')) {
+    const more = list.lastChild, events = [...list.children].slice(0, -1);
+    for (const e of events) { e.hidden = false; e.style.webkitLineClamp = ''; }
+    more.hidden = true;
+    const over = () => list.scrollHeight > list.clientHeight + 1;
+    let n = events.length;
+    while (n > 1 && over()) {
+      events[--n].hidden = true;
+      more.hidden = false;
+      more.textContent = '+' + (events.length - n) + ' more';
+    }
+    if (n === 1 && over()) {
+      const lines = Math.floor((list.clientHeight + 1) / parseFloat(getComputedStyle(list).lineHeight)) - (more.hidden ? 0 : 1);
+      events[0].style.webkitLineClamp = Math.max(1, lines);
+      if (lines < 1) { events[0].hidden = true; more.hidden = false; more.textContent = '+' + events.length; }   // a very low window
+    }
+  }
 }
 
 // ===== A day's box: read it, add to it, open it =====
@@ -523,22 +540,21 @@ function drawLine() {
 // On a computer the whole month fits in the window: the days share the height (rows at least 16px).
 // On a phone (700px wide or less) it scrolls instead, and the rows stay finger-sized (css/style.css).
 const PHONE = matchMedia('(max-width: 700px)');
+const headHeight = (grid) => Math.max(...[...grid.querySelectorAll('.j-head')].map((h) => h.offsetHeight));   // the top row: its tallest part
 function fit() {
   const grid = $('month');
-  for (const p of ['height', 'gridTemplateRows', 'gridTemplateColumns', 'marginTop', 'marginLeft', 'width']) grid.style[p] = '';
-  grid.style.removeProperty('--sq');
+  for (const p of ['height', 'gridTemplateRows', 'gridAutoRows', 'gridTemplateColumns', 'marginTop', 'marginLeft', 'width']) grid.style[p] = '';
   if (view !== 'month') return;
   if (PHONE.matches) { drawLine(); return; }
-  if (document.documentElement.dataset.theme === 'blueprint') { snap(grid); drawLine(); return; }
+  if (document.documentElement.dataset.theme === 'blueprint') { snap(grid); drawLine(); fitDays(); return; }
   const days = grid.querySelectorAll('.j-date').length;
-  const head = grid.querySelector('.j-head').offsetHeight;
-  const foot = grid.querySelector('.j-foot')?.offsetHeight || 0;   // the done-this-month row
+  const head = headHeight(grid);
+  const foot = grid.querySelectorAll('.j-foot').length * 22;   // the last rows (css/style.css grid-auto-rows)
   const room = innerHeight - grid.getBoundingClientRect().top - 12;
-  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr) auto';
-  const height = Math.max(room + scrollY, head + days * 16 + foot);
-  grid.style.height = height + 'px';
-  grid.style.setProperty('--sq', Math.min(28, Math.floor((height - head - foot) / days)) + 'px');   // a habit is a square as tall as a row
+  grid.style.gridTemplateRows = 'auto repeat(' + days + ', 1fr)';
+  grid.style.height = Math.max(room + scrollY, head + days * 16 + foot) + 'px';
   drawLine();
+  fitDays();
 }
 // Blueprint: every line of the month lies on a line of the paper's 20px grid, which starts at the page's top left
 // (css/style.css). Each column is whole squares, a day is a square tall, and the sleep graph's hour lines land on grid lines.
@@ -551,21 +567,19 @@ function snap(grid) {
   grid.style.marginTop = up(top) - top + 'px';
   grid.style.marginLeft = up(left) - left + 'px';
   grid.style.width = width + 'px';
-  const habits = shown.data.habits.length;
+  const habits = [...grid.querySelectorAll('.j-habit')].map((h) => up(h.offsetWidth));   // whole squares round each name
   const cal = grid.querySelector('.cal');
-  const gutter = (cal ? 3 : 2) * SQ, date = 3 * SQ, hours = 2 * SQ;   // the calendar: the dates are in the spine
-  const pad = SQ / 2;   // an hour is one square: shift half a square so each hour's middle is on a line
-  const sleep = (MOST - LEAST + 1) * SQ;
-  const writing = down((width - gutter) / 2) - date;   // half and half: the left page, the spine, then the right page
-  grid.style.gridTemplateColumns = [date, writing, gutter, ...Array(habits).fill(SQ), SQ + pad, sleep, hours]
-    .map((px) => px + 'px').join(' ');
-  grid.style.setProperty('--sq', SQ + 'px');
+  const gap = (cal ? 5 : 2) * SQ, date = 4 * SQ;   // the calendar: the dates are in the gap
+  const right = [gap, ...habits, 2 * SQ, (MOST - LEAST + 1) * SQ, 2 * SQ];
+  const writing = Math.max(down(width * 0.3), width - right.reduce((a, b) => a + b)) - date;
+  grid.style.gridTemplateColumns = [date, writing, ...right].map((px) => px + 'px').join(' ');
   const days = grid.querySelectorAll('.j-date').length;
-  const head = up(grid.querySelector('.j-head').offsetHeight);
-  const foot = grid.querySelector('.j-foot') ? SQ : 0;   // the done-this-month row: one square
+  const head = up(headHeight(grid));
+  const foot = grid.querySelectorAll('.j-foot').length * SQ;   // the last rows: a square each
   const space = innerHeight - (up(top) - scrollY) - 3 * SQ;   // room above the title block
   const row = Math.max(SQ, down((space - head - foot) / days));
-  grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)' + (foot ? ' ' + foot + 'px' : '');
+  grid.style.gridTemplateRows = head + 'px repeat(' + days + ', ' + row + 'px)';
+  grid.style.gridAutoRows = SQ + 'px';
   grid.style.height = head + days * row + foot + 'px';
   if (!cal) return;   // its days are whole squares too
   const weeks = cal.style.getPropertyValue('--weeks');

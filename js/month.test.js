@@ -12,6 +12,9 @@ assert.deepStrictEqual(monthDay('○ d̶i̶n̶').events, []);    // cancelled
 assert.deepStrictEqual(monthDay('○ ~~dinner~~').events, []);               // let go in the week
 assert.deepStrictEqual(monthDay('○ see ◯⟦mum⟧ 18:00').events, [{ words: 'see mum', time: '18:00', done: false }]);
 assert.deepStrictEqual(monthDay('○ **call** [[mum]] *').events.map((e) => e.words), ['call mum']);
-assert.deepStrictEqual(monthDay('○ '), { events: [], tasks: 0, left: 0 });   // only just begun
-assert.deepStrictEqual(monthDay(''), { events: [], tasks: 0, left: 0 });
+assert.deepStrictEqual(monthDay('○ '), { events: [], tasks: 0, left: 0, words: [] });   // only just begun
+assert.deepStrictEqual(monthDay(''), { events: [], tasks: 0, left: 0, words: [] });
+// the list's words: in order, no bullets, nothing crossed out, no rule, no /block name
+assert.deepStrictEqual(monthDay('# a title\n---\n/cards\n○ dinner 19:00\n• ~~let go~~\n<h2>hi</h2>\n◯ see ◯⟦mum⟧\n= good *').words, ['a title', 'dinner 19:00', 'hi', 'see mum', 'good']);
+assert.deepStrictEqual(monthDay('I ~~hate~~ love this').words, ['I love this']);   // only the crossed-out part goes
 console.log('month: ok');

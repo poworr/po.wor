@@ -16,13 +16,12 @@ const BULLETS = [
 
 const $ = (id) => document.getElementById(id);
 
-// The views with their own top line, in their own files (js/note.js, js/goals.js).
-// The address says when one is open (#goals, #note/id), so a reload and a bookmark open on it.
-const OWN = ['note', 'goals'];
-if (location.hash === '#ideas') history.replaceState(null, '', '#note');   // an old address: the ideas board is gone, its ideas are in your pages
+// The view with its own top line, in its own file (js/goals.js). The address says when it's open (#goals).
+const OWN = ['goals'];
+if (/^#(ideas|note)/.test(location.hash)) history.replaceState(null, '', location.pathname);   // old addresses: the notes page is gone (its notes are boards in ideas.html)
 
 // day, week, month, or one of OWN
-let view = [...OWN, 'week', 'month'].find((name) => location.hash.startsWith('#' + name)) || 'day';   // #week, #month: from the study page's row
+let view = [...OWN, 'week', 'month'].find((name) => location.hash.startsWith('#' + name)) || 'day';   // #week, #month: an address that opens on them
 let day = new Date();              // the day you are looking at
 day.setHours(0, 0, 0, 0);
 
@@ -80,7 +79,6 @@ function save(date, text, time) {   // time: only for a tick that follows anothe
 // ===== Draw the view =====
 
 function render() {
-  window.leaveNote?.();   // a page you renamed: its [[links]] follow first (js/note.js)
   shown = [];
   for (const button of document.querySelectorAll('[data-view]')) {
     if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
@@ -89,7 +87,6 @@ function render() {
   $('week-view').hidden = view !== 'week';
   $('month-view').hidden = view !== 'month';
   $('goals-view').hidden = view !== 'goals';
-  $('note-view').hidden = view !== 'note';
   document.body.classList.toggle('month-full', view === 'month');   // a computer: no po.wor header on the month (js/month.js)
   const own = OWN.includes(view);
   $('days').hidden = own;
@@ -101,7 +98,6 @@ function render() {
   if (view === 'week') window.drawWeek?.();     // js/week.js
   if (view === 'month') renderMonth();
   if (view === 'goals') window.drawGoals?.();   // js/goals.js
-  if (view === 'note') window.showNotes?.();     // js/note.js
   // the blueprint's title block (notebook.html): which page, and today
   $('tb-name').textContent = 'notebook · ' + view;
   $('tb-date').textContent = format(new Date(), { day: 'numeric', month: 'short', year: 'numeric' });
@@ -137,8 +133,19 @@ function grow(box) {
 // ===== Buttons =====
 
 for (const button of document.querySelectorAll('[data-view]')) {
-  button.addEventListener('click', () => smooth(() => goTo(button.dataset.view)));
+  button.addEventListener('click', () => { closeViews(); button.blur(); smooth(() => goTo(button.dataset.view)); });
 }
+// ⋯ beside the date: pointing at it shows today, week, month (css/style.css .views); a tap opens it on a phone
+document.querySelector('.views-dots').addEventListener('click', (event) => {
+  const box = event.currentTarget.parentElement;
+  box.classList.toggle('open');
+  event.currentTarget.setAttribute('aria-expanded', box.classList.contains('open'));
+});
+const closeViews = () => { document.querySelector('.views').classList.remove('open'); document.querySelector('.views-dots').setAttribute('aria-expanded', false); };
+document.addEventListener('click', (event) => { if (!event.target.closest('.views')) closeViews(); });
+const views = document.querySelector('.views');
+views.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeViews(); views.classList.add('shut'); document.querySelector('.views-dots').focus(); } });   // shut: stays shut on ⋯
+for (const name of ['focusout', 'pointerdown']) views.addEventListener(name, () => views.classList.remove('shut'));
 $('today').addEventListener('click', () => { day = new Date(); day.setHours(0, 0, 0, 0); render(); });
 $('prev').addEventListener('click', () => { step(-1); });
 $('next').addEventListener('click', () => { step(1); });
@@ -150,8 +157,8 @@ function step(n) {
   render();
 }
 
-// ===== The row of pages: today, week, month, goals, notes (study is its own page, study.html) =====
-// Click one, or use the keys: option + d w m g n s, and option + ← → to go through them in order.
+// ===== The pages: today, week, month (behind ⋯), and goals (settings) =====
+// Click one, or use the keys: option + d w m g, and option + ← → to go through today, week, month.
 
 // A soft change from one screen to the next. Only for clicks: keys change at once.
 function smooth(change) {
@@ -178,7 +185,7 @@ addEventListener('popstate', (event) => {
   restoring = false;
 });
 
-const VIEWS = ['day', 'week', 'month', 'goals', 'note'];   // ⌥← ⌥→ go round these
+const VIEWS = ['day', 'week', 'month'];   // ⌥← ⌥→ go round these (goals: ⌥g or settings)
 function goTo(name, date) {   // date: a certain day
   page.blur();   // stop writing first
   view = name;
@@ -189,9 +196,8 @@ function goTo(name, date) {   // date: a certain day
 // event.code, not event.key: on a Mac, option + d types ∂, so event.key is '∂'
 document.addEventListener('keydown', (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyG: 'goals', KeyN: 'note' };
+  const keys = { KeyD: 'day', KeyW: 'week', KeyM: 'month', KeyG: 'goals' };
   let name = keys[event.code];
-  if (event.code === 'KeyS') { event.preventDefault(); location.href = 'study.html'; return; }
   // option + ← → while writing still jumps a word, so it only changes the view when you're not writing
   if (!name && (event.code === 'ArrowLeft' || event.code === 'ArrowRight') && !event.target.matches('input, textarea')) {
     const n = event.code === 'ArrowLeft' ? -1 : 1;
@@ -202,7 +208,7 @@ document.addEventListener('keydown', (event) => {
   goTo(name);
 });
 // ===== Keys (when you're not typing) =====
-//   t  today    ← →  back / forward   (day, week, month, goals, note: option keys, above)
+//   t  today    ← →  back / forward   (day, week, month, goals: option keys, above)
 //   enter  start writing (today's page)    (esc stops writing: the text box's own keys)
 document.addEventListener('keydown', (event) => {
   if (event.target === page || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -356,7 +362,6 @@ function makeDoc(el, date, placeholder) {
 
 function draw(doc) {
   doc.el.innerHTML = '';
-  const home = window.noteHome && window.noteHome(doc);   // a note with blocks: each block's lines go in its own box (js/note.js)
   doc.lines.forEach((line, i) => {
     const typing = () => doc === current && i === at;
     if (doc === current && i > at && i < at + span) return;   // already in the text box
@@ -375,9 +380,8 @@ function draw(doc) {
         edit(doc, i, doc.lines[i].length);
       }
     });
-    (home ? home.box(i) : doc.el).appendChild(row);
+    doc.el.appendChild(row);
   });
-  if (home) home.done();
   window.markTray?.(doc);    // → on the week's tray (js/week.js)
   window.markGoals?.(doc);   // build the path, beside each goal (js/goals.js)
   if (doc !== current && doc.lines.join('') === '' && doc.placeholder) {
@@ -438,9 +442,8 @@ function saveDoc(doc) {
 }
 
 // What line i of a page looks like: a note's lines look like their block (js/note.js), the rest like show()
-// An idea line on a day draws as an idea block (js/ideas.js); a note's ideas come through its blocks (noteLook).
+// An idea line on a day draws as an idea block (js/ideas.js).
 function look(doc, i) {
-  if (String(doc.date).startsWith('note:')) return (window.noteLook && window.noteLook(doc, i)) || show(doc.lines[i]);
   return (window.ideaLook && window.ideaLook(doc, i)) || show(doc.lines[i]);
 }
 
@@ -661,9 +664,9 @@ function suggest() {
   picks = [];
   if (name && caret === page.selectionEnd) {
     const want = name[1].toLowerCase();
-    picks = allNotes().filter((n) => n.name.toLowerCase().includes(want) && n.name !== 'untitled' && current?.date !== 'note:' + n.id)   // not the page you're on
-      .sort((a, b) => b.name.toLowerCase().startsWith(want) - a.name.toLowerCase().startsWith(want))
-      .slice(0, 8).map((n) => ({ name: n.name, text: n.name + ']]|', kind: 'link' }));
+    picks = [...new Set(Object.keys(localStorage).filter((k) => k.startsWith('planner:ideas:')).map((k) => readBoard(localStorage.getItem(k)).name).filter((n) => n && n.toLowerCase().includes(want)))]   // the idea boards' names (js/board.js)
+      .sort((a, b) => b.toLowerCase().startsWith(want) - a.toLowerCase().startsWith(want))
+      .slice(0, 8).map((n) => ({ name: n, text: n + ']]|', kind: 'link' }));
   } else if (typed !== null && caret === page.selectionEnd) {
     for (const s of SNIPPETS) {
       if (!s.name.startsWith(typed.toLowerCase())) continue;
@@ -1193,13 +1196,13 @@ $('legend').textContent = BULLETS.map((b) =>
   '\n\nselect text, right-click  a menu: bold, italic, heading, bullet, priority, case …   shift+right-click  the normal menu' +
   '\n\npointers (on a day)\nhold ⌥⌘  the black one: select any text, drag it to an idea board   ⌥⌘+↑ ↓  the others\nor when not typing   s  select   a  AI, short words   c  circle   r  rectangle   d  dashed   o  dotted   p  pen   e  eraser   h  write' +
   '\na click on nothing puts it away   enter  adds what you selected' +
-  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥g  goals   ⌥n  notes   ⌥s  study   ⌥,  settings' +
-  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month goals note\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
+  '\n\nanytime\n⌥d  day   ⌥w  week   ⌥m  month   ⌥g  goals   ⌥,  settings' +
+  '\n\nkeys when you are not typing\n⌥← ⌥→  previous / next of day week month\nt  today   ← →  back / forward\nenter  start writing   esc  stop writing';
 
 const LEGEND = $('legend').textContent;
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Control') return;
-  $('legend').textContent = view === 'note' ? (window.NOTE_KEYS || '') + '\n\n' + LEGEND : LEGEND;   // note: its own keys on top (js/note.js)
+  $('legend').textContent = LEGEND;
   $('legend').hidden = false;
 });
 document.addEventListener('keyup', (event) => { if (event.key === 'Control') $('legend').hidden = true; });

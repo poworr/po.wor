@@ -8,7 +8,7 @@
 // What kind of habit, goal or task a line is
 function kindOf(name) {
   if (/\bc\b|python|code|program/i.test(name)) return 'code';
-  if (/ossu|\bcs\b|computer science|lecture|problem set|finger exercise/i.test(name)) return 'cs';   // also the course's steps (js/course.js)
+  if (/ossu|\bcs\b|computer science|lecture|problem set|finger exercise/i.test(name)) return 'cs';
   if (/music|beat|song|melody|loop|track/i.test(name)) return 'music';
   if (/journal|diary|about today|write a page/i.test(name)) return 'journal';
   if (/read|book/i.test(name)) return 'reading';
