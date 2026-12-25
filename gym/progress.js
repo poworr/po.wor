@@ -143,6 +143,18 @@ function target(sets, entry, day, catalog) {
 // a share of the working weight (warm-ups, the drop), rounded to the gym's step
 function kgAt(kg, share, entry) { const step = entry.eq === 'db' ? 2 : 2.5; return Math.max(step, Math.round(kg * share / step) * step); }
 
+// three weights for today: where to start, the heaviest to aim for (the fewest reps of the range), and a challenge
+// (two reps fewer). From the best set of the last session (Epley); before the first one, from today's sets
+function ladder(sets, entry, day, catalog) {
+  if (!entry || (entry.k !== 'kg' && entry.k !== 'assist')) return null;
+  const at = sessions(sets, entry.n, day).length ? day : addDays(day, 1), past = sessions(sets, entry.n, at); if (!past.length) return null;
+  const T = target(sets, entry, at, catalog), [lo, hi] = RANGE[Logic.item(entry).reps], first = T.why === 'up' ? lo : hi;
+  if (entry.k === 'assist') return [{ load: T.load, reps: first }, { load: Logic.loadStep(T.load, 1), reps: lo }, { load: Logic.loadStep(T.load, 2), reps: lo - 2 }];
+  const max = Math.max(...past[past.length - 1].sets.map(s => (s.kg || 0) * (1 + Math.min(s.reps || 0, 12) / 30))), kg = r => kgAt(max / (1 + r / 30), 1, entry); // over 12 reps the estimate runs too high
+  const heavy = Math.max(T.kg, kg(lo));
+  return [{ load: T.kg, reps: first }, { load: heavy, reps: lo }, { load: Math.max(heavy + (entry.eq === 'db' ? 2 : 2.5), kg(lo - 2)), reps: lo - 2 }];
+}
+
 // the Progress chart: per day, the heaviest kg and the most reps done at it, oldest first
 function chart(sets, ex) {
   const by = new Map();
@@ -160,7 +172,7 @@ function charted(sets, catalog) {
   return [...last.keys()].sort((a, b) => (last.get(a) < last.get(b) ? 1 : -1));
 }
 
-const api = { chart, charted, loadTxt, BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
+const api = { ladder, chart, charted, loadTxt, BANDS, beat, bandFor, nextWeight, sessions, review, weekStart, weeklyHard, target, kgAt };
 globalThis.Progress = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();

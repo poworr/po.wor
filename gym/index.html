@@ -13,7 +13,7 @@
   /* VOICE: a quiet training log; numbers big, words few.
      IDEA: a gym terminal screen bolted to the machine.
      PICTURE: the moving figure, its worked muscles glowing red, with the muscle map.
-     COLOUR and TYPE: plain, like a web page without any script: white page, black type, grey second words, thin grey lines, one red accent (#ff3b30); system sans everywhere. No shadows, no blur, no moving buttons.
+     COLOUR and TYPE: taken from the figure: white page, steel-grey surfaces, near-black type, and the red of a working muscle for the one thing to press; system sans, big tight titles. No shadows, no blur.
      LAYOUT: choose | see | log on Mac; one scrolling column on the phone, tab bar at the bottom. */
   :root { color-scheme: dark; --bg:#0b0b0b; --panel:#141414; --fg:#ececec; --dim:#8c8c8c; --hot:#f2f2f2; --line:#2a2a2a; --ok:#bdbdbd; --warn:#6e6e6e; --up:#7ee08a; }
   * { box-sizing:border-box; min-width:0; }
@@ -88,6 +88,7 @@
   #dayList :is(.prow.vlist > .tile, .dlrow) { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; }
   #dayList.dragging :is(.prow.vlist > .tile, .dlrow).lift { transition:none; position:relative; z-index:2; border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.6); }
   .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
+  .vlist .tile .tsets { font-size:16px; font-weight:700; color:var(--fg); }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
   .pkview[hidden] { display:none; }
   /* a past day (‹ › by the date, or a day in Calendar): what I did that day, ☆ to keep it as a set */
@@ -150,7 +151,8 @@
   .spre button { height:40px; padding:0 10px; } .spre button:disabled { opacity:.3; }
   .machrow { display:flex; align-items:center; gap:8px; padding:6px 10px; }
   .stchip { flex:none; height:36px; padding:0 10px; border:2px solid #111; background:none; color:#111; font-weight:700; font-size:13px; white-space:nowrap; }
-  .goal { font-size:14px; margin-bottom:6px; } .goal[hidden] { display:none; } .goal .dim { font-size:12px; }
+  #goal { display:flex; align-items:baseline; gap:8px; font-size:17px; margin-bottom:4px; } #goal[hidden] { display:none; } #goal b { font-size:26px; line-height:1.1; } /* how many sets to do: the biggest words here */
+  .gdone { margin-left:auto; font-size:14px; color:var(--dim); white-space:nowrap; } .pips { display:inline-flex; gap:5px; margin-right:8px; } .pips i { width:12px; height:12px; border-radius:50%; border:2px solid var(--fg); } .pips i.on { background:var(--fg); }
   .stchip[hidden], .mrswap[hidden], .mrkg[hidden] { display:none; }
   .mrswap { flex:1; min-width:0; height:36px; padding:0 8px; font-size:13px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-color:#111; color:#111; }
   .sslist { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
@@ -296,26 +298,8 @@
   .hist { position:fixed; inset:0; z-index:6; background:var(--bg); overflow:auto; padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); }
   .hist[hidden] { display:none; }
   .hist .in { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
-  .hist .top, .hist .nav { display:flex; gap:6px; align-items:center; }
-  .hist .top .sw { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
-  .hist .top button { min-height:52px; font-size:17px; }
-  .hist .top button.on { background:var(--fg); color:var(--bg); }
-  .hist .nav b { flex:1; text-align:center; font-size:18px; }
-  .hist .nav button { width:72px; min-height:52px; font-size:22px; }
-  .hist .day { padding:8px 10px; border:1px solid var(--line); border-radius:10px; text-align:left; width:100%; background:var(--panel); color:var(--fg); }
-  .hist .day.sel { border-color:var(--fg); display:flex; flex-direction:column; gap:4px; }
   .finish, .newses { width:100%; height:40px; margin-top:10px; font-weight:700; } .finrow { display:flex; gap:8px; margin-top:10px; } .finrow > button { flex:1; margin-top:0; min-width:0; white-space:nowrap; } .finish.on { border-color:var(--ex); color:var(--ex); }
   .fsum { display:flex; flex-direction:column; gap:4px; font-size:14px; } .fsum .up { color:var(--up); }
-  .hist .dgo { border:0; padding:0; min-height:0; text-align:left; text-decoration:underline; text-underline-offset:3px; } .hist .day.sel[data-d] { cursor:pointer; }
-  .hist .logday { width:100%; height:44px; margin-top:6px; font-weight:700; background:var(--fg); color:var(--bg); }
-  .hist .day .ln { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
-  .hist .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .hist .cal .h { text-align:center; font-size:11px; color:var(--dim); }
-  .hist .cal button { aspect-ratio:1; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--fg); }
-  .hist .cal button.tr { background:#3a3a3a; }
-  .hist .cal button.sel { border-color:var(--fg); }
-  .hist .cal button.now { outline:1px solid var(--dim); }
-  .hist .cal small { font-size:10px; color:var(--dim); }
   .hist .yr { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
   @media (max-width:760px) { .hist .yr { grid-template-columns:repeat(3,1fr); } }
   .hist .mo { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px; text-align:left; color:var(--fg); }
@@ -323,35 +307,20 @@
   .hist .mo .g i { aspect-ratio:1; background:#1f1f1f; border-radius:2px; }
   .hist .mo .g i.tr { background:#cfcfcf; }
   .hist .mo .g i.no { background:none; }
-  .hist .stat { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; }
-  .hist .stat b { font-size:18px; display:block; }
   .trainer { border:1px solid #1e8e3e; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; margin:6px 0; font-size:13px; }
   .trainer.dim { border-color:var(--line); font-size:12px; }
   .trainer .thead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .trainer .thead small { color:var(--dim); }
   .trainer .trow { display:flex; justify-content:space-between; align-items:center; gap:8px; } .trainer .trow span { display:flex; flex-direction:column; min-width:0; }
   .trainer .trow small { color:var(--dim); font-size:11px; } .trainer .trow button { flex:none; min-width:40px; min-height:36px; padding:0 10px; }
   .trainer .tbtn { display:flex; gap:6px; } .trainer .tbtn button { flex:1; min-height:42px; height:42px; margin:0; padding:0 12px; font-size:15px; border-radius:0; box-sizing:border-box; } /* Apply keeps its green, not the add button's size */
-  .hist .drow { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 0; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
-  .hist .drow .pk { flex:1; display:flex; flex-direction:row; justify-content:space-between; min-height:44px; align-items:center; gap:8px; background:none; border:0; padding:8px 10px; color:var(--fg); text-align:left; font-size:13px; }
-  .hist .stt { font-size:12px; color:var(--dim); font-weight:400; }
-  .hist .st-active .stt { color:#1e8e3e; }
-  .hist .mks { display:flex; gap:4px; } .hist .day .mks { margin:2px 0; }
+  .hist .mks { display:flex; gap:4px; }
   .hist .mk { padding:0 12px; font-size:13px; min-height:40px; }
-  .hist .goal { font-size:14px; } .hist .goal.ok { color:#1e8e3e; } .hist .goal.warn { color:var(--hot); }
   .hist .mk.on { background:var(--fg); color:var(--bg); }
-  .hist .ah { margin:10px 0 0; font-size:15px; }
-  .hist .an { font-size:13px; line-height:1.5; } .hist .an b { font-size:13px; }
-  .hist .an.up { color:#1e8e3e; } .hist .an.dn { color:var(--hot); }
-  .hist .cal button.st-active, .hist .mo .g i.st-active { background:var(--ex); color:#000; }
-  .hist .cal button.st-rest, .hist .mo .g i.st-rest { background:linear-gradient(to top right, var(--rest) 50%, var(--panel) 50%); color:#fff; } /* rest: a blue triangle */
-  .hist .cal button.st-active small { color:#dfd; }
-  .hist .since { display:flex; flex-direction:column; gap:2px; font-size:13px; color:var(--dim); } .hist .since b { color:var(--fg); font-size:16px; }
-  .hist .bars { display:flex; flex-direction:column; gap:4px; font-size:12px; }
-  .hist .bar { display:grid; grid-template-columns:34px 1fr 24px; align-items:center; gap:6px; } .hist .bar i { height:10px; background:#1e8e3e; border-radius:3px; min-width:2px; } .hist .bar b { text-align:right; }
+  .hist .mo .g i.st-active { background:var(--ex); color:#000; }
+  .hist .mo .g i.st-rest { background:linear-gradient(to top right, var(--rest) 50%, var(--panel) 50%); color:#fff; } /* rest: a blue triangle */
   .sheet { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-end; z-index:5; }
   .sheet.open { display:flex; }
   .sheet .inner { width:100%; max-height:78dvh; background:var(--panel); border-top:1px solid var(--line); border-radius:14px 14px 0 0; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; }
-
   /* ---------- phone: one screen, no page scroll ---------- */
   @media (max-width: 760px) {
     .app { grid-template-columns:1fr; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:7px; padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); }
@@ -425,6 +394,36 @@
   .noex:not(.stretching) .title, .noex:not(.stretching) .cues, .noex:not(.stretching) .lastbest, .noex:not(.stretching) .log-panel, .noex:not(.stretching) .picker { display:none !important; }
   #albumSheet { z-index:6; } /* opens on top of the Edit sheet */
   .album { height:88dvh; max-height:88dvh !important; }
+  /* a moving picture and its line: past days, the calendar, progress, the stretch list */
+  .exrow { display:grid; grid-template-columns:88px 1fr; gap:12px; align-items:center; width:100%; padding:6px 0; border:0; border-bottom:1px solid var(--line); border-radius:0 !important; background:none; color:var(--fg); text-align:left; }
+  .exrow video { width:88px; height:88px; object-fit:contain; background:#fff; border-radius:6px; pointer-events:none; } .exrow b { display:block; font-size:16px; line-height:1.2; } .exrow small { display:block; font-size:14px; color:var(--dim); margin-top:3px; } .exrow small b { display:inline; font-size:inherit; }
+  .wts { display:flex; gap:6px; margin-bottom:8px; font-size:14px; } .wts[hidden] { display:none; }
+  .wts button { flex:1; min-width:0; padding:5px 2px; display:flex; flex-direction:column; align-items:center; } .wts small { font-size:12px; color:var(--dim); white-space:nowrap; } .wts button > span { white-space:nowrap; } .wts b { font-size:16px; } .wts .long b { font-size:11px; } .wts button.on { border-color:var(--fg); box-shadow:inset 0 0 0 1px var(--fg); }
+  .stpage { display:none; } .stpage .add { width:100%; min-height:52px; font-size:18px; margin:8px 0; } .stpage .two, .prog .two { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; } .stpage .two button.on, .prog .two button.on { background:var(--fg); color:var(--bg); }
+  .stpage h2, .prog h2 { font-size:24px; margin:0; } .prog h3.sec { font-size:18px; font-weight:700; color:var(--fg); margin:12px 0 0; }
+  .bodymap { display:flex; justify-content:center; gap:18px; } .bodymap figure { margin:0; text-align:center; font-size:12px; color:var(--dim); } .prog .bodymap svg { width:auto; height:min(40vh,320px); max-height:none; }
+  .heatkey { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; color:var(--dim); } .heatkey i { width:90px; height:8px; border-radius:4px; background:linear-gradient(to right, rgb(255,196,190), rgb(215,25,20)); }
+  .mtop { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; } .mtop b { display:block; font-size:22px; } .mtop span { font-size:13px; color:var(--dim); }
+  .setsec { border-bottom:1px solid var(--line); } .setsec > summary { display:flex; align-items:center; gap:8px; min-height:56px; font-size:17px; font-weight:700; cursor:pointer; list-style:none; } .setsec > summary::-webkit-details-marker { display:none; }
+  .setsec > summary small { margin-left:auto; font-size:14px; font-weight:400; color:var(--dim); } .setsec > summary::after { content:'›'; font-size:22px; font-weight:400; color:var(--dim); } .setsec[open] > summary::after { transform:rotate(90deg); } .setsec[open] { padding-bottom:12px; }
+  .iinfo { margin:4px 0 8px; } .iinfo > summary { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:14px; color:var(--dim); cursor:pointer; list-style:none; } .iinfo > summary::-webkit-details-marker { display:none; } .iinfo > summary::before { content:'i'; width:22px; height:22px; border:1.5px solid currentColor; border-radius:50%; text-align:center; line-height:20px; font-style:italic; font-weight:700; }
+  @media (max-width:760px) {
+    .stlist .stpage { display:block; grid-row:3; border:0; padding:4px 4px 12px; } .stlist #stage { display:none; } .stlist .ppl-panel { display:none; } .stlist .app > .col > .brand { grid-column:1 / -1; }
+    .dock:has(.rest:not([hidden])) .wts { display:none; }
+  }
+  /* the first page: what do you train today? One screen, nothing to scroll */
+  .home { width:100%; max-width:460px; height:100%; min-height:0; display:flex; flex-direction:column; gap:10px; padding:6px 0; } .home[hidden] { display:none; }
+  .home:not([hidden]) ~ * { display:none !important; } .home > b { font-size:24px; padding:4px 2px; } .home .sesdots { flex:none; }
+  .hgrid { flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(var(--c), minmax(0,1fr)); grid-auto-rows:minmax(48px,1fr); gap:10px; }
+  .hgrid button { min-height:0; max-height:170px; padding:8px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; border-radius:16px; overflow:hidden; }
+  .hgrid b { display:block; font-size:26px; line-height:1.15; overflow-wrap:anywhere; } .hgrid small { font-size:14px; color:var(--dim); } .hgrid .on { border:2px solid var(--fg); }
+  .hgrid .pheat { flex:none; display:flex; gap:4px; height:84%; max-height:104px; } .hgrid .pheat svg { height:100%; width:auto; }
+  .hgrid.many button { padding:2px 12px; } .hgrid.many b { font-size:16px; line-height:1.1; } .hgrid.many small { font-size:13px; line-height:1.2; } .hgrid.many .pheat { display:none; }
+  .hmore { flex:none; display:flex; gap:8px; } .hmore button { flex:1; min-height:48px; padding:0 4px; font-size:14px; }
+  @media (max-width:760px) {
+    html:has(body.home-on), body.home-on { height:100%; overflow:hidden; overscroll-behavior:none; }
+    .home-on .app { height:100dvh; min-height:0; overflow:hidden; } .home-on .ppl-panel { display:none; } .home-on .app > .col > .brand { grid-column:1 / -1; }
+  }
   @media (min-width:761px) { .sheet .inner.album { max-width:980px; } }
   .achips { display:flex; gap:5px; overflow-x:auto; flex:none; padding-bottom:2px; }
   .achips button { flex:none; height:30px; padding:0 10px; font-size:12px; border-radius:15px; }
@@ -493,37 +492,21 @@
   .pkbtn { font-size:18px; border-radius:14px; }
   .step .val b { font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; }
   .add { background:var(--up); color:#000; font-weight:800; font-size:18px; border-radius:14px; }
-  .hist .top button.on { background:#fff; color:#000; }
-  .hist .drow, .hist .day { border:0; border-radius:16px; background:var(--panel); }
-  .hist .drow .pk { font-size:17px; min-height:56px; }
   .hist .mk { font-size:15px; min-height:44px; border-radius:12px; padding:0 14px; }
   .hist .mk.on[data-mark="x"] { background:var(--ex); color:#000; }
   .hist .mk.on[data-mark="r"] { background:var(--rest); color:#fff; }
-  .hist .st-rest .stt { color:var(--rest); }
-  .hist .cal button { border:0; border-radius:12px; font-size:16px; font-weight:600; }
-  .hist .cal button.sel { box-shadow:inset 0 0 0 2px #fff; }
-  .hist .goal { font-size:17px; }
-  .hist .stat b { font-size:28px; font-weight:800; color:var(--fg); }
-  .hist .stat { font-size:14px; }
   .hist .mo { border:0; border-radius:14px; }
   .sheet .inner { border-radius:22px 22px 0 0; border:0; }
   #setSheet { align-items:stretch; background:#000; } #setSheet .inner { max-height:none; height:100%; max-width:none; margin:0; border:0; padding-top:calc(12px + env(safe-area-inset-top)); } /* Settings: a whole page */
   .hist .wk { grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,1fr); gap:inherit; }
-  .hist .cal .wk.short { outline:2px solid #ff3b30; outline-offset:3px; border-radius:14px; } /* a week under 3: ringed in red */
   .hist .mo .g .wk.short { outline:1.5px solid #ff3b30; outline-offset:1px; border-radius:3px; }
-  .hist .cal { row-gap:10px; }
   .tml { font-size:13px; color:var(--dim); margin:2px 0 6px; }
   .pvtip { border:2px solid #111; padding:10px 12px; font-size:14px; line-height:1.45; } .pvtip b { color:#111; }
   .pvth { color:#111; font-weight:700; } .pvtip ol { margin:6px 0; padding-left:20px; display:flex; flex-direction:column; gap:6px; }
   .pvtip button { display:block; margin-top:8px; padding:8px 10px; font-size:14px; }
   .stypes { margin:0; font-size:14px; line-height:1.45; } .stypes dt { color:#111; font-weight:700; margin-top:10px; } .stypes dd { margin:2px 0 0; }
-  .wks { display:flex; flex-wrap:wrap; gap:6px; } .wkb { border:2px solid #ff3b30; color:#fff; padding:8px 12px; font-size:14px; }
   .key i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 8px; } .key .x { background:var(--ex); } .key .r { background:linear-gradient(to top right, var(--rest) 50%, #2c2c2e 50%); }
   /* the week's goal: a [██░] bar toward 3, the streak beside it */
-  .ring { display:flex; align-items:center; gap:16px; background:var(--panel); border-radius:18px; padding:14px 16px; }
-  .ring div { display:flex; flex-direction:column; gap:2px; }
-  .ring div > b { font-size:30px; font-weight:800; line-height:1; } .ring small { color:var(--dim); font-size:15px; } .ring span { font-size:16px; }
-  .ring.warn { box-shadow:inset 0 0 0 2px #111; } .ring .wl { color:#111; font-size:14px; }
   /* Mac: the narrow left column may take the top bar on two lines */
   @media (min-width: 761px) { .brand { flex-wrap:wrap; row-gap:8px; } }
   /* the tab bar: phone only, words on floating glass above the page */
@@ -542,43 +525,32 @@
     .sheet .inner { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     /* history: Week / Month / Year and the arrows sit just above the tab bar, near the thumb */
     .hist .in { padding-bottom:200px; }
-    .hist .top, .hist .nav { position:fixed; left:14px; right:14px; z-index:7; background:#000; }
-    .hist .top { bottom:calc(84px + env(safe-area-inset-bottom)); padding:6px 0 8px; }
-    .hist .top [data-close] { display:none; }
-    .hist .nav { bottom:calc(144px + env(safe-area-inset-bottom)); }
   }
-  /* the plain look: a white page, black type, grey second words, one red accent, thin lines; nothing shines, floats or
+  /* the look: a white page, steel-grey round surfaces, black type, one red (the working muscle); nothing shines, floats or
      bounces, only the figure moves. Comes last, so it wins. */
-  :root { color-scheme:light; --bg:#fff; --panel:#fff; --soft:#f2f2f2; --fg:#111; --dim:#666; --line:#d9d9d9; --hot:#ff3b30; --ok:#111; --warn:#b5b5b5; --up:#1e8e3e; --ex:#111; --rest:#a3a3a3; }
+  :root { color-scheme:light; --bg:#fff; --panel:#fff; --soft:#eef1f3; --soft2:#dfe4e8; --fg:#15181a; --dim:#5f686f; --line:#e3e7ea; --hot:#d71914; --ok:#15181a; --warn:#b5b5b5; --up:#1e8e3e; --ex:#111; --rest:#a3a3a3; }
   html, body { font:15px/1.4 -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; background:var(--bg); color:var(--fg); }
-  .panel, .hist .drow, .hist .day, .ring, .hist .mo, .stage, .log-panel { background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; }
-  button { background:var(--bg); color:var(--fg); border:1px solid var(--line); }
-  button, .tile, .grow, .photo, .art, .art img, .sheet .inner, .rest, .sbar, .toast, .machrow a, .atools a, .cues > *, .lastbest > *, .prog .chart, .ask, input, select, textarea { border-radius:6px !important; }
+  .panel, .hist .mo, .stage, .log-panel { background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; }
+  button { background:var(--soft); color:var(--fg); border:0; }
+  button, .tile, .grow, .photo, .art, .art img, .sheet .inner, .rest, .sbar, .toast, .machrow a, .atools a, .cues > *, .lastbest > *, .prog .chart, .ask, input, select, textarea { border-radius:14px !important; }
   .machrow .stchip, .machrow .mrinfo { border-width:1px; } .beat.win, .beat.best { animation:none; } .tabs button:active { transform:none; }
-  button:active { background:var(--soft); } /* feedback the moment the finger lands */
+  button:active { background:var(--soft2); } /* feedback the moment the finger lands */
   .daystep, .tabs button, .sheet [data-close], #sExit { border:0; }
-  @media (hover:hover) and (pointer:fine) { button:hover { background:var(--soft); } .add:hover { background:#333; } }
-  .hist .top button.on, .ppl button.on, .speeds button.on, #sMode button.on, .hist .top .sw button.on { background:var(--fg); color:#fff; border-color:var(--fg); }
-  .add { background:var(--fg); color:#fff; border:1px solid var(--fg); font-weight:600; font-size:17px; } .add:active { background:#333; }
+  @media (hover:hover) and (pointer:fine) { button:hover { background:var(--soft2); } .add:hover { background:#b9130f; } }
+  .ppl button.on, .speeds button.on, #sMode button.on { background:var(--fg); color:#fff; border-color:var(--fg); }
+  .add { background:var(--hot); color:#fff; border:0; font-weight:700; font-size:17px; } .add:active { background:#b9130f; }
   .step .val b, #restT { font-weight:300; letter-spacing:-.02em; } /* the big numbers: large and light */
   h3, .rest > .dim, .lastbest .dim, .effort .dim { font-size:13px; font-weight:400; line-height:1.3; font-family:inherit; text-transform:none; letter-spacing:0; color:var(--dim); } /* small grey labels */
   .datebtn { background:none; padding:6px 2px; flex:none; font-weight:600; }
   .sync { background:none; border:0; }
   .clock { flex:none; color:var(--dim); } .dates { flex-wrap:wrap; row-gap:6px; }
-  .hist .cal button { background:var(--soft); border:0; }
-  .hist .cal button.tr { background:#e0e0e0; }
   .hist .mo .g i { background:#ececec; } .hist .mo .g i.tr { background:#bbb; }
-  .hist .cal button.st-active, .hist .mo .g i.st-active, .hist .mk.on[data-mark="x"] { background:var(--fg); color:#fff; }
-  .hist .cal button.st-active small { color:#bbb; }
-  .hist .cal button.sel { box-shadow:inset 0 0 0 2px var(--hot); }
-  .hist .cal .wk.short { outline:2px solid var(--hot); outline-offset:3px; }
+  .hist .mo .g i.st-active, .hist .mk.on[data-mark="x"] { background:var(--fg); color:#fff; }
   .hist .mo .g .wk.short { outline:1.5px solid var(--hot); }
   .key .r { background:linear-gradient(to top right, var(--rest) 50%, var(--soft) 50%); }
-  .ring { padding:10px 0; } .ring .gbar { color:var(--fg); letter-spacing:1px; } .ring.warn { box-shadow:none; }
   .beat .nb, .tile .art i { background:var(--hot); color:#fff; } /* a new best: the red accent */
   .toast { background:var(--fg); color:#fff; }
   .rest.over { background:var(--hot); color:#fff; } .rest.over .dim { color:#fff; }
-  .wkb { border:0; color:var(--hot); background:none; }
   .pdrow { border-bottom-color:var(--line); }
   .bhead.pvhead .pvadd { color:#fff; }
   .sheet { background:rgba(0,0,0,.22); }
@@ -593,9 +565,7 @@
   @media (max-width: 760px) {
     .tabs { left:0; right:0; bottom:0; padding:4px 6px calc(4px + env(safe-area-inset-bottom)); border:0; border-top:1px solid var(--line); border-radius:0; background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
     .tabs { gap:2px; } .tabs button { position:relative; min-height:48px; font-size:12px; font-weight:500; color:var(--dim); padding:0; background:none; border-radius:0; }
-    .tabs button.on { background:none; color:var(--fg); font-weight:700; }
-    .tabs button.on::after { content:''; position:absolute; left:50%; bottom:5px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--hot); } /* the open tab: a red dot */
-    .hist .top, .hist .nav { background:var(--bg); }
+    .tabs button.on { background:none; color:var(--hot); font-weight:700; }
     .hist { padding-bottom:calc(200px + env(safe-area-inset-bottom)); } /* the last rows scroll clear of the fixed Week/Month/Year bars */
     .clock { display:none; } .dates { flex-wrap:nowrap; } /* phone: one top line; the phone shows the time itself */
     .sync span { display:none; } .sync { padding:0; min-width:44px; justify-content:center; } .sync i { width:10px; height:10px; } /* just the dot: green synced, grey not yet */
@@ -618,23 +588,19 @@
     /* nothing cut off with '…': the page scrolls, so text may take a second line */
     /* (prefixed with .log-panel: the compact-log rules further down would win otherwise) one fact per line */
     .log-panel .infoline, .log-panel .infoline .review .push, .log-panel .infoline .beat, .log-panel .infoline #phoneLast, .mrkg { white-space:normal; overflow:visible; text-overflow:clip; }
-    .log-panel .infoline > :is(.goal, .beat, #phoneLast, .review) { flex:1 1 100%; }
+    .log-panel .infoline > :is(.beat, #phoneLast, .review) { flex:1 1 100%; }
     .log-panel .infoline .review .push { display:block; -webkit-line-clamp:unset; }
-    .log-panel .infoline .goal:not([hidden]) ~ * ::before, .log-panel .infoline .goal:not([hidden]) ~ *::before { content:none !important; } /* no '·' at the start of a line */
     .machrow { flex-wrap:wrap; } .mrkg { flex:1 1 100%; order:9; }
   }
   /* phone: a compact log under the figure, so the figure gets the height: one info line, kg / reps beside the
      numbers, a slimmer ADD SET, and no 'no sets yet' line */
   @media (max-width: 760px) {
     .infoline { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:6px; white-space:nowrap; min-width:0; }
-    .infoline .goal, .infoline .phone-only { display:inline; margin:0; font-size:12px; flex:none; }
+    .infoline .phone-only { display:inline; margin:0; font-size:12px; flex:none; }
     .infoline #phoneLast { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .infoline .goal[hidden] { display:none; } .infoline .goal:not([hidden]) + #phoneLast::before { content:'· '; }
     .infoline .review { flex:1; min-width:0; margin:0; } .infoline .review:empty { display:none; }
     .infoline .review .push { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:unset; }
-    .infoline .goal:not([hidden]) ~ .review .push::before { content:'· '; }
     .infoline .beat { flex:1; min-width:0; margin:0; display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; } .infoline .beat[hidden] { display:none; }
-    .infoline .goal:not([hidden]) + .beat:not([hidden])::before { content:'· '; }
     .infoline { flex-wrap:wrap; row-gap:4px; } /* two lines: what to do and last time, then the suggestion with its button */
     .infoline .review:not(:empty) { flex:1 1 100%; display:flex; align-items:center; gap:8px; }
     .infoline .review .push { flex:1; min-width:0; } .infoline .review button { flex:none; margin:0; padding:0 12px; }
@@ -663,7 +629,7 @@
      The sets done, New session and Finish are lower on the page: needed less often, and never hit by mistake. */
   .kgline { display:flex; margin-bottom:4px; }
   @media (max-width: 760px) {
-    .app { grid-template-columns:auto minmax(0,1fr) !important; grid-template-rows:auto auto auto auto !important; align-content:start; gap:6px; --dock:230px; } .app:has(.steppers.three) { --dock:286px; }
+    .app { grid-template-columns:auto minmax(0,1fr) !important; grid-template-rows:auto auto auto auto !important; align-content:start; gap:6px; --dock:250px; } .app:has(.steppers.three) { --dock:286px; }
     .app > .col > *, .app > .picker { grid-column:1 / -1; }
     .app > .col > .brand { grid-area:1 / 1; padding:0; border:0; } .app > .col > .ppl-panel { grid-area:1 / 2; padding:0; border:0; min-width:0; }
     .app:has(#todayBtn:not([hidden])) > .col > .brand, .pastview .app > .col > .brand { grid-column:1 / -1; } .app:has(#todayBtn:not([hidden])) > .col > .ppl-panel, .app:has(.gen:not([hidden])) > .col > .ppl-panel { grid-area:2 / 1 / auto / -1; }
@@ -702,7 +668,7 @@
   .prog svg .dot { fill:var(--bg); stroke:var(--up); stroke-width:2.5; cursor:pointer; } .prog svg .dot.on { fill:var(--up); }
   .prog svg .hit { fill:transparent; cursor:pointer; }
   .prog .pick { font-size:15px; min-height:22px; } .prog .pick b { font-size:17px; }
-  .prog .pvsw { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .prog .pvsw button { min-height:44px; font-size:15px; font-weight:700; }
+  .prog .pvsw { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; } .prog .pvsw button { min-height:44px; font-size:15px; font-weight:700; }
   .prog .pvsw button.on { background:var(--fg); color:var(--bg); }
   .prog .mwk { display:flex; align-items:center; gap:8px; } .prog .mwk b { flex:1; text-align:center; font-size:17px; } .prog .mwk button { width:56px; min-height:44px; font-size:22px; }
   .prog .msec { display:flex; flex-direction:column; gap:6px; } .prog .msec > .dim { font-size:12px; margin-top:4px; }
@@ -714,6 +680,37 @@
   .prog b.lo, .prog .mnote .lo { color:#111; } .prog b.hi, .prog .mnote .hi { color:#ff3b30; } .prog b.ok { color:var(--up); }
   .prog .mnote { font-size:14px; line-height:1.5; }
   .prog .empty { font-size:15px; line-height:1.5; color:var(--dim); padding:20px 4px; }
+  /* round and calm: grey surfaces, white buttons on them */
+  .exrow, .pdrow { background:none; } .wts button, #sets button { background:var(--soft); }
+  .machrow .stchip { background:var(--fg); color:#fff; border:0; } .machrow .mrinfo, .machrow .mrform { border:0; background:var(--soft); color:var(--fg); }
+  .atools a, .pvform { border:0; background:var(--soft); } .rest { border:0; background:var(--soft); } .sbar { border:0; background:var(--soft); } .sbar button, .rest button { background:#fff; } .sbar #sGo { background:var(--hot); color:#fff !important; } .tile .atools :is(button, a) { border:0 !important; background:var(--soft); }
+  select, input { background:var(--soft); } .stpage h2, .prog h2 { font-size:34px; line-height:1.05; letter-spacing:-.02em; } .sheet .inner { border-radius:28px 28px 0 0 !important; } #askSheet .inner { border-radius:28px !important; }
+  .pips i { border-color:var(--hot); } .pips i.on { background:var(--hot); } #goal b { letter-spacing:-.02em; }
+  .prog .bhead > b, #setIn .bhead > b { font-size:34px; line-height:1.05; letter-spacing:-.02em; }
+  /* the calendar: every training day shows the body with what it worked */
+  .hist .chead { display:flex; align-items:center; gap:8px; } .chead h2 { flex:1; margin:0; font-size:34px; line-height:1.05; letter-spacing:-.02em; } .chead button { width:44px; height:44px; padding:0; border-radius:22px !important; font-size:20px; } .chead .cyear { width:auto; padding:0 16px; font-size:15px; font-weight:600; }
+  .hist .csub { color:var(--dim); font-size:16px; margin-top:-4px; } .csub b { color:var(--fg); }
+  .cgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; } .cgrid .h { text-align:center; font-size:12px; color:var(--dim); }
+  .cgrid button { height:72px; padding:5px 0 0; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:var(--dim); font-size:13px; font-weight:600; line-height:1; } .cgrid button.st-active, .cgrid button.some { background:var(--soft); color:var(--fg); }
+  .cgrid svg { height:46px; width:auto; } .cgrid small { font-size:11px; font-weight:500; margin-top:10px; } .cgrid i { font-style:normal; } .cgrid .now i { background:var(--hot); color:#fff; border-radius:9px; padding:3px 6px; margin:-3px 0; } .cgrid button.sel { box-shadow:0 0 0 2.5px var(--fg); }
+  .hist .cday { display:flex; align-items:center; gap:8px; margin-top:8px; } .cday h3 { flex:1; margin:0; font-size:22px; font-weight:700; color:var(--fg); letter-spacing:-.01em; } .cday button { padding:0 16px; min-height:44px; font-weight:600; } .hist .mks .mk { flex:1; min-height:44px; }
+  .hist .mo { border:0; }
+  @media (max-width:760px) {
+    .tabs { height:calc(62px + env(safe-area-inset-bottom)); } .tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; }
+    .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .hist { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } .chead [data-close] { display:none; }
+    .datebtn { color:var(--dim); } .datebtn.other { color:var(--hot); }
+    .home > b { font-size:34px; line-height:1.05; letter-spacing:-.02em; } .hgrid button { border-radius:24px !important; padding:8px 22px; } .hgrid:not(.many) b { font-size:32px; letter-spacing:-.02em; line-height:1.1; } .hgrid:not(.many) small { font-size:15px; } .hgrid button.on { border:0; box-shadow:inset 0 0 0 2.5px var(--fg); } .hmore button { background:none; color:var(--dim); font-weight:600; font-size:15px; }
+    .pkbtn { background:none; font-size:22px; letter-spacing:-.02em; padding:0 6px; } .pkstep { border-radius:50% !important; } .ppl .pday { background:none; color:var(--dim); text-align:right; justify-content:flex-end; } .ppl .pplus { border-radius:22px !important; width:44px; min-width:44px; flex:none; padding:0; }
+    .app { --dock:256px; } .app:has(.steppers.three) { --dock:292px; } .finrow { margin-top:16px; }
+    .dock { bottom:calc(62px + env(safe-area-inset-bottom)); padding:14px 16px 12px; background:var(--soft); border:0; border-radius:28px 28px 0 0; } .dock button:not(.add):not(.on) { background:#fff; } .dock .wts button { background:#fff; } .wts button.on { box-shadow:inset 0 0 0 2.5px var(--fg); } .dock .rest { background:#fff; } .dock .rest.over { background:var(--hot); }
+    #goal b { font-size:30px; } .log-panel .add { height:56px; border-radius:20px !important; } .steppers .step button { border-radius:50% !important; height:44px; }
+    .cue { display:none; } .stage > .clip { height:calc(100% - var(--band, 104px) - 8px); }
+  }
+  @media (max-width:760px) and (max-height:640px) { /* a short phone: a slimmer bar, and the whole figure stays above it (the buttons under it: scroll) */
+    .app { --dock:236px; } .dock { padding:8px 14px; } #goal b { font-size:24px; } .wts { margin-bottom:4px; } .wts button { padding:3px 2px; } .log-panel .add { height:48px; margin-top:6px; }
+    body:not(.noex):not(.stretching) .stage { height:calc(100dvh - var(--dock) - 160px - var(--row2, 0px) + var(--band)); }
+  }
 </style>
 </head>
 <body>
@@ -735,10 +732,11 @@
   <div class="col">
     <div class="panel daylist" id="dayList" hidden></div>
     <div class="panel pastday" id="pastDay" hidden></div>
+    <div class="panel stpage" id="stPage"></div>
     <div class="title"><h1 id="name"></h1></div>
     <div class="stage" id="stage">
       <canvas id="fig" aria-label="moving figure showing the exercise"></canvas>
-      <div class="empty" id="empty"><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate full body</button><div id="emptySes"></div></div>
+      <div class="empty" id="empty"><div class="home" id="home" hidden></div><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate full body</button><div id="emptySes"></div></div>
       <div class="placeholder" id="ph" hidden></div>
       <button class="photo" id="photo" aria-label="photo of the machine, tap to enlarge"><img id="photoImg" alt=""></button>
       <div class="figbar" id="figbar">
@@ -768,8 +766,10 @@
     <div class="panel lastbest"><div><span class="dim">last time</span><b id="last">—</b></div><div><span class="dim">best</span><b id="best">—</b></div></div>
     <div class="panel log-panel">
       <div class="dock" id="dock">
+      <div class="goal" id="goal"></div>
+      <div class="wts" id="wts" hidden></div>
       <div class="kgline"><span class="mrkg" id="mrKg"></span><button class="mrswap" id="mrSwap" hidden></button></div>
-      <div class="infoline"><span class="goal" id="goal"></span><div class="beat" id="beat" hidden></div><span class="phone-only dim" id="phoneLast"></span><div class="review" id="review"></div></div>
+      <div class="infoline"><div class="beat" id="beat" hidden></div><span class="phone-only dim" id="phoneLast"></span><div class="review" id="review"></div></div>
       <div class="steppers" id="steppers"></div>
       <button class="add" id="add">Add set</button>
       <div class="rest" id="rest" hidden><span class="dim">REST</span><b id="restT">2:00</b><button id="restMore">+30 s</button><button id="restSkip">Skip</button></div>
@@ -785,11 +785,11 @@
   </div>
 </div>
 <nav class="tabs" id="tabs">
-  <button data-t="log">Log</button>
-  <button data-t="hist">Calendar</button>
-  <button data-t="prog">Progress</button>
-  <button data-t="stretch">Stretch</button>
-  <button data-t="set">Settings</button>
+  <button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10"/></svg>Log</button>
+  <button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/></svg>Calendar</button>
+  <button data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M12 19V5M19 19V9"/></svg>Progress</button>
+  <button data-t="stretch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a1.6 1.6 0 1 0 0-.1M12 9v6M5 6l7 3 7-3M12 15l-4 5M12 15l4 5"/></svg>Stretch</button>
+  <button data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4"/></svg>Settings</button>
 </nav>
 <div class="hist" id="hist" hidden></div>
 <div class="hist prog" id="prog" hidden></div>
@@ -839,7 +839,7 @@
     <li><b>Progress (bottom bar on the phone, 📈 on the Mac).</b> Pick an exercise: each dot is the heaviest kg you lifted that day, and the top says how much it went up. Tap a dot to see that day's set. <i>Sets per muscle</i> shows each muscle's hard sets that week (Monday to Sunday) against 10–20: orange under, red over; ‹ › for other weeks.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
     <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate full body, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
-    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or in Calendar: tap a day to open it, tap it again to go there) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
+    <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or in Calendar: tap a day, then Open) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
     <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
     <li><b>Follow the suggestion.</b> After 2 sessions of an exercise it reviews your sets. When every set reaches the top of your range two sessions running, it suggests more weight. Aim for about 10 hard sets per muscle a week.</li>
@@ -865,7 +865,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 69;
+const APP_V = 70;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -879,19 +879,19 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=69"></script>
-<script src="catalog.js?v=69"></script>
-<script src="logic.js?v=69"></script>
-<script src="sync.js?v=69"></script>
-<script src="cloud.js?v=69"></script>
-<script src="progress.js?v=69"></script>
-<script src="history.js?v=69"></script>
-<script src="trainer.js?v=69"></script>
-<script src="stretch.js?v=69"></script>
-<script src="figure.js?v=69"></script>
-<script src="poses.js?v=69"></script>
-<script src="human.js?v=69"></script>
-<script src="body3d.js?v=69"></script>
+<script src="bodymap.js?v=70"></script>
+<script src="catalog.js?v=70"></script>
+<script src="logic.js?v=70"></script>
+<script src="sync.js?v=70"></script>
+<script src="cloud.js?v=70"></script>
+<script src="progress.js?v=70"></script>
+<script src="history.js?v=70"></script>
+<script src="trainer.js?v=70"></script>
+<script src="stretch.js?v=70"></script>
+<script src="figure.js?v=70"></script>
+<script src="poses.js?v=70"></script>
+<script src="human.js?v=70"></script>
+<script src="body3d.js?v=70"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -920,7 +920,7 @@ let synced = false, syncing = false, offline = false;
 const CAN_PICK = 'showOpenFilePicker' in window;
 let fileHandle = null; // Chrome: the gym.json you picked
 const cloud = (() => { try { return Cloud.createFileSync({ storage: localStorage,
-  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
+  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) setDraw(); },
   onStatus: st => { syncLabel(); const m = $('cloudMsg'); if (m) m.textContent = st.msg; } }); } catch { return null; } })();
 // ---- GitHub: automatic sync through a private gist, the same way as .life's auto sync (cloud.js gistFile) ----
 // A token that may only touch gists and a passphrase that locks the data. Where .life's auto sync is on in this
@@ -934,7 +934,7 @@ function ghCfg() { // {token, pass, life} or null
   const life = lsJSON('po.wor:sync'); return life && life.token && life.pass ? { token: life.token, pass: life.pass, life: true } : null;
 }
 const gh = (() => { try { return Cloud.createFileSync({ storage: localStorage, label: 'GitHub', delay: 1500,
-  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML(); },
+  onPulled: () => { gymReload(); if ($('setSheet').classList.contains('open')) setDraw(); },
   onStatus: () => { syncLabel(); ghShow(); } }); } catch { return null; } })();
 let ghFor = ''; // the token the gist id belongs to
 function ghOn() {
@@ -974,7 +974,7 @@ async function pickFile(makeNew) { // Chrome: choose iCloud Drive → po.wor →
       cloud.setFile(fileOf(h)); await cloud.sync();
     }
   } catch { /* closed the picker */ }
-  if ($('setSheet').classList.contains('open')) $('setIn').innerHTML = setHTML();
+  if ($('setSheet').classList.contains('open')) setDraw();
 }
 // phone: the share sheet → Save to Files → iCloud Drive → po.wor. Throws if closed or not allowed.
 async function saveToICloud() {
@@ -1154,6 +1154,22 @@ function fillPlan(el, html) {
   if (el._html === html) return;
   dropMinis(el); dropTiles(el); el.innerHTML = html; el._html = html; mountMinis(el); watchTiles(el);
 }
+// a list of moving pictures: each clip loads and plays only while it is on screen
+const exRow = (n, text, tag = 'div', attr = '') => `<${tag} class="exrow" ${attr}><video data-vid="${esc(n)}" poster="${esc(Fig.clipUrl(n, 'webp'))}" muted loop playsinline aria-hidden="true"></video><span><b>${esc(n)}</b><small>${text}</small></span></${tag}>`;
+const STILL = matchMedia('(prefers-reduced-motion: reduce)');
+function paint(el, html) { // redraw only on change, so taps and playing clips aren't lost
+  if (el._html === html) return;
+  if (el._vobs) el._vobs.disconnect(); for (const v of el.querySelectorAll('video')) if (v.src) URL.revokeObjectURL(v.src);
+  el.innerHTML = el._html = html;
+  el._vobs = new IntersectionObserver(es => { for (const x of es) {
+    const v = x.target; v._on = x.isIntersecting && !STILL.matches;
+    if (!v._on) { v.pause(); continue; }
+    if (v.src) { v.play().catch(() => {}); continue; }
+    if (v._get) continue;
+    v._get = fetch(Fig.clipUrl(v.dataset.vid, 'mp4')).then(q => (q.ok ? q.blob() : Promise.reject())).then(b => { if (!v.isConnected) return; v.muted = true; v.src = URL.createObjectURL(b); if (v._on) v.play().catch(() => {}); }).catch(() => { v._get = null; }); // no clip: the still stays
+  } });
+  el.querySelectorAll('video').forEach(v => el._vobs.observe(v));
+}
 // body-map orange: pale = a little, dark = a lot (a goes 0..1)
 const heatColor = a => { const m = (x, y) => Math.round(x + (y - x) * a); return `rgb(${m(255, 215)},${m(196, 25)},${m(190, 20)})`; }; // pale red to deep red
 // a pair of small body maps for many exercises or stretches added up; list: [{ f, sides }], sides = how many times
@@ -1302,6 +1318,7 @@ function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
 };
 
 // ---------- stretching: my stretches in my order (saved on this device), guided by a timer ----------
+const PHONE = matchMedia('(max-width: 760px)');
 const SKEY = 'gym.stretch.v1', SMINE = 'gym.stretch.mine.v1', SON = 'gym.stretch.on'; // today's list, my default (synced), the day the list was set
 const myDefault = () => { try { return JSON.parse(store.getItem(SMINE)); } catch { return null; } };
 const loadRoutine = () => { try { return Stretch.pick(Stretch.forToday(JSON.parse(store.getItem(SKEY)), store.getItem(SON), myDefault(), today())); } catch { return Stretch.pick(); } };
@@ -1318,7 +1335,11 @@ const stIdx = () => { const st = player.state(); return ST[Math.min(st.phase ===
 const stStep = k => ST.findIndex(x => x.idx === k); // its first step (left side first)
 function stGoTo(k) { if (k >= 0 && k < NSTRETCH) { player.pause(); player.jump(stStep(k)); } draw(); }
 let stretching = false, actx = null, lastBeep = 0;
-const makePlayer = () => Stretch.createPlayer(ST.length ? ST : [{ n: '', side: null, secs: 1, idx: 0 }], { onChange: st => { showStretchFigure(); chime(st.phase); if (st.phase === 'done') keepAwake(false); draw(); } });
+function stMark(n) { if (!stDone().includes(n)) stToggle(n); }
+let stView = 'list', stSkip = false; // the phone's stretch page: 'list', 'past' (done before) or 'play'
+const makePlayer = () => Stretch.createPlayer(ST.length ? ST : [{ n: '', side: null, secs: 1, idx: 0 }], { onChange: st => {
+  if (NSTRETCH && !stSkip && (st.phase === 'done' || (st.phase === 'gap' && ST[st.i + 1].idx !== ST[st.i].idx))) stMark(ST[st.i].n); // held to the end (both sides): done today
+  showStretchFigure(); chime(st.phase); if (st.phase === 'done') keepAwake(false); draw(); } });
 let player = makePlayer();
 function setRoutine(list) {
   ROUT = list; try { store.setItem(SKEY, JSON.stringify(list.map(r => r.n))); store.setItem(SON, today()); } catch { /* private window: this time only */ }
@@ -1411,7 +1432,7 @@ function showStretchBar() {
 }
 function enterStretch() {
   if (stretching) return;
-  stretching = true; endPreviewBar(); $('sheet').classList.remove('open');
+  stretching = true; stView = 'list'; endPreviewBar(); $('sheet').classList.remove('open');
   document.body.classList.add('stretching'); $('sbar').hidden = false;
   showStretchFigure(); draw();
 }
@@ -1441,9 +1462,28 @@ $('sGo').onclick = () => {
   draw();
 };
 $('sBack').onclick = () => NSTRETCH && (noTimer ? stGoTo(stIdx() - 1) : player.back());
-$('sSkip').onclick = () => NSTRETCH && (noTimer ? stGoTo(stIdx() + 1) : player.skip());
+$('sSkip').onclick = () => NSTRETCH && (noTimer ? stGoTo(stIdx() + 1) : (stSkip = true, player.skip(), stSkip = false));
 $('sExit').onclick = () => leaveStretch();
-$('sList').onclick = () => { $('sheet').classList.add('open'); draw(); };
+$('sList').onclick = () => { if (!PHONE.matches) $('sheet').classList.add('open'); else { player.pause(); keepAwake(false); stView = 'list'; } draw(); };
+function stPageHTML() {
+  const past = Object.entries(stDoneAll()).filter(([, l]) => l.length).sort(([a], [b]) => (a < b ? 1 : -1)), done = stDone();
+  const head = `<h2>Stretching</h2><div class="two"><button data-stv="list" class="${stView === 'list' ? 'on' : ''}">My stretches</button><button data-stv="past" class="${stView === 'past' ? 'on' : ''}">Done before</button></div>`;
+  if (stView === 'past') return head + (past.map(([d, l]) => `<h3>${fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' })} · ${l.length}</h3>` + l.map(n => exRow(n, 'done ✓')).join('')).join('') || '<p class="dim">Nothing yet. A stretch shows up here when its timer ends, or when you tap Done.</p>');
+  if (!NSTRETCH) return head + '<p class="dim">Your list is empty.</p><button class="add" data-stdef>Use the usual stretches</button><button data-stadd style="width:100%">+ Choose my own</button>';
+  return head + `<button class="add" data-stgo>Start · ${NSTRETCH} stretches · ${Math.round(Stretch.totalSeconds(ROUT) / 60)} min</button>` +
+    ROUT.map((x, k) => exRow(x.n, `${x.secs} s${x.sides === 2 ? ' each side' : ''}${done.includes(x.n) ? ' · done ✓' : ''}`, 'button', `data-stk="${k}"`)).join('') +
+    `<div class="two"><button data-stadd>+ Add</button><button data-stedit>Change order</button></div>`;
+}
+$('stPage').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.stv) stView = d.stv;
+  else if (d.stk) { stView = 'play'; stGoTo(+d.stk); showStretchFigure(); window.scrollTo(0, 0); }
+  else if (d.stdef !== undefined) return setRoutine(Stretch.pick());
+  else if (d.stadd !== undefined) return openAlbum('stretch');
+  else if (d.stedit !== undefined) { stOrdering = true; $('sheet').classList.add('open'); }
+  else if (d.stgo !== undefined) { stView = 'play'; window.scrollTo(0, 0); if (!noTimer) return $('sGo').click(); }
+  draw();
+};
 let tickAt = Date.now();
 setInterval(() => { const now = Date.now(); player.tick((now - tickAt) / 1000); tickAt = now; if (stretching) showStretchBar(); }, 250);
 let stOrdering = false;
@@ -1537,6 +1577,23 @@ const pplHTML = () => {
 const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
   `<div class="dmlist"><button data-new>+ Create a new set</button><button data-gen>⚡ Generate full body</button><button data-d="free">Free day · pick anything</button><button data-d="stretch">Stretch</button></div>` +
   `<div class="askb"><button data-no>Close</button></div>`;
+// the first page: my workouts as big buttons. Tap one: it opens on its next exercise
+function homeHTML() {
+  const p = planNow(), now = presetOf(p), l = presetList();
+  const btn = (attr, name, items, on, heat) => `<button ${attr} class="${on ? 'on' : ''}"><span><b>${esc(name)}</b><small>${items.length} exercises · ${items.reduce((n, i) => n + (+i.sets || 0), 0)} sets</small></span>${heat}</button>`;
+  const own = p && !now ? btn('data-hgo', 'Continue today', dayItems(), true, '') : '', n = l.length + !!own;
+  return `<b>Choose a workout</b>${sesDots()}<div class="hgrid ${n > 4 ? 'many' : ''}" style="--c:${n > 12 ? 3 : n > 4 ? 2 : 1}">${own}` +
+    l.map(x => btn(`data-p="${esc(x.id)}"`, x.name, now && now.id === x.id ? dayItems() : presetItems(x.names), now && now.id === x.id, presetHeat(x.names))).join('') +
+    `</div><div class="hmore"><button data-gen>⚡ Full body</button><button data-d="free">Free day</button><button data-new>+ New workout</button></div>`;
+}
+$('home').onclick = e => {
+  const s = e.target.closest('[data-ses]'); if (s) return goSes(+s.dataset.ses);
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.gen !== undefined) return openGen();
+  const now = presetOf(planNow()), next = nextInPlan();
+  if (next && (b.dataset.hgo !== undefined || (now && now.id === b.dataset.p))) return select(next); // today's own: go on with it, keep its changes
+  pickDay(b);
+};
 function openDayMenu() {
   $('askIn').innerHTML = dayMenuHTML();
   $('askSheet').onclick = e => {
@@ -1791,7 +1848,7 @@ const exTile = (n, extra = '') => `<div class="art"><canvas class="amini" data-p
 // one exercise of the day as a row: figure, sets, set type with kilos, + (log a set) i ▶ — the sheet and the main list
 function dayTile(i, n, full, best) {
   const L = kgLine(i.n);
-  return `<div class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}" role="button" tabindex="0">${exTile(i.n, full ? '<i>✓</i>' : '')}<small>${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small>` +
+  return `<div class="tile ${byName[i.n] === cur ? 'now' : ''} ${full ? 'full' : ''}" data-n="${esc(i.n)}" role="button" tabindex="0">${exTile(i.n, full ? '<i>✓</i>' : '')}<small class="tsets">${n}/${esc(i.sets)} sets · ${esc(i.reps)}</small>` +
       (L ? `<small class="lkg">${esc(L.k)}${L.txt ? ' · ' + esc(L.txt) : ''}</small>` : `<small class="best">${best ? 'best ' + esc(best) : 'no best yet'}</small>`) +
       `<span class="atools"><button class="aadd" data-lplus="${esc(i.n)}" aria-label="log a set">+</button><button data-ainfo="${esc(i.n)}" aria-label="how to do it">i</button><a href="${formURL(i.n)}" target="_blank" rel="noopener" aria-label="watch correct form">▶</a><button data-lswap="${esc(i.n)}" aria-label="swap for another exercise for the same muscle">↻</button></span></div>`;
 }
@@ -2018,12 +2075,16 @@ function drawSteppers() {
       ? `<div class="step"><button data-k="assist" data-d="-1" aria-label="easier: more assist">−</button><div class="val"><b data-type="assist">${fmt('assist')}</b><small>${Logic.loadLabel(val.assist)}</small></div><button data-k="assist" data-d="1" aria-label="harder: less assist or more on the belt">+</button></div>`
       : `<div class="step"><button data-k="${f.key}" data-d="-1" aria-label="less ${f.label}">−</button><div class="val"><b data-type="${f.key}">${fmt(f.key)}</b><small>${f.label}</small></div><button data-k="${f.key}" data-d="1" aria-label="more ${f.label}">+</button></div>`).join('');
 }
+$('wts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  touched = true; val[cur.k === 'assist' ? 'assist' : 'kg'] = +b.dataset.load; val.reps = +b.dataset.reps; draw();
+};
 $('steppers').onclick = e => {
   if (e.target.closest('.tval')) return; // already typing
   const t = e.target.closest('[data-type]'); if (t) return typeNumber(t);
   const b = e.target.closest('button'); if (!b) return;
   const f = Logic.fieldsFor(cur.k).find(x => x.key === b.dataset.k);
-  touched = true; val[f.key] = f.key === 'assist' ? Logic.loadStep(val.assist, +b.dataset.d) : Logic.step(val[f.key], f.step, +b.dataset.d); drawSteppers();
+  touched = true; val[f.key] = f.key === 'assist' ? Logic.loadStep(val.assist, +b.dataset.d) : Logic.step(val[f.key], f.step, +b.dataset.d); draw();
 };
 // tap a number between − and +: a box with the number keypad; Enter or tapping away keeps it, Esc puts it back
 function typeNumber(b) {
@@ -2107,8 +2168,7 @@ $('sets').onclick = e => {
 const toDate = d => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x); };
 const shiftDay = (d, k) => { const t = toDate(d); t.setDate(t.getDate() + k); return Logic.localDay(t); };
 const kindOf = n => (byName[n] ? byName[n].k : 'kg');
-const hist = { view: 'week', at: null, sel: null };
-let histShown = '';
+const hist = { view: 'month', at: null, sel: null };
 const fmtD = (d, o) => toDate(d).toLocaleDateString('en-GB', o);
 // ---------- active / rest days: your ticks (synced through gym.json), and any day you logged a set ----------
 const DAYS_KEY = 'gym.days.v1';
@@ -2349,54 +2409,14 @@ $('genSheet').onclick = e => {
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', e => { if (g) { g.row.style.transform = ''; g = null; } });
 }
 const isRest = d => dayInfo().st(d) === 'rest'; // a rest day: the log just says Rest
-const ST_TEXT = { active: '● Exercise', rest: '◣ Rest', missed: 'Skipped', '': '' };
-// month: each tap goes blank → exercise → rest → blank
-function cycleMark(d) { const m = marks(), s = m[d] && m[d].s; m[d] = { s: !s ? 'x' : s === 'x' ? 'r' : '', t: Date.now() }; store.setItem(DAYS_KEY, JSON.stringify(m)); }
-// the goal: 3 exercise days a week, as a [██░] bar; a finished week under it gets a warning
-function ringHTML(days, I) {
-  const g = Hist.weekGoal(days, I.st, today()), k = Hist.streak(I.start, today(), I.st), bar = '█'.repeat(g.n) + '░'.repeat(Math.max(0, g.goal - g.n));
-  return `<div class="ring ${g.short ? 'warn' : ''}"><div><b><span class="gbar">[${bar}]</span> ${g.n} <small>of ${g.goal} exercise days${g.n >= g.goal ? ' ✓' : ''}</small></b><span>Streak <b>${k.run}</b> day${k.run === 1 ? '' : 's'} · best ${k.best}</span>${g.short ? '<span class="wl">⚠ Under the goal this week</span>' : ''}</div></div>`;
-}
-const streakHTML = I => { const k = Hist.streak(I.start, today(), I.st); return `<div class="goal">Streak: <b>${k.run}</b> day${k.run === 1 ? '' : 's'} in a row · best ${k.best}</div>`; };
-// the weeks of these days that ended under the goal
-const isShort = (w, I) => w[6] >= I.start && Hist.weekGoal(w, I.st, today()).short; // from the first trained week on
-const shortWeeks = (dates, I) => [...new Set(dates.map(d => Hist.weekDays(d)[0]))].map(Hist.weekDays).filter(w => isShort(w, I));
+const isShort = (w, I) => w[6] >= I.start && Hist.weekGoal(w, I.st, today()).short; // a week under 3 exercise days, from the first trained week on
 // a calendar in week rows, so a week under the goal can be ringed in red
 const wkRows = (grid, I, cell) => grid.map(row => { const d = row.find(Boolean); return `<div class="wk${d && isShort(Hist.weekDays(d), I) ? ' short' : ''}">${row.map(cell).join('')}</div>`; }).join('');
-// the body map always shows, all grey when nothing was trained
-function mapHTML(sets) {
-  const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
-  const h = Stretch.heat(Object.entries(n).map(([e, k]) => ({ f: byName[e].f, sides: k })));
-  return `<div class="sheat" title="what you trained: darker orange = more sets">${svgFor('male-back', h)}${svgFor('male-front', h)}</div>`;
-}
 // the Active / Rest ticks for a day (none for the future, or when sets already make it active)
 function marksHTML(d, I) {
   if (d > today() || I.setDays.has(d)) return '';
   const s = I.mk[d] && I.mk[d].s;
   return `<span class="mks"><button class="mk ${s === 'x' ? 'on' : ''}" data-mark="x" data-d="${d}" ">Exercise</button><button class="mk ${s === 'r' ? 'on' : ''}" data-mark="r" data-d="${d}">Rest</button></span>`;
-}
-function dayHTML(d, I) {
-  const lines = Hist.dayLines(I.all, d, kindOf), mark = Hist.typeMark(sync.planFor(d));
-  const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' });
-  const act = d > today() ? `<div class="dim">Can't log a future day yet.</div>`
-    : '';
-  const title = `${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}`;
-  return `<div class="day sel st-${I.st(d) || 'none'}" data-d="${d}"><div class="ln">${d > today() ? `<b>${title}</b>` : `<button class="dgo" data-goday="${d}"><b>${title}</b> →</button>`}<span class="stt">${Hist.isFinished(I.mk, d) ? '✓ Finished' : ST_TEXT[I.st(d)]}</span></div>` +
-    marksHTML(d, I) + mapHTML(I.all.filter(x => x.date === d)) +
-    (lines.map(l => `<div class="ln"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></div>`).join('') || '<div class="dim">nothing logged</div>') + act + '</div>';
-}
-const signed = n => (n > 0 ? `+${n}` : String(n));
-const groupList = xs => xs.map(x => `${LABEL[x.g]} <b>${x.v}</b>`).join(' · ');
-// what changed per muscle against the period before: up and down
-function vsHTML(now, before, what) {
-  const c = Hist.compareGroups(now, before).filter(x => x.diff);
-  if (!c.length) return '';
-  const up = c.filter(x => x.diff > 0).map(x => ({ g: x.g, v: signed(x.diff) })), down = c.filter(x => x.diff < 0).map(x => ({ g: x.g, v: signed(x.diff) }));
-  return (up.length ? `<div class="an up">Better than ${what}: ${groupList(up)}</div>` : '') + (down.length ? `<div class="an dn">Less than ${what}: ${groupList(down)}</div>` : '');
-}
-function improveHTML(per, weeks) {
-  const u = Hist.underAim(per, weeks).slice(0, 4); // the four least trained
-  return u.length ? `<div class="an dn">Where to improve (under 10 sets a week): ${groupList(u.map(x => ({ g: x.g, v: x.week })))}</div>` : '';
 }
 // the heaviest set of an exercise in these days beat everything before them
 function bestsIn(all, from, to) {
@@ -2407,57 +2427,45 @@ function bestsIn(all, from, to) {
   }
   return out;
 }
-const counts = c => `<div class="stat dim"><span><b>${c.active}</b>exercise</span><span><b>${c.rest}</b>rest</span><span><b>${c.missed}</b>skipped</span>${c.sets != null ? `<span><b>${c.sets}</b>sets</span>` : ''}</div>`;
-function histHTML() {
-  const I = dayInfo(), all = I.all, at = hist.at || day(), v = hist.view;
-  const top = `<div class="top"><div class="sw">${['week', 'month', 'year'].map(k => `<button data-view="${k}" class="${v === k ? 'on' : ''}">${{ week: 'Week', month: 'Month', year: 'Year' }[k]}</button>`).join('')}</div><button data-close aria-label="close history">✕</button></div>`;
-  const nav = t => `<div class="nav"><button data-go="-1" aria-label="back">‹</button><b>${t}</b><button data-go="1" aria-label="forward">›</button></div>`;
-  const inRange = (a, b) => all.filter(x => x.date >= a && x.date <= b);
-  let body;
-  if (v === 'week') {
-    const days = Hist.weekDays(at), from = days[0], to = days[6], lw = Hist.weekDays(Hist.addDays(from, -7));
-    const sets = inRange(from, to), per = Hist.groupSets(all, CATALOG, from, to), before = Hist.groupSets(all, CATALOG, lw[0], lw[6]);
-    const lastSets = inRange(lw[0], lw[6]).length, top3 = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g, n]) => ({ g, v: n })), bests = bestsIn(all, from, to);
-    body = nav(`${fmtD(from, { day: 'numeric', month: 'short' })} – ${fmtD(to, { day: 'numeric', month: 'short' })}`) + ringHTML(days, I) +
-      days.map(d => d === hist.sel ? dayHTML(d, I)
-        : `<div class="drow st-${I.st(d) || 'none'}"><button class="pk" data-pick="${d}"><b>${fmtD(d, { weekday: 'short', day: 'numeric' })}</b>${marksHTML(d, I) ? '' : `<span class="stt">${ST_TEXT[I.st(d)]}</span>`}</button>${marksHTML(d, I)}</div>`).join('') +
-      `<h3 class="ah">This week</h3>` + counts({ ...Hist.countStatus(days, I.setDays, I.mk, today(), I.start), sets: sets.length }) + mapHTML(sets) +
-      (sets.length ? (top3.length ? `<div class="an">Trained most: ${groupList(top3)}</div>` : '') + improveHTML(per, 1) +
-        `<div class="an">Sets: <b>${sets.length}</b> (last week ${lastSets}, ${signed(sets.length - lastSets)})</div>` + vsHTML(per, before, 'last week') +
-        (bests.length ? `<div class="an up">New bests: ${bests.join(' · ')}</div>` : '')
-        : '<div class="dim">Log sets this week to see your muscles here.</div>');
-  } else if (v === 'month') {
-    const [y, m] = at.split('-').map(Number), grid = Hist.monthGrid(y, m), dates = grid.flat().filter(Boolean), from = dates[0], to = dates[dates.length - 1];
-    const pf = Logic.localDay(new Date(y, m - 2, 1)), pt = Hist.addDays(from, -1);
-    const sets = inRange(from, to), per = Hist.groupSets(all, CATALOG, from, to), before = Hist.groupSets(all, CATALOG, pf, pt);
-    const c = Hist.countStatus(dates, I.setDays, I.mk, today(), I.start), pd = new Date(y, m - 2, 1), pc = Hist.countStatus(Hist.monthGrid(pd.getFullYear(), pd.getMonth() + 1).flat().filter(Boolean), I.setDays, I.mk, today(), I.start);
-    const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(y, m - 6 + i, 1), ds = Hist.monthGrid(d.getFullYear(), d.getMonth() + 1).flat().filter(Boolean); return { name: fmtD(Logic.localDay(d), { month: 'short' }), n: Hist.countStatus(ds, I.setDays, I.mk, today(), I.start).active }; });
-    const most = Math.max(1, ...months.map(x => x.n));
-    body = nav(fmtD(at, { month: 'long', year: 'numeric' })) + counts({ ...c, sets: sets.length }) +
-      `<div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${wkRows(grid, I, d => d ? `<button data-cyc="${d}" class="st-${I.st(d) || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}">${+d.slice(8)}<small>${Hist.typeMark(sync.planFor(d))}</small></button>` : '<span></span>')}</div>` +
-      '<div class="dim">tap a day: exercise, again: rest, again: blank</div>' +
-      (sw => sw.length ? `<div class="goal warn">⚠ Weeks under 3 exercise days: ${sw.map(w => `${fmtD(w[0], { day: 'numeric', month: 'short' })} – ${fmtD(w[6], { day: 'numeric', month: 'short' })} (${Hist.weekGoal(w, I.st, today()).n})`).join(' · ')}</div>` : '')(shortWeeks(dates, I)) +
-      (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '') +
-      `<h3 class="ah">This month</h3>` + mapHTML(sets) +
-      `<div class="an ${c.active >= pc.active ? 'up' : 'dn'}">Active days: <b>${c.active}</b> (last month ${pc.active}, ${signed(c.active - pc.active)})</div>` +
-      (sets.length ? vsHTML(per, before, 'last month') + improveHTML(per, dates.length / 7) : '<div class="dim">Log sets this month to see your muscles here.</div>') +
-      `<h3 class="ah">The past months</h3><div class="bars">${months.map(x => `<div class="bar"><span>${x.name}</span><i style="width:${x.n / most * 100}%"></i><b>${x.n}</b></div>`).join('')}</div>`;
-  } else {
-    const y = +at.slice(0, 4), s = Hist.since(I.start, today(), d => I.st(d) === 'active');
-    const yd = Array.from({ length: 12 }, (_, i) => Hist.monthGrid(y, i + 1).flat().filter(Boolean)).flat();
-    const c = Hist.countStatus(yd, I.setDays, I.mk, today(), I.start);
-    body = nav(String(y)) + (s ? `<div class="since">Training since <b>${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b><span>${s.weeks} weeks · ${s.days} days</span></div>` + streakHTML(I) + (sw => sw.length ? `<div class="goal warn">⚠ ${sw.length} week${sw.length === 1 ? '' : 's'} under 3 exercise days this year: tap one to see it</div><div class="wks">${sw.map(w => `<button class="wkb" data-month="${w[0]}">${fmtD(w[0], { day: 'numeric', month: 'short' })} – ${fmtD(w[6], { day: 'numeric', month: 'short' })} · ${Hist.weekGoal(w, I.st, today()).n}</button>`).join('')}</div>` : '')(shortWeeks(yd.filter(d => d >= I.start && d <= today()), I)) : '<div class="dim">Mark a day Exercise to start counting.</div>') +
-      counts({ ...c, sets: all.filter(x => x.date.startsWith(y + '-')).length }) +
-      `<div class="yr">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => { const gr = Hist.monthGrid(y, mo), ds = gr.flat(), n = ds.filter(d => d && I.st(d) === 'active').length, first = `${y}-${String(mo).padStart(2, '0')}-01`;
-        return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${n || ''}</span><div class="g">${wkRows(gr, I, d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`)}</div></button>`; }).join('')}</div>` +
-      `<div class="dim key"><i class="x"></i>exercise<i class="r"></i>rest</div>`;
-  }
-  return `<div class="in">${top}${body}</div>`;
+function dayHTML(d, I) {
+  const lines = Hist.dayLines(I.all, d, kindOf), mark = lines.length ? Hist.typeMark(sync.planFor(d)) : '';
+  const title = fmtD(d, { weekday: 'short', day: 'numeric' }) + (mark ? ` · ${{ P: 'Push', G: 'Pull', L: 'Legs', F: 'Free' }[mark]}` : '');
+  return `<div class="cday"><h3>${title}</h3>${d > today() ? '' : `<button data-goday="${d}">Open</button>`}</div>` + marksHTML(d, I) +
+    (lines.map(l => exRow(l.n, esc(l.text))).join('') + stRows(d) || `<div class="dim">${d > today() ? "Can't log a future day yet." : 'Nothing logged.'}</div>`);
 }
-function openHist() { hist.view = 'week'; hist.at = day(); hist.sel = null; $('hist').hidden = false; $('hist').innerHTML = histShown = histHTML(); } // every day starts closed
+// one training day, small: the side of the body it worked most
+const BACKSIDE = new Set(['upper-back', 'gluteal', 'hamstring', 'trapezius', 'lower-back', 'triceps', 'calves']);
+function dayBody(sets) {
+  const n = {}; for (const x of sets) if (byName[x.ex]) n[x.ex] = (n[x.ex] || 0) + 1;
+  const h = Stretch.heat(Object.entries(n).map(([e, k]) => ({ f: byName[e].f, sides: k })));
+  return svgFor(Object.entries(h).reduce((t, [m, v]) => t + (BACKSIDE.has(m) ? v : -v), 0) > 0 ? 'male-back' : 'male-front', h);
+}
+function histHTML() {
+  const I = dayInfo(), all = I.all, at = hist.at || day(), year = hist.view === 'year', [y, m] = at.split('-').map(Number);
+  const head = t => `<div class="chead"><h2>${t}</h2><button class="cyear" data-view="${year ? 'month' : 'year'}">${year ? 'Month' : 'Year'}</button><button data-go="-1" aria-label="back">‹</button><button data-go="1" aria-label="forward">›</button><button data-close aria-label="close calendar">✕</button></div>`;
+  const plural = (n, w) => `<b>${n}</b> ${w}${n === 1 ? '' : 's'}`;
+  if (year) {
+    const s = Hist.since(I.start, today(), d => I.st(d) === 'active'), grids = Array.from({ length: 12 }, (_, i) => Hist.monthGrid(y, i + 1)), count = gr => gr.flat().filter(d => d && I.st(d) === 'active').length;
+    return `<div class="in">${head(y)}<div class="csub">${plural(grids.reduce((t, gr) => t + count(gr), 0), 'workout')}${s ? ` · training since ${fmtD(s.start, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}</div>` +
+      `<div class="yr">${grids.map((gr, i) => { const first = `${y}-${String(i + 1).padStart(2, '0')}-01`;
+        return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${count(gr) || ''}</span><div class="g">${wkRows(gr, I, d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`)}</div></button>`; }).join('')}</div>` +
+      `<div class="dim key"><i class="x"></i>exercise<i class="r"></i>rest · red ring: a week under 3 exercise days</div></div>`;
+  }
+  const dates = Hist.monthGrid(y, m).filter(w => w.some(Boolean)).flat(), st = stDoneAll(), week = Hist.weekGoal(Hist.weekDays(today()), I.st, today()), run = Hist.streak(I.start, today(), I.st).run;
+  const cell = d => { const sets = I.setDays.has(d) ? all.filter(x => x.date === d) : [], s = I.st(d), stretched = (st[d] || []).length, word = s === 'active' ? 'gym' : s === 'rest' ? 'rest' : stretched ? 'stretch' : '';
+    return `<button data-pick="${d}" aria-label="${fmtD(d, { day: 'numeric', month: 'long' })}${sets.length ? ', trained' : word ? ', ' + word : ''}" class="st-${s || 'none'} ${stretched ? 'some' : ''} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}"><i>${+d.slice(8)}</i>${sets.length ? dayBody(sets) : word ? `<small>${word}</small>` : ''}</button>`; };
+  return `<div class="in">${head(fmtD(at, { month: 'long', ...(y === +today().slice(0, 4) ? {} : { year: 'numeric' }) }))}` +
+    `<div class="csub">${plural(dates.filter(d => d && I.st(d) === 'active').length, 'workout')} · this week <b>${week.n} of ${week.goal}</b>${run > 1 ? ` · ${run} days in a row` : ''}</div>` +
+    `<div class="cgrid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${dates.map(d => (d ? cell(d) : '<span></span>')).join('')}</div>` +
+    (hist.sel && dates.includes(hist.sel) ? dayHTML(hist.sel, I) : '') + '</div>';
+}
+function openHist() { // on the last training day of this month
+  const last = [...dayInfo().setDays].sort().pop(); hist.view = 'month'; hist.at = day();
+  hist.sel = !activeDay && last && last.slice(0, 7) === day().slice(0, 7) ? last : day(); $('hist').hidden = false; paint($('hist'), histHTML());
+}
 $('date').onclick = openHist;
 // ---------- progress: the heaviest kg per day for one exercise, as a line ----------
-const prog = { ex: null, sel: null, view: 'kg', wk: null }; // view: 'kg' (heaviest kg) or 'mus' (sets per muscle); wk: the week's Monday
+const prog = { ex: null, sel: null, view: 'body', wk: null, days: 28 }; // view: 'body' (heat map of the last days), 'kg' (heaviest kg) or 'mus' (sets per muscle); wk: the week's Monday
 function chartSVG(pts, sel) {
   const W = 340, H = 200, L = 36, R = 12, T = 14, B = 26, t = p => toDate(p.date).getTime();
   let lo = Math.min(...pts.map(p => p.kg)), hi = Math.max(...pts.map(p => p.kg)); if (hi - lo < 5) { const m = (hi + lo) / 2; lo = m - 2.5; hi = m + 2.5; }
@@ -2473,7 +2481,8 @@ function chartSVG(pts, sel) {
 }
 function progHTML() {
   const head = `<div class="bhead"><b>Progress</b><button data-close>✕</button></div>` +
-    `<div class="pvsw">${[['kg', 'Heaviest kg'], ['mus', 'Sets per muscle']].map(([k, l]) => `<button data-pview="${k}" class="${prog.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    `<div class="pvsw">${[['body', 'Body'], ['kg', 'Weights'], ['mus', 'Sets']].map(([k, l]) => `<button data-pview="${k}" class="${prog.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (prog.view === 'body') return bodyProgHTML(head);
   if (prog.view === 'mus') return musHTML(head);
   const names = Progress.charted(sync.all(), CATALOG);
   if (!names.length) return `<div class="in">${head}<div class="empty">No weights logged yet. Log a set with kg and its heaviest weight shows here, one dot per day.</div></div>`;
@@ -2487,6 +2496,28 @@ function progHTML() {
     `<div class="gain">${gain}</div><div class="chart">${chartSVG(pts, sel)}</div>` +
     `<div class="pick"><b>${p.kg} kg × ${p.reps}</b> · ${fmtD(p.date, { weekday: 'short', day: 'numeric', month: 'short' })}</div>` +
     `<div class="dim">Best: ${best.kg} kg × ${best.reps} · ${fmtD(best.date, { day: 'numeric', month: 'short' })}. Tap a dot to see that day.</div></div>`;
+}
+// the body, front and back: what was worked most, the exercises done most, what to do more of
+const DAYOF = Object.fromEntries(['push', 'pull', 'legs'].flatMap(t => Object.keys(Logic.GROUPS[t]).map(g => [g, t])));
+function moreOf(g) { // an exercise for a muscle that got too little: one from my workouts first
+  const slugs = g === 'abs' ? Logic.GROUPS.abs : Logic.GROUPS[DAYOF[g]][g], fits = e => e && e.k !== 'cardio' && slugs.includes(Logic.primary(e)) && (g === 'abs' || e.day === DAYOF[g]);
+  return presetList().flatMap(x => x.names).map(n => byName[n]).find(fits) || CATALOG.find(e => fits(e) && e.role === 'compound') || CATALOG.find(fits);
+}
+function bodyProgHTML(head) {
+  const to = today(), from = shiftDay(to, 1 - prog.days), all = sync.all(), sets = all.filter(x => x.date >= from && x.date <= to && byName[x.ex]);
+  const sw = `<div class="two">${[[7, 'Last 7 days'], [28, 'Last 4 weeks']].map(([d, l]) => `<button data-pdays="${d}" class="${prog.days === d ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const n = {}; for (const x of sets) n[x.ex] = (n[x.ex] || 0) + 1;
+  const h = Stretch.heat(Object.entries(n).map(([e, k]) => ({ f: byName[e].f, sides: k })));
+  const body = `<div class="bodymap" role="img" aria-label="the muscles you worked, front and back"><figure>${svgFor('male-front', h)}Front</figure><figure>${svgFor('male-back', h)}Back</figure></div><div class="heatkey">a little <i></i> the most</div>`;
+  if (!sets.length) return `<div class="in">${head}${sw}${body}<div class="empty">Nothing logged in these days. Log a workout and your body fills in here.</div></div>`;
+  const per = Hist.groupSets(all, CATALOG, from, to), top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const first = sets.reduce((m, x) => (x.date < m ? x.date : m), to), weeks = Math.max(1, Math.min(prog.days, Math.round((toDate(to) - toDate(first)) / 864e5) + 1) / 7);
+  const low = Hist.underAim(per, weeks).slice(0, 3).map(u => [moreOf(u.g), `<b>${LABEL[u.g]}</b> only got ${u.week} set${u.week === 1 ? '' : 's'} a week. Aim for 10.`]).filter(([e]) => e);
+  const stuck = Object.keys(n).filter(e => Progress.review(all, byName[e], to, CATALOG).lines.some(l => l.kind === 'stuck')).slice(0, 2).map(e => [byName[e], 'No heavier for 3 weeks.']);
+  return `<div class="in">${head}${sw}${body}` +
+    `<h3 class="sec">Worked the most</h3><div class="mtop">${top.map(([g, v]) => `<div><b>${LABEL[g]}</b><span>${v} sets</span></div>`).join('')}</div>` +
+    `<h3 class="sec">Your most-done exercises</h3>` + Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([e, k]) => exRow(e, `${k} set${k === 1 ? '' : 's'}`)).join('') +
+    `<h3 class="sec">Improve next</h3>` + ([...low, ...stuck].map(([e, t]) => exRow(e.n, t)).join('') || '<div class="dim">Every muscle got enough. Keep going.</div>') + '</div>';
 }
 // hard sets per muscle in one week (Monday to Sunday), against the trainer's 10–20 target
 const MUS_LO = 10, MUS_HI = 20, MUS_NAME = { reardelts: 'Rear delts' };
@@ -2503,16 +2534,17 @@ function musHTML(head) {
       return `<div class="mrow"><span>${name(g)}</span><div class="mbar" style="--lo:${pc(MUS_LO)}%;--hi:${pc(MUS_HI)}%"><i class="${cls(n)}" style="width:${pc(n)}%"></i></div><b class="${cls(n)}">${n}</b></div>`; }).join('') + '</div>').join('') +
     `<div class="mnote">${under.length ? `<span class="lo">Under ${MUS_LO}:</span> ${under.join(', ')}` : `Every muscle got ${MUS_LO} or more.`}${over.length ? `<br><span class="hi">Over ${MUS_HI}:</span> ${over.join(', ')}` : ''}</div></div>`;
 }
-function openProg() { $('prog').hidden = false; $('prog').innerHTML = progHTML(); }
+function openProg() { $('prog').hidden = false; paint($('prog'), progHTML()); }
 $('progBtn').onclick = openProg;
 $('prog').onclick = e => {
   if (e.target.closest('[data-close]')) { $('prog').hidden = true; return; }
-  const h = e.target.closest('[data-pt]'); if (h) { prog.sel = +h.dataset.pt; $('prog').innerHTML = progHTML(); }
+  const h = e.target.closest('[data-pt]'); if (h) { prog.sel = +h.dataset.pt; paint($('prog'), progHTML()); }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.pview) { prog.view = b.dataset.pview; $('prog').innerHTML = progHTML(); }
-  if (b.dataset.mwk) { prog.wk = shiftDay(prog.wk || Progress.weekStart(day()), +b.dataset.mwk); $('prog').innerHTML = progHTML(); }
+  if (b.dataset.pdays) { prog.days = +b.dataset.pdays; paint($('prog'), progHTML()); }
+  if (b.dataset.pview) { prog.view = b.dataset.pview; paint($('prog'), progHTML()); }
+  if (b.dataset.mwk) { prog.wk = shiftDay(prog.wk || Progress.weekStart(day()), +b.dataset.mwk); paint($('prog'), progHTML()); }
 };
-$('prog').onchange = e => { if (e.target.id === 'progEx') { prog.ex = e.target.value; prog.sel = null; $('prog').innerHTML = progHTML(); } };
+$('prog').onchange = e => { if (e.target.id === 'progEx') { prog.ex = e.target.value; prog.sel = null; paint($('prog'), progHTML()); } };
 // the time now, to the second
 const tick = () => { $('clock').textContent = new Date().toTimeString().slice(0, 8); };
 tick(); setInterval(tick, 1000);
@@ -2537,12 +2569,12 @@ window.gymReload = gymReload;
 function ghHTML() {
   if (!gh) return '';
   const c = ghCfg();
-  if (c) return `<h3>Auto sync (GitHub)</h3><div class="ghstat" id="ghStat"></div>` +
-    `<div class="dim cloudtxt">${c.life ? 'Using the token and passphrase from .life\'s auto sync on this device.' : 'On, with your token and passphrase.'} Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it.</div>` +
+  if (c) return `<div class="ghstat" id="ghStat"></div>` +
+    `<details class="iinfo" data-k="ghi"><summary>How it works</summary><div class="dim cloudtxt">${c.life ? 'Using the token and passphrase from .life\'s auto sync on this device.' : 'On, with your token and passphrase.'} Your changes go up about 2 s after you make them; this device looks for your other device's changes every ${GH_EVERY} s while the app is open, and right away when you open it or come back to it.</div></details>` +
     `<div class="sopt row"><button data-ghsync>Sync now</button><button data-ghoff>Turn off</button></div>`;
-  return `<h3>Auto sync (GitHub)</h3><div class="dim cloudtxt">Mac and iPhone stay the same by themselves, like .life's auto sync (if that's on, the same token and passphrase work here).</div>` +
+  return `<details class="iinfo" data-k="ghi"><summary>How to set it up</summary><div class="dim cloudtxt">Mac and iPhone stay the same by themselves, like .life's auto sync (if that's on, the same token and passphrase work here).</div>` +
     `<ol class="dim cloudtxt ghsteps"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=po.wor%20sync" target="_blank" rel="noopener">Make a token</a> with only <b>gist</b> ticked, and copy it.</li>` +
-    `<li>Paste it, pick a passphrase (8 letters or more; the same on every device), tap Turn on. Do the same on your other device.</li></ol>` +
+    `<li>Paste it, pick a passphrase (8 letters or more; the same on every device), tap Turn on. Do the same on your other device.</li></ol></details>` +
     `<div class="ghform"><input id="ghTok" type="password" placeholder="token (ghp_…)" autocapitalize="off" autocomplete="off" spellcheck="false">` +
     `<input id="ghPass" type="password" placeholder="passphrase" autocapitalize="off" autocomplete="off" spellcheck="false"></div>` +
     `<div class="sopt row"><button data-ghon>Turn on</button></div><div class="dim cloudtxt" id="ghErr"></div>`;
@@ -2550,22 +2582,29 @@ function ghHTML() {
 function syncHTML() {
   if (!cloud) return '';
   const on = cloud.hasFile();
-  return `<h3>iCloud${gh && gh.hasFile() ? ' · backup' : ''}</h3>` + (CAN_PICK
-    ? (on ? `<div class="dim cloudtxt">This browser keeps <b>iCloud Drive/po.wor/gym.json</b> up to date by itself: every change goes in, and what your phone saves comes in within seconds.</div><div class="dim cloudtxt" id="cloudMsg">${esc(cloud.status().msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-cpick>Pick another file</button></div>`
-      : `<div class="dim cloudtxt">Pick <b>iCloud Drive → po.wor → gym.json</b> once (save it from your phone first) and this browser keeps it up to date by itself.</div><div class="sopt row"><button data-cpick>${fileHandle ? 'Turn iCloud on again' : 'Pick gym.json'}</button><button data-cnew>Make a new gym.json</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`)
-    : `<div class="dim cloudtxt"><b>Sync</b> (also top right): pick <b>gym.json</b> in iCloud Drive → po.wor and the Mac's changes come in; if this phone has new ones, the share sheet opens to save them back: Save to Files → po.wor → Replace. The very first time, use <b>Save only</b> to make the file.</div><div class="sopt row"><button data-psync>${phoneSync.step === 'save' ? 'Tap to save' : 'Sync'}</button><button data-csave>Save only</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(phoneSync.msg)}</div>`);
+  const info = t => `<details class="iinfo" data-k="cli"><summary>How it works</summary><div class="dim cloudtxt">${t}</div></details>`;
+  return (CAN_PICK
+    ? (on ? info(`This browser keeps <b>iCloud Drive/po.wor/gym.json</b> up to date by itself: every change goes in, and what your phone saves comes in within seconds.`) + `<div class="dim cloudtxt" id="cloudMsg">${esc(cloud.status().msg)}</div><div class="sopt row"><button data-csync>Sync now</button><button data-cpick>Pick another file</button></div>`
+      : info(`Pick <b>iCloud Drive → po.wor → gym.json</b> once (save it from your phone first) and this browser keeps it up to date by itself.`) + `<div class="sopt row"><button data-cpick>${fileHandle ? 'Turn iCloud on again' : 'Pick gym.json'}</button><button data-cnew>Make a new gym.json</button></div><div class="dim cloudtxt" id="cloudMsg"></div>`)
+    : info(`<b>Sync</b> (also top right): pick <b>gym.json</b> in iCloud Drive → po.wor and the Mac's changes come in; if this phone has new ones, the share sheet opens to save them back: Save to Files → po.wor → Replace. The very first time, use <b>Save only</b> to make the file.`) + `<div class="sopt row"><button data-psync>${phoneSync.step === 'save' ? 'Tap to save' : 'Sync'}</button><button data-csave>Save only</button></div><div class="dim cloudtxt" id="cloudMsg">${esc(phoneSync.msg)}</div>`);
 }
 // ---------- settings: gym, rest length, alert, presets ----------
 function setHTML() {
   const ps = presetList();
+  const sec = (k, name, now, body) => `<details class="setsec" data-k="${k}"><summary>${name}<small>${now}</small></summary>${body}</details>`;
   return `<div class="bhead"><b>Settings</b><button data-close>✕</button></div>` +
-    `<h3>Gym</h3><div class="sopt">${allGyms().map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}${g === gym ? '<span>using now</span>' : ''}</button>`).join('')}</div>` +
-    `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
-    `<h3>Alert when a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>` +
-    ghHTML() + syncHTML() +
-    `<h3>Presets</h3>` + (ps.length ? ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') : '<div class="dim">no presets yet: + New at the top</div>') + `<h3>How to train: sets, warm-ups, weight</h3>${$('setsTpl').innerHTML}<h3>How to use</h3><div class="help">${$('helpTpl').innerHTML}</div><div class="dim cloudtxt">version ${APP_V}</div>`;
+    (gh ? sec('gh', 'Auto sync', ghCfg() ? 'on' : 'off', ghHTML()) : '') + (cloud ? sec('cloud', 'Backup', 'iCloud', syncHTML()) : '') +
+    sec('ps', 'My workouts', ps.length, ps.map((x, i) => `<div class="spre"><span>${esc(x.name)}</span><button data-sup="${i}" aria-label="move up"${i ? '' : ' disabled'}>↑</button><button data-sdown="${i}" aria-label="move down"${i < ps.length - 1 ? '' : ' disabled'}>↓</button><button data-sren="${i}">Rename</button><button data-sdel="${i}">Delete</button></div>`).join('') || '<div class="dim">None yet: + New workout on the first page.</div>') +
+    sec('rest', 'Rest and sound', mmss(restSecs), `<h3>Rest after each set</h3><div class="sopt row">${RESTS.map(v => `<button data-srest="${v}" class="${v === restSecs ? 'on' : ''}">${mmss(v)}</button>`).join('')}</div>` +
+      `<h3>When a timer ends</h3><div class="sopt row">${[['sound', 'Sound'], ...(CAN_BUZZ ? [['buzz', 'Vibrate']] : []), ['off', 'Off']].map(([k, l]) => `<button data-salert="${k}" class="${alertMode === k ? 'on' : ''}">${l}</button>`).join('')}</div>`) +
+    sec('gym', 'Gym', esc(gym.name), `<div class="sopt">${allGyms().map(g => `<button data-sgym="${esc(g.id)}" class="${g === gym ? 'on' : ''}">${g === gym ? '✓ ' : ''}${esc(g.name)}</button>`).join('')}</div>`) +
+    sec('info', 'Help', 'i', `<details class="iinfo" data-k="how"><summary>How to train: sets, warm-ups, weight</summary>${$('setsTpl').innerHTML}</details><details class="iinfo" data-k="use"><summary>How to use the app</summary><div class="help">${$('helpTpl').innerHTML}</div></details><div class="dim cloudtxt">version ${APP_V}</div>`);
 }
-$('setBtn').onclick = () => { $('setIn').innerHTML = setHTML(); ghShow(); $('setSheet').classList.add('open'); };
+function setDraw() { // the parts that were open stay open
+  const open = [...$('setIn').querySelectorAll('details[open]')].map(x => x.dataset.k);
+  $('setIn').innerHTML = setHTML(); for (const k of open) { const x = $('setIn').querySelector(`details[data-k="${k}"]`); if (x) x.open = true; } ghShow();
+}
+$('setBtn').onclick = () => { $('setIn').innerHTML = ''; setDraw(); $('setSheet').classList.add('open'); };
 $('setSheet').onclick = async e => {
   if (e.target.id === 'setSheet' || e.target.closest('[data-close]')) return $('setSheet').classList.remove('open');
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -2582,7 +2621,7 @@ $('setSheet').onclick = async e => {
     if (!gh.status().ok) {
       const m = gh.status().msg;
       try { if (before == null) localStorage.removeItem(GH_CFG); else localStorage.setItem(GH_CFG, before); } catch { /* */ }
-      ghOn(); syncLabel(); $('setIn').innerHTML = setHTML(); if ($('ghErr')) $('ghErr').textContent = m; return;
+      ghOn(); syncLabel(); setDraw(); if ($('ghErr')) $('ghErr').textContent = m; return;
     }
   }
   else if (d.ghsync !== undefined) { await gh.sync(); return; }
@@ -2601,7 +2640,7 @@ $('setSheet').onclick = async e => {
     const l = presetList(), x = l[+d.sdel]; if (!await ask(`Delete the preset "${x.name}"? Sets you logged stay.`, { ok: 'Delete' })) return;
     const p = planNow(); savePresets(l.filter(y => y.id !== x.id)); if (p && p.preset === x.id) sync.setPlan(pk(), { type: 'free', items: p.items }); draw();
   }
-  $('setIn').innerHTML = setHTML();
+  setDraw();
 };
 $('todayBtn').onclick = () => goDay(null);
 $('dayPrev').onclick = () => goDay(shiftDay(day(), -1));
@@ -2619,6 +2658,7 @@ function goSes(k) { const n = sesCount(day()); if (k < 1 || k > n) return; sesPi
 const sesSets = () => { const k = sesNow(); return sync.all().filter(x => Hist.inSession(x, k)); }; // the shown session's sets
 const dayNames = d => Hist.dayLines(sesSets(), d, kindOf).map(l => l.n).filter(n => byName[n]);
 const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
+const stRows = d => { const l = stDoneAll()[d] || []; return l.length ? `<h3>Stretches · ${l.length}</h3>` + l.map(n => exRow(n, 'done ✓')).join('') : ''; };
 function pastHTML() {
   const d = day(), k = sesNow(), n = sesCount(d), lines = Hist.dayLines(sesSets(), d, kindOf), mark = Hist.typeMark(planNow()), kept = savedAs(dayNames(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (n > 1 ? ` · SESSION ${k} of ${n}` : '');
@@ -2626,7 +2666,7 @@ function pastHTML() {
   return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
     (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
     (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
-    (lines.map(l => `<button class="pdrow" data-pdex="${esc(l.n)}"><span>${esc(l.n)}</span><span class="dim">${esc(l.text)}</span></button>`).join('') || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
+    (lines.map(l => exRow(l.n, esc(l.text), 'button', `data-pdex="${esc(l.n)}"`)).join('') + stRows(d) || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
     dots + `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
 }
 $('pastDay').onclick = e => {
@@ -2640,25 +2680,22 @@ $('pastDay').onclick = e => {
 };
 $('hist').onclick = e => {
   const go = e.target.closest('[data-goday]'); if (go) return goDay(go.dataset.goday); // the date: go to that day (data-go is the ‹ › week arrows)
-  const open = e.target.closest('.day.sel[data-d]'); if (open && !e.target.closest('button')) { hist.sel = null; $('hist').innerHTML = histShown = histHTML(); return; } // tap the open day: close it
   const b = e.target.closest('button'); if (!b) return;
   const at = hist.at || day();
   if (b.dataset.close !== undefined) { $('hist').hidden = true; return; }
   if (b.dataset.view) { hist.view = b.dataset.view; }
   else if (b.dataset.go) {
     const k = +b.dataset.go, [y, m] = at.split('-').map(Number);
-    hist.at = hist.view === 'week' ? shiftDay(at, 7 * k) : hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
+    hist.at = hist.view === 'month' ? Logic.localDay(new Date(y, m - 1 + k, 1)) : `${y + k}-01-01`;
   } else if (b.dataset.month) { hist.view = 'month'; hist.at = b.dataset.month; }
-  else if (b.dataset.pick) { hist.sel = hist.sel === b.dataset.pick ? null : b.dataset.pick; } // tap: open / close it
+  else if (b.dataset.pick) { hist.sel = b.dataset.pick; }
   else if (b.dataset.mark) { setMark(b.dataset.d, b.dataset.mark); }
-  else if (b.dataset.cyc) { const d = b.dataset.cyc; if (d <= today() && !dayInfo().setDays.has(d)) cycleMark(d); hist.sel = d; }
-  $('hist').innerHTML = histShown = histHTML();
-  if (b.dataset.pick) { const d = $('hist').querySelector('.day.sel'); if (d) d.scrollIntoView({ block: 'nearest' }); }
+  paint($('hist'), histHTML());
 };
 
 // ---------- drawing ----------
 function draw() {
-  if (!$('prog').hidden) $('prog').innerHTML = progHTML(); // new sets from the other device show on the open chart
+  if (!$('prog').hidden) paint($('prog'), progHTML()); // new sets from the other device show on the open chart
   const pNow = planNow(), allDone = noEx && !stretching && !activeDay && !!pNow && Array.isArray(pNow.items) && pNow.items.some(i => byName[i.n]) && !nextInPlan(); // all done: the ☰ list
   const blank = noEx && !allDone; // nothing to show: the blank page
   document.body.classList.toggle('noex', blank);
@@ -2666,13 +2703,15 @@ function draw() {
     $('viewBtn').textContent = on ? '▣' : '☰'; $('viewBtn').setAttribute('aria-label', on ? 'show the big view' : 'show today as a list');
     $('viewBtn').hidden = blank || stretching || allDone;
     if (on) { const h = dayListHTML(); if ($('dayList')._html !== h) { dropTiles($('dayList')); $('dayList').innerHTML = h; $('dayList')._html = h; watchTiles($('dayList')); } } }
+  { const home = blank && !stretching && (planNow() ? !!nextInPlan() : !isRest(day())); document.body.classList.toggle('home-on', home); $('home').hidden = !home;
+    if (home) { const h = homeHTML(); if ($('home')._html !== h) $('home').innerHTML = $('home')._html = h; } }
   if (blank) { $('emptySes').innerHTML = sesDots(); }
   if (blank) { const p = planNow(); $('emptyGen').style.display = p && p.type === 'free' && !p.preset ? '' : 'none'; $('emptyMsg').textContent = !p && isRest(day()) ? 'Rest' : !p ? 'Tap + above to choose today\'s workout' : p.items && p.items.length ? 'All done today' : 'No exercises yet'; $('emptyAdd').style.display = p ? '' : 'none'; }
   $('date').textContent = (activeDay ? toDate(activeDay) : new Date()).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   $('date').classList.toggle('other', !!activeDay); $('todayBtn').hidden = !activeDay; $('dayNext').disabled = !activeDay; document.body.classList.toggle('pastday-on', !!activeDay);
   { const on = !!activeDay && !pastLog; document.body.classList.toggle('pastview', on); $('pastDay').hidden = !on;
-    if (on) { const h = pastHTML(); if ($('pastDay')._html !== h) $('pastDay').innerHTML = $('pastDay')._html = h; } }
-  if (!$('hist').hidden) { const h = histHTML(); if (h !== histShown) $('hist').innerHTML = histShown = h; } // redraw only on change, so taps aren't lost
+    if (on) { paint($('pastDay'), pastHTML()); } }
+  if (!$('hist').hidden) { paint($('hist'), histHTML()); } // redraw only on change, so taps aren't lost
   syncLabel();
   bindChoose($('list'), $('cats'), $('mode'));
   if ($('sheet').classList.contains('open')) bindChoose($('sheetList'), $('sheetCats'), $('sheetMode'));
@@ -2685,15 +2724,21 @@ function draw() {
   $('ppl').querySelectorAll('button').forEach(b => b.classList.toggle('on', stretching ? b.dataset.d === 'stretch'
     : b.dataset.p ? !!px && px.id === b.dataset.p : !!p && b.dataset.d === 'free' && p.type === 'free' && !p.preset));
   if (stretching) showStretchBar();
+  { const on = stretching && stView !== 'play' && PHONE.matches; document.body.classList.toggle('stlist', on); paint($('stPage'), on ? stPageHTML() : ''); }
   const gh = genHTML(p); $('gen').hidden = !gh; if ($('gen').innerHTML !== gh) $('gen').innerHTML = gh;
 
   const q = eqById[cur.eq];
   $('name').textContent = cur.n;
   { const L = kgLine(cur.n); $('mrSet').textContent = L ? L.k + ' ▸' : ''; $('mrSet').hidden = !L; $('mrKg').textContent = L ? L.txt : ''; // the slim bar
     { // a suggestion, not a rule: today's sets × reps for it (the day's plan, or the usual for this kind), and how many done
-      const it = ((planNow() || {}).items || []).find(i => i.n === cur.n) || (cur.k === 'cardio' ? null : Logic.item(cur)), n = countToday()[cur.n] || 0;
-      $('goal').hidden = !it; if (it) $('goal').innerHTML = `<b>${esc(it.sets)} sets × ${esc(it.reps)} reps</b> <span class="dim">suggested${n ? ` · ${n} done${n >= it.sets ? ' ✓' : ''}` : ''}</span>`;
+      const it = cur.k === 'cardio' ? null : ((planNow() || {}).items || []).find(i => i.n === cur.n) || Logic.item(cur), n = countToday()[cur.n] || 0;
+      $('goal').hidden = !it; if (it) $('goal').innerHTML = `<b>${esc(it.sets)} set${+it.sets === 1 ? '' : 's'}</b><span>× ${esc(it.reps)} reps</span><span class="gdone"><i class="pips" aria-hidden="true">${Array.from({ length: Math.min(+it.sets || 0, 8) }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</i>${n} done</span>`;
     }
+    { const W = Progress.ladder(sync.all(), cur, day(), CATALOG), can = cur.k === 'kg' || cur.k === 'assist', key = cur.k === 'assist' ? 'assist' : 'kg'; // start, heaviest to aim for, a challenge: tap one to use it
+      $('wts').hidden = !can; $('mrKg').textContent = can ? '' : $('mrKg').textContent;
+      const h = !can ? '' : !W ? `<span>First time: pick a weight you can lift <b>${esc(Logic.item(cur).reps)}</b> times.</span>`
+        : W.map((w, k) => { const t = key === 'kg' ? `${kgT(w.load)} kg` : Progress.loadTxt(w.load); return `<button data-load="${w.load}" data-reps="${w.reps}" class="${val[key] === w.load && val.reps === w.reps ? 'on' : ''} ${t.length > 9 ? 'long' : ''}"><small>${['Start', 'Heaviest', 'Challenge'][k]}</small><span><b>${esc(t)}</b> <small>× ${w.reps}</small></span></button>`; }).join('');
+      if ($('wts')._html !== h) $('wts').innerHTML = $('wts')._html = h; }
     const sw = ssPartner(cur.n); $('mrSwap').hidden = !sw; $('mrKg').hidden = !!sw; $('mrSwap').textContent = sw ? '⇄ ' + sw : ''; $('mrSwap').dataset.n = sw || ''; } // superset partner in today's plan: jump to it
   $('mrInfo').hidden = !(byName[cur.n] && Logic.howTo(byName[cur.n], CATALOG)); // not for cardio
   $('mrSwapX').hidden = !byName[cur.n] || stretching;
@@ -2715,10 +2760,11 @@ function draw() {
   $('last').textContent = lastTxt; $('best').textContent = bestTxt;
   $('phoneLast').textContent = s.last || s.best ? `last ${lastTxt} · best ${bestTxt}` : 'first time';
   const bt = cur.k === 'kg' ? Progress.beat(sync.all(), cur.n, day()) : null, bh = bt ? beatHTML(bt) : '';
-  $('beat').hidden = !bt; if ($('beat').innerHTML !== bh) $('beat').innerHTML = bh;
+  $('beat').hidden = !bt || bt.today === null || bt.last === null; if ($('beat').innerHTML !== bh) $('beat').innerHTML = bh;
   $('phoneLast').classList.toggle('beatshown', !!bt);
   drawSteppers();
   const rv = Progress.review(sync.all(), cur, day(), CATALOG);
+  if (cur.k === 'kg' || cur.k === 'assist') { rv.lines = rv.lines.filter(l => ['stuck', 'reps', 'effort'].includes(l.kind)); delete rv.next; if (rv.stage === 'logging') rv.stage = 'none'; } // the three weights say the rest
   const main = rv.lines.find(l => ['push', 'stuck', 'reps', 'effort'].includes(l.kind)) || rv.lines[rv.lines.length - 1];
   $('review').innerHTML = rv.stage === 'none' ? '' : rv.stage === 'logging' ? `<span class="push logging" style="font-weight:400;color:var(--dim)">Logging — review after 2 sessions (${rv.count}/2)</span>`
     : rv.lines.map(l => `<span class="${l === main ? 'push' : ''}">${esc(l.text)}</span>`).join('') + (rv.next ? `<button data-kg="${rv.next}">Use ${rv.next} kg</button>` : '');
@@ -2743,8 +2789,10 @@ function nextInPlan() {
   const i = p && Array.isArray(p.items) && p.items.find(x => byName[x.n] && (done[x.n] || 0) < x.sets);
   return i ? byName[i.n] : null;
 }
+// opening the app: the first page, unless sets are already logged today (the phone reloads the page between sets)
+const resume = () => (Object.keys(countToday()).length ? nextInPlan() : null);
 cur = nextInPlan() || cur; cat = cur.c;
-showExercise(); if (!nextInPlan()) goEmpty(); draw();
+showExercise(); if (!resume()) goEmpty(); draw();
 
 // ---------- connect to the claude.ai db when the page runs as an artifact ----------
 (async () => {
@@ -2757,7 +2805,7 @@ showExercise(); if (!nextInPlan()) goEmpty(); draw();
   sync = Sync.createSync({ db, uid, storage: store, onChange: () => {
     // the plan may only arrive with the first synced snapshot
     if (touched) return draw();
-    if (first && sync && sync.isLive()) { first = false; const n = nextInPlan(); if (n && (n !== cur || noEx)) { select(n); return; } if (!n && !touched) goEmpty(); }
+    if (first && sync && sync.isLive()) { first = false; const n = resume(); if (n && (n !== cur || noEx)) { select(n); return; } if (!n && !touched) goEmpty(); }
     startValues(); draw(); // sets from the db: start the steppers at the last set done
   } });
   draw();
