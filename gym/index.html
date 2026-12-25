@@ -82,12 +82,17 @@
   /* the list view: the day's exercises take the place of the figure and the log */
   .daylist { flex:1; min-height:0; overflow:auto; padding:10px; } .daylist[hidden] { display:none; }
   .dlhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .dlhead .dim { font-size:12px; flex:1; } .dlhead .hb { width:auto; height:34px; margin:0; padding:0 10px; font-size:13px; white-space:nowrap; }
-  .daylist { overflow-x:hidden; } #dayList .prow.vlist { overflow-x:clip !important; overflow-y:visible; } /* Delete hides past the row's edge until swiped */
-  #dayList .prow.vlist > .tile { position:relative; touch-action:pan-y; } #dayList .prow.vlist > .tile.swiping { transition:none; }
-  .swdel { position:absolute; top:-1px; bottom:-1px; right:-97px; width:88px; padding:0; border:0; border-radius:0; background:#ff3b30; color:#fff; font-weight:700; font-size:15px; }
-  #dayList :is(.prow.vlist > .tile, .dlrow) { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; }
-  #dayList.dragging :is(.prow.vlist > .tile, .dlrow).lift { transition:none; position:relative; z-index:2; border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.6); }
-  .dladd { width:100%; height:48px; margin-top:8px; border-style:dashed; }
+  .daylist, #sheetPlan { overflow-x:hidden; } :is(#dayList, #sheetPlan) .prow.vlist { overflow-x:clip !important; overflow-y:visible; }
+  :is(#dayList, #sheetPlan) .prow.vlist > .tile { position:relative; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .18s ease; }
+  :is(#dayList, #sheetPlan) .prow.vlist > .tile.swiping { transition:none; } /* swiped right: red comes out from the left, "Delete" once it is far enough */
+  .tile.swiping::before { content:'→'; position:absolute; top:-1px; bottom:-1px; right:calc(100% + 8px); width:100vw; padding-right:20px; box-sizing:border-box; display:flex; align-items:center; justify-content:flex-end; background:#ff3b30; color:#fff; font-weight:700; font-size:15px; border-radius:14px; } .tile.swiping.far::before { content:'Delete'; }
+  :is(#dayList, #sheetPlan).dragging .prow.vlist > .tile.lift { transition:none; z-index:2; background:var(--bg); border-color:var(--fg); box-shadow:0 10px 24px rgba(0,0,0,.3); }
+  .dladd { width:100%; height:48px; margin:0 0 10px; border-style:dashed; }
+  #dayUndo { position:fixed; left:14px; right:14px; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:8; margin:0 auto; max-width:480px; padding:10px 14px; font-size:15px; border:0; border-radius:14px; background:var(--fg); color:var(--bg); } #dayUndo[hidden] { display:none; } #dayUndo button { height:44px; background:none; border:0; color:inherit; font-weight:700; font-size:16px; }
+  /* hold a workout: they shake and each shows an ✕, like apps on a phone */
+  button[data-p] { position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } .wx { display:none; } .wob .wx { display:grid; place-items:center; position:absolute; top:4px; left:4px; width:44px; height:44px; z-index:1; }
+  .wob .wx::before { content:'✕'; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#ff3b30; color:#fff; font-size:14px; font-weight:700; } .hgrid.wob button[data-p] { padding-left:56px; } .wob button[data-p] { animation:wob .26s ease-in-out infinite alternate; } .wob button[data-p]:nth-child(even) { animation-delay:-.13s; }
+  @keyframes wob { from { transform:rotate(-.6deg); } to { transform:rotate(.6deg); } } @media (prefers-reduced-motion:reduce) { .wob button[data-p] { animation:none; } }
   .vlist .tile .tsets { font-size:16px; font-weight:700; color:var(--fg); }
   .listview #stage, .listview .title, .listview #machrow, .listview .lastbest, .listview .log-panel, .listview .cues, .listview #plan { display:none !important; }
   .pkview[hidden] { display:none; }
@@ -112,6 +117,7 @@
   :is(#sheet, #dayList) .prow.vlist .tile.addt { grid-template-rows:auto; align-items:center; } :is(#sheet, #dayList) .prow.vlist .tile.addt .art { width:88px; }
   .atools { display:flex; gap:4px; margin-top:auto; padding-top:4px; } /* the bottom of the tile: rows line up */ .atools button, .atools a { flex:1; height:34px; padding:0; display:grid; place-items:center; font-size:16px; font-weight:700; border:1px solid var(--line); background:none; color:var(--fg); text-decoration:none; }
   .atools .aadd { border-color:#1e8e3e; color:#1e8e3e; font-size:20px; } .tile.on .atools .aadd { border-color:#ff3b30; color:#ff3b30; } .atools [data-ainfo] { color:#111; border-color:#111; font-style:italic; }
+  .gkinds { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .gkinds button { flex:1 0 auto; height:44px; padding:0 12px; font-size:15px; } .gkinds button.on { background:var(--fg); color:var(--bg); }
   .gtip { font-size:12px; margin:2px 0 8px; } .glist { display:flex; flex-direction:column; gap:8px; }
   .grow { display:grid; grid-template-columns:72px 1fr 44px; gap:12px; align-items:center; padding:6px; border:1px solid var(--line); background:var(--panel); touch-action:pan-y; user-select:none; -webkit-user-select:none; transition:transform .15s; }
   .grow .art { position:relative; width:72px; aspect-ratio:1; background:#151515; border:1px solid var(--line); } .grow .art canvas { position:absolute; inset:0; width:100%; height:100%; }
@@ -120,7 +126,7 @@
   .gundo { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding:8px 10px; border:1px solid var(--line); font-size:13px; } .gundo button { height:32px; padding:0 12px; }
   .gbtns { display:flex; gap:8px; margin-top:12px; align-items:stretch; } .gbtns button { flex:1; height:48px; margin:0; padding:0 12px; font-size:16px; border-radius:0; box-sizing:border-box; } /* OK keeps its green, not the add button's size */
   .prow .etools { display:flex; gap:4px; margin-top:auto; } .prow .etools button { flex:1; height:30px; padding:0; }
-  #plan .ptitle { min-width:100px; } #plan .phead .sheat { flex-wrap:nowrap; } #plan .phead .sheat::after { display:none; } /* Mac: the title keeps its room; the small map is still tappable */
+  #plan .dladd { height:34px; margin:0 0 6px; font-size:14px; } #plan .ptitle { min-width:100px; } #plan .phead .sheat { flex-wrap:nowrap; } #plan .phead .sheat::after { display:none; } /* Mac: the title keeps its room; the small map is still tappable */
   #plan .phead { flex-wrap:nowrap; gap:6px; } #plan .phead .sheat { order:0; flex-basis:auto; margin:0; } #plan .sheat svg { height:56px; } #plan .prow .tile { flex-basis:96px; } /* Mac: the day fits its panel */
   /* the preset editor: my exercises on top, the album below */
   .etop { flex:none; display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; border-bottom:1px solid var(--line); margin-bottom:8px; }
@@ -512,7 +518,7 @@
   /* the tab bar: phone only, words on floating glass above the page */
   .tabs { display:none; }
   @media (max-width: 760px) {
-    .tabs { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:14px; right:14px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:9; padding:6px;
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); position:fixed; left:14px; right:14px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:9; padding:6px;
       border:1px solid rgba(255,255,255,.12); border-radius:30px; background:rgba(40,40,44,.72); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); box-shadow:0 10px 30px rgba(0,0,0,.55); }
     .tabs button { background:none; border-radius:24px; min-height:50px; color:#8e8e93; font-size:15px; font-weight:700; -webkit-tap-highlight-color:transparent; transition:color .15s, background .15s; }
     .tabs button:active { transform:scale(.94); }
@@ -702,7 +708,7 @@
     .datebtn { color:var(--dim); } .datebtn.other { color:var(--hot); }
     .home > b { font-size:34px; line-height:1.05; letter-spacing:-.02em; } .hgrid button { border-radius:24px !important; padding:8px 22px; } .hgrid:not(.many) b { font-size:32px; letter-spacing:-.02em; line-height:1.1; } .hgrid:not(.many) small { font-size:15px; } .hgrid button.on { border:0; box-shadow:inset 0 0 0 2.5px var(--fg); } .hmore button { background:none; color:var(--dim); font-weight:600; font-size:15px; }
     .pkbtn { background:none; font-size:22px; letter-spacing:-.02em; padding:0 6px; } .pkstep { border-radius:50% !important; } .ppl .pday { background:none; color:var(--dim); text-align:right; justify-content:flex-end; } .ppl .pplus { border-radius:22px !important; width:44px; min-width:44px; flex:none; padding:0; }
-    .app { --dock:256px; } .app:has(.steppers.three) { --dock:292px; } .finrow { margin-top:16px; }
+    .app { --dock:256px; } .app:has(.steppers.three) { --dock:292px; } .finrow { margin-top:36px; }
     .dock { bottom:calc(62px + env(safe-area-inset-bottom)); padding:14px 16px 12px; background:var(--soft); border:0; border-radius:28px 28px 0 0; } .dock button:not(.add):not(.on) { background:#fff; } .dock .wts button { background:#fff; } .wts button.on { box-shadow:inset 0 0 0 2.5px var(--fg); } .dock .rest { background:#fff; } .dock .rest.over { background:var(--hot); }
     #goal b { font-size:30px; } .log-panel .add { height:56px; border-radius:20px !important; } .steppers .step button { border-radius:50% !important; height:44px; }
     .cue { display:none; } .stage > .clip { height:calc(100% - var(--band, 104px) - 8px); }
@@ -736,7 +742,7 @@
     <div class="title"><h1 id="name"></h1></div>
     <div class="stage" id="stage">
       <canvas id="fig" aria-label="moving figure showing the exercise"></canvas>
-      <div class="empty" id="empty"><div class="home" id="home" hidden></div><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate full body</button><div id="emptySes"></div></div>
+      <div class="empty" id="empty"><div class="home" id="home" hidden></div><b id="emptyMsg">No exercises yet</b><button class="add" id="emptyAdd" style="padding:10px 18px;width:auto">+ Add exercise</button><button id="emptyGen" style="padding:10px 18px;width:auto;margin-top:8px">⚡ Generate a workout</button><div id="emptySes"></div></div>
       <div class="placeholder" id="ph" hidden></div>
       <button class="photo" id="photo" aria-label="photo of the machine, tap to enlarge"><img id="photoImg" alt=""></button>
       <div class="figbar" id="figbar">
@@ -762,7 +768,7 @@
   </div>
 
   <div class="col">
-    <div class="panel plan" id="plan" style="max-height:34vh;overflow:auto;flex:none" hidden></div>
+    <div class="panel plan" id="plan" style="max-height:42vh;overflow:auto;flex:none" hidden></div>
     <div class="panel lastbest"><div><span class="dim">last time</span><b id="last">—</b></div><div><span class="dim">best</span><b id="best">—</b></div></div>
     <div class="panel log-panel">
       <div class="dock" id="dock">
@@ -788,12 +794,12 @@
   <button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10"/></svg>Log</button>
   <button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/></svg>Calendar</button>
   <button data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M12 19V5M19 19V9"/></svg>Progress</button>
-  <button data-t="stretch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a1.6 1.6 0 1 0 0-.1M12 9v6M5 6l7 3 7-3M12 15l-4 5M12 15l4 5"/></svg>Stretch</button>
   <button data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4"/></svg>Settings</button>
 </nav>
 <div class="hist" id="hist" hidden></div>
 <div class="hist prog" id="prog" hidden></div>
 <div class="toast" id="toast"></div>
+<div class="gundo" id="dayUndo" role="status" hidden><span></span><button>Undo</button></div>
 <div class="sheet" id="askSheet"><div class="inner ask" id="askIn"></div></div>
 <div class="sheet" id="setSheet"><div class="inner sets" id="setIn"></div></div>
 <div class="sheet" id="genSheet"><div class="inner" id="genIn"></div></div>
@@ -831,14 +837,14 @@
   <ol>
     <li><b>The i button.</b> Next to the exercise name: your kilos, sets × reps, the set type, the warm-up and tips that hold for every lift.</li>
     <li><b>Today as a list (☰).</b> Tap the exercise name at the top: every exercise of the day with a small moving figure. Tap one for the big view.</li>
-    <li><b>⚡ Generate full body.</b> On a Free day: a full-body plan sized to your time. Swipe a row right to remove it (Undo for 5 s), drag ≡ to move it, ↻ Again for a new one, OK to start.</li>
+    <li><b>⚡ Generate a workout.</b> Pick full body, upper, lower, push or pull: you get a plan sized to your time. Swipe a row right to remove it (Undo for 5 s), drag ≡ to move it, ↻ Again for a new one, OK to start.</li>
     <li><b>The demo.</b> It plays the movement twice and stops. Tap the figure for play, speed and the slider.</li>
-    <li><b>Pick your day.</b> Tap <i>+</i> at the top: choose Push, Pull, Legs or one of your sets, <i>+ Create a new set</i>, <i>⚡ Generate full body</i>, a Free day (pick anything) or Stretch. The row shows today's day. <i>☰</i> shows the day as a list: hold a row and drag it to move it, swipe it left to delete it, + at the bottom adds one. <i>↻</i> swaps an exercise for another one for the same muscle (today only), for when a machine is taken or your gym doesn't have it.</li>
+    <li><b>Pick your day.</b> Tap <i>+</i> at the top: choose Push, Pull, Legs or one of your sets, <i>+ Create a new set</i>, <i>⚡ Generate a workout</i> or a Free day (starts empty: pick anything). To delete a workout, hold it and tap its ✕. The row shows today's day. <i>☰</i> shows the day as a list: hold a row and drag it to move it, swipe it right to delete it (Undo for 5 s), <i>+ Add an exercise</i> is at the top. <i>↻</i> swaps an exercise for another one for the same muscle (today only), for when a machine is taken or your gym doesn't have it.</li>
     <li><b>Find the machine.</b> Tap any exercise tile to preview it first: the moving figure, where you feel it, and the machine at your gym (its photo, its name at the gym, how many there are). Then Add, or Back. Change your gym in the preview.</li>
     <li><b>Rest between sets.</b> After Add set a rest timer runs (+30 s or Skip); when it ends you get your alert. Keep the app open.</li>
     <li><b>Progress (bottom bar on the phone, 📈 on the Mac).</b> Pick an exercise: each dot is the heaviest kg you lifted that day, and the top says how much it went up. Tap a dot to see that day's set. <i>Sets per muscle</i> shows each muscle's hard sets that week (Monday to Sunday) against 10–20: orange under, red over; ‹ › for other weeks.</li>
     <li><b>Settings (bottom bar on the phone, ⚙ on the Mac).</b> This page, with How to use at the end: Which gym you are using now, how long you rest (2:00 to start), the alert (sound, vibrate or off), and your presets: rename, delete or change their order.</li>
-    <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate full body, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
+    <li><b>More than one session a day.</b> <i>+ New session</i> (next to Finish) opens a blank one: + Add exercise, ⚡ Generate a workout, or + at the top for one of your sets. Swipe the list left or right (or tap the dots) to see each session; the top row says S1, S2.</li>
     <li><b>Finish the day.</b> <i>✓ Finish today</i> under your sets (or at the end of the list) shows what you did and marks the day done; tap it again to undo. <b>Go back to a past day:</b> ‹ › next to the date (or in Calendar: tap a day, then Open) shows what you did that day; <i>☆</i> saves it as one of your sets (you name it), then pick it from + at the top. <i>Today</i> brings you back.</li>
     <li><b>Type the number.</b> Tap the kilos or reps between − and + and type it; tap away to keep it. To delete a set, tap it, then tap <i>delete?</i>.</li>
     <li><b>Log only your working sets</b> (not warm-ups), then tap how the last set felt: <i>Easy</i> (4+ reps left), <i>Good</i> (1–3 left) or <i>Max</i>.</li>
@@ -846,7 +852,6 @@
     <li><b>Phone and Mac.</b> <i>Auto sync</i> in ⚙ Settings, the same as .life's: where .life's auto sync is on, it's on here by itself; otherwise paste a token (only <b>gist</b> ticked) and your passphrase once on each device. Changes go up in about 2 s, and the other device picks them up within 15 s (right away when you open the app). Settings and the top right show when it last synced. The iCloud file (iCloud Drive/po.wor/gym.json) still works as a backup.</li>
     <li><b>Free for 4 weeks, then the Trainer.</b> Log FREE days with whatever you train; every exercise already knows if it is push, pull or legs. After 4 full weeks the Trainer (on each preset) suggests changes: more for a muscle under 10 hard sets a week, less over 20. Nothing changes until you tap Apply.</li>
     <li><b>Superset, drop set or hard sets.</b> Each exercise (tap it) says how to do your sets: <i>SUPERSET</i> with the opposite muscle (one set of each back to back, then rest: same growth in less time), <i>DROP SET</i> on the last set (take ~25% off, go again to failure) or <i>HARD SETS</i> for heavy lifts (stop 1–2 reps before failure).</li>
-    <li><b>Stretch at the end.</b> Stretch (from + or the tab below): choose your stretches and their order (List), then Start. List → Edit → <i>★ Save as my default</i>: every new day starts from it (a change you make lasts that day). <i>Timer</i>: each one counts down, then a sound, a vibration (Android only) or nothing: your choice. <i>No timer</i>: the time is only a guide; do it, tap <i>Done ✓</i>, and it goes to the next one.</li>
   </ol>
   <div class="dim" style="font-size:11px">Tap the date to see your week, month and year, or to log a past day. Suggestions follow NSCA and ACSM coaching guidelines and training research; they are suggestions, not medical advice.</div>
 </template>
@@ -865,7 +870,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 70;
+const APP_V = 71;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -879,19 +884,19 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=70"></script>
-<script src="catalog.js?v=70"></script>
-<script src="logic.js?v=70"></script>
-<script src="sync.js?v=70"></script>
-<script src="cloud.js?v=70"></script>
-<script src="progress.js?v=70"></script>
-<script src="history.js?v=70"></script>
-<script src="trainer.js?v=70"></script>
-<script src="stretch.js?v=70"></script>
-<script src="figure.js?v=70"></script>
-<script src="poses.js?v=70"></script>
-<script src="human.js?v=70"></script>
-<script src="body3d.js?v=70"></script>
+<script src="bodymap.js?v=71"></script>
+<script src="catalog.js?v=71"></script>
+<script src="logic.js?v=71"></script>
+<script src="sync.js?v=71"></script>
+<script src="cloud.js?v=71"></script>
+<script src="progress.js?v=71"></script>
+<script src="history.js?v=71"></script>
+<script src="trainer.js?v=71"></script>
+<script src="stretch.js?v=71"></script>
+<script src="figure.js?v=71"></script>
+<script src="poses.js?v=71"></script>
+<script src="human.js?v=71"></script>
+<script src="body3d.js?v=71"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1231,6 +1236,7 @@ function dayBodyHTML() { // each muscle the day trains: how hard, how many sets,
 }
 $('dbSheet').onclick = e => { if (e.target.id === 'dbSheet' || e.target.closest('[data-close]')) $('dbSheet').classList.remove('open'); };
 function onChoose(e) {
+  if (e.target.closest('#sheetPlan .vlist') && Date.now() - lastDrop < 400) return; // the end of a drag or a swipe, not a tap
   if (e.target.closest('.phead .sheat')) { $('dbIn').innerHTML = dayBodyHTML(); $('dbSheet').classList.add('open'); return; }
   const pv = e.target.closest('canvas.mini');
   if (pv) { showPreview(byName[pv.dataset.pv]); return; }
@@ -1317,6 +1323,7 @@ function pickDay(b) { // a choice in the menu: a preset, + Create, Free, Stretch
   loadDay(b.dataset.d);
 };
 
+// Switched off in v71: nothing opens it (no tab, no menu line). The saved lists and done days are kept.
 // ---------- stretching: my stretches in my order (saved on this device), guided by a timer ----------
 const PHONE = matchMedia('(max-width: 760px)');
 const SKEY = 'gym.stretch.v1', SMINE = 'gym.stretch.mine.v1', SON = 'gym.stretch.on'; // today's list, my default (synced), the day the list was set
@@ -1507,7 +1514,7 @@ function stretchHTML() {
 // day row: Muscles (tap the body), Shuffle, Edit day
 const dayGroups = type => ({ ...Logic.GROUPS[type], abs: Logic.GROUPS.abs });
 function genHTML(p) {
-  if (p && p.type === 'free' && !p.preset) return `<button data-act="album">+ Add exercise</button><button data-act="gen">⚡ Generate full body</button><span class="gwhat dim">free day · pick anything</span>`;
+  if (p && p.type === 'free' && !p.preset) return `<button data-act="album">+ Add exercise</button><button data-act="gen">⚡ Generate a workout</button><span class="gwhat dim">free day · pick anything</span>`;
   if (!p || presetOf(p)) return ''; // a preset: Edit is on the day itself
   const on = p.muscles || genPrefs()[p.type];
   const what = !p.items.length ? 'no exercises yet' : p.preset ? `preset · ${p.name || p.type}` : on.map(k => LABEL[k]).join(' · ');
@@ -1570,21 +1577,22 @@ const presetHeat = names => { const h = Stretch.heat(names.filter(n => byName[n]
 // the top row: today's day and one +; + opens "Choose today's workout" (presets, create, generate, free, stretch)
 const pplHTML = () => {
   const p = planNow(), x = presetOf(p), n = p && Array.isArray(p.items) ? p.items.filter(i => byName[i.n]).length : 0;
-  const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
+  const what = stretching ? 'STRETCH' : x ? x.name.toUpperCase() : p && p.type === 'free' && !p.name ? 'FREE DAY' : p ? String(p.name || p.type).toUpperCase() : '';
   return `<button class="pday" data-dayopen>${what ? `<span class="dim">TODAY</span> <b>${esc(what)}</b>${!stretching && sesCount(day()) > 1 ? ` <span class="dim">· S${sesNow()}</span>` : ''}${stretching ? '' : Hist.isFinished(marks(), day()) ? ' <span class="dim">· ✓ FINISHED</span>' : ` <span class="dim">· ${n} exercise${n === 1 ? '' : 's'}</span>`}` : '<b>Choose <span class="desk-only">today\'s </span>workout</b>'}</button>` +
     `<button class="pplus" data-dayopen aria-label="choose today's workout">+</button>`;
 };
-const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
-  `<div class="dmlist"><button data-new>+ Create a new set</button><button data-gen>⚡ Generate full body</button><button data-d="free">Free day · pick anything</button><button data-d="stretch">Stretch</button></div>` +
+const WX = x => `<span class="wx" role="button" data-wdel="${esc(x.id)}" aria-label="delete ${esc(x.name)}"></span>`;
+const dayMenuHTML = () => `<b>Choose today's workout</b><div class="dmgrid">${presetList().map(x => `<button data-p="${esc(x.id)}">${WX(x)}${presetHeat(x.names)}<span>${esc(x.name)}</span></button>`).join('')}</div>` +
+  `<div class="dmlist"><button data-new>+ Create a new set</button><button data-gen>⚡ Generate a workout</button><button data-d="free">Free day · pick anything</button></div>` +
   `<div class="askb"><button data-no>Close</button></div>`;
 // the first page: my workouts as big buttons. Tap one: it opens on its next exercise
 function homeHTML() {
   const p = planNow(), now = presetOf(p), l = presetList();
-  const btn = (attr, name, items, on, heat) => `<button ${attr} class="${on ? 'on' : ''}"><span><b>${esc(name)}</b><small>${items.length} exercises · ${items.reduce((n, i) => n + (+i.sets || 0), 0)} sets</small></span>${heat}</button>`;
+  const btn = (attr, name, items, on, heat, x) => `<button ${attr} class="${on ? 'on' : ''}">${x ? WX(x) : ''}<span><b>${esc(name)}</b><small>${items.length} exercises · ${items.reduce((n, i) => n + (+i.sets || 0), 0)} sets</small></span>${heat}</button>`;
   const own = p && !now ? btn('data-hgo', 'Continue today', dayItems(), true, '') : '', n = l.length + !!own;
   return `<b>Choose a workout</b>${sesDots()}<div class="hgrid ${n > 4 ? 'many' : ''}" style="--c:${n > 12 ? 3 : n > 4 ? 2 : 1}">${own}` +
-    l.map(x => btn(`data-p="${esc(x.id)}"`, x.name, now && now.id === x.id ? dayItems() : presetItems(x.names), now && now.id === x.id, presetHeat(x.names))).join('') +
-    `</div><div class="hmore"><button data-gen>⚡ Full body</button><button data-d="free">Free day</button><button data-new>+ New workout</button></div>`;
+    l.map(x => btn(`data-p="${esc(x.id)}"`, x.name, now && now.id === x.id ? dayItems() : presetItems(x.names), now && now.id === x.id, presetHeat(x.names), x)).join('') +
+    `</div><div class="hmore"><button data-gen>⚡ Generate</button><button data-d="free">Free day</button><button data-new>+ New workout</button></div>`;
 }
 $('home').onclick = e => {
   const s = e.target.closest('[data-ses]'); if (s) return goSes(+s.dataset.ses);
@@ -1594,6 +1602,28 @@ $('home').onclick = e => {
   if (next && (b.dataset.hgo !== undefined || (now && now.id === b.dataset.p))) return select(next); // today's own: go on with it, keep its changes
   pickDay(b);
 };
+async function deletePreset(id) {
+  const x = presetList().find(y => y.id === id); if (!x || !await ask(`Delete ${x.name}? Sets you logged stay.`, { ok: 'Delete' })) return;
+  const p = planNow(); savePresets(presetList().filter(y => y.id !== id)); if (p && presetOf(p) === undefined && p.preset) sync.setPlan(pk(), { type: 'free', items: p.items });
+  draw();
+}
+for (const box of [$('home'), $('askIn')]) { // hold a workout: ✕ on each; tap an ✕ to delete, anywhere else to stop
+  let wait = null, held = false;
+  const stop = () => { clearTimeout(wait && wait.timer); wait = null; };
+  box.addEventListener('pointerdown', e => {
+    held = false; const b = e.target.closest('button[data-p]'); if (!b || e.button > 0 || b.closest('.wob')) return;
+    wait = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { wait = null; held = true; b.parentElement.classList.add('wob'); if (navigator.vibrate) navigator.vibrate(10); }, 450) };
+  });
+  box.addEventListener('pointermove', e => { if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 8) stop(); });
+  box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+  box.addEventListener('contextmenu', e => { if (e.target.closest('button[data-p]')) e.preventDefault(); });
+  box.addEventListener('click', e => {
+    const g = box.querySelector('.wob'); if (!g) return;
+    e.stopPropagation(); if (held) { held = false; return; } // letting go of the hold
+    g.classList.remove('wob'); const x = e.target.closest('[data-wdel]'), menu = box === $('askIn');
+    if (x) deletePreset(x.dataset.wdel).then(() => { if (menu) openDayMenu(); });
+  }, true);
+}
 function openDayMenu() {
   $('askIn').innerHTML = dayMenuHTML();
   $('askSheet').onclick = e => {
@@ -1613,8 +1643,9 @@ function loadPreset(id) {
   select(byName[items[0].n]);
 }
 function loadDay(type) { // FREE: pick anything, today only
-  const p = planNow(); if (!p || p.type !== 'free' || p.preset) sync.setPlan(pk(), { type: 'free', items: [] });
-  if (emptyDay()) goEmpty(); return draw();
+  const p = planNow(), key = pk(); sync.setPlan(key, { type: 'free', items: [] }); // from zero, every time; logged sets stay
+  if (p && !p.preset && p.items && p.items.length) showUndo('Free day cleared', () => { const q = planNow(); if (pk() !== key || !q || q.type !== 'free' || q.preset || q.items.length) return; sync.setPlan(key, p); const n = nextInPlan() || byName[(dayItems()[0] || {}).n]; if (n) select(n); else draw(); });
+  goEmpty(); return draw();
 }
 // a small question in the page: claude.ai blocks the browser's prompt() and confirm().
 // value: a starting text (asks for a name) or undefined (yes / no). Resolves the text, true, or null.
@@ -1828,9 +1859,23 @@ function removeFromDay(k) { // ✕ in Edit: take exercise k out of today (and ou
   sync.setPlan(pk(), { ...p, items });
   const x = presetOf(p); if (x && ['push', 'pull', 'legs'].includes(x.id)) trEdit(t => { t.no[x.id] = [...new Set([...(t.no[x.id] || []), gone.n])]; }); // the trainer won't suggest it again
   if (x) savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y));
+  const key = pk(), same = q => !!q && pk() === key && q.type === p.type && q.preset === p.preset && q.name === p.name; // still that workout, not another one picked since
+  showUndo(`Removed ${gone.n}`, () => { // back in its place, in the day and its preset
+    const p = planNow(); if (!same(p)) return;
+    const items = p.items.filter(i => byName[i.n]); if (items.some(i => i.n === gone.n)) return;
+    items.splice(k, 0, gone); sync.setPlan(key, { ...p, items });
+    const x = presetOf(p); if (x) { savePresets(presetList().map(y => y.id === x.id ? { ...y, names: items.map(i => i.n) } : y)); trEdit(t => { if (t.no[x.id]) t.no[x.id] = t.no[x.id].filter(n => n !== gone.n); }); }
+    if (noEx) select(byName[gone.n]); else draw();
+  });
   if (!items.length) { goEmpty(); return draw(); }
-  if (!items.some(i => byName[i.n] === cur)) return select(byName[items[0].n]);
+  if (!items.some(i => byName[i.n] === cur)) { const open = $('sheet').classList.contains('open'); select(byName[items[0].n]); $('sheet').classList.toggle('open', open); } // the list I delete from stays open
   draw();
+}
+let undoTimer = 0;
+function showUndo(text, back) { // a bar with Undo, for 5 seconds
+  const u = $('dayUndo'), hide = () => { clearTimeout(undoTimer); u.hidden = true; };
+  clearTimeout(undoTimer); u.querySelector('span').textContent = text; u.hidden = false; undoTimer = setTimeout(hide, 5000);
+  u.querySelector('button').onclick = () => { hide(); back(); };
 }
 function moveDayTo(k, j) { // move exercise k to place j (← →, or a drag)
   const p = planNow(), items = p.items.filter(i => byName[i.n]); if (j < 0 || j >= items.length || j === k) return;
@@ -1861,21 +1906,13 @@ function dayListHTML() {
   const done = countToday(), items = p.items.filter(i => byName[i.n]);
   const head = `<div class="dlhead"><b>${esc(String(p.name || p.type).toUpperCase())}</b><span class="dim">${items.filter(i => (done[i.n] || 0) >= i.sets).length}/${items.length}</span>${headBtns()}</div>`;
   const add = `<button class="dladd" data-ladd>+ Add an exercise</button>`;
-  return head + sesDots() + `<div class="prow vlist">${items.map((i, k) => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)).replace(/<\/div>$/, `<button class="swdel" data-ldel="${k}" tabindex="-1">Delete</button></div>`); }).join('')}</div>` + add;
+  return head + sesDots() + add + `<div class="prow vlist">${items.map(i => { const n = done[i.n] || 0; return dayTile(i, n, n >= i.sets, bestOf(i.n)); }).join('')}</div>`;
 }
-let openRow = null; // the list row swiped open on Delete
-function closeSwipe() { if (openRow) { openRow.style.transform = ''; openRow = null; } }
-const rowOpen = () => !!openRow && document.contains(openRow);
 $('viewBtn').onclick = () => setView(!listView);
 $('dayList').onclick = e => {
   const c = k => e.target.closest(`[data-${k}]`);
-  if (!c('ldel') && Date.now() - lastDrop < 400) return; // the end of a drag, not a tap (a swipe's click lands on the row, never on Delete)
+  if (Date.now() - lastDrop < 400) return; // the end of a drag or a swipe, not a tap
   if (e.target.closest('.atools a')) return; // ▶: the video opens in a new tab
-  if (c('ldel')) { // swiped open, Delete: ask first
-    const k = +c('ldel').dataset.ldel, p = planNow(), it = p.items.filter(i => byName[i.n])[k], x = presetOf(p); if (!it) return;
-    return ask(`Delete ${it.n}${x ? ` from ${x.name}` : ' from today'}?`, { ok: 'Delete' }).then(yes => { if (yes) removeFromDay(k); else closeSwipe(); });
-  }
-  if (rowOpen()) return closeSwipe(); // a tap anywhere closes an open row first
   if (c('lfin')) return askFinish();
   if (c('sesnew')) return newSession();
   if (c('ses')) return goSes(+c('ses').dataset.ses);
@@ -1886,11 +1923,11 @@ $('dayList').onclick = e => {
   const row = e.target.closest('.tile[data-n]'); if (row) { listView = false; try { store.setItem('gym.view', 'big'); } catch { /* this time only */ } select(byName[row.dataset.n]); }
 };
 // hold a row of the list a moment, then drag it up or down: the day's new order (its preset keeps it too)
-{
-  const box = $('dayList'); let wait = null, d = null, raf = 0, sw = null;
-  const ROWS = '.prow.vlist > .tile[data-n]', OPEN = -96; // swiped left: Delete shows behind the row
+for (const box of [$('dayList'), $('sheetPlan')]) {
+  let wait = null, d = null, raf = 0, sw = null, view = box; // view: what scrolls (the sheet around its list)
+  const ROWS = '.prow.vlist > .tile[data-n]', FAR = 110; // swiped right this far: removed
   const place = () => {
-    const dy = d.y - d.y0 + (box.scrollTop - d.s0), c = d.mid[d.from] + dy;
+    const dy = d.y - d.y0 + (view.scrollTop - d.s0), c = d.mid[d.from] + dy;
     let to = 0, best = Infinity; d.mid.forEach((m, i) => { if (Math.abs(m - c) < best) { best = Math.abs(m - c); to = i; } });
     d.to = to;
     d.rows.forEach((r, i) => {
@@ -1901,13 +1938,15 @@ $('dayList').onclick = e => {
   };
   const edge = () => { // near the top or bottom: scroll that way
     if (!d) return;
-    const r = box.getBoundingClientRect(), v = d.y > r.bottom - 56 ? 8 : d.y < r.top + 56 ? -8 : 0;
-    if (v) { box.scrollTop += v; place(); }
+    const r = view.getBoundingClientRect(), v = d.y > Math.min(r.bottom, innerHeight - 62) - 56 ? 8 : d.y < Math.max(r.top, 0) + 56 ? -8 : 0; // 62: the tab bar
+    if (v) { view.scrollTop += v; place(); }
     raf = requestAnimationFrame(edge);
   };
   const lift = (t, y, id) => {
+    for (view = box; view !== document.body && !(view.scrollHeight > view.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(view).overflowY));) view = view.parentElement;
+    if (view === document.body) view = document.scrollingElement; // on the phone the page itself scrolls
     const rows = [...box.querySelectorAll(ROWS)], rects = rows.map(r => r.getBoundingClientRect()), from = rows.indexOf(t);
-    d = { t, rows, from, to: from, y, y0: y, s0: box.scrollTop, mid: rects.map(r => r.top + r.height / 2), step: rects[from].height + 8 };
+    d = { t, rows, from, to: from, y, y0: y, s0: view.scrollTop, mid: rects.map(r => r.top + r.height / 2), step: rects[from].height + 8 };
     try { t.setPointerCapture(id); } catch { /* the moves still reach the list */ }
     t.classList.add('lift'); box.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(10);
     raf = requestAnimationFrame(edge);
@@ -1915,26 +1954,25 @@ $('dayList').onclick = e => {
   box.addEventListener('pointerdown', e => {
     const t = e.target.closest(ROWS); if (!t || e.target.closest('button, a') || e.button > 0) return;
     const y = e.clientY, x = e.clientX, id = e.pointerId;
-    wait = { t, x, y, id, timer: setTimeout(() => { wait = null; if (!rowOpen()) lift(t, y, id); }, HOLD_MS) };
+    wait = { t, x, y, id, timer: setTimeout(() => { wait = null; lift(t, y, id); }, HOLD_MS) };
   });
   box.addEventListener('pointermove', e => {
     if (wait) {
       const dx = e.clientX - wait.x, dy = e.clientY - wait.y;
       if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { // sideways: swipe the row
-        clearTimeout(wait.timer); const t = wait.t, was = openRow === t; if (!was) closeSwipe();
-        sw = { t, x0: wait.x, base: was ? OPEN : 0, off: was ? OPEN : 0 }; t.classList.add('swiping'); try { t.setPointerCapture(wait.id); } catch { /* fine */ } wait = null;
+        clearTimeout(wait.timer); const t = wait.t; sw = { t, x0: wait.x, off: 0 }; t.classList.add('swiping'); try { t.setPointerCapture(wait.id); } catch { /* fine */ } wait = null;
       } else if (Math.hypot(dx, dy) > 8) { clearTimeout(wait.timer); wait = null; } // up or down: let it scroll
     }
-    if (sw) { sw.off = Math.max(OPEN - 24, Math.min(0, sw.base + e.clientX - sw.x0)); sw.t.style.transform = `translateX(${sw.off}px)`; }
+    if (sw) { sw.off = Math.max(0, e.clientX - sw.x0); sw.t.style.transform = `translateX(${sw.off}px)`; sw.t.classList.toggle('far', sw.off > FAR); }
     if (d) { d.y = e.clientY; place(); }
   });
   box.addEventListener('touchmove', e => { if (d || sw) e.preventDefault(); }, { passive: false }); // lifted or swiping: the finger moves the row, not the list
   box.addEventListener('contextmenu', e => { if (e.target.closest(ROWS)) e.preventDefault(); });
-  const drop = () => {
+  const drop = e => {
     if (wait) { clearTimeout(wait.timer); wait = null; }
-    if (sw) { // past halfway: stays open on Delete; else back
-      const { t, off } = sw; sw = null; t.classList.remove('swiping'); lastDrop = Date.now();
-      if (off < OPEN / 2) { t.style.transform = `translateX(${OPEN}px)`; openRow = t; } else { t.style.transform = ''; if (openRow === t) openRow = null; }
+    if (sw) { // far enough: removed, with Undo; else back (a cancelled touch never removes)
+      const { t, off } = sw; sw = null; t.classList.remove('swiping', 'far'); t.style.transform = ''; lastDrop = Date.now();
+      if (off > FAR && e.type === 'pointerup') { const k = [...box.querySelectorAll(ROWS)].indexOf(t); if (k >= 0) removeFromDay(k); }
       return;
     }
     if (!d) return;
@@ -1954,7 +1992,7 @@ function planHTML() {
   }).join('');
   const heat = heatHTML(items.map(i => ({ f: byName[i.n].f, sides: +i.sets || 1 })), 'what this day trains: darker orange = more');
   return `<div class="phead"><span class="dim ptitle"><b>TODAY: ${esc(String(p.name || p.type).toUpperCase())}</b><small>${items.length} exercises · ~${Logic.planMinutes(p.items, CATALOG)} min</small></span>${heat}${items.length ? `<button data-order class="${ordering ? 'on' : ''}">${ordering ? 'Edit ✓' : 'Edit'}</button>` : ''}<button data-pdone>Done</button></div>` +
-    trainerHTML(p) + `<div class="prow ${ordering ? '' : 'vlist'}">${tiles}<button class="tile addt" data-padd aria-label="add an exercise"><div class="art"><span>+</span></div><b>Add</b></button></div>`;
+    `<button class="dladd" data-padd>+ Add an exercise</button>` + trainerHTML(p) + `<div class="prow ${ordering ? '' : 'vlist'}">${tiles}</div>`;
 }
 // ---- the trainer: on Push, Pull and Legs, a suggestion from your last 4 weeks; you edit it, then Apply ----
 const TR_KEY = 'gym.trainer.v1'; // { no: {push: [names]}, keep: {push: [names]}, later: {push: what was put off} }
@@ -2177,7 +2215,7 @@ function setMark(d, s) { const m = marks(); m[d] = { s: m[d] && m[d].s === s ? '
 // ---- Finish today: a summary, then the day is marked done (Calendar, top row); tap again to undo ----
 const finishBtn = () => { const f = Hist.isFinished(marks(), day()); return `<div class="finrow"><button class="newses" data-sesnew>+ New session</button><button class="finish ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished · undo' : '✓ Finish today'}</button></div>`; };
 const headBtns = () => { const f = Hist.isFinished(marks(), day()); return `<button class="newses hb" data-sesnew>+ New session</button><button class="finish hb ${f ? 'on' : ''}" data-lfin>${f ? '✓ Finished' : '✓ Finish'}</button>`; }; // the same two, small, next to the name
-// + New session: a blank session (a free day) for today: + Add exercise, ⚡ Generate full body, or + at the top for a set
+// + New session: a blank session (a free day) for today: + Add exercise, ⚡ Generate a workout, or + at the top for a set
 function newSession() {
   if (activeDay) goDay(null);
   if (Hist.isFinished(marks(), day())) store.setItem(DAYS_KEY, JSON.stringify(Hist.finish(marks(), day(), Date.now()))); // training again: not finished
@@ -2363,14 +2401,18 @@ function ssPartner(n) {
   const c = names.filter(m => m !== n && (opts(n).includes(m) || opts(m).includes(n)));
   return c.sort((a, b) => Math.abs(names.indexOf(a) - k) - Math.abs(names.indexOf(b) - k))[0] || null;
 }
-// ---------- Free → ⚡ Generate full body: a list to trim and order, then OK makes it today's plan ----------
+// ---------- Free → ⚡ Generate a workout: a list to trim and order, then OK makes it today's plan ----------
 // swipe a row right: removed (Undo for a few seconds); drag ≡ up or down: move it; ↻ Again: a new one
 let gen = null; // { items: [{n, sets, reps}], undo: {it, k} | null }
-function openGen() { gen = { items: Logic.fullBody(CATALOG, Math.random, genPrefs().minutes), undo: null }; drawGen(); $('genSheet').classList.add('open'); }
+const GENS = [['full', 'Full body'], ['upper', 'Upper'], ['lower', 'Lower'], ['push', 'Push'], ['pull', 'Pull']];
+const genName = () => GENS.find(([k]) => k === gen.kind)[1];
+function newGen(kind) { gen = { kind, items: Logic.quickDay(kind, CATALOG, Math.random, genPrefs().minutes), undo: null }; drawGen(); }
+function openGen() { newGen('full'); $('genSheet').classList.add('open'); }
 function closeGen() { dropTiles($('genIn')); $('genSheet').classList.remove('open'); gen = null; }
 function drawGen() {
   dropTiles($('genIn'));
-  $('genIn').innerHTML = `<div class="bhead"><b>Full body · ~${Logic.planMinutes(gen.items, CATALOG)} min</b><button data-gclose>✕</button></div>` +
+  $('genIn').innerHTML = `<div class="bhead"><b>${genName()} · ~${Logic.planMinutes(gen.items, CATALOG)} min</b><button data-gclose>✕</button></div>` +
+    `<div class="gkinds">${GENS.map(([k, l]) => `<button data-gkind="${k}" class="${gen.kind === k ? 'on' : ''}" aria-pressed="${gen.kind === k}">${l}</button>`).join('')}</div>` +
     `<div class="dim gtip">swipe right to remove · drag ≡ to move</div><div class="glist">` +
     gen.items.map((i, k) => `<div class="grow" data-k="${k}"><div class="art"><canvas class="amini" data-pv="${esc(i.n)}"></canvas></div><span class="gname"><b>${esc(i.n)}</b><small>${i.sets} sets × ${esc(i.reps)}</small></span><span class="ghandle" aria-label="drag to move">≡</span></div>`).join('') +
     `</div>${gen.undo ? `<div class="gundo"><span>Removed ${esc(gen.undo.it.n)}</span><button data-gundo>Undo</button></div>` : ''}` +
@@ -2379,11 +2421,12 @@ function drawGen() {
 }
 $('genSheet').onclick = e => {
   if (e.target.id === 'genSheet' || e.target.closest('[data-gclose]')) return closeGen();
-  if (e.target.closest('[data-gagain]')) { gen.items = Logic.fullBody(CATALOG, Math.random, genPrefs().minutes); gen.undo = null; return drawGen(); }
+  if (e.target.closest('[data-gagain]')) return newGen(gen.kind);
+  const gk = e.target.closest('[data-gkind]'); if (gk) return newGen(gk.dataset.gkind);
   if (e.target.closest('[data-gundo]') && gen.undo) { gen.items.splice(gen.undo.k, 0, gen.undo.it); gen.undo = null; return drawGen(); }
   if (e.target.closest('[data-gok]') && gen.items.length) {
-    const items = gen.items; closeGen(); if (stretching) leaveStretch();
-    sync.setPlan(pk(), { type: 'free', items }); select(byName[items[0].n]);
+    const items = gen.items, name = gen.kind === 'full' ? {} : { name: genName() }; closeGen(); if (stretching) leaveStretch();
+    sync.setPlan(pk(), { type: 'free', ...name, items }); select(byName[items[0].n]);
   }
 };
 { let g = null; // one finger on a row: sideways = swipe out, on ≡ = move
@@ -2431,7 +2474,7 @@ function dayHTML(d, I) {
   const lines = Hist.dayLines(I.all, d, kindOf), mark = lines.length ? Hist.typeMark(sync.planFor(d)) : '';
   const title = fmtD(d, { weekday: 'short', day: 'numeric' }) + (mark ? ` · ${{ P: 'Push', G: 'Pull', L: 'Legs', F: 'Free' }[mark]}` : '');
   return `<div class="cday"><h3>${title}</h3>${d > today() ? '' : `<button data-goday="${d}">Open</button>`}</div>` + marksHTML(d, I) +
-    (lines.map(l => exRow(l.n, esc(l.text))).join('') + stRows(d) || `<div class="dim">${d > today() ? "Can't log a future day yet." : 'Nothing logged.'}</div>`);
+    (lines.map(l => exRow(l.n, esc(l.text))).join('') || `<div class="dim">${d > today() ? "Can't log a future day yet." : 'Nothing logged.'}</div>`);
 }
 // one training day, small: the side of the body it worked most
 const BACKSIDE = new Set(['upper-back', 'gluteal', 'hamstring', 'trapezius', 'lower-back', 'triceps', 'calves']);
@@ -2451,9 +2494,9 @@ function histHTML() {
         return `<button class="mo" data-month="${first}"><b>${fmtD(first, { month: 'short' })}</b> <span class="dim">${count(gr) || ''}</span><div class="g">${wkRows(gr, I, d => `<i class="${!d ? 'no' : 'st-' + (I.st(d) || 'none')}"></i>`)}</div></button>`; }).join('')}</div>` +
       `<div class="dim key"><i class="x"></i>exercise<i class="r"></i>rest · red ring: a week under 3 exercise days</div></div>`;
   }
-  const dates = Hist.monthGrid(y, m).filter(w => w.some(Boolean)).flat(), st = stDoneAll(), week = Hist.weekGoal(Hist.weekDays(today()), I.st, today()), run = Hist.streak(I.start, today(), I.st).run;
-  const cell = d => { const sets = I.setDays.has(d) ? all.filter(x => x.date === d) : [], s = I.st(d), stretched = (st[d] || []).length, word = s === 'active' ? 'gym' : s === 'rest' ? 'rest' : stretched ? 'stretch' : '';
-    return `<button data-pick="${d}" aria-label="${fmtD(d, { day: 'numeric', month: 'long' })}${sets.length ? ', trained' : word ? ', ' + word : ''}" class="st-${s || 'none'} ${stretched ? 'some' : ''} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}"><i>${+d.slice(8)}</i>${sets.length ? dayBody(sets) : word ? `<small>${word}</small>` : ''}</button>`; };
+  const dates = Hist.monthGrid(y, m).filter(w => w.some(Boolean)).flat(), week = Hist.weekGoal(Hist.weekDays(today()), I.st, today()), run = Hist.streak(I.start, today(), I.st).run;
+  const cell = d => { const sets = I.setDays.has(d) ? all.filter(x => x.date === d) : [], s = I.st(d), word = s === 'active' ? 'gym' : s === 'rest' ? 'rest' : '';
+    return `<button data-pick="${d}" aria-label="${fmtD(d, { day: 'numeric', month: 'long' })}${sets.length ? ', trained' : word ? ', ' + word : ''}" class="st-${s || 'none'} ${d === hist.sel ? 'sel' : ''} ${d === today() ? 'now' : ''}"><i>${+d.slice(8)}</i>${sets.length ? dayBody(sets) : word ? `<small>${word}</small>` : ''}</button>`; };
   return `<div class="in">${head(fmtD(at, { month: 'long', ...(y === +today().slice(0, 4) ? {} : { year: 'numeric' }) }))}` +
     `<div class="csub">${plural(dates.filter(d => d && I.st(d) === 'active').length, 'workout')} · this week <b>${week.n} of ${week.goal}</b>${run > 1 ? ` · ${run} days in a row` : ''}</div>` +
     `<div class="cgrid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(h => `<span class="h">${h}</span>`).join('')}${dates.map(d => (d ? cell(d) : '<span></span>')).join('')}</div>` +
@@ -2658,7 +2701,6 @@ function goSes(k) { const n = sesCount(day()); if (k < 1 || k > n) return; sesPi
 const sesSets = () => { const k = sesNow(); return sync.all().filter(x => Hist.inSession(x, k)); }; // the shown session's sets
 const dayNames = d => Hist.dayLines(sesSets(), d, kindOf).map(l => l.n).filter(n => byName[n]);
 const savedAs = names => names.length ? presetList().find(x => x.names.join('|') === names.join('|')) : null;
-const stRows = d => { const l = stDoneAll()[d] || []; return l.length ? `<h3>Stretches · ${l.length}</h3>` + l.map(n => exRow(n, 'done ✓')).join('') : ''; };
 function pastHTML() {
   const d = day(), k = sesNow(), n = sesCount(d), lines = Hist.dayLines(sesSets(), d, kindOf), mark = Hist.typeMark(planNow()), kept = savedAs(dayNames(d));
   const name = fmtD(d, { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase() + (n > 1 ? ` · SESSION ${k} of ${n}` : '');
@@ -2666,7 +2708,7 @@ function pastHTML() {
   return `<div class="pdhead"><b>${name}${mark ? ` · ${{ P: 'PUSH', G: 'PULL', L: 'LEGS', F: 'FREE' }[mark]}` : ''}</b>` +
     (lines.length ? `<button class="star ${kept ? 'on' : ''}" data-star aria-label="${kept ? 'saved as ' + esc(kept.name) : 'save as a set'}">${kept ? '★' : '☆'}</button>` : '') + `</div>` +
     (kept ? `<div class="dim">Saved as <b>${esc(kept.name)}</b>: pick it from + on the Today screen.</div>` : '') +
-    (lines.map(l => exRow(l.n, esc(l.text), 'button', `data-pdex="${esc(l.n)}"`)).join('') + stRows(d) || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
+    (lines.map(l => exRow(l.n, esc(l.text), 'button', `data-pdex="${esc(l.n)}"`)).join('') || (isRest(d) ? '<div class="restday">Rest</div>' : '<div class="dim">Nothing logged on this day.</div>')) +
     dots + `<button class="pdlog" data-pdlog>+ Log more on this day</button>`;
 }
 $('pastDay').onclick = e => {

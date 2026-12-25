@@ -175,9 +175,17 @@ const FB = [
   ['legs', 'quadriceps', true], ['push', 'chest', true], ['pull', 'upper-back', true], ['legs', 'hamstring', true], ['push', 'deltoids', true],
   ['pull', 'biceps', false], ['push', 'triceps', false], ['core', 'abs', false], ['legs', 'gluteal', false], ['legs', 'calves', false],
 ];
-function fullBody(catalog, rand = Math.random, minutes = 60) {
+// upper body: chest and back twice, shoulders, then arms and side or rear delts
+const UPPER = [
+  ['push', 'chest', true], ['pull', 'upper-back', true], ['push', 'deltoids', true], ['push', 'chest', true], ['pull', 'upper-back', true],
+  ['pull', 'biceps', false], ['push', 'triceps', false], ['push', 'deltoids', false], ['pull', 'deltoids', false],
+];
+// ⚡ Generate: full, upper, lower, push or pull
+const quickDay = (kind, catalog, rand = Math.random, minutes = 60) => kind === 'full' ? fullBody(catalog, rand, minutes)
+  : kind === 'upper' ? fullBody(catalog, rand, minutes, UPPER) : generateDay(kind === 'lower' ? 'legs' : kind, catalog, rand, { minutes });
+function fullBody(catalog, rand = Math.random, minutes = 60, order = FB) {
   let left = minutes - WARMUP; const out = [];
-  for (const [day, mus, big] of FB) {
+  for (const [day, mus, big] of order) {
     const pool = catalog.filter(e => e.k !== 'cardio' && e.day === day && primary(e) === mus && !out.some(i => i.n === e.n));
     const fit = e => (comp(e) ? 3 * 3 : 2 * 2) <= left;
     const want = pool.filter(e => fit(e) && comp(e) === big), any = pool.filter(fit), xs = want.length ? want : any;
@@ -188,7 +196,7 @@ function fullBody(catalog, rand = Math.random, minutes = 60) {
   return out;
 }
 
-const api = { fullBody, typed, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo, swaps };
+const api = { fullBody, quickDay, typed, loadStep, loadLabel, loadShow, LOAD_STEP, localDay, newId, fieldsFor, step, formatSet, summarize, generateDay, planMinutes, GROUPS, primary, item, setStyle, setPlan, howTo, swaps };
 globalThis.Logic = api;
 if (typeof module !== 'undefined') module.exports = api;
 })();
