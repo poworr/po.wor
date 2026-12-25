@@ -185,6 +185,7 @@
   .bhead.pvhead .pvadd { background:#1e8e3e; border-color:#1e8e3e; color:#000; font-size:26px; } .bhead.pvhead .pvadd.rm { background:#ff3b30; border-color:#ff3b30; }
   .pvcard { display:flex; flex-direction:column; gap:8px; }
   .pvtop { display:grid; grid-template-columns:1fr 92px; gap:8px; align-items:center; }
+  .pvtop > :is(canvas, .clip) { grid-area:1 / 1; } .pvtop .clip { position:static; height:min(38dvh, 300px); }
   .pvtop canvas { width:100%; height:min(38dvh, 300px); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
   .pvfeel { display:flex; flex-direction:column; gap:4px; } .pvfeel svg { width:100%; height:auto; max-height:120px; }
   .pvgym { font-size:12px; display:flex; gap:6px; align-items:center; }
@@ -221,7 +222,9 @@
   .title { display:flex; flex-direction:column; gap:2px; }
   .title h1 { margin:0; font-size:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stage { position:relative; flex:1; min-height:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--bg); }
-  .stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .stage canvas, .clip { position:absolute; inset:0; width:100%; height:100%; }
+  .stage:has(> .clip) #resetView { display:none; } /* a clip has one view */
+  .clip { object-fit:contain; background:#fff; pointer-events:none; }
   .placeholder { position:absolute; inset:0; display:grid; place-items:center; color:var(--dim); text-align:center; font-size:13px; padding:20px; }
   .cue { position:absolute; left:12px; bottom:10px; font-size:20px; font-weight:700; pointer-events:none; }
   .rep { display:none; } /* no rep counting on the demo */
@@ -674,6 +677,7 @@
     .stage { --band:104px; border:0; height:max(320px, calc(100dvh - var(--dock) - 170px - var(--row2, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
     .noex .stage, .stretching .stage { height:calc(100dvh - 150px - var(--row2, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     /* the buttons about this exercise fill the gap between the muscle map and the machine photo */
+    .stage > .clip { height:calc(100% - var(--band, 104px) - 30px); } .stretching .stage > .clip { top:150px; height:calc(100% - var(--band, 104px) - 180px); } /* clear of the label, the buttons and the timer */
     .app > .col > .machrow { position:relative; z-index:1; /* above the figure's area, or taps never reach the buttons */ align-self:end; height:var(--band, 104px); margin:0 96px 0 116px; padding:0; border:0; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:6px; pointer-events:none; } .machrow > * { pointer-events:auto; }
     .machrow .stchip { flex:1 1 100%; } .machrow .mrinfo, .machrow .mrform { flex:1; min-width:40px; display:flex; align-items:center; justify-content:center; }
     .stage:has(.photo.big) ~ .machrow, .stage:has(.pv:not([hidden])) ~ .machrow { visibility:hidden; }
@@ -749,7 +753,7 @@
         <div class="srow"><button id="sBack" aria-label="back">◀◀</button><button id="sGo">Start</button><button id="sSkip" aria-label="skip">▶▶</button><button id="sList" aria-label="my stretches: choose and order">List</button><button id="sExit" aria-label="leave stretching">✕</button></div>
       </div>
       <div class="pv" id="pv" hidden><span id="pvName"></span><button id="pvUse">Use this</button><button id="pvBack">Back</button></div>
-      <div class="hint" id="hint">drag: turn · scroll or pinch: zoom · shift-drag or two fingers: move · double-tap: reset</div>
+      <div class="hint" id="hint">tap the figure: pause · slow</div>
       <div class="rep dim" id="rep"></div>
       <div class="cue" id="cue"></div>
       <div class="feel" id="feel" aria-label="where to feel it"></div>
@@ -861,7 +865,7 @@
 <script>
 // stay up to date: version.txt says the newest version; if this page is older (Safari kept an old
 // copy), load the new one. ?v=N makes it a new address, so the old copy can't be used again.
-const APP_V = 68;
+const APP_V = 69;
 // iPhone Safari ignores user-scalable=no: stop its pinch gesture on the page itself (touch events still reach the figure)
 for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
 function checkVersion() {
@@ -875,19 +879,19 @@ function checkVersion() {
 checkVersion();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 </script>
-<script src="bodymap.js?v=68"></script>
-<script src="catalog.js?v=68"></script>
-<script src="logic.js?v=68"></script>
-<script src="sync.js?v=68"></script>
-<script src="cloud.js?v=68"></script>
-<script src="progress.js?v=68"></script>
-<script src="history.js?v=68"></script>
-<script src="trainer.js?v=68"></script>
-<script src="stretch.js?v=68"></script>
-<script src="figure.js?v=68"></script>
-<script src="poses.js?v=68"></script>
-<script src="human.js?v=68"></script>
-<script src="body3d.js?v=68"></script>
+<script src="bodymap.js?v=69"></script>
+<script src="catalog.js?v=69"></script>
+<script src="logic.js?v=69"></script>
+<script src="sync.js?v=69"></script>
+<script src="cloud.js?v=69"></script>
+<script src="progress.js?v=69"></script>
+<script src="history.js?v=69"></script>
+<script src="trainer.js?v=69"></script>
+<script src="stretch.js?v=69"></script>
+<script src="figure.js?v=69"></script>
+<script src="poses.js?v=69"></script>
+<script src="human.js?v=69"></script>
+<script src="body3d.js?v=69"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1090,7 +1094,6 @@ $('play').onclick = () => { if (fig.isPaused()) playAgain(); else fig.setPaused(
 $('scrub').addEventListener('input', () => { scrubbing = true; fig.seek(+$('scrub').value / 1000); showPlay(); });
 $('scrub').addEventListener('change', () => { scrubbing = false; });
 $('resetView').onclick = () => fig.resetView();
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'drag: turn · pinch: zoom · two fingers: move · double-tap: reset';
 // the how-to-turn hint shows once per device, then never again
 const hintGone = () => { $('hint').classList.add('gone'); try { store.setItem('gym.hint.seen', '1'); } catch { /* private mode */ } };
 try { if (store.getItem('gym.hint.seen')) $('hint').classList.add('gone'); } catch { /* private mode */ }

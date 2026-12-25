@@ -54,7 +54,7 @@ function nearest(h, list) { let best = -1, bd = 7;
 // each hand picks its bar, and which way its thumb points along it, once for the whole movement: picked again every frame, hands flip over mid-rep
 const HOLDS = new WeakMap();
 function holdOf(pose) { let h = HOLDS.get(pose); if (h) return h; h = [null, null];
-  bars(pose.build(0)).forEach((bar, n) => {
+  bars(pose.build(0).filter(p => !p.bx)).forEach((bar, n) => {
     if (bar.hand != null) h[bar.hand] = { n, way: bar.hand === 0 ? -1 : 1, along: .5 };
   });
   if (h.every(Boolean)) { HOLDS.set(pose, h); return h; }
@@ -107,7 +107,7 @@ function pinHands(out, gear, cur, hold) {
       wrist = sub(add(bar.a, mul(axis, hold[i].along)), qRot(q, rest[h].c));
     } else {
       const { point, normal, fingers, weight = 1 } = surface;
-      q = turn(axes(rest[h].y, rest[h].x), axes(fingers, mul(cross(normal, fingers), i ? -1 : 1)));
+      q = turn(axes(rest[h].y, rest[h].x), axes(fingers, mul(cross(normal, fingers), i ? 1 : -1)));
       if (weight < 1) {
         const sign = q.reduce((sum, x, j) => sum + x * hand.q[j], 0) < 0 ? -1 : 1;
         q = q.map((v, j) => hand.q[j] * (1 - weight) + sign * v * weight);

@@ -35,6 +35,11 @@ const HOT = [255, 59, 48]; // the one red accent
 const RAMP = ' .:-=+*#%@';
 const LIGHT = nrm([-0.45, 0.65, 0.62]), HALF = nrm(add(LIGHT, [0, 0, 1]));
 
+// every exercise and stretch has a rendered clip (tools/studio): clips/<slug>.mp4, and a still .webp for the small pictures.
+// When one doesn't load, the figure below draws itself as before.
+const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const clipUrl = (n, ext) => `clips/${slug(n)}.${ext}?v=${typeof APP_V === 'undefined' ? 0 : APP_V}`;
+
 function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false } = {}) {
   const ctx = canvas.getContext('2d');
   const blocks = mini || solid;       // shaded square blocks instead of letters
@@ -53,6 +58,20 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     if (!s) { s = `rgb(${r},${g},${b})`; colors.set(k, s); }
     return s;
   };
+
+  // the rendered clip: a video over the canvas, or one still picture for small figures. clip: null = draw it ourselves
+  let clip = null, film = null;
+  function dropClip() { clip = null; if (film) { film.pause(); film.removeAttribute('src'); film.load(); film.remove(); film = null; } canvas.style.opacity = ''; if (!mini) canvas.style.touchAction = 'none'; }
+  function loadClip(p) {
+    dropClip(); if (!p.name || typeof document === 'undefined') return;
+    if (mini) { const im = new Image(); clip = { still: im }; im.onload = () => { dirty = true; start(); }; im.onerror = () => { if (clip && clip.still === im) { clip = null; dirty = true; } }; im.src = clipUrl(p.name, 'webp'); return; }
+    const v = film = document.createElement('video'); clip = { film: v };
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', poster: clipUrl(p.name, 'webp') }); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.className = 'clip';
+    v.onerror = () => { if (film === v) { dropClip(); dirty = true; } };
+    canvas.after(v); canvas.style.opacity = 0; canvas.style.touchAction = 'pan-y'; v.src = clipUrl(p.name, 'mp4'); v.playbackRate = v.defaultPlaybackRate = speed; runClip();
+  }
+  // phones refuse to play by themselves in low power mode: then tick() moves the film along frame by frame
+  function runClip() { if (!film) return; if (paused || document.hidden) { film.pause(); return; } const v = film, a = v.play(); if (a) a.then(() => { if (clip) clip.byHand = false; }, () => { if (film === v && clip && !paused) clip.byHand = true; }); }
 
   function resize() {
     const r = canvas.getBoundingClientRect(); dpr = devicePixelRatio || 1;
@@ -167,10 +186,13 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (paused && !dirty) return;    // nothing moves: don't redraw
     lastDraw = now; dirty = false;
-    if (!paused) clock += dt * speed;
+    if (film && !clip.byHand && !paused && film.readyState > 1) { const t = film.currentTime, was = clock % pose.cycle; clock = (Math.floor(clock / pose.cycle) + (t < was - pose.cycle / 2 ? 1 : 0)) * pose.cycle + Math.min(t, pose.cycle - .001); } // the film keeps the time
+    else if (!paused) clock += dt * speed;
     const cyc = Math.floor(clock / pose.cycle);
     if (cyc !== lastCycle) { rep++; lastCycle = cyc; }
     const t = clock % pose.cycle, f = pose.frame(t);
+    if (clip && clip.still) { const im = clip.still; if (!im.naturalWidth) return; const k = Math.min(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h); stop(); return; }
+    if (film) { if ((paused || clip.byHand) && film.readyState > 0 && Math.abs(film.currentTime - t) > .02) film.currentTime = t; globalThis.__frames = (globalThis.__frames || 0) + 1; onFrame({ label: f.label, color: f.color, rep: rep + 1, at: t / pose.cycle, paused }); return; }
     const prims = pose.build(f.p);
     const drawn = draw3D(prims, f.act, f.p); if (drawn === 'wait') { dirty = true; return; }
     if (!drawn) { upp = 0; draw(floor.concat(globalThis.Poses ? Poses.caps(prims) : prims), f.act); } // boxes drawn as rows of round parts
@@ -219,13 +241,13 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   const lift = e => { pts.delete(e.pointerId); g = pts.size ? gesture() : null; };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom * Math.exp(-clamp(e.deltaY, -60, 60) * 0.004), 0.6, 4); dirty = true; }, { passive: false });
+  canvas.addEventListener('wheel', e => { if (film) return; e.preventDefault(); zoom = clamp(zoom * Math.exp(-clamp(e.deltaY, -60, 60) * 0.004), 0.6, 4); dirty = true; }, { passive: false });
   canvas.style.touchAction = 'none';
   }
 
-  const onVis = () => (document.hidden ? stop() : start());
+  const onVis = () => { runClip(); if (document.hidden) stop(); else start(); };
   document.addEventListener('visibilitychange', onVis);
-  const ro = new ResizeObserver(resize); ro.observe(canvas);
+  const ro = new ResizeObserver(() => { resize(); dirty = true; if (mini) start(); }); ro.observe(canvas);
   // small figures only run while they can be seen
   const io = mini && typeof IntersectionObserver === 'function'
     ? new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; if (onScreen) start(); else stop(); }) : null;
@@ -234,20 +256,20 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   return {
     setPose(p) {
       pose = p; clock = 0; rep = 0; lastCycle = 0; dirty = true;
-      if (!p) { stop(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      if (!p) { stop(); dropClip(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
       floorY = Math.min(...p.build(0).map(q => Math.min(q.a[1] - q.ra, q.b[1] - q.rb)));
       box = p.view.box; pivot = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0];
-      floor = mini ? [] : makeFloor(); resetView(); resize(); start();
+      floor = mini ? [] : makeFloor(); resetView(); resize(); loadClip(p); start();
     },
-    setSpeed(x) { speed = x; },
-    setPaused(b) { paused = b; dirty = true; },
+    setSpeed(x) { speed = x; if (film) film.playbackRate = film.defaultPlaybackRate = x; },
+    setPaused(b) { paused = b; dirty = true; if (!b && film && film.readyState > 0) film.currentTime = pose ? clock % pose.cycle : 0; runClip(); },
     isPaused: () => paused,
-    seek(at) { if (!pose) return; paused = true; clock = (lastCycle + clamp(at, 0, 0.999)) * pose.cycle; dirty = true; },
+    seek(at) { if (!pose) return; paused = true; if (film) film.pause(); clock = (lastCycle + clamp(at, 0, 0.999)) * pose.cycle; dirty = true; },
     resetView,
-    destroy() { stop(); pose = null; ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); },
+    destroy() { stop(); dropClip(); pose = null; ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); },
   };
 }
 
-globalThis.Fig = { createFigure, V, MAT };
+globalThis.Fig = { createFigure, V, MAT, slug };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.Fig;
