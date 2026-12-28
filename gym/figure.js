@@ -61,14 +61,17 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
 
   // the rendered clip: a video over the canvas, or one still picture for small figures. clip: null = draw it ourselves
   let clip = null, film = null;
-  function dropClip() { clip = null; if (film) { film.pause(); film.removeAttribute('src'); film.load(); film.remove(); film = null; } canvas.style.opacity = ''; if (!mini) canvas.style.touchAction = 'none'; }
+  function dropClip() { clip = null; if (film) { film.pause(); if (film.src.startsWith('blob:')) URL.revokeObjectURL(film.src); film.removeAttribute('src'); film.load(); film.remove(); film = null; } canvas.style.opacity = ''; if (!mini) canvas.style.touchAction = 'none'; }
   function loadClip(p) {
     dropClip(); if (!p.name || typeof document === 'undefined') return;
     if (mini) { const im = new Image(); clip = { still: im }; im.onload = () => { dirty = true; start(); }; im.onerror = () => { if (clip && clip.still === im) { clip = null; dirty = true; } }; im.src = clipUrl(p.name, 'webp'); return; }
     const v = film = document.createElement('video'); clip = { film: v };
     Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', poster: clipUrl(p.name, 'webp') }); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.className = 'clip';
-    v.onerror = () => { if (film === v) { dropClip(); dirty = true; } };
-    canvas.after(v); canvas.style.opacity = 0; canvas.style.touchAction = 'pan-y'; v.src = clipUrl(p.name, 'mp4'); v.playbackRate = v.defaultPlaybackRate = speed; runClip();
+    // fetched whole: iPhones play a direct address only from hosts that send video in parts, and Cloudflare's doesn't
+    const url = clipUrl(p.name, 'mp4'), play = src => { if (film === v) { v.src = src; runClip(); } };
+    v.onerror = () => { if (film !== v) return; if (v.src.startsWith('blob:')) { URL.revokeObjectURL(v.src); play(url); } else { dropClip(); dirty = true; } };
+    canvas.after(v); canvas.style.opacity = 0; canvas.style.touchAction = 'pan-y'; v.playbackRate = v.defaultPlaybackRate = speed;
+    fetch(url).then(r => (r.ok ? r.blob() : Promise.reject())).then(b => { if (film === v) play(URL.createObjectURL(b)); }, () => play(url));
   }
   // phones refuse to play by themselves in low power mode: then tick() moves the film along frame by frame
   function runClip() { if (!film) return; if (paused || document.hidden) { film.pause(); return; } const v = film, a = v.play(); if (a) a.then(() => { if (clip) clip.byHand = false; }, () => { if (film === v && clip && !paused) clip.byHand = true; }); }
@@ -270,6 +273,6 @@ function createFigure(canvas, { onFrame = () => {}, mini = false, solid = false 
   };
 }
 
-globalThis.Fig = { createFigure, V, MAT, slug };
+globalThis.Fig = { createFigure, V, MAT, slug, clipUrl };
 })();
 if (typeof module !== 'undefined') module.exports = globalThis.Fig;

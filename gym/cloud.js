@@ -2,7 +2,8 @@
 // planner. Each device keeps working in localStorage; the file is where they meet. The workout log
 // from both sides is joined, each setting takes the newest.
 (function () {
-const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.stretch.mine.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert', 'gym.days.v1', 'gym.trainer.v1'];
+const KEYS = ['gym.pending.v1', 'gym.stretch.v1', 'gym.stretch.mine.v1', 'gym.gen.v1', 'gym.gym', 'gym.rest', 'gym.alert', 'gym.days.v1', 'gym.trainer.v1', 'gym.stretch.done.v1'];
+const DONE = 'gym.stretch.done.v1'; // stretches done: each day has those of both devices
 const DAYS = 'gym.days.v1'; // active / rest ticks: each day keeps its newest
 const LOG = 'gym.pending.v1', STAMPS = 'gym.sync.stamps'; // STAMPS: when each key last changed here
 
@@ -42,6 +43,12 @@ function mergeState(a, b) {
     if (k === DAYS) {
       const p = t => { try { return JSON.parse(t) || {}; } catch { return {}; } };
       data[k] = JSON.stringify(mergeDays(ha ? p(a.data[k]) : {}, hb ? p(b.data[k]) : {}));
+      stamps[k] = Math.max(a.stamps[k] || 0, b.stamps[k] || 0);
+      continue;
+    }
+    if (k === DONE) { // shortcut: a tick taken back on one device returns from the other, until ticks carry a time
+      const p = t => { try { return JSON.parse(t) || {}; } catch { return {}; } }, x = ha ? p(a.data[k]) : {}, y = hb ? p(b.data[k]) : {};
+      data[k] = JSON.stringify(Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].sort().map(d => [d, [...new Set([...(x[d] || []), ...(y[d] || [])])].sort()])));
       stamps[k] = Math.max(a.stamps[k] || 0, b.stamps[k] || 0);
       continue;
     }
