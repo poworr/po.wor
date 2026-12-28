@@ -1,50 +1,98 @@
-# icon.py: makes the white P for the app icon.
+# icon.py: draws the notebook's icon, an open book with a pen on it.
 #   python3 app/icon.py   (build.sh runs it)
 #
-# The icon itself is app/po.wor.icon: a macOS 26 "Liquid Glass" icon, the kind Icon Composer makes.
-# It is one white P on a glass background, and macOS draws it to match your icon style
-# (System Settings > Appearance: default, dark, clear or tinted).
+# The Mac icon is app/po.wor.icon: a macOS 26 "Liquid Glass" icon, the kind Icon Composer makes.
+# It is two white pictures on a glass background, the pen floating above the book, and macOS draws
+# them to match your icon style (System Settings > Appearance: default, dark, clear or tinted).
 # You can open app/po.wor.icon in Icon Composer to change it.
 #
-# This file draws the P: the logo (images/logo.png, a black P) turned white, at 1024 x 1024.
-# The logo is small (256 x 256), so it is blown up smoothly and its edges are made sharp again.
+# This file draws those two pictures and the black one for the browser tab and the phone's home screen.
 
 from pathlib import Path
-from AppKit import (NSImage, NSBitmapImageRep, NSGraphicsContext, NSMakeRect,
-                    NSCompositingOperationSourceOver, NSImageInterpolationHigh, NSPNGFileType)
+from AppKit import (NSAffineTransform, NSBezierPath, NSBitmapImageRep, NSColor, NSCompositingOperationClear,
+                    NSCompositingOperationSourceOver, NSGraphicsContext, NSMakePoint, NSMakeRect,
+                    NSRoundLineJoinStyle, NSPNGFileType)
 
 HERE = Path(__file__).resolve().parent
-LOGO = HERE.parent / "images" / "logo.png"
-OUT = HERE / "po.wor.icon" / "Assets" / "P.png"
 
-SIZE = 1024     # macOS wants a 1024 x 1024 picture
-P = 1024        # how big the logo is drawn (its own picture has space around the P;
-                # the size of the P in the icon is set in po.wor.icon/icon.json, "scale")
 
-# A blank see-through 1024 x 1024 picture to draw on
-canvas = NSBitmapImageRep.alloc().initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel_(
-    None, SIZE, SIZE, 8, 4, True, False, "NSCalibratedRGBColorSpace", 0, 0)
-context = NSGraphicsContext.graphicsContextWithBitmapImageRep_(canvas)
-NSGraphicsContext.setCurrentContext_(context)
-context.setImageInterpolation_(NSImageInterpolationHigh)   # blow it up smoothly
+def shape(start, *steps):
+    """A closed outline: a step is a point (straight line) or (end, control1, control2)."""
+    path = NSBezierPath.bezierPath()
+    path.moveToPoint_(NSMakePoint(*start))
+    for step in steps:
+        if isinstance(step[0], tuple):
+            end, one, two = step
+            path.curveToPoint_controlPoint1_controlPoint2_(NSMakePoint(*end), NSMakePoint(*one), NSMakePoint(*two))
+        else:
+            path.lineToPoint_(NSMakePoint(*step))
+    path.closePath()
+    path.setLineJoinStyle_(NSRoundLineJoinStyle)
+    return path
 
-# 1. The logo, blown up
-logo = NSImage.alloc().initWithContentsOfFile_(str(LOGO))
-edge = (SIZE - P) / 2
-logo.drawInRect_fromRect_operation_fraction_(NSMakeRect(edge, edge, P, P), NSMakeRect(0, 0, 0, 0),
-                                             NSCompositingOperationSourceOver, 1.0)
-context.flushGraphics()
 
-# 2. Every pixel white, and the soft edge made sharp:
-#    each pixel is 4 numbers (red, green, blue, see-through), 0 to 255.
-#    The see-through number is pushed away from the middle, so a blurry edge becomes a clean one.
-pixels = canvas.bitmapData()
-for i in range(0, SIZE * SIZE * 4, 4):
-    a = pixels[i + 3]
-    a = max(0, min(255, (a - 128) * 2 + 128))   # sharper edge
-    pixels[i:i + 4] = bytes((a, a, a, a))       # white (the colour is stored times the see-through)
+def solid(path, soft):
+    path.setLineWidth_(soft)   # the stroke rounds the corners
+    path.fill()
+    path.stroke()
 
-# 3. Save it
-OUT.parent.mkdir(parents=True, exist_ok=True)
-canvas.representationUsingType_properties_(NSPNGFileType, {}).writeToFile_atomically_(str(OUT), True)
-print("made", OUT)
+
+def book():
+    for side in (lambda x: x, lambda x: 1024 - x):   # the left page, then its mirror
+        at = lambda x, y: (side(x) - 40, y)           # y goes up; a little left, to leave the pen room
+        solid(shape(at(192, 720), (at(468, 690), at(280, 765), at(390, 755)), at(468, 270),
+                    (at(192, 300), at(390, 335), at(280, 345))), 40)
+
+
+def pen():
+    """Drawn lying flat with the tip at 0,0: nib, barrel, cap."""
+    return (shape((0, 0), (118, 60), (118, -60)),
+            shape((150, 64), (470, 64), (470, -64), (150, -64)),
+            shape((500, 64), (556, 64), ((556, -64), (624, 64), (624, -64)), (500, -64)))
+
+
+def draw(out, size, ink, parts, paper=None):
+    canvas = NSBitmapImageRep.alloc().initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel_(
+        None, size, size, 8, 4, True, False, "NSCalibratedRGBColorSpace", 0, 0)
+    context = NSGraphicsContext.graphicsContextWithBitmapImageRep_(canvas)
+    NSGraphicsContext.setCurrentContext_(context)
+
+    zoom = NSAffineTransform.transform()   # drawn as if the picture were 1024 wide
+    zoom.scaleBy_(size / 1024)
+    zoom.concat()
+    if paper:
+        paper.set()
+        NSBezierPath.fillRect_(NSMakeRect(0, 0, 1024, 1024))
+    ink.set()
+    if "book" in parts:
+        book()
+
+    tilt = NSAffineTransform.transform()   # the pen's tip rests on the right page
+    tilt.translateXBy_yBy_(556, 300)
+    tilt.rotateByDegrees_(48)
+    tilt.concat()
+    if "book" in parts:   # a gap round the pen, so the two stay apart when small
+        if paper:
+            paper.set()
+        else:
+            context.setCompositingOperation_(NSCompositingOperationClear)
+        for path in pen():
+            solid(path, 68)
+        context.setCompositingOperation_(NSCompositingOperationSourceOver)
+        ink.set()
+    if "pen" in parts:
+        for path in pen():
+            solid(path, 12)
+
+    context.flushGraphics()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.representationUsingType_properties_(NSPNGFileType, {}).writeToFile_atomically_(str(out), True)
+    print("made", out)
+
+
+assets = HERE / "po.wor.icon" / "Assets"
+white = NSColor.colorWithCalibratedWhite_alpha_(1, 1)
+draw(assets / "book.png", 1024, white, ("book",))
+draw(assets / "pen.png", 1024, white, ("pen",))
+draw(HERE.parent / "images" / "notebook-icon-180.png", 180, NSColor.colorWithCalibratedWhite_alpha_(0.07, 1),
+     ("book", "pen"), NSColor.colorWithCalibratedWhite_alpha_(0.96, 1))

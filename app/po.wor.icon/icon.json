@@ -7,10 +7,32 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "P.png",
-          "name" : "P",
+          "image-name" : "pen.png",
+          "name" : "pen",
           "position" : {
-            "scale" : 0.8,
+            "scale" : 0.84,
+            "translation-in-points" : [ 0, 0 ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.6
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "book.png",
+          "name" : "book",
+          "position" : {
+            "scale" : 0.84,
             "translation-in-points" : [ 0, 0 ]
           }
         }
@@ -19,6 +41,7 @@
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular" : true,
       "translucency" : {
         "enabled" : true,
         "value" : 0.5
