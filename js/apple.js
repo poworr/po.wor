@@ -156,7 +156,7 @@ function plan({ links, pages, stamps, got, today, now }) {
       if (l.wrote && (l.fresh || stampOf(l.day) <= l.wrote) && item.day !== 'tray') { bring(item, { fresh: false }); continue; }   // this page came from a device that never had the line. Once: gone again, it's you
       if (item.locked) {
         keep({ ...l, item, hidden: true });
-        out.notes.push('“' + item.title + '” is left out of po.wor. It stays in Apple');
+        out.notes.push('“' + item.title + '” is left out of Notebook. It stays in Apple');
       } else keep(item.done ? { ...l, item, hidden: true } : { ...l, ask: true });
       continue;
     }
@@ -173,7 +173,7 @@ function plan({ links, pages, stamps, got, today, now }) {
     const done = item.kind === 'event' ? '' : side(mine.done !== base.done, item.done !== l.item.done);
     if (item.locked && item.kind === 'task' && time === 'mine' && !clockMoved(mine, base)) time = '';   // planned on another day: only here, Apple keeps its own
     if (item.locked && (title === 'mine' || time === 'mine')) {   // a repeating or read-only one: Apple's words and time come back
-      out.notes.push('change “' + item.title + '” in Apple ' + (item.kind === 'event' ? 'Calendar' : 'Reminders') + ': po.wor can’t');
+      out.notes.push('change “' + item.title + '” in Apple ' + (item.kind === 'event' ? 'Calendar' : 'Reminders') + ': Notebook can’t');
       if (title === 'mine') title = 'apple';
       if (time === 'mine') time = 'apple';
     }
@@ -308,7 +308,7 @@ if (typeof document !== 'undefined') (() => {
     ask.hidden = !gone.length;
     if (!gone.length) return;
     const names = gone.slice(0, 3).map((l) => '“' + l.item.title + '”').join(', ') + (gone.length > 3 ? ' and ' + (gone.length - 3) + ' more' : '');
-    ask.querySelector('p').textContent = names + (gone.length > 1 ? ' are' : ' is') + ' gone from po.wor. Delete in Apple too?';
+    ask.querySelector('p').textContent = names + (gone.length > 1 ? ' are' : ' is') + ' gone from Notebook. Delete in Apple too?';
     ask.dataset.keys = JSON.stringify(gone.map((l) => l.item.key));
   }
   ask.addEventListener('click', async (event) => {

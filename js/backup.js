@@ -80,7 +80,7 @@ function merge(data) {
   // older files had the planner and the writings apart
   if (data.kind === 'planner') data = { kind: 'po.wor', planner: data.pages };
   if (data.kind === 'write') data = { kind: 'po.wor', writings: data.writings };
-  if (data.kind !== 'po.wor') return 'that is not a po.wor backup file';
+  if (data.kind !== 'po.wor') return 'that is not a Notebook backup file';
 
   try {
     const theirTimes = data.changed || {};
@@ -198,7 +198,7 @@ async function setUpAutosave(done) {
     }
     const file = await showSaveFilePicker({
       suggestedName: 'po.wor-autosave.json',
-      types: [{ description: 'po.wor backup', accept: { 'application/json': ['.json'] } }]
+      types: [{ description: 'Notebook backup', accept: { 'application/json': ['.json'] } }]
     });
     // An old autosave file? Bring in what's in it first, so it's never written over with less
     let message = '';

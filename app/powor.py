@@ -6,7 +6,7 @@
 # the same file the website's autosave uses. So you can write in the app or in Chrome.
 #
 # Run it:        python3 app/powor.py
-# Make the app:  sh app/build.sh   (then po.wor.app is in your Applications folder)
+# Make the app:  sh app/build.sh   (then Notebook.app is in your Applications folder)
 
 import threading            # a lock, so two saves never write the file at the same time
 from pathlib import Path    # paths that join with /, like folders
@@ -78,7 +78,7 @@ class Notebook:
 webview.settings["ALLOW_DOWNLOADS"] = True   # so "export" can save a backup file
 
 window = webview.create_window(
-    "po.wor",                          # the title on top
+    "Notebook",                        # the title on top
     str(SITE / "notebook.html"),           # the first page
     js_api=Notebook(),                 # what the page can call
     width=1100,

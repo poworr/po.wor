@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "notebook",
+  "name": "Notebook",
   "version": "1.0",
   "description": "A small notebook: add to today's page and see today's notes.",
   "action": {

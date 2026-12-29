@@ -52,7 +52,7 @@ def _allowed(kind):
 def _check():
     for kind, name in ((EVENT, "Calendars"), (REMINDER, "Reminders")):
         if not _allowed(kind):
-            raise PermissionError(f"not allowed yet: System Settings → Privacy & Security → {name} → po.wor")
+            raise PermissionError(f"not allowed yet: System Settings → Privacy & Security → {name} → Notebook")
 
 
 def allow():
